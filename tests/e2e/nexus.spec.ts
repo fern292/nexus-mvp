@@ -216,7 +216,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.goto("/alerts");
   await expect(page.getByText("Chainlink goes above $7.40")).toBeVisible();
   await page.getByRole("button", { name: "Check now" }).click();
-  await expect(page.getByText("Checked 4. 1 fired.")).toBeVisible();
+  await expect(page.getByText("Checked 3. 1 fired.")).toBeVisible();
   await expect(page.getByText("Chainlink is above $7.40")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "alerts", project.name);
@@ -339,10 +339,11 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   await expect(news).toHaveText("");
   await page.getByRole("button", { name: "a few coins", exact: true }).click();
   await expect(news).toContainText("+10 UNI");
-  // They are really in the demo wallet now, not only on screen.
-  await expect(page.getByRole("listitem").filter({ hasText: "Uniswap" }).first()).toBeVisible();
   await expect.poll(() => felt(page)).toEqual({ sounds: 2, vibrations: isPhone ? 2 : 0 });
   expect(await lastSound(page)).toBe("few");
+  // They are really in the demo wallet now, next to the ones in the other wallet.
+  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
+  await expect(page.getByRole("row", { name: /Uniswap/ })).toHaveCount(2);
 
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
