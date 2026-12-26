@@ -104,7 +104,7 @@ function deletionNotes({ wallets, typedCount }: Portfolio): string {
     typedCount > 0 &&
       `The ${typedCount === 1 ? "token" : `${typedCount} tokens`} you typed in will be gone.`,
     going.length > 0 && `Nexus stops following ${joinNames(going)}, which no other portfolio has.`,
-    "Alerts stay for tokens you still have in another portfolio.",
+    "Your alerts stay.",
   ]
     .filter(Boolean)
     .join(" ");

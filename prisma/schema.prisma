@@ -149,6 +149,11 @@ model Alert {
   userId        String
   user          User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   type          AlertType
+  // The token a price alert watches, held or not. Written the way Asset.contract is.
+  contract      String?
+  name          String?
+  symbol        String?
+  // Not used any more. Can go in a release after the one that added the three above.
   assetId       String?
   asset         Asset?              @relation(fields: [assetId], references: [id], onDelete: SetNull)
   threshold     Decimal?            @db.Decimal(36, 18)

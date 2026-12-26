@@ -117,8 +117,8 @@ function WalletCard({
       {confirming && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[15px]">
           <span className="text-soft">
-            Stop following this wallet? It leaves every portfolio, along with alerts on tokens you
-            have nowhere else.{wallet.isPrimary && " You can still sign in with it."}
+            Stop following this wallet? It leaves every portfolio. Your alerts stay.
+            {wallet.isPrimary && " You can still sign in with it."}
           </span>
           <button
             onClick={() => remove.mutate()}

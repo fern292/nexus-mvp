@@ -31,7 +31,7 @@ const warning = (token: FoundToken) =>
     ? `Not ${token.looksLike}. This is a different token that uses the same name or symbol.`
     : "Not on the list of checked tokens. Make sure the address is the one you mean.";
 
-function TokenDetails({ token }: { token: FoundToken }) {
+export function TokenDetails({ token }: { token: FoundToken }) {
   return (
     <>
       <TokenMark contract={token.contract} />
@@ -51,13 +51,23 @@ function TokenDetails({ token }: { token: FoundToken }) {
   );
 }
 
-/** Search for a token, pick it, and say how much of it this portfolio holds. */
-export function AddToken({ portfolioId }: { portfolioId: string }) {
-  const queryClient = useQueryClient();
+const MAX_HELD = 5;
+
+/**
+ * Find one token by name, symbol or address. Before anything is typed, and above what the search
+ * finds, it offers the ones in `held`.
+ */
+export function TokenPicker({
+  label,
+  held = [],
+  onPick,
+}: {
+  label: string;
+  held?: FoundToken[];
+  onPick: (token: FoundToken) => void;
+}) {
   const { data: session } = useSession();
   const [query, setQuery] = useState("");
-  const [token, setToken] = useState<FoundToken | null>(null);
-  const [amount, setAmount] = useState("");
   const text = useSettled(query.trim());
   const isAddress = /^0x/i.test(text);
   const isWhole = !isAddress || text.length === 42;
@@ -65,14 +75,75 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
   const search = useQuery({
     queryKey: ["/api/tokens", text],
     queryFn: () => api<{ data: FoundToken[] }>(`/api/tokens?q=${encodeURIComponent(text)}`),
-    enabled: text !== "" && isWhole && !token,
+    enabled: text !== "" && isWhole,
   });
+
+  const typed = query.trim().toLowerCase();
+  const own = held
+    .filter((t) => [t.name, t.symbol, t.contract].some((v) => v.toLowerCase().includes(typed)))
+    .slice(0, MAX_HELD);
+  const found = typed === "" ? [] : (search.data?.data ?? []);
+  const shown = [...own, ...found.filter((t) => !own.some((o) => o.contract === t.contract))];
+
+  return (
+    <div className="space-y-3">
+      <input
+        type="search"
+        aria-label={label}
+        placeholder="Name, symbol or contract address"
+        autoComplete="off"
+        spellCheck={false}
+        value={query}
+        onChange={(e) => setQuery(e.target.value)}
+        // Inside a form, Enter would send it before a token is picked.
+        onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+        className={inputClass}
+      />
+      {shown.length > 0 && (
+        <ul className="divide-y divide-line rounded-xl border border-line">
+          {shown.map((token) => (
+            <li key={token.contract}>
+              <button
+                type="button"
+                onClick={() => onPick(token)}
+                className="flex w-full items-center gap-3 px-3 py-2.5 first:rounded-t-xl last:rounded-b-xl hover:bg-raised"
+              >
+                <TokenDetails token={token} />
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {typed === "" ? null : !isWhole ? (
+        <p className="text-[15px] text-mute">Paste the whole address, all 42 characters.</p>
+      ) : search.error ? (
+        <Notice tone="error">{errorMessage(search.error)}</Notice>
+      ) : !search.data ? (
+        <p className="text-[15px] text-mute">Searching...</p>
+      ) : shown.length === 0 ? (
+        <p className="text-[15px] text-mute">
+          {session?.user.isDemo
+            ? "The demo only has a few sample tokens. Try BTC, ETH or ENJ."
+            : isAddress
+              ? "There's no token at that address on Ethereum."
+              : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Search for a token, pick it, and say how much of it this portfolio holds. */
+export function AddToken({ portfolioId }: { portfolioId: string }) {
+  const queryClient = useQueryClient();
+  const [token, setToken] = useState<FoundToken | null>(null);
+  const [amount, setAmount] = useState("");
+
   const add = useMutation({
     mutationFn: () =>
       api(`/api/portfolios/${portfolioId}/tokens`, "POST", { contract: token!.contract, amount }),
     onSuccess: async () => {
       setToken(null);
-      setQuery("");
       setAmount("");
       await queryClient.invalidateQueries();
     },
@@ -124,47 +195,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
           {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
         </form>
       ) : (
-        <>
-          <input
-            type="search"
-            aria-label="Find a token to add"
-            placeholder="Name, symbol or contract address"
-            autoComplete="off"
-            spellCheck={false}
-            value={query}
-            onChange={(e) => setQuery(e.target.value)}
-            className={inputClass}
-          />
-          {query.trim() === "" ? null : !isWhole ? (
-            <p className="text-[15px] text-mute">Paste the whole address, all 42 characters.</p>
-          ) : search.error ? (
-            <Notice tone="error">{errorMessage(search.error)}</Notice>
-          ) : !search.data ? (
-            <p className="text-[15px] text-mute">Searching...</p>
-          ) : search.data.data.length === 0 ? (
-            <p className="text-[15px] text-mute">
-              {session?.user.isDemo
-                ? "The demo only has a few sample tokens. Try BTC, ETH or ENJ."
-                : isAddress
-                  ? "There's no token at that address on Ethereum."
-                  : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
-            </p>
-          ) : (
-            <ul className="divide-y divide-line rounded-xl border border-line">
-              {search.data.data.map((found) => (
-                <li key={found.contract}>
-                  <button
-                    type="button"
-                    onClick={() => pick(found)}
-                    className="flex w-full items-center gap-3 px-3 py-2.5 first:rounded-t-xl last:rounded-b-xl hover:bg-raised"
-                  >
-                    <TokenDetails token={found} />
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </>
+        <TokenPicker label="Find a token to add" onPick={pick} />
       )}
     </section>
   );

@@ -200,6 +200,24 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await expectNoSidewaysScroll(page);
   await shot(page, "alerts", project.name);
 
+  // An alert outlives the portfolio its token was in, and a new one can still be set for it.
+  await page.goto("/portfolio");
+  await choosePortfolio(page, "My wallets");
+  await page.getByRole("button", { name: "Delete portfolio" }).click();
+  await page.getByRole("button", { name: "Delete My wallets" }).click();
+  await expect(page.getByRole("button", { name: "Delete My wallets" })).toHaveCount(0);
+  await page.goto("/alerts");
+  await expect(page.getByText("Aave drops 10% in 24 hours")).toBeVisible();
+  await page.getByRole("button", { name: "New alert" }).click();
+  await expect(page.getByRole("button", { name: /^Bitcoin/ })).toBeVisible();
+  await page.getByLabel("Find a token to watch").fill("uni");
+  await page.getByRole("button", { name: /^Uniswap/ }).click();
+  await page.getByLabel(/Price in dollars/).fill("3");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-alert-any", project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("Uniswap goes above $3.00")).toBeVisible();
+
   await page.getByRole("button", { name: "Leave demo" }).click();
   await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
   expect(problems).toEqual([]);
@@ -264,9 +282,7 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
 
   await page.goto("/alerts");
   await page.getByRole("button", { name: "New alert" }).click();
-  const tokens = page.getByLabel("Token", { exact: true });
-  const link = await tokens.locator("option", { hasText: "Chainlink" }).getAttribute("value");
-  await tokens.selectOption(link!);
+  await page.getByRole("button", { name: /^Chainlink/ }).click();
   await page.getByLabel(/Price in dollars/).fill("7.5");
   await shot(page, "new-alert", project.name);
   await page.getByRole("button", { name: "Create alert" }).click();

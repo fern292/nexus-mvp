@@ -58,39 +58,9 @@ export function renamePortfolio(userId: string, id: string, name: string) {
   });
 }
 
-/**
- * Call before removing assets. A price alert is about a token, so when the same token is still
- * tracked somewhere else the alert carries on there. Otherwise it goes too.
- */
-async function releaseAlerts(tx: Tx, userId: string, going: Prisma.AssetWhereInput) {
-  const assets = await tx.asset.findMany({ where: going, select: { id: true, contract: true } });
-  const ids = assets.map((a) => a.id);
-  const alerts = await tx.alert.findMany({
-    where: { userId, assetId: { in: ids } },
-    select: { id: true, asset: { select: { contract: true } } },
-  });
-  if (alerts.length === 0) return;
-
-  const staying = await tx.asset.findMany({
-    where: {
-      OR: [{ wallet: { userId } }, { portfolio: { userId } }],
-      id: { notIn: ids },
-      contract: { in: alerts.map((a) => a.asset!.contract) },
-    },
-    select: { id: true, contract: true },
-  });
-  const elsewhere = new Map(staying.map((a) => [a.contract, a.id]));
-  for (const { id, asset } of alerts) {
-    const assetId = elsewhere.get(asset!.contract);
-    if (assetId) await tx.alert.update({ where: { id }, data: { assetId } });
-    else await tx.alert.delete({ where: { id } });
-  }
-}
-
 /** Stop following wallets altogether. */
 async function dropWallets(tx: Tx, userId: string, ids: string[]) {
   if (ids.length === 0) return;
-  await releaseAlerts(tx, userId, { walletId: { in: ids } });
   await tx.wallet.deleteMany({ where: { userId, id: { in: ids } } });
 }
 
@@ -117,7 +87,6 @@ export function deletePortfolio(userId: string, id: string) {
     if ((await tx.portfolio.count({ where: { userId } })) <= 1) {
       throw new ApiError(400, "You need at least one portfolio");
     }
-    await releaseAlerts(tx, userId, { portfolioId: id });
     await tx.portfolio.deleteMany({ where: { id, userId } });
     const orphans = await tx.wallet.findMany({
       where: { userId, portfolios: { none: {} } },
@@ -222,8 +191,5 @@ export function addTypedToken(
 }
 
 export function removeTypedToken(userId: string, id: string) {
-  return withLock(userId, async (tx) => {
-    await releaseAlerts(tx, userId, { id });
-    await tx.asset.deleteMany({ where: { id, portfolio: { userId } } });
-  });
+  return withLock(userId, (tx) => tx.asset.deleteMany({ where: { id, portfolio: { userId } } }));
 }

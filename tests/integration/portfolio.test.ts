@@ -82,14 +82,13 @@ describe("syncWallet", () => {
     expect(link).toMatchObject({ priceUsd: 8, valueUsd: 160 });
   });
 
-  it("removes sold tokens, but not ones an alert still watches", async () => {
+  it("removes sold tokens, and keeps the alerts that watch them", async () => {
     seedChain();
     fake.state.wallets[WALLET].tokens[UNI] = tokens(3);
     const { id, walletId } = await createUser();
     await syncWallet(walletId);
-    const link = (await assets(walletId)).find((a) => a.symbol === "LINK")!;
     await prisma.alert.create({
-      data: { userId: id, type: "PRICE_BELOW", assetId: link.id, threshold: "5" },
+      data: { userId: id, type: "PRICE_BELOW", contract: LINK, threshold: "5" },
     });
 
     fake.state.wallets[WALLET].tokens = {};
@@ -97,8 +96,8 @@ describe("syncWallet", () => {
     expect(await syncWallet(walletId)).toMatchObject({ removed: 2 });
 
     const left = await assets(walletId);
-    expect(left.map((a) => a.symbol).sort()).toEqual(["ETH", "LINK"]);
-    expect(left.find((a) => a.symbol === "LINK")).toMatchObject({ balance: "0", valueUsd: 0 });
+    expect(left.map((a) => a.symbol)).toEqual(["ETH"]);
+    expect(await prisma.alert.count()).toBe(1);
     expect((await getSummary({ userId: id })).tokenCount).toBe(1);
   });
 

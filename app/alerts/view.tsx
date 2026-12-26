@@ -16,10 +16,16 @@ import {
   Skeleton,
   Switch,
 } from "@/components/ui";
-import { Select } from "@/components/PortfolioPicker";
 import { Icon, TokenMark } from "@/components/icons";
-import { api, errorMessage, useApi, type DeliverySettings } from "@/lib/client-api";
-import { formatAddress, formatRelativeTime, formatUsd } from "@/lib/format";
+import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
+import {
+  api,
+  errorMessage,
+  useApi,
+  type DeliverySettings,
+  type FoundToken,
+} from "@/lib/client-api";
+import { formatRelativeTime, formatUsd } from "@/lib/format";
 
 type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
 type Channel = "INAPP" | "EMAIL" | "DISCORD";
@@ -32,17 +38,15 @@ interface Alert {
   isActive: boolean;
   armed: boolean;
   triggeredAt: string | null;
-  asset: {
-    contract: string;
-    name: string | null;
-    symbol: string | null;
-    priceUsd: number | null;
-  } | null;
+  /** The token it watches. None for a new token arriving. */
+  contract: string | null;
+  name: string | null;
+  symbol: string | null;
+  priceUsd: number | null;
 }
 
-/** A token held anywhere. One alert covers it in every portfolio. */
-interface WatchableToken {
-  id: string;
+/** A token in a portfolio. Offered first, though an alert can watch any other too. */
+interface HeldToken {
   contract: string;
   name: string | null;
   symbol: string | null;
@@ -72,7 +76,7 @@ const CHANNELS: Record<Channel, string> = {
 };
 
 function describe(alert: Alert): string {
-  const name = alert.asset?.name || alert.asset?.symbol || "This token";
+  const name = alert.name || alert.symbol || "This token";
   switch (alert.type) {
     case "PRICE_ABOVE":
       return `${name} goes above ${formatUsd(Number(alert.threshold))}`;
@@ -88,15 +92,16 @@ function describe(alert: Alert): string {
 function NewAlertForm({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const { data: assets } = useApi<{ data: WatchableToken[] }>("/api/alerts/tokens");
+  const { data: held } = useApi<{ data: HeldToken[] }>("/api/alerts/tokens");
   const { data: settings } = useApi<DeliverySettings>("/api/settings");
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
-  const [assetId, setAssetId] = useState("");
+  const [token, setToken] = useState<FoundToken | null>(null);
   const [threshold, setThreshold] = useState("");
   const [channel, setChannel] = useState<Channel>("INAPP");
 
   const create = useMutation({
-    mutationFn: () => api("/api/alerts", "POST", { type, assetId, threshold, channel }),
+    mutationFn: () =>
+      api("/api/alerts", "POST", { type, contract: token?.contract, threshold, channel }),
     onSuccess: async () => {
       await queryClient.invalidateQueries();
       onClose();
@@ -108,7 +113,7 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
     EMAIL: Boolean(settings?.email),
     DISCORD: Boolean(settings?.hasDiscord),
   };
-  const asset = assets?.data.find((a) => a.id === assetId);
+  const isAboutPrice = type !== "NEW_ASSET";
 
   return (
     <form
@@ -145,28 +150,39 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
         </div>
       </fieldset>
 
-      {type !== "NEW_ASSET" && (
-        <div className="grid gap-4 sm:grid-cols-2">
+      {isAboutPrice && (
+        <div className="space-y-4">
           <div>
-            <label htmlFor="alert-token" className="block text-[15px] font-medium text-soft">
-              Token
-            </label>
-            <Select
-              id="alert-token"
-              value={assetId}
-              onChange={(e) => setAssetId(e.target.value)}
-              required
-              className="mt-2 w-full"
-            >
-              <option value="">Pick a token</option>
-              {assets?.data.map((a) => (
-                <option key={a.id} value={a.id}>
-                  {a.name || a.symbol} ({a.symbol || formatAddress(a.contract)})
-                </option>
-              ))}
-            </Select>
+            <p className="mb-2 text-[15px] font-medium text-soft">Token</p>
+            {token ? (
+              <div className="space-y-2">
+                <div className="flex items-center gap-3">
+                  <TokenDetails token={token} />
+                  <button type="button" onClick={() => setToken(null)} className={quietButton}>
+                    Change
+                  </button>
+                </div>
+                {token.priceUsd === null && (
+                  <Notice tone="warning">
+                    Nexus has no price for this token now. The alert can only fire once there is
+                    one.
+                  </Notice>
+                )}
+              </div>
+            ) : (
+              <TokenPicker
+                label="Find a token to watch"
+                held={(held?.data ?? []).map((t) => ({
+                  ...t,
+                  name: t.name ?? "",
+                  symbol: t.symbol ?? "",
+                  listed: true,
+                }))}
+                onPick={setToken}
+              />
+            )}
           </div>
-          <div>
+          <div className="sm:max-w-sm">
             <label htmlFor="alert-threshold" className="block text-[15px] font-medium text-soft">
               {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
             </label>
@@ -183,8 +199,8 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
               required={type !== "VALUE_DROP"}
               className={`${inputClass} mt-2`}
             />
-            {asset && type !== "VALUE_DROP" && (
-              <p className="mt-1 text-sm text-mute">Now at {formatUsd(asset.priceUsd)}</p>
+            {token?.priceUsd != null && type !== "VALUE_DROP" && (
+              <p className="mt-1 text-sm text-mute">Now at {formatUsd(token.priceUsd)}</p>
             )}
           </div>
         </div>
@@ -229,7 +245,11 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
 
       {create.error && <Notice tone="error">{errorMessage(create.error)}</Notice>}
       <div className="flex gap-2">
-        <button type="submit" disabled={create.isPending} className={primaryButton}>
+        <button
+          type="submit"
+          disabled={create.isPending || (isAboutPrice && !token)}
+          className={primaryButton}
+        >
           {create.isPending ? "Creating..." : "Create alert"}
         </button>
         <button type="button" onClick={onClose} className={secondaryButton}>
@@ -260,8 +280,8 @@ function AlertRow({ alert }: { alert: Alert }) {
   return (
     <li className={`${cardClass} p-4`}>
       <div className="flex items-center justify-between gap-4">
-        {alert.asset ? (
-          <TokenMark contract={alert.asset.contract} className="hidden h-9 w-9 sm:block" />
+        {alert.contract ? (
+          <TokenMark contract={alert.contract} className="hidden h-9 w-9 sm:block" />
         ) : (
           <Icon name="arrive" className="hidden h-9 w-9 p-1 text-accent sm:block" />
         )}
@@ -271,7 +291,7 @@ function AlertRow({ alert }: { alert: Alert }) {
           </p>
           <p className="mt-1 text-sm text-mute">
             {status} · {CHANNELS[alert.channel]}
-            {alert.asset?.priceUsd != null && ` · Now at ${formatUsd(alert.asset.priceUsd)}`}
+            {alert.priceUsd !== null && ` · Now at ${formatUsd(alert.priceUsd)}`}
             {alert.triggeredAt && ` · Last fired ${formatRelativeTime(alert.triggeredAt)}`}
           </p>
         </div>

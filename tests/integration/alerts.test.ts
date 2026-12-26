@@ -13,9 +13,15 @@ async function userWithLinkAlert(channel: "INAPP" | "DISCORD" | "EMAIL" = "INAPP
   fake.state.prices = { [LINK]: { usd: 8, change24h: 0 } };
   const { id, walletId } = await createUser();
   await syncWallet(walletId);
-  const asset = await prisma.asset.findFirstOrThrow({ where: { walletId } });
   await prisma.alert.create({
-    data: { userId: id, type: "PRICE_ABOVE", assetId: asset.id, threshold: "10", channel },
+    data: {
+      userId: id,
+      type: "PRICE_ABOVE",
+      contract: LINK,
+      name: "Chainlink",
+      threshold: "10",
+      channel,
+    },
   });
   return id;
 }

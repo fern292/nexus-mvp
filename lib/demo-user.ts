@@ -84,12 +84,14 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
   const enj = assets.find((a) => a.symbol === "ENJ")!;
   const aave = assets.find((a) => a.symbol === "AAVE")!;
 
+  const token = ({ contract, name, symbol }: typeof enj) => ({ contract, name, symbol });
+
   const firedAt = new Date(now.getTime() - 5 * 60 * 60 * 1000);
   const fired = await prisma.alert.create({
     data: {
       userId: user.id,
       type: "PRICE_ABOVE",
-      assetId: enj.id,
+      ...token(enj),
       threshold: "0.015",
       armed: false,
       triggeredAt: firedAt,
@@ -109,8 +111,8 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
   await prisma.alert.createMany({
     data: [
       // Already true, so the visitor's first "Run check" shows an alert firing.
-      { userId: user.id, type: "VALUE_DROP", assetId: aave.id, threshold: "10" },
-      { userId: user.id, type: "PRICE_BELOW", assetId: find(NATIVE).id, threshold: "1400" },
+      { userId: user.id, type: "VALUE_DROP", ...token(aave), threshold: "10" },
+      { userId: user.id, type: "PRICE_BELOW", ...token(find(NATIVE)), threshold: "1400" },
     ],
   });
 

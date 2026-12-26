@@ -172,19 +172,9 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   for (const asset of wallet.assets) {
     if (held.has(asset.contract) || unread.has(asset.contract)) continue;
     if (unread.has("*") && !KNOWN.has(asset.contract)) continue;
-    if (asset.balance === "0") continue;
-
-    const alerts = await prisma.alert.count({ where: { assetId: asset.id } });
-    if (alerts > 0) {
-      // Keep the row: price alerts on a token should outlive selling it.
-      await prisma.asset.update({
-        where: { id: asset.id },
-        data: { balance: "0", valueUsd: 0, lastUpdated: now },
-      });
-    } else {
-      await prisma.asset.delete({ where: { id: asset.id } });
-    }
-    result.removed++;
+    await prisma.asset.delete({ where: { id: asset.id } });
+    // Sold ones used to stay at zero while an alert watched them. Those were counted back then.
+    if (asset.balance !== "0") result.removed++;
   }
 
   await prisma.wallet.update({

@@ -67,32 +67,29 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
     where: {
       isActive: true,
       type: { not: "NEW_ASSET" },
-      assetId: { not: null },
+      contract: { not: null },
       ...(userId ? { userId } : { user: { isDemo: false } }),
     },
-    include: {
-      asset: { select: { contract: true, symbol: true, name: true } },
-      user: { select: { isDemo: true } },
-    },
+    include: { user: { select: { isDemo: true } } },
   });
 
   const result: CheckResult = { checked: alerts.length, triggered: [], unknown: 0 };
   if (alerts.length === 0) return result;
 
   const prices: PriceMap = await fetchPrices(
-    alerts.map((a) => a.asset!.contract),
+    alerts.map((a) => a.contract!),
     alerts[0].user.isDemo
   );
 
   for (const alert of alerts) {
-    const asset = alert.asset!;
+    const contract = alert.contract!;
     const evaluation = evaluateAlert(
       {
         type: alert.type,
         threshold: alert.threshold === null ? null : Number(alert.threshold),
-        assetName: asset.name || asset.symbol || asset.contract,
+        assetName: alert.name || alert.symbol || contract,
       },
-      prices.get(asset.contract)
+      prices.get(contract)
     );
 
     if (evaluation.met === null) {

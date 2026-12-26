@@ -44,8 +44,9 @@ The screenshots show demo mode, which uses sample data. The fonts are IBM Plex S
   sort, or look at one wallet.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
-- **Alerts:** a price going above or below a level, a 24-hour drop, or a new token arriving. Each
-  crossing sends one notification, and the alert is ready again once the price has moved back.
+- **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
+  and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
+  ready again once the price has moved back.
 - **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
   screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
   vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in
@@ -101,8 +102,8 @@ A few choices worth knowing about:
   whether to fill it from the wallet or by hand.
 - **A wallet counts once.** It is stored and read once however many portfolios it is in, so the
   total for all of them doesn't count it twice.
-- **Alerts follow the token.** Deleting a portfolio or a wallet keeps an alert when the same token
-  is still in another one, and removes it otherwise.
+- **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
+  when the portfolio or wallet that held the token goes.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.
   Pasting an address finds any token, and says when it borrows the name of a known one.
 - **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't

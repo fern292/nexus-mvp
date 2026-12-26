@@ -106,7 +106,6 @@ export interface FoundToken {
   contract: string;
   symbol: string;
   name: string;
-  decimals: number;
   listed: boolean;
   looksLike?: string;
   priceUsd: number | null;

@@ -6,6 +6,7 @@ import { createUser, fake, LINK, setUpTestWorld, tokens, WALLET } from "../suppo
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
+import { GET as alerts, POST as watch } from "@/app/api/alerts/route";
 import { GET as watchable } from "@/app/api/alerts/tokens/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { POST as syncNow } from "@/app/api/assets/sync/route";
@@ -200,23 +201,34 @@ describe("several portfolios", () => {
     expect(await prisma.wallet.count()).toBe(0);
   });
 
-  it("deletes one with what only it had, and keeps alerts on tokens held elsewhere", async () => {
-    const { userId, portfolioId: first } = await signIn();
+  it("deletes one with what only it had, and keeps every alert", async () => {
+    const { portfolioId: first } = await signIn();
     const second = await newPortfolio("Trading");
     await type(first, LINK, "5");
     await answer(addWallet(request("/", { address: WALLET, portfolioId: second })), 201);
-    const assets = await prisma.asset.findMany({ where: { walletId: { not: null } } });
-    for (const { id: assetId } of assets) {
-      const data = { userId, assetId, type: "PRICE_ABOVE", threshold: "1" } as const;
-      await prisma.alert.create({ data });
+    for (const contract of ["native", LINK]) {
+      await answer(watch(request("/", { type: "PRICE_ABOVE", contract, threshold: "1" })), 201);
     }
 
     await answer(remove(request("/"), at({ id: second })));
     expect(await prisma.wallet.count()).toBe(0);
-    const alerts = await prisma.alert.findMany({ include: { asset: true } });
-    expect(alerts.map((a) => [a.asset?.contract, a.asset?.portfolioId])).toEqual([[LINK, first]]);
     expect(await total()).toBe(40);
+    const { data } = await answer(alerts());
+    expect(data.map((a: { symbol: string }) => a.symbol).sort()).toEqual(["ETH", "LINK"]);
     await answer(remove(request("/"), at({ id: first })), 400);
+  });
+
+  it("watches a token that isn't in any portfolio", async () => {
+    await signIn();
+    const alert = { type: "PRICE_ABOVE", threshold: "1" };
+    await answer(
+      watch(request("/", { ...alert, contract: LINK.toUpperCase().replace("X", "x") })),
+      201
+    );
+    const { data } = await answer(alerts());
+    expect(data).toMatchObject([{ contract: LINK, name: "Chainlink", priceUsd: 8 }]);
+    await answer(watch(request("/", alert)), 400);
+    await answer(watch(request("/", { ...alert, contract: FRIEND })), 400);
   });
 
   it("refuses a second one with the same name, but lets one change its case", async () => {

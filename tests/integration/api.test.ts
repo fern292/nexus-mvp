@@ -7,7 +7,6 @@ const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: b
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
 import { DELETE as deleteAlert, PUT as updateAlert } from "@/app/api/alerts/[id]/route";
-import { POST as createAlert } from "@/app/api/alerts/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { GET as cron } from "@/app/api/cron/alerts/route";
 import { POST as confirmEmail } from "@/app/api/settings/confirm/route";
@@ -80,18 +79,16 @@ describe("wallets", () => {
 describe("other people's things", () => {
   it("can't be read, watched, changed or removed", async () => {
     const other = await createUser(FRIEND);
-    const asset = await prisma.asset.create({
+    await prisma.asset.create({
       data: { walletId: other.walletId, contract: LINK, balance: "5", symbol: "LINK" },
     });
     const alert = await prisma.alert.create({
-      data: { userId: other.id, type: "PRICE_ABOVE", assetId: asset.id, threshold: "1" },
+      data: { userId: other.id, type: "PRICE_ABOVE", contract: LINK, threshold: "1" },
     });
     await createUser(WALLET).then((me) => (session.user = { id: me.id, isDemo: false }));
 
     const list = await listAssets(request(`/api/assets?walletId=${other.walletId}`));
     expect((await list.json()).data).toEqual([]);
-    const watch = { type: "PRICE_ABOVE", assetId: asset.id, threshold: "1" };
-    expect((await createAlert(request("/api/alerts", watch))).status).toBe(404);
     const params = { params: Promise.resolve({ id: alert.id }) };
     expect((await updateAlert(request("/", { isActive: false }), params)).status).toBe(404);
     expect((await deleteAlert(request("/"), params)).status).toBe(404);
