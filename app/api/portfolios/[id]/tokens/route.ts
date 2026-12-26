@@ -13,7 +13,7 @@ export const POST = withUser(
   async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
     const { id } = await findPortfolio(user.id, (await params).id);
     const { contract, amount } = await readJson(request);
-    const token = await findToken(contract, user.isDemo);
+    const token = await findToken(contract);
     const asset = await addTypedToken(user.id, id, token, parseAmount(amount, token.decimals));
     await refreshPrices(user.id);
     return NextResponse.json({ data: { id: asset.id } }, { status: 201 });

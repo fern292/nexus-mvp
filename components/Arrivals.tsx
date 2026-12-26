@@ -6,13 +6,8 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { walletName } from "@/components/HoldingsTable";
 import { Icon, TokenMark } from "@/components/icons";
 import { api, type Arrival } from "@/lib/client-api";
-import {
-  coinSize,
-  playCoins,
-  playCoinsOnce,
-  unlockSound,
-  type CoinSize,
-} from "@/lib/coin-feedback";
+import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
+import { coinSize, type CoinSize } from "@/lib/coin-size";
 import { formatBalance, formatUsd } from "@/lib/format";
 import { ETH } from "@/lib/tokens";
 
@@ -31,7 +26,7 @@ const sample = (amount: string, valueUsd: number): Arrival => ({
   id: "sample",
   amount,
   valueUsd,
-  wallet: { address: "", label: "Main wallet", ensName: null },
+  wallet: { address: "", label: "My wallet", ensName: null },
 });
 const SAMPLES: Record<CoinSize, Arrival> = {
   few: sample("25000000000000000", 39.5),
@@ -153,7 +148,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
       }
       return answer.data.length;
     },
-    enabled: session?.user.isDemo === false,
+    enabled: Boolean(session),
     refetchInterval: LOOK_EVERY_MS,
     // Coins are worth hearing about while looking at another tab.
     refetchIntervalInBackground: true,

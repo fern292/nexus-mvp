@@ -21,6 +21,7 @@ export function setUpTestWorld() {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
     await prisma.attempt.deleteMany();
+    await prisma.feedback.deleteMany();
     Object.assign(fake.state, {
       wallets: {},
       accounts: {},
@@ -57,6 +58,9 @@ export async function createUser(address = WALLET) {
   });
   return { id, walletId: portfolio.wallets[0].id, portfolioId: portfolio.id };
 }
+
+/** The wallet a test visitor opens the demo with. */
+export const DEMO_ADDRESS = "0x5555555555555555555555555555555555555555";
 
 /** Step past the 30-second limit between syncs. */
 export const allowSync = (walletId: string) =>

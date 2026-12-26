@@ -1,16 +1,13 @@
 "use client";
 
-import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useSampleArrival } from "@/components/Arrivals";
 import { DeliverySettings } from "@/components/DeliverySettings";
 import { Icon } from "@/components/icons";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
-import {
-  BIG_ARRIVAL_USD,
-  canVibrate,
-  saveCoinSettings,
-  useCoinSettings,
-} from "@/lib/coin-feedback";
+import { useApi, type DeliverySettings as DeliverySettingsData } from "@/lib/client-api";
+import { canVibrate, saveCoinSettings, useCoinSettings } from "@/lib/coin-feedback";
+import { BIG_ARRIVAL_USD } from "@/lib/coin-size";
 
 function CoinSettings() {
   const { sound, volume, vibration } = useCoinSettings();
@@ -90,14 +87,38 @@ function CoinSettings() {
   );
 }
 
+/** Only the owner's own account gets an answer here, so nobody else sees this. */
+function FeedbackLink() {
+  const { data } = useApi<DeliverySettingsData>("/api/settings");
+  if (!data?.feedback) return null;
+  const { unread } = data.feedback;
+  return (
+    <section className={`${cardClass} flex items-center justify-between gap-4 p-5`}>
+      <div>
+        <h2 className="text-lg font-semibold">Feedback from the demo</h2>
+        <p className="text-[15px] text-mute">
+          {unread === 0
+            ? "Nothing new. Only you can see this."
+            : `${unread} new. Only you can see this.`}
+        </p>
+      </div>
+      <Link href="/feedback" className={secondaryButton}>
+        Read
+      </Link>
+    </section>
+  );
+}
+
 export function SettingsView() {
-  const { data: session } = useSession();
   return (
     <div className="space-y-5">
       <PageHeader title="Settings" subtitle="How Nexus gets your attention" />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <CoinSettings />
-        {!session?.user.isDemo && <DeliverySettings />}
+        <div className="space-y-5">
+          <DeliverySettings />
+          <FeedbackLink />
+        </div>
       </div>
     </div>
   );

@@ -4,7 +4,15 @@ import { runScheduledCheck } from "@/lib/cron";
 import { createDemoUser } from "@/lib/demo-user";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
-import { createUser, fake, LINK, tokens, setUpTestWorld, WALLET } from "../support/setup";
+import {
+  createUser,
+  DEMO_ADDRESS,
+  fake,
+  LINK,
+  tokens,
+  setUpTestWorld,
+  WALLET,
+} from "../support/setup";
 
 setUpTestWorld();
 
@@ -95,31 +103,18 @@ describe("runScheduledCheck", () => {
     fake.state.wallets[WALLET].tokens[LINK] = tokens(25);
     setPrice(11);
 
-    const oldDemo = await createDemoUser();
-    const newDemo = await createDemoUser();
+    const oldDemo = await createDemoUser(DEMO_ADDRESS);
+    const newDemo = await createDemoUser(DEMO_ADDRESS);
     await prisma.user.update({ where: { id: oldDemo.id }, data: { createdAt: new Date(0) } });
 
     const result = await runScheduledCheck();
     expect(result).toMatchObject({ walletsSynced: 1, walletsFailed: 0 });
-    expect(result.alerts.triggered).toHaveLength(1);
+    // The alert of the real account, and the one on LINK that every demo starts with.
+    expect(result.alerts.triggered.map((t) => t.message)).toHaveLength(2);
 
     const asset = await prisma.asset.findFirstOrThrow({ where: { wallet: { userId: id } } });
     expect(asset.balance).toBe(tokens(25).toString());
     const left = await prisma.user.findMany({ where: { isDemo: true } });
     expect(left.map((u) => u.id)).toEqual([newDemo.id]);
-  });
-});
-
-describe("demo accounts", () => {
-  it("fires the sample alert without touching the network", async () => {
-    fake.state.rpcDown = true;
-    fake.state.pricesDown = true;
-    const { id } = await createDemoUser();
-
-    const first = await checkAlerts(id);
-    expect(first.triggered.map((t) => t.message)).toEqual([
-      expect.stringMatching(/^Aave fell 12\.6% in 24 hours/),
-    ]);
-    expect((await checkAlerts(id)).triggered).toHaveLength(0);
   });
 });

@@ -4,7 +4,7 @@ import { demoEnabled, FIRST_PORTFOLIO } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
-import { verifySignIn } from "@/lib/siwe";
+import { isSignedByKey, verifySignIn } from "@/lib/siwe";
 
 /** A week, extended on every visit. Afterwards the wallet has to show it still holds the key. */
 const SESSION_SECONDS = 7 * 24 * 60 * 60;
@@ -33,15 +33,17 @@ export async function findOrCreateUser(address: string) {
   });
 }
 
+const credentials = {
+  message: { label: "Message", type: "text" },
+  signature: { label: "Signature", type: "text" },
+};
+
 export const authOptions: NextAuthOptions = {
   providers: [
     CredentialsProvider({
       id: "ethereum",
       name: "Ethereum",
-      credentials: {
-        message: { label: "Message", type: "text" },
-        signature: { label: "Signature", type: "text" },
-      },
+      credentials,
       async authorize(credentials, req) {
         if (!credentials?.message || !credentials?.signature) return null;
         const address = await verifySignIn(
@@ -57,14 +59,21 @@ export const authOptions: NextAuthOptions = {
     CredentialsProvider({
       id: "demo",
       name: "Demo",
-      credentials: {},
-      async authorize(_credentials, req) {
-        if (!demoEnabled()) return null;
+      credentials,
+      async authorize(credentials, req) {
+        if (!demoEnabled() || !credentials?.message || !credentials?.signature) return null;
         if (!(await allowAttempt("demo", clientIp(req?.headers)))) {
           throw new Error("That's a lot of demos. Wait a minute and try again.");
         }
-        const user = await createDemoUser();
-        return { id: user.id, address: user.address, isDemo: true };
+        const address = await verifySignIn(
+          credentials.message,
+          credentials.signature,
+          expectedHost(req?.headers),
+          isSignedByKey
+        );
+        if (!address) return null;
+        const { id } = await createDemoUser(address);
+        return { id, address, isDemo: true };
       },
     }),
   ],

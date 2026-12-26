@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { resolveAddress } from "@/lib/chain";
+import { refillSampleWallet } from "@/lib/demo-wallet";
 import { syncWallet, takeSnapshot, type SyncResult } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
+import { allowAttempt } from "@/lib/rate-limit";
 import { findPortfolio } from "@/lib/scope";
 import { addWallet } from "@/lib/tracking";
 
@@ -46,6 +48,10 @@ export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
   const portfolioId = typeof body.portfolioId === "string" ? body.portfolioId : "";
   await findPortfolio(user.id, portfolioId);
+  // Each one is read from Ethereum, and a demo costs nothing to open.
+  if (user.isDemo && !(await allowAttempt("demo-wallet", user.id, { max: 10 }))) {
+    throw new ApiError(429, "That's a lot of wallets. Wait a minute.");
+  }
   const input = typeof body.address === "string" ? body.address : "";
   const label = typeof body.label === "string" ? body.label.trim().slice(0, 40) : "";
 
@@ -58,11 +64,14 @@ export const POST = withUser(async (user, request: NextRequest) => {
   }
   if (!resolved) throw new ApiError(400, "Enter an Ethereum address (0x...) or an ENS name");
   const { address, ensName } = resolved;
-  if (user.isDemo && (await prisma.wallet.count({ where: { userId: user.id, address } })) === 0) {
-    throw new ApiError(403, "Sign in with your own wallet to follow real ones");
-  }
 
-  const { id } = await addWallet(user.id, portfolioId, { address, ensName, label: label || null });
+  const { id } = await addWallet(
+    user.id,
+    portfolioId,
+    { address, ensName, label: label || null },
+    user.address
+  );
+  if (user.isDemo) await refillSampleWallet(id, address, user.address);
   // A wallet that was already followed may not have been read while no portfolio was synced with it.
   let sync: SyncResult | null = await syncWallet(id);
   if (sync.status === "skipped") {

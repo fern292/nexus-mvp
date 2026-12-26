@@ -17,7 +17,6 @@ export async function checkForArrivals(userId: string): Promise<void> {
   const claim = await prisma.user.updateMany({
     where: {
       id: userId,
-      isDemo: false,
       OR: [
         { arrivalsCheckedAt: null },
         { arrivalsCheckedAt: { lt: new Date(Date.now() - CHECK_INTERVAL_MS) } },
@@ -27,8 +26,14 @@ export async function checkForArrivals(userId: string): Promise<void> {
   });
   if (claim.count === 0) return;
 
+  const { isDemo } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   const wallets = await prisma.wallet.findMany({
-    where: { ...walletsIn({ userId }), lastSyncedAt: { not: null } },
+    where: {
+      ...walletsIn({ userId }),
+      lastSyncedAt: { not: null },
+      // Ethereum knows nothing about a demo wallet. What arrives there is recorded on the spot.
+      ...(isDemo ? { sample: null } : {}),
+    },
     select: {
       id: true,
       address: true,

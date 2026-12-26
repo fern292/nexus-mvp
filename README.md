@@ -30,7 +30,7 @@ reads balances: it never asks to move funds.
 
 </details>
 
-The screenshots show demo mode, which uses sample data. The fonts are IBM Plex Sans and Mono, under the
+The screenshots show the demo, with made-up coins and test prices. The fonts are IBM Plex Sans and Mono, under the
 [SIL Open Font License](app/fonts/LICENSE.txt).
 
 ## What it does
@@ -53,8 +53,12 @@ The screenshots show demo mode, which uses sample data. The fonts are IBM Plex S
   Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
-- **Demo mode:** visitors get a private account with sample data and no wallet needed. It is
-  deleted after a day.
+- **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
+  account that is deleted after a day. Its coins are made up. Everything else is what a real
+  account gets: today's prices, every token, following real wallets, Discord alerts, and coins
+  that arrive. Only email is off, so nobody can use the demo to send mail to someone else.
+- **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
+  email or an IP address. Only the wallets in `OWNER_ADDRESS` can read it, from Settings.
 
 ## How it works
 
@@ -89,7 +93,7 @@ A few choices worth knowing about:
   account, and only syncs a wallet whose balance changed. Several open tabs play one sound.
 - **The coin sounds are real coins.** Both start from public domain (CC0) recordings, and
   [docs/coin-sounds.md](docs/coin-sounds.md) names them. `BIG_ARRIVAL_USD` in
-  `lib/coin-feedback.ts` sets when the longer one plays, by the total that arrived together.
+  `lib/coin-size.ts` sets when the longer one plays, by the total that arrived together.
   Browsers allow sound and vibration only after a first tap or click, and iPhones don't let web
   pages vibrate.
 - **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
@@ -162,7 +166,8 @@ It runs anywhere Next.js does. On Vercel:
 
 1. Import the repository and add a PostgreSQL database.
 2. Set `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL` and `CRON_SECRET`, and
-   `NEXT_PUBLIC_DEMO_MODE=true` if you want the demo.
+   `NEXT_PUBLIC_DEMO_MODE=true` if you want the demo. Set `OWNER_ADDRESS` to your wallet's address
+   to read the feedback people leave there.
 3. Run `npm run db:migrate` against that database, then deploy.
 
 `vercel.json` checks alerts once a day, which is all Vercel's free plan allows. To check every

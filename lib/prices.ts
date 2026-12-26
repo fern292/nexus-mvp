@@ -1,4 +1,3 @@
-import { demoPrices, demoTrends } from "@/lib/demo";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -78,11 +77,6 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
   return prices;
 }
 
-/** Sample prices for demo accounts, live ones for everyone else. */
-export function fetchPrices(contracts: string[], isDemo: boolean): Promise<PriceMap> {
-  return isDemo ? Promise.resolve(demoPrices(contracts)) : getPrices(contracts);
-}
-
 const DAY = 24 * 60 * 60; // in seconds, as the price service counts
 const TREND_COINS = 10;
 const TREND_POINTS = 42; // every four hours for a week
@@ -120,8 +114,4 @@ export async function getTrends(contracts: string[]): Promise<Map<string, number
     })
   );
   return trends;
-}
-
-export function fetchTrends(contracts: string[], isDemo: boolean): Promise<Map<string, number[]>> {
-  return isDemo ? Promise.resolve(demoTrends(contracts)) : getTrends(contracts);
 }

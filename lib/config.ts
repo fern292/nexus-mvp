@@ -9,7 +9,7 @@ export function appUrl(): string {
   return "http://localhost:3000";
 }
 
-/** Demo mode lets visitors look around with sample data and no wallet. */
+/** Demo mode lets visitors try everything with a demo wallet instead of their own. */
 export const demoEnabled = () => process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);

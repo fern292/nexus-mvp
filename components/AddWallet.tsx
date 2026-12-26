@@ -54,8 +54,7 @@ export function AddWalletForm({
   const inside = new Set(portfolio.wallets.map((w) => w.address));
   const own = session?.user.address.toLowerCase() ?? "";
   const known = (wallets?.data ?? []).filter((w) => !inside.has(w.address));
-  const offerOwn =
-    wallets && !session?.user.isDemo && !inside.has(own) && !known.some((w) => w.address === own);
+  const offerOwn = wallets && !inside.has(own) && !known.some((w) => w.address === own);
 
   return (
     <div className="space-y-3">
@@ -91,41 +90,35 @@ export function AddWalletForm({
           ))}
         </div>
       )}
-      {session?.user.isDemo ? (
-        <p className="text-[15px] text-mute">
-          Following other wallets is off in the demo. Connect your own to follow real ones.
-        </p>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            submit({ address, label });
-          }}
-          className="flex flex-col gap-3 sm:flex-row"
-        >
-          <input
-            aria-label="Address or ENS name"
-            placeholder="0x... or name.eth"
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            required
-            autoComplete="off"
-            spellCheck={false}
-            className={`${inputClass} font-mono sm:flex-[2]`}
-          />
-          <input
-            aria-label="Name (optional)"
-            placeholder="Name (optional)"
-            value={label}
-            onChange={(e) => setLabel(e.target.value)}
-            maxLength={40}
-            className={`${inputClass} sm:flex-1`}
-          />
-          <button type="submit" disabled={add.isPending} className={primaryButton}>
-            {add.isPending ? "Adding..." : "Add wallet"}
-          </button>
-        </form>
-      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          submit({ address, label });
+        }}
+        className="flex flex-col gap-3 sm:flex-row"
+      >
+        <input
+          aria-label="Address or ENS name"
+          placeholder="0x... or name.eth"
+          value={address}
+          onChange={(e) => setAddress(e.target.value)}
+          required
+          autoComplete="off"
+          spellCheck={false}
+          className={`${inputClass} font-mono sm:flex-[2]`}
+        />
+        <input
+          aria-label="Name (optional)"
+          placeholder="Name (optional)"
+          value={label}
+          onChange={(e) => setLabel(e.target.value)}
+          maxLength={40}
+          className={`${inputClass} sm:flex-1`}
+        />
+        <button type="submit" disabled={add.isPending} className={primaryButton}>
+          {add.isPending ? "Adding..." : "Add wallet"}
+        </button>
+      </form>
       {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
       {add.data?.sync?.message && <Notice tone="warning">{add.data.sync.message}</Notice>}
     </div>

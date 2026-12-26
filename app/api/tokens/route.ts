@@ -1,14 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, withUser } from "@/lib/api";
-import { fetchPrices, type PriceMap } from "@/lib/prices";
+import { getPrices, type PriceMap } from "@/lib/prices";
 import { searchTokens } from "@/lib/token-search";
 
 /** GET /api/tokens?q=: find a token by symbol, name or contract address, with its price. */
-export const GET = withUser(async (user, request: NextRequest) => {
+export const GET = withUser(async (_user, request: NextRequest) => {
   const query = (request.nextUrl.searchParams.get("q") ?? "").slice(0, 100);
   let tokens;
   try {
-    tokens = await searchTokens(query, user.isDemo);
+    tokens = await searchTokens(query);
   } catch (err) {
     console.error("[tokens] Search failed:", err instanceof Error ? err.message : err);
     throw new ApiError(502, "Ethereum couldn't be reached to look that address up. Try again.");
@@ -17,10 +17,7 @@ export const GET = withUser(async (user, request: NextRequest) => {
   let prices: PriceMap = new Map();
   try {
     if (tokens.length > 0) {
-      prices = await fetchPrices(
-        tokens.map((t) => t.contract),
-        user.isDemo
-      );
+      prices = await getPrices(tokens.map((t) => t.contract));
     }
   } catch (err) {
     console.error("[tokens] Prices failed:", err instanceof Error ? err.message : err);

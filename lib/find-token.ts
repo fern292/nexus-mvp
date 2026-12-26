@@ -3,10 +3,10 @@ import { lookUpToken } from "@/lib/token-search";
 import type { Token } from "@/lib/tokens";
 
 /** The token someone picked from the search, by its contract. Says so when it can't be found. */
-export async function findToken(key: unknown, isDemo: boolean): Promise<Token> {
+export async function findToken(key: unknown): Promise<Token> {
   let token;
   try {
-    token = await lookUpToken(typeof key === "string" ? key : "", isDemo);
+    token = await lookUpToken(typeof key === "string" ? key : "");
   } catch (err) {
     console.error("[tokens] Lookup failed:", err instanceof Error ? err.message : err);
     throw new ApiError(502, "Ethereum couldn't be reached to look that token up. Try again.");

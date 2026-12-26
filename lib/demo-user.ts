@@ -1,8 +1,8 @@
 import type { Holding } from "@/lib/chain";
-import { DEMO_LONG_TERM, DEMO_WALLETS, demoHoldings, demoPrices } from "@/lib/demo";
-import { toAmount } from "@/lib/format";
+import { DEMO_LONG_TERM, DEMO_SAVINGS, DEMO_WALLET, demoToken, fallbackPrices } from "@/lib/demo";
+import { formatUsd, toAmount } from "@/lib/format";
+import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import { NATIVE } from "@/lib/tokens";
 
 const DEMO_TTL_MS = 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,11 +15,13 @@ export async function deleteExpiredDemoUsers(): Promise<number> {
 }
 
 /** Rows for the tokens a sample wallet or portfolio holds, already priced. */
-function sampleAssets(holdings: Holding[], now: Date, seed: number) {
-  const prices = demoPrices(
-    holdings.map((h) => h.contract),
-    now.getTime()
-  );
+function sampleAssets(
+  holdings: Holding[],
+  prices: PriceMap,
+  pricedAt: Date | null,
+  now: Date,
+  seed: number
+) {
   return holdings.map((h, i) => {
     const price = prices.get(h.contract);
     const changedAt = new Date(now.getTime() - (i * 7 + seed * 3 + 2) * 60 * 60 * 1000);
@@ -28,7 +30,7 @@ function sampleAssets(holdings: Holding[], now: Date, seed: number) {
       priceUsd: price?.usd ?? null,
       valueUsd: price ? toAmount(h.balance, h.decimals) * price.usd : null,
       change24h: price?.change24h ?? null,
-      priceUpdatedAt: now,
+      priceUpdatedAt: pricedAt,
       lastUpdated: changedAt,
       // Half of them read as "added", the rest as a balance change.
       createdAt: i % 2 === 0 ? changedAt : new Date(changedAt.getTime() - 9 * DAY_MS),
@@ -36,25 +38,45 @@ function sampleAssets(holdings: Holding[], now: Date, seed: number) {
   });
 }
 
+/** Two digits that say something, so that a threshold looks like one a person would type. */
+const roundish = (value: number) => Number(value.toPrecision(2));
+
+/** What the coins cost now. `pricedAt` is null for made-up prices, so the next look replaces them. */
+async function currentPrices(now: Date): Promise<{ prices: PriceMap; pricedAt: Date | null }> {
+  const prices = fallbackPrices();
+  try {
+    const real = await getPrices([...prices.keys()]);
+    if (real.size === 0) return { prices, pricedAt: null };
+    return { prices: real, pricedAt: now };
+  } catch (err) {
+    console.error("[demo] Prices failed:", err instanceof Error ? err.message : err);
+    return { prices, pricedAt: null };
+  }
+}
+
 /**
  * Give a visitor their own throwaway account, filled with sample portfolios, alerts and history.
  * Everyone gets a separate one, so visitors can't see or undo each other's changes.
  */
-export async function createDemoUser(): Promise<{ id: string; address: string }> {
+export async function createDemoUser(address: string): Promise<{ id: string }> {
   await deleteExpiredDemoUsers();
 
   const now = new Date();
+  const { prices, pricedAt } = await currentPrices(now);
+  const samples = (holdings: Holding[], seed: number) =>
+    sampleAssets(holdings, prices, pricedAt, now, seed);
   const user = await prisma.user.create({
     data: {
       isDemo: true,
       wallets: {
-        create: DEMO_WALLETS.map((wallet, i) => ({
+        create: [{ ...DEMO_WALLET, address }, DEMO_SAVINGS].map((wallet, i) => ({
           address: wallet.address,
           label: wallet.label,
           chainId: 1,
           isPrimary: i === 0,
           lastSyncedAt: now,
-          assets: { create: sampleAssets(demoHoldings(wallet.address), now, i) },
+          assets: { create: samples(wallet.holdings, i) },
+          sample: { create: { holdings: wallet.holdings.map((h) => ({ ...h })) } },
         })),
       },
     },
@@ -73,26 +95,30 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
     data: {
       userId: user.id,
       name: "Long term",
-      assets: { create: sampleAssets(DEMO_LONG_TERM, now, 4) },
+      assets: { create: samples(DEMO_LONG_TERM, 4) },
       createdAt: new Date(now.getTime() + 1),
     },
     include: { assets: true },
   });
 
   const assets = user.wallets.flatMap((w) => w.assets);
-  const find = (contract: string) => assets.find((a) => a.contract === contract)!;
-  const enj = assets.find((a) => a.symbol === "ENJ")!;
-  const aave = assets.find((a) => a.symbol === "AAVE")!;
-
-  const token = ({ contract, name, symbol }: typeof enj) => ({ contract, name, symbol });
+  const priceOf = (symbol: string) => {
+    const { contract } = demoToken(symbol);
+    return (prices.get(contract) ?? fallbackPrices().get(contract)!).usd;
+  };
+  const watch = (symbol: string) => {
+    const { contract, name } = demoToken(symbol);
+    return { contract, name, symbol };
+  };
 
   const firedAt = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+  const limit = roundish(priceOf("ENJ") * 0.93);
   const fired = await prisma.alert.create({
     data: {
       userId: user.id,
       type: "PRICE_ABOVE",
-      ...token(enj),
-      threshold: "0.015",
+      ...watch("ENJ"),
+      threshold: String(limit),
       armed: false,
       triggeredAt: firedAt,
       createdAt: new Date(now.getTime() - 3 * DAY_MS),
@@ -102,17 +128,29 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
     data: {
       userId: user.id,
       alertId: fired.id,
-      title: "Enjin Coin is above $0.015",
-      message: "Enjin Coin is at $0.0152. Your alert was set for above $0.015.",
+      title: `Enjin Coin is above ${formatUsd(limit)}`,
+      message: `Enjin Coin is at ${formatUsd(limit * 1.01)}. Your alert was set for above ${formatUsd(limit)}.`,
       channel: "INAPP",
       createdAt: firedAt,
     },
   });
   await prisma.alert.createMany({
     data: [
-      // Already true, so the visitor's first "Run check" shows an alert firing.
-      { userId: user.id, type: "VALUE_DROP", ...token(aave), threshold: "10" },
-      { userId: user.id, type: "PRICE_BELOW", ...token(find(NATIVE)), threshold: "1400" },
+      // Already true, so the visitor's first "Check now" shows an alert firing.
+      {
+        userId: user.id,
+        type: "PRICE_ABOVE",
+        ...watch("LINK"),
+        threshold: String(roundish(priceOf("LINK") * 0.93)),
+      },
+      {
+        userId: user.id,
+        type: "PRICE_BELOW",
+        ...watch("ETH"),
+        threshold: String(roundish(priceOf("ETH") * 0.88)),
+      },
+      // Fires when coins arrive that the wallet didn't have before.
+      { userId: user.id, type: "NEW_ASSET" },
     ],
   });
 
@@ -148,5 +186,5 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
     })),
   });
 
-  return { id: user.id, address: DEMO_WALLETS[0].address };
+  return { id: user.id };
 }

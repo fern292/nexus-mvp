@@ -1,8 +1,9 @@
 import type { Prisma } from "@prisma/client";
-import { getHoldings, type HoldingsResult } from "@/lib/chain";
-import { demoHoldings } from "@/lib/demo";
+import { getHoldings, type Holding, type HoldingsResult } from "@/lib/chain";
+import { fallbackPrices } from "@/lib/demo";
+import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
-import { fetchPrices, type PriceMap } from "@/lib/prices";
+import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
@@ -72,10 +73,10 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   }
 
   let read: HoldingsResult;
+  let sample: Holding[] | null;
   try {
-    read = wallet.user.isDemo
-      ? { holdings: demoHoldings(wallet.address), unread: [] }
-      : await getHoldings(wallet.address);
+    sample = wallet.user.isDemo ? await readSampleWallet(walletId) : null;
+    read = sample ? { holdings: sample, unread: [] } : await getHoldings(wallet.address);
   } catch (err) {
     console.error("[sync] Reading balances failed:", err instanceof Error ? err.message : err);
     const message = "Couldn't reach Ethereum. Your last balances are still shown.";
@@ -86,13 +87,17 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   let prices: PriceMap = new Map();
   let pricesFailed = false;
   try {
-    prices = await fetchPrices(
-      read.holdings.map((h) => h.contract),
-      wallet.user.isDemo
-    );
+    prices = await getPrices(read.holdings.map((h) => h.contract));
   } catch (err) {
     console.error("[sync] Reading prices failed:", err instanceof Error ? err.message : err);
     pricesFailed = true;
+  }
+  if (sample) {
+    // The demo has to show coins arriving, also while nobody can say what they cost.
+    const priced = new Set(wallet.assets.filter((a) => a.priceUsd !== null).map((a) => a.contract));
+    for (const [contract, price] of fallbackPrices()) {
+      if (!prices.has(contract) && !priced.has(contract)) prices.set(contract, price);
+    }
   }
 
   // Tokens we don't know and that nobody prices are almost always spam airdrops.
@@ -215,13 +220,9 @@ export async function refreshPrices(userId: string): Promise<void> {
   });
   if (assets.length === 0) return;
 
-  const { isDemo } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   let prices: PriceMap;
   try {
-    prices = await fetchPrices(
-      assets.map((a) => a.contract),
-      isDemo
-    );
+    prices = await getPrices(assets.map((a) => a.contract));
   } catch (err) {
     console.error("[prices] Refresh failed:", err instanceof Error ? err.message : err);
     return;

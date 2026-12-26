@@ -1,10 +1,10 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { hashMessage } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { createSiweMessage } from "viem/siwe";
 import { NextRequest } from "next/server";
 import { GET as getNonce } from "@/app/api/auth/nonce/route";
-import { findOrCreateUser } from "@/lib/auth";
+import { authOptions, findOrCreateUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createNonce, SignInUnavailable, verifySignIn } from "@/lib/siwe";
 import { fake, setUpTestWorld } from "../support/setup";
@@ -142,5 +142,32 @@ describe("sign-in attempts", () => {
   it("keeps no IP addresses", async () => {
     await ask("203.0.113.7");
     expect(JSON.stringify(await prisma.attempt.findMany())).not.toContain("203.0.113.7");
+  });
+});
+
+describe("the demo's own sign-in", () => {
+  beforeEach(() => vi.stubEnv("NEXT_PUBLIC_DEMO_MODE", "true"));
+  afterEach(() => vi.unstubAllEnvs());
+
+  const demo = authOptions.providers.find((p) => p.id === "demo" || p.options?.id === "demo")!;
+  const open = (credentials: Record<string, string>, ip = "203.0.113.9") =>
+    demo.options.authorize(credentials, { headers: { "x-forwarded-for": ip } });
+
+  it("takes a signature like any wallet's, without asking Ethereum", async () => {
+    fake.state.rpcDown = true;
+    const { account, message, signature } = await sign(await createNonce());
+    const address = account.address.toLowerCase();
+    const user = await open({ message, signature });
+    expect(user).toMatchObject({ address, isDemo: true });
+    expect(await open({ message, signature })).toBeNull();
+
+    // The same wallet as a real one is somebody else, with none of the demo's coins.
+    expect((await findOrCreateUser(address)).id).not.toBe(user.id);
+  });
+
+  it("refuses to open without a signature", async () => {
+    const { message } = await sign(await createNonce());
+    expect(await open({ message, signature: "0x00" })).toBeNull();
+    expect(await prisma.user.count()).toBe(0);
   });
 });

@@ -1,6 +1,6 @@
 import { formatUsd } from "@/lib/format";
 import { notify, type NotificationChannel } from "@/lib/notify";
-import { fetchPrices, type Price, type PriceMap } from "@/lib/prices";
+import { getPrices, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 
 export type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
@@ -68,18 +68,14 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
       isActive: true,
       type: { not: "NEW_ASSET" },
       contract: { not: null },
-      ...(userId ? { userId } : { user: { isDemo: false } }),
+      ...(userId ? { userId } : {}),
     },
-    include: { user: { select: { isDemo: true } } },
   });
 
   const result: CheckResult = { checked: alerts.length, triggered: [], unknown: 0 };
   if (alerts.length === 0) return result;
 
-  const prices: PriceMap = await fetchPrices(
-    alerts.map((a) => a.contract!),
-    alerts[0].user.isDemo
-  );
+  const prices: PriceMap = await getPrices(alerts.map((a) => a.contract!));
 
   for (const alert of alerts) {
     const contract = alert.contract!;
