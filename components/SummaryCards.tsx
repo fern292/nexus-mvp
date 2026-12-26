@@ -10,7 +10,7 @@ export function SummaryCards() {
   if (error && !data) return <Notice tone="error">{error.message}</Notice>;
   if (!data) {
     return (
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
         {[1, 2, 3, 4].map((i) => (
           <Skeleton key={i} className="h-28" />
         ))}
@@ -19,7 +19,7 @@ export function SummaryCards() {
   }
   const link = "text-indigo-300 hover:text-indigo-200";
   return (
-    <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <StatCard
         label="Portfolio value"
         value={formatUsd(data.totalUsd)}

@@ -50,9 +50,9 @@ export function StatCard({
   detail?: React.ReactNode;
 }) {
   return (
-    <div className={`${cardClass} p-5`}>
+    <div className={`${cardClass} p-4 sm:p-5`}>
       <p className="text-sm text-gray-400">{label}</p>
-      <p className="mt-2 text-2xl font-bold tabular-nums text-white">{value}</p>
+      <p className="mt-2 text-xl sm:text-2xl font-bold tabular-nums text-white">{value}</p>
       {detail && <div className="mt-1 text-sm">{detail}</div>}
     </div>
   );

@@ -83,7 +83,7 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
       userId: user.id,
       alertId: fired.id,
       title: "Enjin Coin is above $0.015",
-      message: "Enjin Coin is at $0.0152, above your $0.015 alert.",
+      message: "Enjin Coin is at $0.0152. Your alert was set for above $0.015.",
       channel: "INAPP",
       createdAt: firedAt,
     },

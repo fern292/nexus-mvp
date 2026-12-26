@@ -10,6 +10,7 @@ import { DELETE as deleteAlert, PUT as updateAlert } from "@/app/api/alerts/[id]
 import { POST as createAlert } from "@/app/api/alerts/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { GET as cron } from "@/app/api/cron/alerts/route";
+import { POST as confirmEmail } from "@/app/api/settings/confirm/route";
 import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as listWallets, POST as addWallet } from "@/app/api/wallets/route";
@@ -102,5 +103,33 @@ describe("settings", () => {
     const text = await (await getSettings()).text();
     expect(text).toContain('"hasDiscord":true');
     expect(text).not.toContain("secret");
+  });
+
+  it("uses an email address only after the link sent to it was pressed, once", async () => {
+    const { id } = await signIn();
+    vi.stubEnv("RESEND_API_KEY", "test");
+    vi.stubEnv("EMAIL_FROM", "alerts@nexus.test");
+    const sent: Array<{ to: string; text: string }> = [];
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
+      sent.push(JSON.parse(String(init?.body)));
+      return new Response("{}");
+    });
+    const ask = () => saveSettings(request("/api/settings", { email: "Me@Example.com" }));
+    expect((await ask()).status).toBe(200);
+    expect((await ask()).status).toBe(429);
+    fetchSpy.mockRestore();
+    vi.unstubAllEnvs();
+
+    expect(sent).toHaveLength(1);
+    expect(sent[0].to).toBe("me@example.com");
+    const token = sent[0].text.match(/token=([0-9a-f]{64})/)![1];
+    const email = async () => (await prisma.user.findUniqueOrThrow({ where: { id } })).email;
+    expect(await email()).toBeNull();
+
+    const confirm = (value: string) => confirmEmail(request("/", { token: value }));
+    expect((await confirm("0".repeat(64))).status).toBe(400);
+    expect((await confirm(token)).status).toBe(200);
+    expect(await email()).toBe("me@example.com");
+    expect((await confirm(token)).status).toBe(400);
   });
 });

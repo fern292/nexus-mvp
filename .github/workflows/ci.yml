@@ -77,7 +77,10 @@ jobs:
       - name: Commit the new pictures
         run: |
           mkdir -p docs/screenshots
-          cp /tmp/browser-tests/test-results/screenshots/*.png docs/screenshots/
+          cd /tmp/browser-tests/test-results/screenshots
+          cp desktop-{landing,dashboard,portfolio,alerts,wallets}.png phone-{home,alerts}.png \
+            "$GITHUB_WORKSPACE/docs/screenshots/"
+          cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add docs/screenshots

@@ -4,12 +4,23 @@ Nexus shows what your Ethereum wallets are worth and tells you when a token's pr
 Sign in with MetaMask, see your tokens with live prices, and get alerts in the app, by email or
 in Discord. It only reads balances: it never asks to move funds.
 
-![The dashboard, with sample data](docs/screenshots/dashboard.png)
+![The dashboard, with sample data](docs/screenshots/desktop-dashboard.png)
 
-|                                                   |                                               |
-| ------------------------------------------------- | --------------------------------------------- |
-| ![Portfolio page](docs/screenshots/portfolio.png) | ![Alerts page](docs/screenshots/alerts.png)   |
-| ![Signing in](docs/screenshots/connect.png)       | ![Wallets page](docs/screenshots/wallets.png) |
+| Portfolio                                                 | Alerts                                              |
+| --------------------------------------------------------- | --------------------------------------------------- |
+| ![Portfolio page](docs/screenshots/desktop-portfolio.png) | ![Alerts page](docs/screenshots/desktop-alerts.png) |
+
+<details>
+<summary>More: landing page, wallets, and on a phone</summary>
+
+![Landing page](docs/screenshots/desktop-landing.png)
+
+![Wallets page](docs/screenshots/desktop-wallets.png)
+
+<img src="docs/screenshots/phone-home.png" alt="Home on a phone" width="300">
+<img src="docs/screenshots/phone-alerts.png" alt="Alerts on a phone" width="300">
+
+</details>
 
 The screenshots show demo mode, which uses sample data.
 

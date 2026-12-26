@@ -36,7 +36,11 @@ async function expectNoSidewaysScroll(page: Page) {
 }
 
 const shot = (page: Page, name: string, project: string) =>
-  page.screenshot({ path: `test-results/screenshots/${project}-${name}.png`, fullPage: true });
+  page.screenshot({
+    path: `test-results/screenshots/${project}-${name}.png`,
+    // The sidebar is as tall as the window, so desktop pictures stop where the window does.
+    fullPage: project === "phone",
+  });
 
 test("a visitor can look around the demo", async ({ page }, { project }) => {
   const problems: string[] = [];

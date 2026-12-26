@@ -234,7 +234,7 @@ function AlertRow({ alert }: { alert: Alert }) {
 
   let status = "Watching";
   if (!alert.isActive) status = "Paused";
-  else if (!alert.armed) status = "Fired. It will watch again once the price moves back.";
+  else if (!alert.armed) status = "Fired, ready again once the price moves back";
 
   return (
     <li className={`${cardClass} p-4`}>

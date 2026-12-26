@@ -38,7 +38,10 @@ export const isDemoAvailable = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 async function getProvider(connector: ConnectorId): Promise<EIP1193Provider> {
   if (connector === "injected") {
     const provider = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
-    if (!provider) throw new Error("No wallet found in this browser. Install MetaMask first.");
+    if (!provider)
+      throw new Error(
+        "No wallet found in this browser. Install MetaMask, or open this page in the MetaMask app."
+      );
     return provider;
   }
 
