@@ -1,11 +1,14 @@
 "use client";
 
-import { AllocationBars, ValueChart } from "@/components/charts";
+import Link from "next/link";
+import { AllocationBars } from "@/components/charts";
+import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
+import { Icon, type IconName } from "@/components/icons";
+import { LatestAlert, MoversPanel, PortfolioList, ValueHero } from "@/components/Overview";
 import { PortfolioPicker } from "@/components/PortfolioPicker";
-import { SummaryCards } from "@/components/SummaryCards";
 import { SyncButton, useSync } from "@/components/SyncButton";
-import { cardClass, Notice, PageHeader, Skeleton } from "@/components/ui";
-import { useApi, type Slice } from "@/lib/client-api";
+import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
+import { useApi, type AssetPage, type Slice, type Summary } from "@/lib/client-api";
 import { formatBalance, formatRelativeTime } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
@@ -21,49 +24,42 @@ interface Activity {
   timestamp: string;
 }
 
-const ACTIONS = {
-  added: { icon: "✨", label: "Arrived" },
-  updated: { icon: "🔄", label: "Balance changed" },
-  removed: { icon: "📤", label: "No longer held" },
+const ACTIONS: Record<Activity["action"], { icon: IconName; label: string }> = {
+  added: { icon: "arrive", label: "Arrived" },
+  updated: { icon: "sync", label: "Balance changed" },
+  removed: { icon: "leave", label: "No longer held" },
 };
-const TYPED_ACTIONS = { ...ACTIONS, added: { icon: "✏️", label: "Added by hand" } };
-
-function Panel({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <section className={`${cardClass} p-5`}>
-      <h2 className="mb-4 text-sm font-medium text-gray-300">{title}</h2>
-      {children}
-    </section>
-  );
-}
+const TYPED_ACTIONS: typeof ACTIONS = {
+  added: { icon: "hand", label: "Added by hand" },
+  updated: { icon: "hand", label: "Amount changed" },
+  removed: { icon: "leave", label: "Taken out" },
+};
 
 function ActivityFeed() {
   const { scoped } = usePortfolio();
   const { data, error } = useApi<{ activities: Activity[] }>(
-    scoped("/api/dashboard/activity?limit=8")
+    scoped("/api/dashboard/activity?limit=6")
   );
   if (error && !data) return <Notice tone="error">{error.message}</Notice>;
-  if (!data) return <Skeleton className="h-48" />;
+  if (!data) return <div className="h-48 animate-pulse rounded-xl bg-raised" />;
   if (data.activities.length === 0) {
-    return <p className="text-sm text-gray-400">Changes to your balances will show up here.</p>;
+    return <p className="text-mute">Changes to your balances will show up here.</p>;
   }
   return (
-    <ul className="divide-y divide-gray-800/70">
+    <ul className="divide-y divide-line">
       {data.activities.map((a) => {
         const { icon, label } = (a.byHand ? TYPED_ACTIONS : ACTIONS)[a.action];
         return (
           <li key={a.id} className="flex items-center gap-3 py-3 first:pt-0 last:pb-0">
-            <span aria-hidden className="text-lg">
-              {icon}
-            </span>
+            <Icon name={icon} className="h-5 w-5 text-accent" />
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium text-white">{a.assetName}</p>
-              <p className="text-xs text-gray-400">
-                {label} · {formatRelativeTime(a.timestamp)}
+              <p className="truncate font-medium">{a.assetName}</p>
+              <p className="text-sm text-mute">
+                {label}, {formatRelativeTime(a.timestamp)}
               </p>
             </div>
             {a.action !== "removed" && (
-              <span className="shrink-0 text-sm tabular-nums text-gray-300">
+              <span className="shrink-0 text-[15px] tabular-nums text-soft">
                 {formatBalance(a.balance, a.decimals)} {a.symbol}
               </span>
             )}
@@ -74,41 +70,58 @@ function ActivityFeed() {
   );
 }
 
+function Holdings() {
+  const { portfolio, scoped } = usePortfolio();
+  const { data, error } = useApi<AssetPage>(scoped("/api/assets?limit=6"));
+  const { data: summary } = useApi<Summary>(scoped("/api/dashboard/summary"));
+  return (
+    <Panel
+      title="Holdings"
+      aside={
+        <Link href="/portfolio" className={linkClass}>
+          {data && data.pagination.total > 6 ? `All ${data.pagination.total}` : "Open"}
+        </Link>
+      }
+    >
+      {error && !data ? (
+        <Notice tone="error">{error.message}</Notice>
+      ) : !data ? (
+        <div className="h-80 animate-pulse rounded-xl bg-raised" />
+      ) : data.data.length === 0 ? (
+        <NoHoldings isSynced={portfolio?.isSynced ?? true} />
+      ) : (
+        <HoldingsTable assets={data.data} totalUsd={summary?.totalUsd ?? 0} />
+      )}
+    </Panel>
+  );
+}
+
 export function DashboardView() {
   const { portfolios, portfolio, scoped } = usePortfolio();
   const allocation = useApi<{ byToken: Slice[]; bySource: Slice[] }>(
     scoped("/api/dashboard/allocation")
   );
-  const history = useApi<{ points: Array<{ at: string; totalUsd: number }> }>(
-    scoped("/api/dashboard/history?days=30")
-  );
   const { sync, syncing, notice } = useSync();
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4 sm:space-y-5">
       <PageHeader title="Dashboard" subtitle={describeView(portfolio, portfolios?.length)}>
         <PortfolioPicker />
         <SyncButton sync={sync} syncing={syncing} />
       </PageHeader>
       {notice}
-      <SummaryCards />
 
-      <Panel title="Value over 30 days">
-        {history.error && !history.data ? (
-          <Notice tone="error">{history.error.message}</Notice>
-        ) : !history.data ? (
-          <Skeleton className="h-64" />
-        ) : history.data.points.length < 2 ? (
-          <p className="py-10 text-center text-sm text-gray-400">
-            The chart starts once there are two points. Nexus records your total at most once an
-            hour, whenever prices or balances are read.
-          </p>
-        ) : (
-          <ValueChart points={history.data.points} />
-        )}
-      </Panel>
+      <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
+        <ValueHero />
+        <MoversPanel />
+        <Holdings />
+        <div className="grid content-start gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-1">
+          <PortfolioList className="contents" />
+          <LatestAlert />
+        </div>
+      </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:gap-5 lg:grid-cols-2 xl:grid-cols-3">
         {allocation.error && !allocation.data ? (
           <Notice tone="error">{allocation.error.message}</Notice>
         ) : !allocation.data ? (
@@ -126,11 +139,10 @@ export function DashboardView() {
             </Panel>
           </>
         )}
+        <Panel title="Recent activity" className="lg:col-span-2 xl:col-span-1">
+          <ActivityFeed />
+        </Panel>
       </div>
-
-      <Panel title="Recent activity">
-        <ActivityFeed />
-      </Panel>
     </div>
   );
 }

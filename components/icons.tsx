@@ -1,0 +1,138 @@
+import { useId } from "react";
+import { tokenTints } from "@/lib/theme";
+
+// Drawn for Nexus on a 24-pixel grid with one stroke width.
+const PATHS = {
+  home: "M4 11 12 4.5 20 11v8.5h-5.5V14h-5v5.5H4Z",
+  chart: "M4 19.5h16M5 15l5-5 3.5 3 6-6.5m-4 0h4v4",
+  stack: "m12 4 8.5 4.5L12 13 3.5 8.5ZM3.5 12.5 12 17l8.5-4.5M3.5 16.2 12 20.7l8.5-4.5",
+  bell: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4",
+  wallet:
+    "M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18ZM4 7.5 15.5 4v3.5M20 11.5h-4.5a2 2 0 0 0 0 4H20",
+  plus: "M12 5v14M5 12h14",
+  sync: "M19.5 8.5A8 8 0 0 0 5 8m-.5-3.5v4h4M4.5 15.5A8 8 0 0 0 19 16m.5 3.5v-4h-4",
+  hand: "m5 19 .8-3.8 10-10 3 3-10 10ZM13.8 7.2l3 3",
+  down: "m7 10 5 5 5-5",
+  close: "m6 6 12 12M18 6 6 18",
+  search: "M10.5 4.5a6 6 0 1 0 0 12 6 6 0 0 0 0-12ZM15 15l5 5",
+  arrive: "M12 4v11m-4.5-4.5L12 15l4.5-4.5M5 19.5h14",
+  leave: "M12 15V4M7.5 8.5 12 4l4.5 4.5M5 19.5h14",
+  exit: "M14 4.5H5.5v15H14M10.5 12H20m-3.5-3.5L20 12l-3.5 3.5",
+  lock: "M6 10.5h12v9H6ZM8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5",
+  phone: "M8 3.5h8v17H8ZM11 17.5h2",
+  warning: "M12 4.5 21 19.5H3ZM12 10v4.5m0 2.3v.2",
+} as const;
+
+export type IconName = keyof typeof PATHS;
+
+/** Decoration only: whatever it stands for is also said in words next to it, or in a label. */
+export function Icon({ name, className = "h-5 w-5" }: { name: IconName; className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden className={`shrink-0 ${className}`}>
+      <path
+        d={PATHS[name]}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth={1.8}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** Nexus's own mark: an N made of joined points. */
+export function Mark({ className = "h-8 w-8" }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 32 32" aria-hidden className={`shrink-0 ${className}`}>
+      <path
+        d="M7 25V7l18 18V7"
+        className="fill-none stroke-ink"
+        strokeWidth={4}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <circle cx={7} cy={7} r={5} className="fill-accent" />
+      <circle cx={25} cy={25} r={5} className="fill-accent" />
+    </svg>
+  );
+}
+
+// Plain shapes, on purpose: none of them is a project's logo.
+const SHAPES = [
+  "M7 14.5a9 9 0 0 1 18 0ZM7 17.5h18V25H7Z",
+  "M8 8h16v16H8Z",
+  "M13 7h6v6h6v6h-6v6h-6v-6H7v-6h6Z",
+  "M7 25V7l18 18Z",
+  "M8 8h16v6.5H8ZM8 17.5h16V24H8Z",
+  "M7 7h9a9 9 0 0 1 0 18H7Z",
+  "m16 6 10 10-10 10L6 16Z",
+  "M7 7h18a9 9 0 0 1-9 18 9 9 0 0 1-9-9Z",
+  "M7 7h9v9H7ZM16 16h9v9h-9Z",
+];
+/** The most common tokens get marks that differ from each other. The rest share by address. */
+const FIXED = [
+  "native",
+  "coingecko:bitcoin",
+  "0x514910771af9ca656af840dff83e8264ecf986ca",
+  "coingecko:solana",
+  "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+  "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+  "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",
+  "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984",
+  "0x3845badade8e6dff049820680d1f14bd3903a5d0",
+];
+
+/** The same token always gets the same shape and color, on every page. */
+export function TokenMark({
+  contract,
+  className = "h-9 w-9",
+}: {
+  contract: string;
+  className?: string;
+}) {
+  let shape = FIXED.indexOf(contract);
+  let tint = shape;
+  if (shape < 0) {
+    const hash = [...contract].reduce((h, char) => (h * 31 + char.charCodeAt(0)) >>> 0, 7);
+    shape = hash % SHAPES.length;
+    tint = Math.floor(hash / SHAPES.length) % tokenTints.length;
+  }
+  const [ground, figure] = tokenTints[tint];
+  return (
+    <svg viewBox="0 0 52 52" aria-hidden className={`shrink-0 ${className}`}>
+      <rect width={52} height={52} rx={14} fill={ground} />
+      <path d={SHAPES[shape]} fill={figure} transform="translate(10 10)" />
+    </svg>
+  );
+}
+
+/** A small line of prices. Not drawn at all without real ones. */
+export function Trend({ prices, className }: { prices: number[]; className?: string }) {
+  const low = Math.min(...prices);
+  const range = Math.max(...prices) - low;
+  const isFlat = range / low < 0.005;
+  const points = prices.map((price, i) => {
+    const x = (i / (prices.length - 1)) * 84;
+    const y = isFlat ? 13 : 23 - ((price - low) / range) * 20;
+    return `${x.toFixed(1)},${y.toFixed(1)}`;
+  });
+  const change = (prices[prices.length - 1] / prices[0] - 1) * 100;
+  const id = useId();
+  return (
+    <svg viewBox="0 0 84 26" role="img" aria-labelledby={id} className={className}>
+      <title id={id}>
+        {isFlat
+          ? "About the same as 7 days ago"
+          : `${change >= 0 ? "Up" : "Down"} ${Math.abs(change).toFixed(1)}% in 7 days`}
+      </title>
+      <polyline
+        points={points.join(" ")}
+        fill="none"
+        strokeWidth={1.8}
+        strokeLinejoin="round"
+        className={isFlat ? "stroke-mute" : change >= 0 ? "stroke-gain" : "stroke-loss"}
+      />
+    </svg>
+  );
+}

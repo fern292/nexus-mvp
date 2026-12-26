@@ -112,6 +112,15 @@ export interface FoundToken {
   priceUsd: number | null;
 }
 
+export interface Mover {
+  contract: string;
+  symbol: string;
+  name: string;
+  change24h: number;
+  /** What that change did to the total. */
+  gainUsd: number;
+}
+
 export interface Slice {
   name: string;
   valueUsd: number;

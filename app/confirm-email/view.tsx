@@ -29,17 +29,17 @@ export function ConfirmEmail({ token }: { token: string }) {
 
   return (
     <div className={`${cardClass} mx-auto max-w-md space-y-4 p-8 text-center`}>
-      <h1 className="text-xl font-semibold text-white">
+      <h1 className="text-xl font-semibold text-ink">
         {state === "done" ? "Email confirmed" : "Get your alerts by email"}
       </h1>
-      <p className="text-gray-400">
+      <p className="text-mute">
         {state === "done"
           ? "Alerts set to email will arrive at this address."
           : "Confirm that this address is yours."}
       </p>
       {error && <Notice tone="error">{error}</Notice>}
       {state === "done" ? (
-        <Link href="/alerts" className={`${primaryButton} inline-block`}>
+        <Link href="/alerts" className={primaryButton}>
           Go to alerts
         </Link>
       ) : (

@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { Icon } from "@/components/icons";
 import { api, errorMessage, type SyncResponse } from "@/lib/client-api";
 import { Notice, secondaryButton, Spinner } from "@/components/ui";
 import { usePortfolio } from "@/lib/use-portfolio";
@@ -48,9 +49,9 @@ export function SyncButton({
     <button
       onClick={() => sync(portfolio ? { portfolioId: portfolio.id } : undefined)}
       disabled={syncing}
-      className={`${secondaryButton} flex items-center gap-2`}
+      className={secondaryButton}
     >
-      {syncing && <Spinner />}
+      {syncing ? <Spinner /> : <Icon name="sync" />}
       {syncing ? "Syncing..." : "Sync now"}
     </button>
   );

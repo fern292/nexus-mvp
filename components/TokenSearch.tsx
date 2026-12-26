@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
-import { TokenIcon } from "@/components/HoldingsTable";
+import { TokenMark } from "@/components/icons";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type FoundToken } from "@/lib/client-api";
 import { formatAddress, formatUsd } from "@/lib/format";
@@ -34,19 +34,17 @@ const warning = (token: FoundToken) =>
 function TokenDetails({ token }: { token: FoundToken }) {
   return (
     <>
-      <TokenIcon symbol={token.symbol} />
+      <TokenMark contract={token.contract} />
       <span className="min-w-0 flex-1 text-left">
-        <span className="block truncate font-medium text-white">
+        <span className="block truncate font-medium text-ink">
           {token.name || token.symbol || "Unnamed token"}
         </span>
-        <span className="block truncate text-xs text-gray-400">
+        <span className="block truncate text-sm text-mute">
           {token.symbol} · {identity(token)}
         </span>
-        {!token.listed && (
-          <span className="mt-1 block text-xs text-amber-300">{warning(token)}</span>
-        )}
+        {!token.listed && <span className="mt-1 block text-sm text-warn">{warning(token)}</span>}
       </span>
-      <span className="shrink-0 text-sm tabular-nums text-gray-300">
+      <span className="shrink-0 text-[15px] tabular-nums text-soft">
         {token.priceUsd === null ? "No price" : formatUsd(token.priceUsd)}
       </span>
     </>
@@ -89,7 +87,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
 
   return (
     <section className={`${cardClass} space-y-3 p-5`}>
-      <h2 className="font-semibold text-white">Add a token</h2>
+      <h2 className="text-lg font-semibold text-ink">Add a token</h2>
       {token ? (
         <form
           onSubmit={(e) => {
@@ -122,7 +120,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
               </button>
             </div>
           </div>
-          {worth > 0 && <p className="text-xs text-gray-400">Worth {formatUsd(worth)} now</p>}
+          {worth > 0 && <p className="text-sm text-mute">Worth {formatUsd(worth)} now</p>}
           {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
         </form>
       ) : (
@@ -138,13 +136,13 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
             className={inputClass}
           />
           {query.trim() === "" ? null : !isWhole ? (
-            <p className="text-sm text-gray-400">Paste the whole address, all 42 characters.</p>
+            <p className="text-[15px] text-mute">Paste the whole address, all 42 characters.</p>
           ) : search.error ? (
             <Notice tone="error">{errorMessage(search.error)}</Notice>
           ) : !search.data ? (
-            <p className="text-sm text-gray-400">Searching...</p>
+            <p className="text-[15px] text-mute">Searching...</p>
           ) : search.data.data.length === 0 ? (
-            <p className="text-sm text-gray-400">
+            <p className="text-[15px] text-mute">
               {session?.user.isDemo
                 ? "The demo only has a few sample tokens. Try BTC, ETH or ENJ."
                 : isAddress
@@ -152,13 +150,13 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
                   : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
             </p>
           ) : (
-            <ul className="divide-y divide-gray-800/70 rounded-lg border border-gray-800">
+            <ul className="divide-y divide-line rounded-xl border border-line">
               {search.data.data.map((found) => (
                 <li key={found.contract}>
                   <button
                     type="button"
                     onClick={() => pick(found)}
-                    className="flex w-full items-center gap-3 px-3 py-2.5 hover:bg-gray-800"
+                    className="flex w-full items-center gap-3 px-3 py-2.5 first:rounded-t-xl last:rounded-b-xl hover:bg-raised"
                   >
                     <TokenDetails token={found} />
                   </button>

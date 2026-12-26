@@ -4,15 +4,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Fragment, useState } from "react";
 import { formatUnits } from "viem";
 import {
-  cardClass,
   Change,
   inputClass,
+  linkClass,
   Notice,
   primaryButton,
   secondaryButton,
 } from "@/components/ui";
-import { api, errorMessage, type Asset } from "@/lib/client-api";
+import { Icon, TokenMark, Trend } from "@/components/icons";
+import { api, errorMessage, useApi, type Asset } from "@/lib/client-api";
 import { formatAddress, formatBalance, formatUsd } from "@/lib/format";
+import { usePortfolio } from "@/lib/use-portfolio";
 
 export const walletName = (w: { label: string | null; ensName: string | null; address: string }) =>
   w.label || w.ensName || formatAddress(w.address);
@@ -20,17 +22,6 @@ export const walletName = (w: { label: string | null; ensName: string | null; ad
 /** Where a holding comes from: a wallet's name, or the portfolio it was typed into. */
 const sourceName = ({ wallet, portfolio }: Asset) =>
   wallet ? walletName(wallet) : `${portfolio?.name}, by hand`;
-
-export function TokenIcon({ symbol }: { symbol: string | null }) {
-  return (
-    <span
-      aria-hidden
-      className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-gray-800 text-[10px] font-semibold text-gray-300"
-    >
-      {(symbol || "?").slice(0, 4)}
-    </span>
-  );
-}
 
 /** Change how much of a typed-in token there is, or take it out. */
 function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
@@ -87,112 +78,123 @@ function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
   );
 }
 
+/** The last seven days of each token's price. Empty while loading, or when nobody has them. */
+function useTrends(): Record<string, number[]> {
+  const { scoped } = usePortfolio();
+  return useApi<{ data: Record<string, number[]> }>(scoped("/api/assets/trends")).data?.data ?? {};
+}
+
 export function HoldingsTable({
   assets,
   totalUsd,
   editable = false,
 }: {
   assets: Asset[];
-  /** Adds a "share of portfolio" column. */
-  totalUsd?: number;
+  /** Everything on screen together, for each token's share. */
+  totalUsd: number;
   /** Lets the amounts of typed-in tokens be changed. */
   editable?: boolean;
 }) {
   const [editing, setEditing] = useState<string | null>(null);
+  const trends = useTrends();
+  const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
+  const head = "px-3 pb-2 text-right font-medium";
   return (
-    <div className={`${cardClass} overflow-x-auto`}>
-      <table className="w-full text-sm">
-        <thead>
-          <tr className="border-b border-gray-800 text-left text-xs text-gray-400">
-            <th className="px-4 py-3 font-medium">Token</th>
-            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">Price</th>
-            <th className="hidden px-4 py-3 text-right font-medium sm:table-cell">24h</th>
-            <th className="hidden px-4 py-3 text-right font-medium md:table-cell">Balance</th>
-            <th className="px-4 py-3 text-right font-medium">Value</th>
-            {totalUsd !== undefined && (
-              <th className="hidden px-4 py-3 text-right font-medium lg:table-cell">Share</th>
-            )}
-            {editable && (
-              <th className="py-3 pr-4">
-                <span className="sr-only">Change</span>
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody className="divide-y divide-gray-800/70">
-          {assets.map((asset) => (
-            <Fragment key={asset.id}>
-              <tr className="hover:bg-gray-900">
-                <td className="px-4 py-3">
-                  <div className="flex items-center gap-3">
-                    <TokenIcon symbol={asset.symbol} />
-                    <div className="min-w-0">
-                      <p className="truncate font-medium text-white">
-                        {asset.name || asset.symbol || formatAddress(asset.contract)}
-                      </p>
-                      <p className="truncate text-xs text-gray-400">{sourceName(asset)}</p>
-                    </div>
+    <table className="w-full text-[15px]">
+      <thead>
+        <tr className="whitespace-nowrap text-xs uppercase tracking-wider text-mute">
+          <th className="pb-2 text-left font-medium">Token</th>
+          <th className={`${head} hidden sm:table-cell`}>Price</th>
+          <th className={`${head} hidden md:table-cell`}>7 days</th>
+          <th className={`${head} hidden sm:table-cell`}>24 hours</th>
+          <th className={head}>Value</th>
+          <th className={`${head} hidden lg:table-cell`}>Share</th>
+          {editable && (
+            <th>
+              <span className="sr-only">Change</span>
+            </th>
+          )}
+        </tr>
+      </thead>
+      <tbody>
+        {assets.map((asset) => (
+          <Fragment key={asset.id}>
+            <tr className="border-t border-line">
+              <td className="w-full max-w-0 py-3">
+                <div className="flex items-center gap-3">
+                  <TokenMark contract={asset.contract} />
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">
+                      {asset.name || asset.symbol || formatAddress(asset.contract)}
+                    </p>
+                    <p className="truncate text-sm text-mute">
+                      <span className="tabular-nums">
+                        {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
+                      </span>
+                      <span className="hidden sm:inline"> · {sourceName(asset)}</span>
+                    </p>
                   </div>
-                </td>
-                <td className="hidden px-4 py-3 text-right tabular-nums text-gray-200 sm:table-cell">
-                  {formatUsd(asset.priceUsd)}
-                </td>
-                <td className="hidden px-4 py-3 text-right sm:table-cell">
+                </div>
+              </td>
+              <td className={`${right} hidden sm:table-cell`}>{formatUsd(asset.priceUsd)}</td>
+              <td className={`${right} hidden md:table-cell`}>
+                {trends[asset.contract] ? (
+                  <Trend prices={trends[asset.contract]} className="ml-auto h-[26px] w-[84px]" />
+                ) : (
+                  <span className="text-mute">—</span>
+                )}
+              </td>
+              <td className={`${right} hidden sm:table-cell`}>
+                <Change percent={asset.change24h} />
+              </td>
+              <td className={`${right} ${editable ? "" : "pr-0 sm:pr-3"}`}>
+                <span className="text-[15px] font-medium">
+                  {asset.valueUsd === null ? "No price" : formatUsd(asset.valueUsd)}
+                </span>
+                <span className="block text-sm sm:hidden">
                   <Change percent={asset.change24h} />
+                </span>
+              </td>
+              <td className={`${right} hidden text-mute lg:table-cell`}>
+                {asset.valueUsd !== null && totalUsd > 0
+                  ? `${((asset.valueUsd / totalUsd) * 100).toFixed(1)}%`
+                  : "—"}
+              </td>
+              {editable && (
+                <td className="py-3 pl-2 text-right">
+                  <button
+                    onClick={() => setEditing(editing === asset.id ? null : asset.id)}
+                    aria-expanded={editing === asset.id}
+                    aria-label={`Edit ${asset.name || asset.symbol}`}
+                    className={`${linkClass} -my-2 py-2`}
+                  >
+                    Edit
+                  </button>
                 </td>
-                <td className="hidden whitespace-nowrap px-4 py-3 text-right tabular-nums text-gray-200 md:table-cell">
-                  {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
-                </td>
-                <td className="px-4 py-3 text-right tabular-nums">
-                  <span className="font-medium text-white">
-                    {asset.valueUsd === null ? "No price" : formatUsd(asset.valueUsd)}
-                  </span>
-                  <span className="block text-xs text-gray-400 md:hidden">
-                    {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
-                  </span>
-                </td>
-                {totalUsd !== undefined && (
-                  <td className="hidden px-4 py-3 text-right tabular-nums text-gray-400 lg:table-cell">
-                    {asset.valueUsd !== null && totalUsd > 0
-                      ? `${((asset.valueUsd / totalUsd) * 100).toFixed(1)}%`
-                      : "—"}
-                  </td>
-                )}
-                {editable && (
-                  <td className="py-3 pr-4 text-right">
-                    <button
-                      onClick={() => setEditing(editing === asset.id ? null : asset.id)}
-                      aria-expanded={editing === asset.id}
-                      aria-label={`Edit ${asset.name || asset.symbol}`}
-                      className="text-sm text-indigo-300 hover:text-indigo-200"
-                    >
-                      Edit
-                    </button>
-                  </td>
-                )}
-              </tr>
-              {editable && editing === asset.id && (
-                <tr>
-                  <td colSpan={7} className="px-4 pb-4">
-                    <EditAmount asset={asset} onClose={() => setEditing(null)} />
-                  </td>
-                </tr>
               )}
-            </Fragment>
-          ))}
-        </tbody>
-      </table>
-    </div>
+            </tr>
+            {editable && editing === asset.id && (
+              <tr>
+                <td colSpan={7} className="pb-4">
+                  <EditAmount asset={asset} onClose={() => setEditing(null)} />
+                </td>
+              </tr>
+            )}
+          </Fragment>
+        ))}
+      </tbody>
+    </table>
   );
 }
 
 export function NoHoldings({ filtered, isSynced }: { filtered?: boolean; isSynced: boolean }) {
   return (
-    <div className={`${cardClass} p-10 text-center`}>
-      <p className="font-medium text-gray-200">
-        {filtered ? "No tokens match" : "No tokens found yet"}
+    <div className="px-4 py-10 text-center">
+      <Icon name={filtered ? "search" : "stack"} className="mx-auto h-9 w-9 text-accent" />
+      <p className="mt-3 font-semibold">
+        {filtered ? "No tokens match" : isSynced ? "No tokens found yet" : "Nothing in here yet"}
       </p>
-      <p className="mt-1 text-sm text-gray-400">
+      <p className="mt-1 text-mute">
         {filtered
           ? "Try another name or wallet."
           : isSynced

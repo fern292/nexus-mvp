@@ -1,4 +1,4 @@
-import { demoPrices } from "@/lib/demo";
+import { demoPrices, demoTrends } from "@/lib/demo";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -24,10 +24,10 @@ const toCoin = (contract: string) =>
       ? contract
       : `ethereum:${contract.toLowerCase()}`;
 
-async function getJson<T>(path: string): Promise<T> {
+async function getJson<T>(path: string, maxAgeSeconds = 60): Promise<T> {
   const res = await fetch(`${baseUrl()}${path}`, {
     headers: { Accept: "application/json" },
-    next: { revalidate: 60 },
+    next: { revalidate: maxAgeSeconds },
     signal: AbortSignal.timeout(8_000),
   });
   if (!res.ok) throw new Error(`Price API answered HTTP ${res.status}`);
@@ -81,4 +81,47 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
 /** Sample prices for demo accounts, live ones for everyone else. */
 export function fetchPrices(contracts: string[], isDemo: boolean): Promise<PriceMap> {
   return isDemo ? Promise.resolve(demoPrices(contracts)) : getPrices(contracts);
+}
+
+const DAY = 24 * 60 * 60; // in seconds, as the price service counts
+const TREND_COINS = 10;
+const TREND_POINTS = 42; // every four hours for a week
+
+/**
+ * Each token's price over the last seven days, oldest first. Tokens without a whole week behind
+ * them are left out, so a line is only ever drawn from prices that were really recorded.
+ */
+export async function getTrends(contracts: string[]): Promise<Map<string, number[]>> {
+  const unique = Array.from(new Set(contracts.map((c) => c.toLowerCase())));
+  const trends = new Map<string, number[]>();
+  const weekAgo = Date.now() / 1000 - 7 * DAY;
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length; i += TREND_COINS) {
+    batches.push(unique.slice(i, i + TREND_COINS));
+  }
+  await Promise.all(
+    batches.map(async (batch) => {
+      const { coins } = await getJson<{
+        coins: Record<string, { prices?: Array<{ timestamp: number; price: number }> }>;
+      }>(
+        `/chart/${batch.map(toCoin).join(",")}?span=${TREND_POINTS}&period=4h&searchWidth=2h`,
+        60 * 60
+      );
+      for (const contract of batch) {
+        const points = (coins[toCoin(contract)]?.prices ?? []).filter(
+          (p) => Number.isFinite(p.price) && p.price > 0
+        );
+        if (points.length < TREND_POINTS / 2 || points[0].timestamp > weekAgo + DAY) continue;
+        trends.set(
+          contract,
+          points.map((p) => p.price)
+        );
+      }
+    })
+  );
+  return trends;
+}
+
+export function fetchTrends(contracts: string[], isDemo: boolean): Promise<Map<string, number[]>> {
+  return isDemo ? Promise.resolve(demoTrends(contracts)) : getTrends(contracts);
 }

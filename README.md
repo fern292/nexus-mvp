@@ -28,7 +28,8 @@ reads balances: it never asks to move funds.
 
 </details>
 
-The screenshots show demo mode, which uses sample data.
+The screenshots show demo mode, which uses sample data. The fonts are IBM Plex Sans and Mono, under the
+[SIL Open Font License](app/fonts/LICENSE.txt).
 
 ## What it does
 
@@ -37,10 +38,10 @@ The screenshots show demo mode, which uses sample data.
 - **By hand or synced, your choice:** search for a token by symbol, name or contract address and
   type in how much you have, or sync the portfolio with one or more wallets. Typed amounts never
   change because of a wallet. Turning sync on hides them, and turning it off brings them back.
-- **Holdings:** price, 24-hour change, value and share of the total. Search, sort, or look at one
-  wallet.
-- **Dashboard:** value over 30 days, how it splits by token and by wallet, and what changed
-  recently.
+- **Holdings:** price, the last seven days, 24-hour change, value and share of the total. Search,
+  sort, or look at one wallet.
+- **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
+  splits by token and by wallet, and what changed recently.
 - **Alerts:** a price going above or below a level, a 24-hour drop, or a new token arriving. Each
   crossing sends one notification, and the alert is ready again once the price has moved back.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
@@ -72,6 +73,12 @@ A few choices worth knowing about:
   for a quantum-resistant one. The old key can still sign a login message, so Nexus asks Ethereum
   how the account is controlled today, and lets the account's own contract decide when it has one
   (ERC-1271). That also lets contract wallets sign in.
+- **Charts only show what was recorded.** Nexus saves the value about once an hour while it is
+  used, and offers a longer range once there is enough history to fill it. A token's seven-day line
+  comes from the price service, and is left out when the week isn't complete.
+- **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
+- **Up and down never rely on color.** Every change has a sign and an arrow too, text colors are
+  tested for contrast, and the fonts and icons are served from the app.
 - **Signing in doesn't sync anything.** A new account starts with an empty portfolio and asks
   whether to fill it from the wallet or by hand.
 - **A wallet counts once.** It is stored and read once however many portfolios it is in, so the

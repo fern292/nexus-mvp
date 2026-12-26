@@ -34,7 +34,7 @@ export function createFakeEthereum() {
     wallets: {},
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
-    /** @type {Record<string, { usd: number, change24h: number, confidence?: number }>} by contract */
+    /** @type {Record<string, { usd: number, change24h: number, confidence?: number, days?: number }>} by contract; days of price history */
     prices: {},
     /**
      * Accounts with code, by lower-case address. `accepts` is the contract's own signature check;
@@ -137,6 +137,19 @@ export function createFakeEthereum() {
       });
     }
     const timestamp = Math.floor(Date.now() / 1000);
+    if (pathname.startsWith("/chart/")) {
+      const points = (coin) => {
+        const { usd, days = 7 } = lookup(coin);
+        const count = days * 6;
+        return Array.from({ length: count }, (_, i) => ({
+          timestamp: timestamp - (count - 1 - i) * 4 * 60 * 60,
+          price: usd * (0.9 + (0.1 * (i + 1)) / count),
+        }));
+      };
+      return send(200, {
+        coins: Object.fromEntries(known.map((coin) => [coin, { prices: points(coin) }])),
+      });
+    }
     return send(200, {
       coins: Object.fromEntries(
         known.map((coin) => [

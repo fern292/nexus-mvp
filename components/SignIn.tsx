@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useSession } from "next-auth/react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatAddress } from "@/lib/format";
@@ -11,17 +11,30 @@ import {
   walletConnectProjectId,
   type ConnectorId,
 } from "@/lib/wallet";
-import { secondaryButton, Spinner } from "@/components/ui";
+import { Icon, type IconName } from "@/components/icons";
+import {
+  cardClass,
+  Notice,
+  primaryButton,
+  quietButton,
+  secondaryButton,
+  Spinner,
+} from "@/components/ui";
 
-const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon: string }> = [
-  { id: "injected", name: "MetaMask", description: "Or any wallet in this browser", icon: "🦊" },
+const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon: IconName }> = [
+  {
+    id: "injected",
+    name: "MetaMask",
+    description: "Or any wallet in this browser",
+    icon: "wallet",
+  },
   ...(walletConnectProjectId
     ? [
         {
           id: "walletConnect" as const,
           name: "WalletConnect",
           description: "Scan a code with a wallet on your phone",
-          icon: "📱",
+          icon: "phone" as const,
         },
       ]
     : []),
@@ -35,7 +48,7 @@ function PairingCode({ uri }: { uri: string }) {
       <div className="mx-auto w-fit rounded-xl bg-white p-4">
         <QRCodeSVG value={uri} size={224} title="WalletConnect code" />
       </div>
-      <p className="text-sm text-gray-300">Scan this with the wallet app on your phone.</p>
+      <p className="text-[15px] text-soft">Scan this with the wallet app on your phone.</p>
       <div className="flex justify-center gap-2">
         <a href={uri} className={`${secondaryButton} sm:hidden`}>
           Open a wallet app
@@ -59,38 +72,41 @@ function PairingCode({ uri }: { uri: string }) {
 function WalletModal({ onClose }: { onClose: () => void }) {
   const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet } = useAuth();
 
+  const dialog = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   const close = () => {
     cancelPairing();
+    // Closing it before it is taken away is what gives focus back.
+    dialog.current?.close();
     onClose();
   };
 
   useEffect(() => {
     clearError();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    // A real dialog keeps the keyboard inside it, and gives focus back when it closes.
+    dialog.current?.showModal();
     // Only when the dialog opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="wallet-title"
-        className="w-full max-w-md rounded-2xl border border-gray-700 bg-gray-900 p-6 text-left shadow-2xl"
-      >
-        <div className="mb-6 flex items-center justify-between">
-          <h2 id="wallet-title" className="text-xl font-semibold text-white">
+    <dialog
+      ref={dialog}
+      aria-labelledby={titleId}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
+      onClick={(e) => e.target === dialog.current && close()}
+      className="w-[calc(100%-2rem)] max-w-md rounded-3xl bg-panel p-0 text-left text-ink backdrop:bg-rail/80 backdrop:backdrop-blur-sm"
+    >
+      <div className="p-6">
+        <div className="mb-5 flex items-center justify-between">
+          <h2 id={titleId} className="text-xl font-semibold">
             Connect wallet
           </h2>
-          <button
-            onClick={close}
-            aria-label="Close"
-            className="rounded-lg p-2 text-gray-400 hover:bg-gray-800 hover:text-white"
-          >
-            ✕
+          <button onClick={close} aria-label="Close" className="rounded-xl p-2 hover:bg-raised">
+            <Icon name="close" />
           </button>
         </div>
         {pairingUri && <PairingCode uri={pairingUri} />}
@@ -102,12 +118,12 @@ function WalletModal({ onClose }: { onClose: () => void }) {
                 if (await signInWithWallet(wallet.id)) onClose();
               }}
               disabled={busy !== null}
-              className="flex w-full items-center gap-4 rounded-xl border border-gray-700 bg-gray-800/50 p-4 text-left transition-colors hover:border-indigo-500 hover:bg-gray-800 disabled:opacity-60"
+              className="flex w-full items-center gap-4 rounded-2xl border border-edge bg-ground p-4 text-left transition-colors hover:bg-raised disabled:opacity-60"
             >
-              <span className="text-2xl">{wallet.icon}</span>
+              <Icon name={wallet.icon} className="h-7 w-7 text-accent" />
               <span className="flex-1">
-                <span className="block font-medium text-white">{wallet.name}</span>
-                <span className="block text-sm text-gray-400">
+                <span className="block font-medium text-ink">{wallet.name}</span>
+                <span className="block text-[15px] text-mute">
                   {busy === wallet.id ? "Continue in your wallet..." : wallet.description}
                 </span>
               </span>
@@ -116,16 +132,16 @@ function WalletModal({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         {error?.from === "wallet" && (
-          <p role="alert" className="mt-4 rounded-lg bg-red-900/30 p-3 text-sm text-red-300">
-            {error.message}
-          </p>
+          <div className="mt-4">
+            <Notice tone="error">{error.message}</Notice>
+          </div>
         )}
-        <p className="mt-4 text-center text-xs text-gray-400">
+        <p className="mt-4 text-center text-[15px] text-mute">
           You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
           funds.
         </p>
       </div>
-    </div>
+    </dialog>
   );
 }
 
@@ -135,9 +151,7 @@ export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
     <>
       <button
         onClick={() => setOpen(true)}
-        className={`rounded-lg bg-indigo-600 font-medium text-white transition-colors hover:bg-indigo-500 ${
-          size === "lg" ? "px-6 py-3" : "px-4 py-2 text-sm"
-        }`}
+        className={`${primaryButton} ${size === "lg" ? "px-6 py-3 text-base" : ""}`}
       >
         Connect wallet
       </button>
@@ -154,13 +168,13 @@ export function DemoButton() {
       <button
         onClick={signInToDemo}
         disabled={busy !== null}
-        className="flex items-center gap-2 rounded-lg border border-gray-600 px-6 py-3 font-medium text-gray-100 transition-colors hover:border-gray-400 hover:bg-gray-800 disabled:opacity-60"
+        className={`${secondaryButton} px-6 py-3 text-base`}
       >
         {busy === "demo" && <Spinner />}
         Try the demo
       </button>
       {error?.from === "demo" && (
-        <p role="alert" className="mt-2 text-sm text-red-300">
+        <p role="alert" className="mt-2 text-[15px] text-loss">
           {error.message}
         </p>
       )}
@@ -168,30 +182,41 @@ export function DemoButton() {
   );
 }
 
-/** The top-right corner: who is signed in, or the way in. */
-export function AccountMenu() {
+/** Who is signed in, and the way out. `stacked` fits it into the narrow bar on the left. */
+export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   const { data: session, status } = useSession();
   const { signOut } = useAuth();
   const ensName = useEnsName();
 
   if (status === "loading") return <Spinner />;
   if (!session) return <ConnectButton />;
+  const { isDemo, address } = session.user;
+  const label = isDemo ? "Leave demo" : "Sign out";
 
-  return (
-    <div className="flex items-center gap-2 sm:gap-3">
-      <div className="flex items-center gap-2 rounded-lg bg-gray-800 px-3 py-2">
-        <span
-          className={`h-2 w-2 rounded-full ${session.user.isDemo ? "bg-amber-400" : "bg-green-500"}`}
-        />
-        <span className="max-w-[9rem] truncate text-sm font-medium text-white">
-          {session.user.isDemo ? "Demo" : (ensName ?? formatAddress(session.user.address))}
+  if (stacked) {
+    return (
+      <div className="flex w-full flex-col items-center gap-1 px-1 text-sm">
+        <span className="max-w-full truncate text-soft" title={isDemo ? undefined : address}>
+          {isDemo ? "Demo" : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
         </span>
+        <button
+          onClick={signOut}
+          className="flex w-[76px] flex-col items-center gap-1 rounded-xl py-2 font-medium text-mute hover:bg-raised hover:text-ink"
+        >
+          <Icon name="exit" className="h-[22px] w-[22px]" />
+          {label}
+        </button>
       </div>
-      <button
-        onClick={signOut}
-        className="rounded-lg border border-gray-700 px-3 py-2 text-sm font-medium text-gray-300 transition-colors hover:bg-gray-800 hover:text-white"
-      >
-        {session.user.isDemo ? "Leave demo" : "Sign out"}
+    );
+  }
+  return (
+    <div className="flex min-w-0 items-center gap-4">
+      <span className="truncate text-[15px] text-soft">
+        {isDemo ? "Demo" : (ensName ?? formatAddress(address))}
+      </span>
+      <button onClick={signOut} className={quietButton}>
+        <Icon name="exit" />
+        {label}
       </button>
     </div>
   );
@@ -209,9 +234,9 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   }
   if (status === "unauthenticated") {
     return (
-      <div className="mx-auto max-w-lg rounded-xl border border-gray-800 bg-gray-900/50 p-10 text-center">
-        <h1 className="text-xl font-semibold text-white">Connect your wallet to see this page</h1>
-        <p className="mt-2 text-gray-400">
+      <div className={`${cardClass} mx-auto mt-6 max-w-lg p-8 text-center sm:p-10`}>
+        <h1 className="text-xl font-semibold text-ink">Connect your wallet to see this page</h1>
+        <p className="mt-2 text-mute">
           {isDemoAvailable
             ? "Or look around first with sample data."
             : "Nexus reads your balances. It can never move your funds."}

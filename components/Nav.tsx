@@ -1,0 +1,62 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Icon, Mark, type IconName } from "@/components/icons";
+import { AccountMenu } from "@/components/SignIn";
+import { useApi } from "@/lib/client-api";
+
+const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
+  { href: "/", label: "Home", icon: "home" },
+  { href: "/dashboard", label: "Dashboard", icon: "chart" },
+  { href: "/portfolio", label: "Portfolio", icon: "stack" },
+  { href: "/alerts", label: "Alerts", icon: "bell" },
+  { href: "/wallets", label: "Wallets", icon: "wallet" },
+];
+
+/** A bar on the left of a wide screen, and within reach of a thumb on a phone. */
+export function Nav() {
+  const pathname = usePathname();
+  const { data } = useApi<{ unreadCount: number }>("/api/notifications?limit=1");
+  const unread = data?.unreadCount ?? 0;
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-[92px] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-t-0 lg:py-5">
+      <Mark className="hidden h-9 w-9 lg:block" />
+      <nav aria-label="Pages" className="lg:mt-7">
+        <ul className="flex justify-around px-1 py-1.5 lg:flex-col lg:gap-2 lg:p-0">
+          {ITEMS.map(({ href, label, icon }) => {
+            const isCurrent = pathname === href;
+            return (
+              <li key={href} className="min-w-0 flex-1">
+                <Link
+                  href={href}
+                  aria-current={isCurrent ? "page" : undefined}
+                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors lg:h-16 lg:w-[76px] ${
+                    isCurrent
+                      ? "text-ink lg:bg-raised"
+                      : "text-mute hover:text-ink lg:hover:bg-panel"
+                  }`}
+                >
+                  <span className="relative">
+                    <Icon name={icon} className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
+                    {href === "/alerts" && unread > 0 && (
+                      <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-rail" />
+                    )}
+                  </span>
+                  {label}
+                  {href === "/alerts" && unread > 0 && (
+                    <span className="sr-only">{unread} new</span>
+                  )}
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </nav>
+      <div className="mt-auto hidden w-full pt-6 lg:block">
+        <AccountMenu stacked />
+      </div>
+    </div>
+  );
+}

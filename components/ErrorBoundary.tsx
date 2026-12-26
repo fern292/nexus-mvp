@@ -1,6 +1,8 @@
 "use client";
 
 import React, { Component, ReactNode } from "react";
+import { Icon } from "@/components/icons";
+import { cardClass, primaryButton, secondaryButton } from "@/components/ui";
 
 interface Props {
   children: ReactNode;
@@ -31,30 +33,29 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
 
       return (
-        <div className="flex min-h-screen items-center justify-center bg-gray-950 p-4">
-          <div className="max-w-md rounded-lg border border-red-900/50 bg-gray-900 p-6 text-center">
-            <div className="text-4xl">⚠️</div>
-            <h1 className="mt-4 text-xl font-semibold text-white">Something went wrong</h1>
-            <p className="mt-2 text-sm text-gray-400">
-              An unexpected error occurred. Please try refreshing the page.
+        <div className="flex min-h-screen items-center justify-center p-4">
+          <div className={`${cardClass} max-w-md p-8 text-center`}>
+            <Icon name="warning" className="mx-auto h-10 w-10 text-accent" />
+            <h1 className="mt-4 text-xl font-semibold text-ink">Something went wrong</h1>
+            <p className="mt-2 text-mute">
+              This page ran into a problem. Your portfolios are safe, so try it again.
             </p>
             {this.state.error && (
-              <p className="mt-3 rounded bg-gray-800 p-2 font-mono text-xs text-red-400">
+              <p className="mt-4 break-words rounded-xl bg-ground p-3 text-sm text-soft">
                 {this.state.error.message}
               </p>
             )}
-            <button
-              onClick={() => this.setState({ hasError: false, error: null })}
-              className="mt-4 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-medium text-white hover:bg-indigo-700"
-            >
-              Try Again
-            </button>
-            <button
-              onClick={() => window.location.reload()}
-              className="mt-4 ml-2 rounded-lg border border-gray-700 bg-gray-800 px-4 py-2 text-sm font-medium text-gray-300 hover:bg-gray-700"
-            >
-              Refresh Page
-            </button>
+            <div className="mt-6 flex justify-center gap-2.5">
+              <button
+                onClick={() => this.setState({ hasError: false, error: null })}
+                className={primaryButton}
+              >
+                Try again
+              </button>
+              <button onClick={() => window.location.reload()} className={secondaryButton}>
+                Reload the page
+              </button>
+            </div>
           </div>
         </div>
       );

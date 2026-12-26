@@ -9,7 +9,9 @@ vi.mock("next-auth", () => ({ getServerSession: async () => session.user && sess
 import { GET as watchable } from "@/app/api/alerts/tokens/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { POST as syncNow } from "@/app/api/assets/sync/route";
+import { GET as trends } from "@/app/api/assets/trends/route";
 import { GET as history } from "@/app/api/dashboard/history/route";
+import { GET as movers } from "@/app/api/dashboard/movers/route";
 import { GET as summary } from "@/app/api/dashboard/summary/route";
 import { DELETE as remove, PUT as change } from "@/app/api/portfolios/[id]/route";
 import {
@@ -301,4 +303,73 @@ it("gives the demo one synced portfolio and one kept by hand", async () => {
   expect(await total()).toBeCloseTo(data[0].totalUsd + data[1].totalUsd, 2);
   await type(data[1].id, FAKE_LINK, "1", 400);
   await answer(addWallet(request("/", { address: FRIEND, portfolioId: data[1].id })), 403);
+});
+
+describe("what the dashboard draws", () => {
+  const record = async (daysAgo: number[]) => {
+    const { id: userId } = session.user!;
+    await prisma.portfolioSnapshot.deleteMany({ where: { userId } });
+    await prisma.portfolioSnapshot.createMany({
+      data: daysAgo.map((days) => ({
+        userId,
+        totalUsd: String(100 + days),
+        data: {},
+        createdAt: new Date(Date.now() - days * 24 * 60 * 60 * 1000),
+      })),
+    });
+  };
+
+  it("only offers a range with that much history behind it", async () => {
+    await signIn();
+    await record([]);
+    expect(await answer(history(request("/?range=1Y")))).toEqual({
+      range: "1D",
+      ranges: ["1D"],
+      recordedSince: null,
+      points: [],
+    });
+
+    await record([3, 2, 1, 0]);
+    const young = await answer(history(request("/?range=1Y")));
+    expect(young).toMatchObject({ range: "1W", ranges: ["1D", "1W"] });
+    expect(young.points).toHaveLength(4);
+    expect(young.recordedSince).not.toBeNull();
+
+    await record([200, 20, 5, 0.5, 0]);
+    const old = await answer(history(request("/?range=1M")));
+    expect(old).toMatchObject({ range: "1M", ranges: ["1D", "1W", "1M", "1Y"] });
+    expect(old).toMatchObject({ recordedSince: null });
+    expect(old.points.map((p: { totalUsd: number }) => p.totalUsd)).toEqual([120, 105, 100.5, 100]);
+    expect((await answer(history(request("/?range=1D")))).points).toHaveLength(2);
+  });
+
+  it("says which tokens moved the total, by how much, biggest first", async () => {
+    const { portfolioId } = await signIn();
+    fake.state.prices.native = { usd: 1100, change24h: 10 };
+    fake.state.prices[LINK] = { usd: 9, change24h: -10 };
+    await type(portfolioId, "native", "1");
+    await type(portfolioId, LINK, "1000");
+    const { data } = await answer(movers(request("/")));
+    expect(data.map((m: { symbol: string }) => m.symbol)).toEqual(["LINK", "ETH"]);
+    // From $10,000 to $9,000, and from $1,000 to $1,100.
+    expect(data[0].gainUsd).toBeCloseTo(-1000);
+    expect(data[1].gainUsd).toBeCloseTo(100);
+    const { data: first } = await answer(movers(request("/?limit=1")));
+    expect(first).toHaveLength(1);
+  });
+
+  it("gives price lines only to tokens with a week of prices", async () => {
+    const { portfolioId } = await signIn();
+    fake.state.prices.native = { usd: 1600, change24h: 1 };
+    fake.state.prices[LINK] = { usd: 8, change24h: 1, days: 4 };
+    await type(portfolioId, "native", "1");
+    await type(portfolioId, LINK, "1");
+    const { data } = await answer(trends(request("/")));
+    expect(Object.keys(data)).toEqual(["native"]);
+    expect(data.native).toHaveLength(42);
+    expect(data.native.at(-1)).toBeCloseTo(1600);
+
+    fake.state.pricesDown = true;
+    expect(await answer(trends(request("/")))).toEqual({ data: {} });
+  });
 });

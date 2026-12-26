@@ -59,3 +59,8 @@ export function formatRelativeTime(date: string | Date, now: number = Date.now()
   if (hours < 24) return `${hours}h ago`;
   return `${Math.floor(hours / 24)}d ago`;
 }
+
+/** An amount in dollars that says which way it went. */
+export function formatGain(value: number): string {
+  return `${value > 0 ? "+" : ""}${formatUsd(value)}`;
+}

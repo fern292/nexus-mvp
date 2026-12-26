@@ -73,3 +73,26 @@ export function demoPrices(contracts: string[], now: number = Date.now()): Price
   }
   return prices;
 }
+
+/** A made-up week that ends at the sample price, and moved by its 24-hour change on the last day. */
+export function demoTrends(contracts: string[]): Map<string, number[]> {
+  const trends = new Map<string, number[]>();
+  for (const [contract, { usd, change24h }] of demoPrices(contracts)) {
+    const seed =
+      contract.charCodeAt(contract.length - 1) + contract.charCodeAt(5 % contract.length);
+    const yesterday = usd / (1 + (change24h ?? 0) / 100);
+    const isStable = Math.abs(change24h ?? 0) < 0.1;
+    trends.set(
+      contract,
+      Array.from({ length: 42 }, (_, i) => {
+        const wave =
+          0.022 * Math.sin(i / (2.4 + (seed % 7) * 0.7) + seed) +
+          0.006 * Math.sin(i * (0.9 + (seed % 5) * 0.13) + seed);
+        const slope = (((seed % 9) - 5) / 100) * (1 - i / 36);
+        if (i < 36) return yesterday * (1 + (isStable ? 0 : slope + wave * (1 - i / 40)));
+        return yesterday + ((usd - yesterday) * (i - 35)) / 6;
+      })
+    );
+  }
+  return trends;
+}

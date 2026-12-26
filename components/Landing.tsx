@@ -1,0 +1,188 @@
+"use client";
+
+import { ValueChart, MoverBars } from "@/components/charts";
+import { Icon, TokenMark, type IconName } from "@/components/icons";
+import { SyncBadge } from "@/components/PortfolioPicker";
+import { ConnectButton, DemoButton } from "@/components/SignIn";
+import { cardClass, Change, Total } from "@/components/ui";
+import { formatUsd } from "@/lib/format";
+
+// Everything pictured here is made up, and the page says so.
+const TOKENS = [
+  { contract: "native", name: "Ethereum", amount: "3.5 ETH", usd: 5530, change: 2.4 },
+  { contract: "coingecko:bitcoin", name: "Bitcoin", amount: "0.06 BTC", usd: 2958, change: 0.8 },
+  {
+    contract: "0x514910771af9ca656af840dff83e8264ecf986ca",
+    name: "Chainlink",
+    amount: "120 LINK",
+    usd: 939.6,
+    change: -3.1,
+  },
+  {
+    contract: "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",
+    name: "Enjin Coin",
+    amount: "24,000 ENJ",
+    usd: 369.6,
+    change: 6.8,
+  },
+];
+const TOTAL = TOKENS.reduce((sum, token) => sum + token.usd, 0);
+const MOVERS = [
+  { contract: "native", symbol: "ETH", name: "Ethereum", change24h: 2.4, gainUsd: 129.61 },
+  { contract: "link", symbol: "LINK", name: "Chainlink", change24h: -3.1, gainUsd: -30.06 },
+  { contract: "enj", symbol: "ENJ", name: "Enjin Coin", change24h: 6.8, gainUsd: 23.53 },
+  { contract: "btc", symbol: "BTC", name: "Bitcoin", change24h: 0.8, gainUsd: 23.48 },
+];
+const POINTS = Array.from({ length: 31 }, (_, i) => ({
+  at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+  totalUsd: TOTAL * (1 - (0.005 * (30 - i) - 0.03 * Math.sin(i / 2.6)) * Math.min(1, (30 - i) / 4)),
+}));
+
+/** The dashboard in small, made of the same parts as the real one. */
+function Preview() {
+  return (
+    <figure className="mx-auto mt-14 max-w-5xl lg:mt-16">
+      <div className="relative overflow-hidden rounded-3xl bg-rail p-3 ring-1 ring-line sm:p-5">
+        <div className="grid gap-3 text-left sm:gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
+          <div className={`${cardClass} overflow-hidden`}>
+            <div className="p-5 pb-0 sm:px-6">
+              <p className="text-[15px] font-medium text-mute">Total value</p>
+              <Total value={TOTAL} className="text-[clamp(2.6rem,7vw,3.6rem)]" />
+              <p className="text-lg font-medium">
+                <Change percent={1.52} text="+$146.56" />
+              </p>
+            </div>
+            <div aria-hidden className="mt-2">
+              <ValueChart points={POINTS} range="1M" compact />
+            </div>
+          </div>
+          <div className={`${cardClass} hidden p-5 md:block`}>
+            <p className="mb-3 font-semibold">What moved it today</p>
+            <MoverBars movers={MOVERS} />
+          </div>
+          <ul className={`${cardClass} divide-y divide-line px-5 py-2 md:col-span-2`}>
+            {TOKENS.map((token) => (
+              <li key={token.contract} className="flex items-center gap-3 py-3">
+                <TokenMark contract={token.contract} />
+                <span className="min-w-0 flex-1">
+                  <span className="block font-semibold">{token.name}</span>
+                  <span className="block text-sm text-mute">{token.amount}</span>
+                </span>
+                <span className="text-right font-mono text-sm">
+                  <span className="block text-[15px] font-medium">{formatUsd(token.usd)}</span>
+                  <Change percent={token.change} />
+                </span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+      <figcaption className="mt-3 text-center text-sm text-mute">
+        A sample portfolio, with made-up amounts and prices
+      </figcaption>
+    </figure>
+  );
+}
+
+function Feature({
+  icon,
+  title,
+  text,
+  className = "",
+  children,
+}: {
+  icon: IconName;
+  title: string;
+  text: string;
+  className?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <li className={`${cardClass} flex flex-col p-6 sm:p-8 ${className}`}>
+      <Icon name={icon} className="h-7 w-7 text-accent" />
+      <h2 className="mt-4 text-2xl font-medium tracking-tight">{title}</h2>
+      <p className="mt-2 max-w-md text-soft">{text}</p>
+      <div className="mt-auto pt-7">{children}</div>
+    </li>
+  );
+}
+
+function SmallPortfolio({ name, usd, isSynced }: { name: string; usd: number; isSynced: boolean }) {
+  return (
+    <div className="rounded-2xl bg-raised p-5">
+      <p className="font-semibold">{name}</p>
+      <p className="mb-1 text-2xl font-medium tabular-nums">{formatUsd(usd)}</p>
+      <SyncBadge isSynced={isSynced} />
+    </div>
+  );
+}
+
+const READS = ["Balances of the wallets you name", "Prices, looked up without your address"];
+const NEVER = ["Moves or approves funds", "Asks for a recovery phrase"];
+
+export function Landing() {
+  return (
+    <div className="mx-auto max-w-6xl pb-12 pt-6 lg:pt-14">
+      <div className="text-center">
+        <h1 className="mx-auto max-w-4xl text-balance text-[clamp(2.4rem,6.5vw,4.5rem)] font-medium leading-[1.05] tracking-tight">
+          See what your Ethereum wallets are worth
+        </h1>
+        <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-soft">
+          Connect MetaMask to see your tokens with live prices, and get told when one of them moves.
+        </p>
+        <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
+          <ConnectButton size="lg" />
+          <DemoButton />
+        </div>
+      </div>
+      <Preview />
+
+      <ul className="mt-16 grid gap-4 sm:gap-5 lg:mt-24 lg:grid-cols-2">
+        <Feature
+          icon="stack"
+          title="Every token, one total"
+          text="Keep several portfolios. Sync one with your wallets, or type in what you like."
+          className="lg:row-span-2"
+        >
+          <p className="text-[15px] font-medium text-mute">All portfolios</p>
+          <Total value={TOTAL} className="mb-4 text-5xl" />
+          <div className="space-y-3">
+            <SmallPortfolio name="My wallets" usd={5899.6} isSynced />
+            <SmallPortfolio name="Long term" usd={3897.6} isSynced={false} />
+          </div>
+        </Feature>
+        <Feature
+          icon="bell"
+          title="Alerts that reach you"
+          text="Set a price or a 24-hour drop. Hear about it in the app, by email or in Discord."
+        >
+          <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
+            Enjin Coin is above $0.015
+          </p>
+        </Feature>
+        <Feature
+          icon="lock"
+          title="Read-only by design"
+          text="You sign one free message to log in. Nexus never asks to move your funds."
+        >
+          <div className="grid gap-5 text-[15px] sm:grid-cols-2">
+            {[
+              { heading: "Nexus reads", list: READS },
+              { heading: "Nexus never", list: NEVER },
+            ].map(({ heading, list }) => (
+              <div key={heading}>
+                <h3 className="font-semibold">{heading}</h3>
+                <ul className="mt-1 space-y-1 text-soft">
+                  {list.map((line) => (
+                    <li key={line}>{line}</li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Feature>
+      </ul>
+    </div>
+  );
+}

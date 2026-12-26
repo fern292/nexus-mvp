@@ -3,9 +3,12 @@
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useEffect } from "react";
-import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
-import { ConnectButton, DemoButton } from "@/components/SignIn";
-import { SummaryCards } from "@/components/SummaryCards";
+import { useAddWallet } from "@/components/AddWallet";
+import { NoHoldings } from "@/components/HoldingsTable";
+import { Icon } from "@/components/icons";
+import { Landing } from "@/components/Landing";
+import { LatestAlert, MoversList, PortfolioList, ValueHero } from "@/components/Overview";
+import { PortfolioPicker } from "@/components/PortfolioPicker";
 import { SyncButton, useSync } from "@/components/SyncButton";
 import {
   cardClass,
@@ -13,76 +16,27 @@ import {
   PageHeader,
   primaryButton,
   secondaryButton,
-  Skeleton,
   Spinner,
 } from "@/components/ui";
-import { useAddWallet } from "@/components/AddWallet";
-import { PortfolioPicker } from "@/components/PortfolioPicker";
-import {
-  errorMessage,
-  useApi,
-  type AssetPage,
-  type Portfolio,
-  type Wallet,
-} from "@/lib/client-api";
+import { errorMessage, useApi, type Portfolio, type Wallet } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
-
-const FEATURES = [
-  {
-    title: "Every token, one total",
-    text: "Keep several portfolios. Sync one with your wallets, or type in what you like.",
-  },
-  {
-    title: "Alerts that reach you",
-    text: "Set a price or a 24-hour drop. Hear about it in the app, by email or in Discord.",
-  },
-  {
-    title: "Read-only by design",
-    text: "You sign one free message to log in. Nexus never asks to move your funds.",
-  },
-];
-
-function Landing() {
-  return (
-    <div className="mx-auto max-w-4xl py-8 lg:py-16">
-      <h1 className="max-w-2xl text-4xl font-bold leading-tight text-white lg:text-5xl">
-        See what your Ethereum wallets are worth
-      </h1>
-      <p className="mt-4 max-w-xl text-lg text-gray-300">
-        Connect MetaMask to see your tokens with live prices, and get told when one of them moves.
-      </p>
-      <div className="mt-8 flex flex-wrap items-start gap-3">
-        <ConnectButton size="lg" />
-        <DemoButton />
-      </div>
-      <ul className="mt-16 grid gap-4 md:grid-cols-3">
-        {FEATURES.map((f) => (
-          <li key={f.title} className={`${cardClass} p-5`}>
-            <h2 className="font-semibold text-white">{f.title}</h2>
-            <p className="mt-2 text-sm text-gray-400">{f.text}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-}
 
 /** An empty portfolio, and the two ways to fill it. */
 function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
   const { data: session } = useSession();
   const add = useAddWallet();
   const address = session?.user.address ?? "";
+  const choice = "flex flex-col items-start gap-3 rounded-2xl bg-raised p-5";
   return (
-    <section className={`${cardClass} p-6`}>
-      <h2 className="text-lg font-semibold text-white">{portfolio.name} is empty</h2>
-      <p className="mt-1 text-sm text-gray-400">
-        How do you want to fill it? You can change later.
-      </p>
-      <div className="mt-5 grid gap-4 sm:grid-cols-2">
-        <div className="space-y-3 rounded-lg border border-gray-800 p-4">
-          <h3 className="font-medium text-white">Sync with your wallet</h3>
-          <p className="text-sm text-gray-400">
+    <section className={`${cardClass} p-5 sm:p-7`}>
+      <h2 className="text-xl font-semibold">{portfolio.name} is empty</h2>
+      <p className="mt-1 text-mute">How do you want to fill it? You can change later.</p>
+      <div className="mt-5 grid gap-4 md:grid-cols-2">
+        <div className={choice}>
+          <Icon name="sync" className="h-7 w-7 text-accent" />
+          <h3 className="font-semibold">Sync with your wallet</h3>
+          <p className="flex-1 text-soft">
             Shows the real tokens and amounts in {formatAddress(address)}. Nothing to sign.
           </p>
           <button
@@ -93,12 +47,13 @@ function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
             {add.isPending ? "Reading your wallet..." : "Sync my wallet"}
           </button>
         </div>
-        <div className="space-y-3 rounded-lg border border-gray-800 p-4">
-          <h3 className="font-medium text-white">Add tokens by hand</h3>
-          <p className="text-sm text-gray-400">
+        <div className={choice}>
+          <Icon name="hand" className="h-7 w-7 text-accent" />
+          <h3 className="font-semibold">Add tokens by hand</h3>
+          <p className="flex-1 text-soft">
             Search for a token and type in an amount. Your wallet won&apos;t change it.
           </p>
-          <Link href="/portfolio" className={`${secondaryButton} inline-block`}>
+          <Link href="/portfolio" className={secondaryButton}>
             Add tokens
           </Link>
         </div>
@@ -113,8 +68,7 @@ function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
 }
 
 function Home() {
-  const { portfolios, portfolio, scoped } = usePortfolio();
-  const { data, error } = useApi<AssetPage>(scoped("/api/assets?limit=5"));
+  const { portfolios, portfolio, error } = usePortfolio();
   const { data: wallets } = useApi<{ data: Wallet[] }>("/api/wallets");
   const { sync, syncing, notice } = useSync();
 
@@ -127,43 +81,42 @@ function Home() {
     if (neverSynced) sync(undefined);
   }, [neverSynced, sync]);
 
-  const isEmpty = portfolio && !portfolio.isSynced && portfolio.typedCount === 0;
+  const shown = portfolio ? [portfolio] : portfolios;
+  const hasTokens = !shown || shown.some((p) => p.tokenCount > 0);
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <PageHeader title="Home" subtitle={describeView(portfolio, portfolios?.length)}>
         <PortfolioPicker />
         <SyncButton sync={sync} syncing={syncing} />
       </PageHeader>
       {notice}
-      {isEmpty ? (
+      {error && <Notice tone="error">{error.message}</Notice>}
+      {hasTokens ? (
+        <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
+          <div className="space-y-5">
+            <ValueHero compact />
+            <PortfolioList className="grid grid-cols-1 gap-4 min-[400px]:grid-cols-2" />
+            <div className="hidden lg:block">
+              <LatestAlert />
+            </div>
+          </div>
+          <MoversList />
+          <div className="lg:hidden">
+            <LatestAlert />
+          </div>
+        </div>
+      ) : portfolio && !portfolio.isSynced ? (
         <StartPortfolio key={portfolio.id} portfolio={portfolio} />
       ) : (
-        <>
-          <SummaryCards />
-          <section>
-            <div className="mb-3 flex items-center justify-between">
-              <h2 className="text-lg font-semibold text-white">Top holdings</h2>
-              <Link href="/portfolio" className="text-sm text-indigo-300 hover:text-indigo-200">
-                See everything
-              </Link>
-            </div>
-            {error && !data ? (
-              <Notice tone="error">{error.message}</Notice>
-            ) : !data ? (
-              <Skeleton className="h-64" />
-            ) : data.data.length > 0 ? (
-              <HoldingsTable assets={data.data} />
-            ) : syncing ? (
-              <div
-                className={`${cardClass} flex items-center justify-center gap-3 p-10 text-gray-300`}
-              >
-                <Spinner /> Reading your wallet from Ethereum...
-              </div>
-            ) : (
-              <NoHoldings isSynced={portfolio?.isSynced ?? true} />
-            )}
-          </section>
-        </>
+        <section className={cardClass}>
+          {syncing ? (
+            <p className="flex items-center justify-center gap-3 p-10 text-soft">
+              <Spinner /> Reading your wallet from Ethereum...
+            </p>
+          ) : (
+            <NoHoldings isSynced={shown!.some((p) => p.isSynced)} />
+          )}
+        </section>
       )}
     </div>
   );

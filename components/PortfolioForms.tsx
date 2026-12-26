@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AddWalletForm, keptTokens } from "@/components/AddWallet";
 import { walletName } from "@/components/HoldingsTable";
+import { Icon } from "@/components/icons";
 import { SyncBadge } from "@/components/PortfolioPicker";
 import type { useSync } from "@/components/SyncButton";
 import {
@@ -13,6 +14,7 @@ import {
   inputClass,
   Notice,
   primaryButton,
+  quietButton,
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type Portfolio } from "@/lib/client-api";
@@ -72,8 +74,8 @@ export function NewPortfolio({ onClose }: { onClose: () => void }) {
   return (
     <section className={`${cardClass} space-y-3 p-5`}>
       <div>
-        <h2 className="font-semibold text-white">New portfolio</h2>
-        <p className="text-sm text-gray-400">
+        <h2 className="font-semibold text-ink">New portfolio</h2>
+        <p className="text-[15px] text-mute">
           Then fill it by hand, or sync it with one or more wallets.
         </p>
       </div>
@@ -147,7 +149,6 @@ export function PortfolioSettings({
   });
 
   const toggle = (next: Panel) => setPanel(panel === next ? null : next);
-  const quietButton = "text-sm text-gray-400 hover:text-white";
   const error = setSynced.error ?? removeWallet.error ?? remove.error;
 
   return (
@@ -155,7 +156,7 @@ export function PortfolioSettings({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <SyncBadge isSynced={isSynced} />
-          <p className="text-sm text-gray-300">
+          <p className="text-[15px] text-soft">
             {isSynced
               ? "This portfolio shows the real tokens and amounts in its wallets."
               : "You set the tokens and amounts here. What your wallets hold never changes them."}
@@ -165,6 +166,7 @@ export function PortfolioSettings({
           {isSynced ? (
             <>
               <button onClick={() => toggle("add-wallet")} className={secondaryButton}>
+                <Icon name="plus" />
                 Add wallet
               </button>
               <button onClick={() => toggle("sync-off")} className={secondaryButton}>
@@ -176,6 +178,7 @@ export function PortfolioSettings({
               onClick={() => toggle(wallets.length > 0 ? "sync-on" : "add-wallet")}
               className={secondaryButton}
             >
+              <Icon name="sync" />
               Sync with a wallet
             </button>
           )}
@@ -183,12 +186,12 @@ export function PortfolioSettings({
       </div>
 
       {isSynced && (
-        <ul className="divide-y divide-gray-800/70 border-t border-gray-800 pt-1">
+        <ul className="divide-y divide-line border-t border-line pt-1">
           {wallets.map((w) => (
-            <li key={w.id} className="flex items-center justify-between gap-3 py-2 text-sm">
-              <span className="min-w-0 truncate text-white">{walletName(w)}</span>
+            <li key={w.id} className="flex items-center justify-between gap-3 py-2 text-[15px]">
+              <span className="min-w-0 truncate text-ink">{walletName(w)}</span>
               <span className="flex shrink-0 items-center gap-4">
-                <span className="tabular-nums text-gray-300">{formatUsd(w.valueUsd)}</span>
+                <span className="tabular-nums text-soft">{formatUsd(w.valueUsd)}</span>
                 <button
                   onClick={() => removeWallet.mutate(w.id)}
                   disabled={removeWallet.isPending}
@@ -204,13 +207,13 @@ export function PortfolioSettings({
       )}
 
       {panel === "add-wallet" && (
-        <div className="border-t border-gray-800 pt-4">
+        <div className="border-t border-line pt-4">
           <AddWalletForm portfolio={portfolio} onDone={() => setPanel(null)} />
         </div>
       )}
       {panel === "sync-on" && (
-        <div className="space-y-3 border-t border-gray-800 pt-4">
-          <p className="text-sm text-gray-300">
+        <div className="space-y-3 border-t border-line pt-4">
+          <p className="text-[15px] text-soft">
             {name} will show what {joinNames(wallets.map(walletName))} really{" "}
             {wallets.length === 1 ? "holds" : "hold"}, instead of the amounts you typed in.
             {keptTokens(typedCount)}
@@ -233,8 +236,8 @@ export function PortfolioSettings({
         </div>
       )}
       {panel === "sync-off" && (
-        <div className="space-y-3 border-t border-gray-800 pt-4">
-          <p className="text-sm text-gray-300">
+        <div className="space-y-3 border-t border-line pt-4">
+          <p className="text-[15px] text-soft">
             {typedCount > 0
               ? `${name} will show the ${typedCount === 1 ? "token" : `${typedCount} tokens`} you typed in again.`
               : `${name} will start empty, and you add the tokens and amounts yourself.`}{" "}
@@ -255,7 +258,7 @@ export function PortfolioSettings({
         </div>
       )}
 
-      <div className="flex gap-4 border-t border-gray-800 pt-3">
+      <div className="flex gap-4 border-t border-line pt-3">
         <button onClick={() => toggle("rename")} className={quietButton}>
           Rename
         </button>
@@ -278,7 +281,7 @@ export function PortfolioSettings({
       )}
       {panel === "delete" && (
         <div className="space-y-3">
-          <p className="text-sm text-gray-300">
+          <p className="text-[15px] text-soft">
             Delete {name}? {deletionNotes(portfolio)}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -300,7 +303,36 @@ export function PortfolioSettings({
   );
 }
 
-/** Every portfolio side by side. Press one to open it. */
+/** One portfolio: its name, its worth and where its amounts come from. Press it to open it. */
+export function PortfolioButton({
+  portfolio: p,
+  isCurrent = false,
+}: {
+  portfolio: Portfolio;
+  isCurrent?: boolean;
+}) {
+  const { choose } = usePortfolio();
+  return (
+    <button
+      onClick={() => choose(isCurrent ? undefined : p.id)}
+      aria-pressed={isCurrent}
+      className={`${cardClass} w-full p-5 text-left transition-colors hover:bg-raised ${
+        isCurrent ? "ring-2 ring-inset ring-accent" : ""
+      }`}
+    >
+      <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+        <span className="max-w-full truncate font-semibold">{p.name}</span>
+        <span className="text-[15px] font-medium">
+          <Change percent={p.change24hPercent} />
+        </span>
+      </span>
+      <span className="mb-1 block text-2xl font-medium tabular-nums">{formatUsd(p.totalUsd)}</span>
+      <SyncBadge isSynced={p.isSynced} detail={plural(p.tokenCount, "token")} />
+    </button>
+  );
+}
+
+/** Every portfolio side by side. */
 export function PortfolioCards({
   portfolios,
   totalUsd,
@@ -308,34 +340,19 @@ export function PortfolioCards({
   portfolios: Portfolio[];
   totalUsd?: number;
 }) {
-  const { choose } = usePortfolio();
   const sum = portfolios.reduce((total, p) => total + p.totalUsd, 0);
   const overlaps = totalUsd !== undefined && sum - totalUsd > 0.01;
   return (
     <div className="space-y-2">
-      <ul className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {portfolios.map((p) => (
           <li key={p.id}>
-            <button
-              onClick={() => choose(p.id)}
-              className={`${cardClass} w-full p-4 text-left transition-colors hover:border-gray-600`}
-            >
-              <span className="flex items-center justify-between gap-2">
-                <span className="truncate font-medium text-white">{p.name}</span>
-                <SyncBadge isSynced={p.isSynced} />
-              </span>
-              <span className="mt-2 block text-xl font-bold tabular-nums text-white">
-                {formatUsd(p.totalUsd)}
-              </span>
-              <span className="mt-1 block text-sm text-gray-400">
-                <Change percent={p.change24hPercent} /> · {plural(p.tokenCount, "token")}
-              </span>
-            </button>
+            <PortfolioButton portfolio={p} />
           </li>
         ))}
       </ul>
       {overlaps && (
-        <p className="text-sm text-gray-400">
+        <p className="text-[15px] text-mute">
           A wallet in more than one portfolio counts once in the total.
         </p>
       )}

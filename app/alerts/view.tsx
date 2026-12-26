@@ -8,10 +8,14 @@ import {
   inputClass,
   Notice,
   PageHeader,
+  linkClass,
   primaryButton,
+  quietButton,
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
+import { Select } from "@/components/PortfolioPicker";
+import { Icon, TokenMark } from "@/components/icons";
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { formatAddress, formatRelativeTime, formatUsd } from "@/lib/format";
 
@@ -26,7 +30,12 @@ interface Alert {
   isActive: boolean;
   armed: boolean;
   triggeredAt: string | null;
-  asset: { name: string | null; symbol: string | null; priceUsd: number | null } | null;
+  asset: {
+    contract: string;
+    name: string | null;
+    symbol: string | null;
+    priceUsd: number | null;
+  } | null;
 }
 
 /** A token held anywhere. One alert covers it in every portfolio. */
@@ -113,10 +122,10 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
       }}
       className={`${cardClass} space-y-5 p-5`}
     >
-      <h2 className="font-semibold text-white">New alert</h2>
+      <h2 className="text-lg font-semibold text-ink">New alert</h2>
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-300">Tell me when</legend>
+        <legend className="mb-2 text-[15px] font-medium text-soft">Tell me when</legend>
         <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
           {TYPES.map((t) => (
             <button
@@ -127,14 +136,14 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
                 setType(t.value);
                 setThreshold("");
               }}
-              className={`rounded-lg border p-3 text-left text-sm transition-colors ${
+              className={`rounded-xl border p-3 text-left text-[15px] transition-colors ${
                 type === t.value
-                  ? "border-indigo-500 bg-indigo-500/10 text-indigo-200"
-                  : "border-gray-700 text-gray-300 hover:border-gray-500"
+                  ? "border-accent bg-raised text-ink"
+                  : "border-edge text-soft hover:border-ink"
               }`}
             >
               <span className="block font-medium">{t.label}</span>
-              <span className="mt-0.5 block text-xs text-gray-400">{t.description}</span>
+              <span className="mt-0.5 block text-sm text-mute">{t.description}</span>
             </button>
           ))}
         </div>
@@ -143,15 +152,15 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
       {type !== "NEW_ASSET" && (
         <div className="grid gap-4 sm:grid-cols-2">
           <div>
-            <label htmlFor="alert-token" className="block text-sm font-medium text-gray-300">
+            <label htmlFor="alert-token" className="block text-[15px] font-medium text-soft">
               Token
             </label>
-            <select
+            <Select
               id="alert-token"
               value={assetId}
               onChange={(e) => setAssetId(e.target.value)}
               required
-              className={`${inputClass} mt-2`}
+              className="mt-2 w-full"
             >
               <option value="">Pick a token</option>
               {assets?.data.map((a) => (
@@ -159,10 +168,10 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
                   {a.name || a.symbol} ({a.symbol || formatAddress(a.contract)})
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
           <div>
-            <label htmlFor="alert-threshold" className="block text-sm font-medium text-gray-300">
+            <label htmlFor="alert-threshold" className="block text-[15px] font-medium text-soft">
               {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
             </label>
             <input
@@ -179,14 +188,14 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
               className={`${inputClass} mt-2`}
             />
             {asset && type !== "VALUE_DROP" && (
-              <p className="mt-1 text-xs text-gray-400">Now at {formatUsd(asset.priceUsd)}</p>
+              <p className="mt-1 text-sm text-mute">Now at {formatUsd(asset.priceUsd)}</p>
             )}
           </div>
         </div>
       )}
 
       <fieldset>
-        <legend className="mb-2 text-sm font-medium text-gray-300">Send it to</legend>
+        <legend className="mb-2 text-[15px] font-medium text-soft">Send it to</legend>
         <div className="flex flex-wrap gap-2">
           {(Object.keys(CHANNELS) as Channel[]).map((c) => (
             <button
@@ -195,10 +204,10 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
               aria-pressed={channel === c}
               disabled={!available[c]}
               onClick={() => setChannel(c)}
-              className={`rounded-lg border px-4 py-2 text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
+              className={`rounded-xl border px-4 py-2 text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
                 channel === c
-                  ? "border-indigo-500 bg-indigo-500/10 text-indigo-200"
-                  : "border-gray-700 text-gray-300 hover:border-gray-500"
+                  ? "border-accent bg-raised text-ink"
+                  : "border-edge text-soft hover:border-ink"
               }`}
             >
               {CHANNELS[c]}
@@ -206,7 +215,7 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
           ))}
         </div>
         {(!available.EMAIL || !available.DISCORD) && (
-          <p className="mt-2 text-xs text-gray-400">
+          <p className="mt-2 text-sm text-mute">
             {session?.user.isDemo
               ? "The demo only sends alerts in the app."
               : "Set up email or Discord below to use them here. Every alert also shows in the app."}
@@ -247,11 +256,16 @@ function AlertRow({ alert }: { alert: Alert }) {
   return (
     <li className={`${cardClass} p-4`}>
       <div className="flex items-center justify-between gap-4">
-        <div className="min-w-0">
-          <p className={`font-medium ${alert.isActive ? "text-white" : "text-gray-400"}`}>
+        {alert.asset ? (
+          <TokenMark contract={alert.asset.contract} className="hidden h-9 w-9 sm:block" />
+        ) : (
+          <Icon name="arrive" className="hidden h-9 w-9 p-1 text-accent sm:block" />
+        )}
+        <div className="min-w-0 flex-1">
+          <p className={`font-medium ${alert.isActive ? "text-ink" : "text-mute"}`}>
             {describe(alert)}
           </p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-sm text-mute">
             {status} · {CHANNELS[alert.channel]}
             {alert.asset?.priceUsd != null && ` · Now at ${formatUsd(alert.asset.priceUsd)}`}
             {alert.triggeredAt && ` · Last fired ${formatRelativeTime(alert.triggeredAt)}`}
@@ -265,12 +279,12 @@ function AlertRow({ alert }: { alert: Alert }) {
             onClick={() => toggle.mutate()}
             disabled={toggle.isPending}
             className={`relative h-6 w-11 rounded-full transition-colors ${
-              alert.isActive ? "bg-indigo-600" : "bg-gray-700"
+              alert.isActive ? "bg-accent" : "bg-edge"
             }`}
           >
             <span
-              className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full bg-white transition-transform ${
-                alert.isActive ? "translate-x-5" : "translate-x-0"
+              className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full transition-transform ${
+                alert.isActive ? "translate-x-5 bg-on-accent" : "translate-x-0 bg-rail"
               }`}
             />
           </button>
@@ -278,7 +292,7 @@ function AlertRow({ alert }: { alert: Alert }) {
             onClick={() => remove.mutate()}
             disabled={remove.isPending}
             aria-label={`Delete: ${describe(alert)}`}
-            className="rounded-lg px-2 py-1 text-sm text-gray-400 hover:bg-red-900/30 hover:text-red-300"
+            className={quietButton}
           >
             Delete
           </button>
@@ -306,10 +320,10 @@ function Inbox() {
   return (
     <section className={`${cardClass} p-5`}>
       <div className="mb-4 flex items-center justify-between">
-        <h2 className="font-semibold text-white">
+        <h2 className="font-semibold text-ink">
           Notifications
           {data && data.unreadCount > 0 && (
-            <span className="ml-2 rounded-full bg-indigo-600 px-2 py-0.5 text-xs">
+            <span className="ml-2 rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-on-accent">
               {data.unreadCount} new
             </span>
           )}
@@ -318,7 +332,7 @@ function Inbox() {
           <button
             onClick={() => markAll.mutate()}
             disabled={markAll.isPending}
-            className="text-sm text-indigo-300 hover:text-indigo-200"
+            className={linkClass}
           >
             Mark all read
           </button>
@@ -329,22 +343,22 @@ function Inbox() {
       ) : !data ? (
         <Skeleton className="h-32" />
       ) : data.data.length === 0 ? (
-        <p className="text-sm text-gray-400">When an alert fires, it shows up here.</p>
+        <p className="text-[15px] text-mute">When an alert fires, it shows up here.</p>
       ) : (
         <ul className="space-y-4">
           {data.data.map((n) => (
             <li
               key={n.id}
-              className={`border-l-2 pl-3 ${n.read ? "border-gray-700" : "border-indigo-500"}`}
+              className={`border-l-2 pl-3 ${n.read ? "border-edge" : "border-accent"}`}
             >
-              <p className={`text-sm font-medium ${n.read ? "text-gray-300" : "text-white"}`}>
+              <p className={`text-[15px] font-medium ${n.read ? "text-soft" : "text-ink"}`}>
                 {n.title}
               </p>
-              <p className="mt-0.5 text-sm text-gray-400">{n.message}</p>
+              <p className="mt-0.5 text-[15px] text-mute">{n.message}</p>
               {n.metadata?.deliveryError && (
-                <p className="mt-0.5 text-xs text-amber-300">{n.metadata.deliveryError}</p>
+                <p className="mt-0.5 text-sm text-warn">{n.metadata.deliveryError}</p>
               )}
-              <p className="mt-0.5 text-xs text-gray-500">{formatRelativeTime(n.createdAt)}</p>
+              <p className="mt-0.5 text-sm text-mute">{formatRelativeTime(n.createdAt)}</p>
             </li>
           ))}
         </ul>
@@ -355,7 +369,7 @@ function Inbox() {
 
 function DeliverySettings() {
   const queryClient = useQueryClient();
-  const { data } = useApi<Settings>("/api/settings");
+  const { data, error } = useApi<Settings>("/api/settings");
   const [email, setEmail] = useState("");
   const [webhook, setWebhook] = useState("");
 
@@ -369,20 +383,18 @@ function DeliverySettings() {
     },
   });
 
+  if (error && !data) return <Notice tone="error">{error.message}</Notice>;
   if (!data) return <Skeleton className="h-48" />;
   return (
     <section className={`${cardClass} space-y-4 p-5`}>
-      <h2 className="font-semibold text-white">Where alerts can go</h2>
+      <h2 className="font-semibold text-ink">Where alerts can go</h2>
 
       <div>
-        <p className="text-sm font-medium text-gray-300">Email</p>
+        <p className="text-[15px] font-medium text-soft">Email</p>
         {data.email ? (
-          <div className="mt-1 flex items-center justify-between gap-3 text-sm">
-            <span className="truncate text-gray-200">{data.email}</span>
-            <button
-              onClick={() => save.mutate({ email: "" })}
-              className="text-gray-400 hover:text-white"
-            >
+          <div className="mt-1 flex items-center justify-between gap-3 text-[15px]">
+            <span className="truncate text-ink">{data.email}</span>
+            <button onClick={() => save.mutate({ email: "" })} className={quietButton}>
               Remove
             </button>
           </div>
@@ -408,19 +420,16 @@ function DeliverySettings() {
             </button>
           </form>
         ) : (
-          <p className="mt-1 text-sm text-gray-400">Email isn&apos;t set up on this server.</p>
+          <p className="mt-1 text-[15px] text-mute">Email isn&apos;t set up on this server.</p>
         )}
       </div>
 
       <div>
-        <p className="text-sm font-medium text-gray-300">Discord</p>
+        <p className="text-[15px] font-medium text-soft">Discord</p>
         {data.hasDiscord ? (
-          <div className="mt-1 flex items-center justify-between gap-3 text-sm">
-            <span className="text-gray-200">Webhook saved</span>
-            <button
-              onClick={() => save.mutate({ discordWebhookUrl: "" })}
-              className="text-gray-400 hover:text-white"
-            >
+          <div className="mt-1 flex items-center justify-between gap-3 text-[15px]">
+            <span className="text-ink">Webhook saved</span>
+            <button onClick={() => save.mutate({ discordWebhookUrl: "" })} className={quietButton}>
               Remove
             </button>
           </div>
@@ -488,6 +497,7 @@ export function AlertsView() {
           {check.isPending ? "Checking..." : "Check now"}
         </button>
         <button onClick={() => setAdding(true)} className={primaryButton}>
+          <Icon name="plus" />
           New alert
         </button>
       </PageHeader>
@@ -504,8 +514,9 @@ export function AlertsView() {
             <Skeleton className="h-48" />
           ) : data.data.length === 0 ? (
             <div className={`${cardClass} p-10 text-center`}>
-              <p className="font-medium text-gray-200">No alerts yet</p>
-              <p className="mt-1 text-sm text-gray-400">
+              <Icon name="bell" className="mx-auto h-9 w-9 text-accent" />
+              <p className="mt-3 font-semibold text-ink">No alerts yet</p>
+              <p className="mt-1 text-[15px] text-mute">
                 Pick a token and a price, and Nexus keeps watch for you.
               </p>
             </div>

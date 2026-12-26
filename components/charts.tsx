@@ -4,44 +4,78 @@ import {
   Area,
   AreaChart,
   CartesianGrid,
+  ReferenceDot,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
 } from "recharts";
-import { formatUsd } from "@/lib/format";
-import type { Slice } from "@/lib/client-api";
+import { Change } from "@/components/ui";
+import type { Mover, Slice } from "@/lib/client-api";
+import { formatGain, formatUsd } from "@/lib/format";
+import type { Range } from "@/lib/history";
+import { sliceColors, theme } from "@/lib/theme";
 
-const COLORS = ["#6366f1", "#14b8a6", "#f59e0b", "#ec4899", "#3b82f6", "#64748b"];
+export interface Point {
+  at: string;
+  totalUsd: number;
+}
 
-const shortDate = (at: number) =>
+const day = (at: number) =>
   new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const hour = (at: number) =>
+  new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
-export function ValueChart({ points }: { points: Array<{ at: string; totalUsd: number }> }) {
+/** The value over time, drawn only from points that were recorded. */
+export function ValueChart({
+  points,
+  range,
+  compact = false,
+}: {
+  points: Point[];
+  range: Range;
+  /** The line alone, for a glance. */
+  compact?: boolean;
+}) {
   const data = points.map((p) => ({ at: new Date(p.at).getTime(), totalUsd: p.totalUsd }));
+  const first = data[0];
+  const last = data[data.length - 1];
+  const values = data.map((d) => d.totalUsd);
+  const when = range === "1D" ? hour : day;
+  const summary = `Value from ${formatUsd(first.totalUsd)} on ${day(first.at)} to ${formatUsd(
+    last.totalUsd
+  )} now. Lowest ${formatUsd(Math.min(...values))}, highest ${formatUsd(Math.max(...values))}.`;
+
   return (
-    <div className="h-64" role="img" aria-label="Portfolio value over the last 30 days">
+    <figure className={compact ? "h-28" : "h-60 xl:h-[17.5rem]"}>
+      <figcaption className="sr-only">{summary}</figcaption>
       <ResponsiveContainer width="100%" height="100%">
-        <AreaChart data={data} margin={{ top: 8, right: 8, bottom: 0, left: 0 }}>
+        <AreaChart
+          data={data}
+          margin={{ top: 10, right: compact ? 0 : 18, bottom: 0, left: 0 }}
+          accessibilityLayer={!compact}
+        >
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#6366f1" stopOpacity={0.35} />
-              <stop offset="100%" stopColor="#6366f1" stopOpacity={0} />
+              <stop offset="0%" stopColor={theme.accent} stopOpacity={0.32} />
+              <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
             </linearGradient>
           </defs>
-          <CartesianGrid stroke="#1f2937" vertical={false} />
+          {!compact && <CartesianGrid stroke={theme.line} strokeDasharray="2 6" vertical={false} />}
           <XAxis
             dataKey="at"
             type="number"
             scale="time"
+            hide={compact}
             domain={["dataMin", "dataMax"]}
-            tickFormatter={shortDate}
-            tick={{ fill: "#9ca3af", fontSize: 12 }}
+            tickFormatter={when}
+            tick={{ fill: theme.mute, fontSize: 13 }}
             tickLine={false}
             axisLine={false}
-            minTickGap={48}
+            minTickGap={56}
           />
           <YAxis
+            hide={compact}
             domain={["auto", "auto"]}
             tickFormatter={(v: number) =>
               v.toLocaleString("en-US", {
@@ -51,52 +85,93 @@ export function ValueChart({ points }: { points: Array<{ at: string; totalUsd: n
                 maximumFractionDigits: 1,
               })
             }
-            tick={{ fill: "#9ca3af", fontSize: 12 }}
+            tick={{ fill: theme.mute, fontSize: 13 }}
             tickLine={false}
             axisLine={false}
-            width={64}
+            width={62}
           />
-          <Tooltip
-            contentStyle={{ background: "#111827", border: "1px solid #374151", borderRadius: 8 }}
-            labelStyle={{ color: "#9ca3af" }}
-            itemStyle={{ color: "#ffffff" }}
-            labelFormatter={(at) => shortDate(Number(at))}
-            formatter={(value) => [formatUsd(Number(value)), "Value"]}
-          />
+          {!compact && (
+            <Tooltip
+              contentStyle={{ background: theme.rail, border: "none", borderRadius: 12 }}
+              labelStyle={{ color: theme.mute }}
+              itemStyle={{ color: theme.ink }}
+              cursor={{ stroke: theme.mute, strokeDasharray: "2 4" }}
+              labelFormatter={(at) =>
+                range === "1D" || range === "1W"
+                  ? `${day(Number(at))}, ${hour(Number(at))}`
+                  : day(Number(at))
+              }
+              formatter={(value) => [formatUsd(Number(value)), "Value"]}
+            />
+          )}
           <Area
             type="monotone"
             dataKey="totalUsd"
-            stroke="#818cf8"
-            strokeWidth={2}
+            stroke={theme.accent}
+            strokeWidth={2.5}
             fill="url(#value-fill)"
             isAnimationActive={false}
           />
+          {!compact && (
+            <ReferenceDot x={last.at} y={last.totalUsd} r={5} fill={theme.accent} stroke="none" />
+          )}
         </AreaChart>
       </ResponsiveContainer>
-    </div>
+    </figure>
+  );
+}
+
+/** Gains to the right of the line and losses to the left, on one scale. */
+export function MoverBars({ movers }: { movers: Mover[] }) {
+  const largest = Math.max(...movers.map((m) => Math.abs(m.gainUsd)));
+  return (
+    <ul>
+      {movers.map((m) => (
+        <li key={m.contract} className="flex h-10 items-center gap-3 text-[15px]">
+          <span className="w-14 truncate font-semibold" title={m.name}>
+            {m.symbol}
+          </span>
+          <span aria-hidden className="relative h-full min-w-0 flex-1">
+            <span className="absolute inset-y-0 left-1/2 w-px bg-edge/50" />
+            <span
+              className={`absolute top-1/2 h-3.5 -translate-y-1/2 rounded ${
+                m.gainUsd > 0 ? "left-1/2 ml-0.5 bg-gain" : "right-1/2 mr-0.5 bg-loss"
+              }`}
+              style={{ width: `${Math.max(1.5, (Math.abs(m.gainUsd) / largest) * 48)}%` }}
+            />
+          </span>
+          <span className="w-24 text-right font-mono text-sm">
+            <Change percent={m.change24h} text={formatGain(m.gainUsd)} />
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /** Shares of the total as labeled bars, which stay readable with tiny slices. */
 export function AllocationBars({ slices }: { slices: Slice[] }) {
   const total = slices.reduce((sum, s) => sum + s.valueUsd, 0);
-  if (total === 0) return <p className="text-sm text-gray-400">Nothing with a price yet.</p>;
+  if (total === 0) return <p className="text-mute">Nothing with a price yet.</p>;
   return (
-    <ul className="space-y-3">
+    <ul className="space-y-3.5">
       {slices.map((slice, i) => {
         const percent = (slice.valueUsd / total) * 100;
         return (
           <li key={`${slice.name}-${i}`}>
-            <div className="mb-1 flex items-center justify-between gap-3 text-sm">
-              <span className="truncate text-gray-200">{slice.name}</span>
-              <span className="shrink-0 tabular-nums text-gray-400">
+            <div className="mb-1.5 flex items-center justify-between gap-3 text-[15px]">
+              <span className="truncate text-ink">{slice.name}</span>
+              <span className="shrink-0 tabular-nums text-mute">
                 {formatUsd(slice.valueUsd)} ({percent < 1 ? "<1" : Math.round(percent)}%)
               </span>
             </div>
-            <div className="h-2 overflow-hidden rounded-full bg-gray-800">
+            <div className="h-2 overflow-hidden rounded-full bg-raised">
               <div
                 className="h-full rounded-full"
-                style={{ width: `${Math.max(percent, 0.5)}%`, backgroundColor: COLORS[i % 6] }}
+                style={{
+                  width: `${Math.max(percent, 0.5)}%`,
+                  backgroundColor: sliceColors[i % sliceColors.length],
+                }}
               />
             </div>
           </li>

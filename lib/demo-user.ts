@@ -116,13 +116,18 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
 
   const worth = (list: typeof assets) => list.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
   const history = (portfolioId: string, total: number, seed: number) =>
-    Array.from({ length: 30 }, (_, i) => {
-      const daysAgo = 30 - i;
-      const wave = 0.05 * Math.sin(i / 3.2 + seed) + 0.018 * Math.sin(i * 1.7);
+    // A point a day for three months, then one an hour since yesterday.
+    [
+      ...Array.from({ length: 89 }, (_, i) => 90 - i),
+      ...Array.from({ length: 24 }, (_, i) => (24 - i) / 24),
+    ].map((daysAgo) => {
+      const day = 30 - daysAgo;
+      const wave = 0.05 * Math.sin(day / 3.2 + seed) + 0.018 * Math.sin(day * 1.7);
       return {
         userId: user.id,
         portfolioId,
-        value: total * (0.84 + 0.005 * i + wave),
+        // Fades into what the account is worth now.
+        value: total * (1 - (0.005 * daysAgo - wave) * Math.min(1, daysAgo / 6)),
         createdAt: new Date(now.getTime() - daysAgo * DAY_MS),
       };
     });

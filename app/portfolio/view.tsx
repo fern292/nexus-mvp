@@ -2,13 +2,23 @@
 
 import { useDeferredValue, useState } from "react";
 import { NewPortfolio, PortfolioCards, PortfolioSettings } from "@/components/PortfolioForms";
-import { PortfolioPicker } from "@/components/PortfolioPicker";
+import { Icon } from "@/components/icons";
+import { PortfolioPicker, Select } from "@/components/PortfolioPicker";
 import { AddToken } from "@/components/TokenSearch";
 import { HoldingsTable, NoHoldings, walletName } from "@/components/HoldingsTable";
 import { SyncButton, useSync } from "@/components/SyncButton";
-import { Change, inputClass, Notice, PageHeader, secondaryButton, Skeleton } from "@/components/ui";
+import {
+  cardClass,
+  Change,
+  inputClass,
+  Notice,
+  PageHeader,
+  primaryButton,
+  secondaryButton,
+  Skeleton,
+  Total,
+} from "@/components/ui";
 import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
-import { formatUsd } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 const SORTS = [
@@ -36,7 +46,7 @@ export function PortfolioView() {
   if (walletId) params.set("walletId", walletId);
 
   const { data, error } = useApi<AssetPage>(scoped(`/api/assets?${params}`));
-  const { data: summary } = useApi<Summary>(scoped("/api/dashboard/summary"));
+  const { data: summary, error: summaryError } = useApi<Summary>(scoped("/api/dashboard/summary"));
 
   // Another portfolio starts with everything in it on screen.
   const [shownId, setShownId] = useState(portfolioId);
@@ -65,7 +75,8 @@ export function PortfolioView() {
       <PageHeader title="Portfolio" subtitle={describeView(portfolio, portfolios?.length)}>
         <PortfolioPicker />
         <SyncButton sync={sync} syncing={syncing} />
-        <button onClick={() => setCreating(!creating)} className={secondaryButton}>
+        <button onClick={() => setCreating(!creating)} className={primaryButton}>
+          <Icon name="plus" />
           New portfolio
         </button>
       </PageHeader>
@@ -74,15 +85,17 @@ export function PortfolioView() {
       {notice}
 
       {summary ? (
-        <p className="text-3xl font-bold tabular-nums text-white">
-          {formatUsd(summary.totalUsd)}
-          <span className="ml-3 text-base font-medium">
+        <div className="flex flex-wrap items-baseline gap-x-4">
+          <Total value={summary.totalUsd} className="text-5xl" />
+          <p className="text-lg font-medium">
             <Change percent={summary.change24hPercent} />
-            <span className="text-gray-400"> in 24 hours</span>
-          </span>
-        </p>
+            <span className="text-[15px] font-normal text-mute"> in 24 hours</span>
+          </p>
+        </div>
+      ) : summaryError ? (
+        <Notice tone="error">{summaryError.message}</Notice>
       ) : (
-        <Skeleton className="h-9 w-64" />
+        <Skeleton className="h-12 w-64" />
       )}
 
       {portfolio ? (
@@ -101,81 +114,84 @@ export function PortfolioView() {
         portfolios && <PortfolioCards portfolios={portfolios} totalUsd={summary?.totalUsd} />
       )}
 
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          type="search"
-          aria-label="Search tokens"
-          placeholder="Filter this list by name, symbol or contract"
-          value={search}
-          onChange={(e) => update(setSearch)(e.target.value)}
-          className={`${inputClass} sm:flex-1`}
-        />
-        {sources > 1 && (
-          <select
-            aria-label="Where it is"
-            value={walletId}
-            onChange={(e) => update(setWalletId)(e.target.value)}
-            className={`${inputClass} sm:w-48`}
+      <section className={`${cardClass} space-y-4 p-4 sm:p-5`}>
+        <h2 className="font-semibold">Holdings</h2>
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <input
+            type="search"
+            aria-label="Search tokens"
+            placeholder="Filter this list by name, symbol or contract"
+            value={search}
+            onChange={(e) => update(setSearch)(e.target.value)}
+            className={`${inputClass} sm:flex-1`}
+          />
+          {sources > 1 && (
+            <Select
+              aria-label="Where it is"
+              value={walletId}
+              onChange={(e) => update(setWalletId)(e.target.value)}
+              className="sm:w-48"
+            >
+              <option value="">{hasTyped ? "All sources" : "All wallets"}</option>
+              {[...wallets].map(([id, name]) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+              {hasTyped && <option value="typed">Added by hand</option>}
+            </Select>
+          )}
+          <Select
+            aria-label="Sort by"
+            value={sort}
+            onChange={(e) => update(setSort)(e.target.value)}
+            className="sm:w-56"
           >
-            <option value="">{hasTyped ? "All sources" : "All wallets"}</option>
-            {[...wallets].map(([id, name]) => (
-              <option key={id} value={id}>
-                {name}
+            {SORTS.map((s) => (
+              <option key={s.value} value={s.value}>
+                {s.label}
               </option>
             ))}
-            {hasTyped && <option value="typed">Added by hand</option>}
-          </select>
-        )}
-        <select
-          aria-label="Sort by"
-          value={sort}
-          onChange={(e) => update(setSort)(e.target.value)}
-          className={`${inputClass} sm:w-52`}
-        >
-          {SORTS.map((s) => (
-            <option key={s.value} value={s.value}>
-              {s.label}
-            </option>
-          ))}
-        </select>
-      </div>
-
-      {error && !data ? (
-        <Notice tone="error">{error.message}</Notice>
-      ) : !data ? (
-        <Skeleton className="h-96" />
-      ) : data.data.length === 0 ? (
-        <NoHoldings
-          filtered={Boolean(deferredSearch || walletId)}
-          isSynced={shown.some((p) => p.isSynced)}
-        />
-      ) : (
-        <HoldingsTable
-          assets={data.data}
-          totalUsd={summary?.totalUsd ?? 0}
-          editable={portfolio?.isSynced === false}
-        />
-      )}
-
-      {data && data.pagination.totalPages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-sm text-gray-400">
-          <button
-            onClick={() => setPage((p) => p - 1)}
-            disabled={page <= 1}
-            className={secondaryButton}
-          >
-            Previous
-          </button>
-          Page {page} of {data.pagination.totalPages}
-          <button
-            onClick={() => setPage((p) => p + 1)}
-            disabled={page >= data.pagination.totalPages}
-            className={secondaryButton}
-          >
-            Next
-          </button>
+          </Select>
         </div>
-      )}
+
+        {error && !data ? (
+          <Notice tone="error">{error.message}</Notice>
+        ) : !data ? (
+          <div className="h-96 animate-pulse rounded-xl bg-raised" />
+        ) : data.data.length === 0 ? (
+          <NoHoldings
+            filtered={Boolean(deferredSearch || walletId)}
+            isSynced={shown.some((p) => p.isSynced)}
+          />
+        ) : (
+          <HoldingsTable
+            assets={data.data}
+            totalUsd={summary?.totalUsd ?? 0}
+            editable={portfolio?.isSynced === false}
+          />
+        )}
+
+        {data && data.pagination.totalPages > 1 && (
+          <div className="flex items-center justify-center gap-3 pt-2 text-[15px] text-mute">
+            <button
+              onClick={() => setPage((p) => p - 1)}
+              disabled={page <= 1}
+              className={secondaryButton}
+            >
+              Previous
+            </button>
+            Page {page} of {data.pagination.totalPages}
+            <button
+              onClick={() => setPage((p) => p + 1)}
+              disabled={page >= data.pagination.totalPages}
+              className={secondaryButton}
+            >
+              Next
+            </button>
+          </div>
+        )}
+      </section>
     </div>
   );
 }

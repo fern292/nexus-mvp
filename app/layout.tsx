@@ -1,19 +1,38 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
+import { theme } from "@/lib/theme";
 import localFont from "next/font/local";
 import { connection } from "next/server";
 import { AppShell } from "@/components/AppShell";
 import { appUrl } from "@/lib/config";
 import "./globals.css";
 
-const geistSans = localFont({
-  src: "./fonts/GeistVF.woff",
-  variable: "--font-geist-sans",
-  weight: "100 900",
+// IBM Plex Sans, served from here so that no page has to call another site for it.
+const plex = localFont({
+  src: [
+    { path: "./fonts/plex-sans-400.woff2", weight: "400" },
+    { path: "./fonts/plex-sans-500.woff2", weight: "500" },
+    { path: "./fonts/plex-sans-600.woff2", weight: "600" },
+  ],
+  variable: "--font-plex",
 });
-const geistMono = localFont({
-  src: "./fonts/GeistMonoVF.woff",
-  variable: "--font-geist-mono",
-  weight: "100 900",
+/** Amounts and prices, so that digits line up under each other. */
+const plexMono = localFont({
+  src: [
+    { path: "./fonts/plex-mono-400.woff2", weight: "400" },
+    { path: "./fonts/plex-mono-500.woff2", weight: "500" },
+  ],
+  variable: "--font-plex-mono",
+});
+/** Letters such as ő and ł. Only fetched by a page that has one. */
+const plexExtended = localFont({
+  src: [
+    { path: "./fonts/plex-sans-ext-400.woff2", weight: "400" },
+    { path: "./fonts/plex-sans-ext-500.woff2", weight: "500" },
+    { path: "./fonts/plex-sans-ext-600.woff2", weight: "600" },
+  ],
+  variable: "--font-plex-ext",
+  preload: false,
+  adjustFontFallback: false,
 });
 
 const title = "Nexus Portfolio: Ethereum portfolio tracker";
@@ -28,13 +47,15 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
+export const viewport: Viewport = { themeColor: theme.rail };
+
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
   await connection();
   return (
     <html lang="en">
       <body
-        className={`${geistSans.variable} ${geistMono.variable} flex min-h-screen bg-gray-950 font-sans text-white`}
+        className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >
         <AppShell>{children}</AppShell>
       </body>

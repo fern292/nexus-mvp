@@ -59,7 +59,7 @@ export function AddWalletForm({
 
   return (
     <div className="space-y-3">
-      <p className="text-sm text-gray-400">
+      <p className="text-[15px] text-mute">
         {portfolio.isSynced
           ? "Balances are public, so there is nothing to sign and nothing can be moved."
           : `${portfolio.name} will show what the wallet really holds.${keptTokens(
@@ -92,7 +92,7 @@ export function AddWalletForm({
         </div>
       )}
       {session?.user.isDemo ? (
-        <p className="text-sm text-gray-400">
+        <p className="text-[15px] text-mute">
           Following other wallets is off in the demo. Connect your own to follow real ones.
         </p>
       ) : (

@@ -3,11 +3,11 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AddWalletForm } from "@/components/AddWallet";
+import { Select } from "@/components/PortfolioPicker";
 import { useSync } from "@/components/SyncButton";
 import {
   cardClass,
   dangerButton,
-  inputClass,
   Notice,
   PageHeader,
   secondaryButton,
@@ -19,27 +19,28 @@ import { usePortfolio } from "@/lib/use-portfolio";
 
 /** Pick a portfolio, then the wallet it should sync with. */
 function AddWallet() {
-  const { portfolios, portfolio } = usePortfolio();
+  const { portfolios, portfolio, error } = usePortfolio();
   const [pickedId, setPickedId] = useState("");
+  if (error) return <Notice tone="error">{error.message}</Notice>;
   if (!portfolios) return <Skeleton className="h-40" />;
   const target = portfolios.find((p) => p.id === pickedId) ?? portfolio ?? portfolios[0];
   return (
     <section className={`${cardClass} space-y-3 p-5`}>
-      <h2 className="font-semibold text-white">Add a wallet</h2>
+      <h2 className="text-lg font-semibold text-ink">Add a wallet</h2>
       {portfolios.length > 1 && (
-        <label className="flex flex-col gap-2 text-sm text-gray-300 sm:flex-row sm:items-center">
+        <label className="flex flex-col gap-2 text-[15px] text-soft sm:flex-row sm:items-center">
           Portfolio
-          <select
+          <Select
             value={target.id}
             onChange={(e) => setPickedId(e.target.value)}
-            className={`${inputClass} sm:w-64`}
+            className="sm:w-64"
           >
             {portfolios.map((p) => (
               <option key={p.id} value={p.id}>
                 {p.name}
               </option>
             ))}
-          </select>
+          </Select>
         </label>
       )}
       <AddWalletForm key={target.id} portfolio={target} />
@@ -69,20 +70,16 @@ function WalletCard({
     <li className={`${cardClass} p-5`}>
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div className="min-w-0">
-          <p className="flex flex-wrap items-center gap-2 font-medium text-white">
+          <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">
             {name ?? formatAddress(wallet.address)}
-            <span
-              className={`rounded px-2 py-0.5 text-xs font-normal ${
-                wallet.isPrimary ? "bg-indigo-900/60 text-indigo-200" : "bg-gray-800 text-gray-300"
-              }`}
-            >
+            <span className="rounded-lg bg-raised px-2 py-0.5 text-sm font-normal text-soft">
               {wallet.isPrimary ? "Signs in" : "Watching"}
             </span>
           </p>
-          <p className="truncate font-mono text-xs text-gray-400" title={wallet.address}>
+          <p className="truncate font-mono text-sm text-mute" title={wallet.address}>
             {wallet.address}
           </p>
-          <p className="mt-1 text-xs text-gray-400">
+          <p className="mt-1 text-sm text-mute">
             In{" "}
             {wallet.portfolios
               .map((p) => (p.isSynced ? p.name : `${p.name} (sync off)`))
@@ -97,8 +94,10 @@ function WalletCard({
         </div>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
           <div className="sm:text-right">
-            <p className="font-semibold tabular-nums text-white">{formatUsd(wallet.valueUsd)}</p>
-            <p className="text-xs text-gray-400">
+            <p className="text-xl font-medium tabular-nums text-ink">
+              {formatUsd(wallet.valueUsd)}
+            </p>
+            <p className="text-sm text-mute">
               {wallet.tokenCount} {wallet.tokenCount === 1 ? "token" : "tokens"}
             </p>
           </div>
@@ -116,8 +115,8 @@ function WalletCard({
       </div>
 
       {confirming && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-800 pt-4 text-sm">
-          <span className="text-gray-300">
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[15px]">
+          <span className="text-soft">
             Stop following this wallet? It leaves every portfolio, along with alerts on tokens you
             have nowhere else.{wallet.isPrimary && " You can still sign in with it."}
           </span>
@@ -162,7 +161,7 @@ export function WalletsView() {
       ) : !data ? (
         <Skeleton className="h-28" />
       ) : data.data.length === 0 ? (
-        <p className="text-sm text-gray-400">
+        <p className="text-[15px] text-mute">
           No wallets yet. Your portfolios work without one, with amounts you type in.
         </p>
       ) : (
