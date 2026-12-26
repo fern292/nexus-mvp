@@ -55,6 +55,10 @@ A few choices worth knowing about:
   also has to name this site.
 - **Following a wallet is not owning it.** Any address can be followed, so sign-in only ever
   matches the wallet that created the account.
+- **A retired key stops working here too.** Ethereum plans to let an account swap its original key
+  for a quantum-resistant one. The old key can still sign a login message, so Nexus asks Ethereum
+  how the account is controlled today, and lets the account's own contract decide when it has one
+  (ERC-1271). That also lets contract wallets sign in.
 - **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't
   answer, the last balances stay. If prices are down, the last prices stay.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
@@ -63,7 +67,7 @@ A few choices worth knowing about:
 
 ## Run it
 
-You need Node 22.12 or newer and a PostgreSQL database. With Docker, this starts one that matches the settings
+You need Node 22.20 or newer (or 24.5 or newer) and a PostgreSQL database. With Docker, this starts one that matches the settings
 in `.env.example`:
 
 ```bash
@@ -116,6 +120,25 @@ It runs anywhere Next.js does. On Vercel:
 15 minutes instead, set the two values described in
 [`check-alerts.yml`](.github/workflows/check-alerts.yml), or point any scheduler at
 `/api/cron/alerts`.
+
+Write the encryption into `DATABASE_URL` (`?sslmode=verify-full`). Nexus won't connect to a
+database on another machine without `sslmode`, because the driver would quietly skip encryption.
+
+## Encryption and quantum computers
+
+Traffic recorded today could be decrypted by a future quantum computer, unless both ends agreed on
+a key with a post-quantum method. The supported Node versions offer one (X25519MLKEM768) on every
+connection Nexus opens. Whether it is used depends on the other end, and this shows which services
+accept it:
+
+```bash
+npm run check:tls
+```
+
+Signing in is different. It relies on the signatures of today's Ethereum accounts, which a large
+quantum computer could forge, and only Ethereum and the wallets can change that. A forged sign-in
+would open someone's settings, email address and followed wallets. It could not move funds through
+Nexus, because Nexus never asks a wallet for a transaction.
 
 ## Not in it yet
 

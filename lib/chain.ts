@@ -1,11 +1,18 @@
 import {
+  BaseError,
+  ContractFunctionRevertedError,
+  ContractFunctionZeroDataError,
   createPublicClient,
+  erc1271Abi,
   erc20Abi,
   fallback,
   getAddress,
+  hashMessage,
   http,
   isAddress,
+  verifyMessage,
   type Address,
+  type Hex,
 } from "viem";
 import { mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
@@ -191,4 +198,52 @@ export async function resolveAddress(
   }
   const address = await client().getEnsAddress({ name });
   return address ? { address: address.toLowerCase(), ensName: name } : null;
+}
+
+const ERC1271_VALID = "0x1626ba7e";
+
+/** What EIP-7702 leaves on an account that also runs wallet code but keeps its original key. */
+const isKeyKeepingDelegation = (code: Hex) => /^0xef0100[0-9a-f]{40}$/i.test(code);
+
+/**
+ * Whether an account stands behind a signed message right now. Throws when Ethereum can't be
+ * reached, because the answer depends on the account and not on the signature alone.
+ *
+ * An account can hand control to a contract, and is expected to be able to retire its original
+ * key that way when it moves to a quantum-resistant one (EIP-7851, EIP-8141). The old key still
+ * makes signatures that look right, so it only counts while the account has no code or a plain
+ * EIP-7702 delegation, which is the rule EIP-8151 sets for Ethereum itself. For every other
+ * account the contract decides (ERC-1271), whatever kind of signature it uses.
+ */
+export async function isSignedBy(
+  address: Address,
+  message: string,
+  signature: Hex
+): Promise<boolean> {
+  const rpc = client();
+  const code = await rpc.getCode({ address });
+
+  if (!code || isKeyKeepingDelegation(code)) {
+    const matches = await verifyMessage({ address, message, signature }).catch(() => false);
+    if (matches || !code) return matches;
+  }
+
+  try {
+    const answer = await rpc.readContract({
+      address,
+      abi: erc1271Abi,
+      functionName: "isValidSignature",
+      args: [hashMessage(message), signature],
+    });
+    return answer === ERC1271_VALID;
+  } catch (err) {
+    const refused =
+      err instanceof BaseError &&
+      err.walk(
+        (e) =>
+          e instanceof ContractFunctionRevertedError || e instanceof ContractFunctionZeroDataError
+      );
+    if (refused) return false;
+    throw err;
+  }
 }

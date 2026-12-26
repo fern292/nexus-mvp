@@ -13,6 +13,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { createPublicClient, getAddress, http, type Address } from "viem";
 import { mainnet } from "viem/chains";
 import { createSiweMessage } from "viem/siwe";
+import { BROWSER_RPC_URL } from "@/lib/config";
 import { initWalletConnect, PairingCancelled, pairPhoneWallet } from "@/lib/walletconnect";
 
 export type ConnectorId = "injected" | "walletConnect";
@@ -69,6 +70,12 @@ async function connectBrowserWallet(): Promise<Signer> {
   };
 }
 
+/** NextAuth answers "CredentialsSignin" for a plain no. Anything else was written for people. */
+function signInError(result: { error?: string | null } | undefined, refused: string): string {
+  const reason = result?.error;
+  return reason && reason !== "CredentialsSignin" ? reason : `${refused} Try again.`;
+}
+
 /** Wallets report a declined request with code 4001. */
 function readableError(err: unknown): string {
   if (typeof err === "object" && err !== null && "code" in err && err.code === 4001) {
@@ -119,7 +126,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const signature = await signer.sign(message, address);
 
       const result = await signIn("ethereum", { message, signature, redirect: false });
-      if (!result?.ok) throw new Error("That signature wasn't accepted. Try again.");
+      if (!result?.ok) throw new Error(signInError(result, "That signature wasn't accepted."));
       return true;
     } catch (err) {
       if (!(err instanceof PairingCancelled)) {
@@ -139,7 +146,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setError(null);
     try {
       const result = await signIn("demo", { redirect: false });
-      if (!result?.ok) throw new Error("The demo couldn't start. Try again.");
+      if (!result?.ok) throw new Error(signInError(result, "The demo couldn't start."));
       return true;
     } catch (err) {
       setError({ from: "demo", message: readableError(err) });
@@ -168,7 +175,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-const ensClient = createPublicClient({ chain: mainnet, transport: http() });
+const ensClient = createPublicClient({ chain: mainnet, transport: http(BROWSER_RPC_URL) });
 
 /** The signed-in wallet's ENS name, once it is known. */
 export function useEnsName(): string | null {

@@ -46,6 +46,11 @@ jobs:
           npm run db:migrate
           DATABASE_URL="$TEST_DATABASE_URL" npm run db:migrate
       - run: npm test
+      # For information: which services take part in a post-quantum key exchange is up to them.
+      - run: npm run check:tls -- ethereum.reth.rs relay.walletconnect.org vercel.com neon.com
+        continue-on-error: true
+        env:
+          DATABASE_URL: ""
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e

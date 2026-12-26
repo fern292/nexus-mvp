@@ -1,4 +1,7 @@
 import { generateNonce, SiweMessage } from "siwe";
+import { getAddress, isHex } from "viem";
+import { mainnet } from "viem/chains";
+import { isSignedBy } from "@/lib/chain";
 import { prisma } from "@/lib/prisma";
 
 const NONCE_ID = "siwe-nonce";
@@ -24,22 +27,46 @@ async function consumeNonce(nonce: string): Promise<boolean> {
   return count === 1;
 }
 
+/** Ethereum couldn't be asked about the account. The message is shown to the person signing in. */
+export class SignInUnavailable extends Error {
+  constructor() {
+    super("Ethereum didn't answer, so your wallet couldn't be checked. Try again in a minute.");
+  }
+}
+
+function parse(message: string): SiweMessage | null {
+  try {
+    return new SiweMessage(message);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Check a signed "Sign in with Ethereum" message. Returns the lower-case address, or null when
  * the signature is wrong, the message was meant for another site, or the nonce was already used.
+ *
+ * Signatures are never stored or logged: anyone who has one can work out the account's public
+ * key, which is what a quantum computer would need to find the private one.
  */
 export async function verifySignIn(
   message: string,
   signature: string,
   expectedHost: string
 ): Promise<string | null> {
-  try {
-    const siwe = new SiweMessage(message);
-    const result = await siwe.verify({ signature, domain: expectedHost, nonce: siwe.nonce });
-    if (!result.success) return null;
-    if (!(await consumeNonce(siwe.nonce))) return null;
-    return result.data.address.toLowerCase();
-  } catch {
-    return null;
-  }
+  const siwe = parse(message);
+  if (!siwe || !isHex(signature)) return null;
+  // The account is looked up on Ethereum mainnet, so the message has to be about that chain.
+  if (siwe.domain !== expectedHost || siwe.chainId !== mainnet.id) return null;
+  const now = Date.now();
+  if (siwe.expirationTime && now >= Date.parse(siwe.expirationTime)) return null;
+  if (siwe.notBefore && now < Date.parse(siwe.notBefore)) return null;
+  if (!(await consumeNonce(siwe.nonce))) return null;
+
+  const address = getAddress(siwe.address);
+  const signed = await isSignedBy(address, message, signature).catch((err) => {
+    console.error("[auth] Reading the account failed:", err instanceof Error ? err.name : "");
+    throw new SignInUnavailable();
+  });
+  return signed ? address.toLowerCase() : null;
 }

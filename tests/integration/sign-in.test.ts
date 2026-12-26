@@ -1,20 +1,21 @@
 import { describe, expect, it } from "vitest";
+import { hashMessage } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { createSiweMessage } from "viem/siwe";
 import { findOrCreateUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
-import { createNonce, verifySignIn } from "@/lib/siwe";
-import { setUpTestWorld } from "../support/setup";
+import { createNonce, SignInUnavailable, verifySignIn } from "@/lib/siwe";
+import { fake, setUpTestWorld } from "../support/setup";
 
 setUpTestWorld();
 
 const HOST = "nexus.test";
 
-async function sign(nonce: string, domain = HOST) {
+async function sign(nonce: string, domain = HOST, chainId = 1) {
   const account = privateKeyToAccount(generatePrivateKey());
   const message = createSiweMessage({
     address: account.address,
-    chainId: 1,
+    chainId,
     domain,
     nonce,
     uri: `https://${domain}`,
@@ -58,6 +59,55 @@ describe("verifySignIn", () => {
     const other = await sign(await createNonce());
     expect(await verifySignIn(message, other.signature, HOST)).toBeNull();
     expect(await verifySignIn("not a message", "0x00", HOST)).toBeNull();
+  });
+});
+
+describe("accounts that Ethereum says have code", () => {
+  const DELEGATE = "11".repeat(20);
+
+  it("still accepts the key of an account that only delegates to a wallet", async () => {
+    const { account, message, signature } = await sign(await createNonce());
+    const address = account.address.toLowerCase();
+    fake.state.accounts[address] = { code: `0xef0100${DELEGATE}` };
+    expect(await verifySignIn(message, signature, HOST)).toBe(address);
+  });
+
+  it.each([
+    ["retired it for a wallet", `0xef0101${DELEGATE}`],
+    ["became a contract", "0x6080604052"],
+  ])("refuses the old key of an account that %s", async (_, code) => {
+    const { account, message, signature } = await sign(await createNonce());
+    fake.state.accounts[account.address.toLowerCase()] = { code, accepts: () => false };
+    expect(await verifySignIn(message, signature, HOST)).toBeNull();
+  });
+
+  it("refuses a retired key when the account can't check signatures at all", async () => {
+    const { account, message, signature } = await sign(await createNonce());
+    fake.state.accounts[account.address.toLowerCase()] = { code: `0xef0101${DELEGATE}` };
+    expect(await verifySignIn(message, signature, HOST)).toBeNull();
+  });
+
+  it("lets the account's contract accept a signature of any kind and size", async () => {
+    const { account, message } = await sign(await createNonce());
+    const address = account.address.toLowerCase();
+    // ML-DSA-65 signatures are 3,309 bytes. The bytes mean nothing here: the contract decides.
+    const signature = `0x${"ab".repeat(3309)}`;
+    fake.state.accounts[address] = {
+      code: `0xef0101${DELEGATE}`,
+      accepts: (hash, given) => hash === hashMessage(message) && given === signature,
+    };
+    expect(await verifySignIn(message, signature, HOST)).toBe(address);
+  });
+
+  it("signs nobody in while Ethereum can't be asked", async () => {
+    const { message, signature } = await sign(await createNonce());
+    fake.state.rpcDown = true;
+    await expect(verifySignIn(message, signature, HOST)).rejects.toBeInstanceOf(SignInUnavailable);
+  });
+
+  it("refuses a message about another chain", async () => {
+    const { message, signature } = await sign(await createNonce(), HOST, 137);
+    expect(await verifySignIn(message, signature, HOST)).toBeNull();
   });
 });
 

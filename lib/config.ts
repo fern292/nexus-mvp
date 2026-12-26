@@ -1,3 +1,5 @@
+import { mainnet } from "viem/chains";
+
 /** Public address of this deployment, used in emails and to check sign-in messages. */
 export function appUrl(): string {
   if (process.env.NEXTAUTH_URL) return process.env.NEXTAUTH_URL.replace(/\/+$/, "");
@@ -11,3 +13,6 @@ export function appUrl(): string {
 export const demoEnabled = () => process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
 export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY && process.env.EMAIL_FROM);
+
+/** The Ethereum node a visitor's own browser asks for their ENS name. */
+export const BROWSER_RPC_URL = mainnet.rpcUrls.default.http[0];

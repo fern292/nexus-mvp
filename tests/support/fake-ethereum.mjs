@@ -4,6 +4,7 @@ import { createServer } from "node:http";
 import {
   decodeFunctionData,
   encodeFunctionResult,
+  erc1271Abi,
   erc20Abi,
   multicall3Abi,
   numberToHex,
@@ -17,6 +18,12 @@ export function createFakeEthereum() {
     everyoneElse: null,
     /** @type {Record<string, { usd: number, change24h: number, confidence?: number }>} by contract */
     prices: {},
+    /**
+     * Accounts with code, by lower-case address. `accepts` is the contract's own signature check;
+     * without it the contract doesn't have one.
+     * @type {Record<string, { code: string, accepts?: (hash: string, signature: string) => boolean }>}
+     */
+    accounts: {},
     rpcDown: false,
     pricesDown: false,
     /** Contracts whose balanceOf reverts. */
@@ -26,7 +33,17 @@ export function createFakeEthereum() {
   const walletOf = (owner) => state.wallets[owner.toLowerCase()] ?? state.everyoneElse;
   const balanceOf = (contract, owner) => walletOf(owner)?.tokens?.[contract.toLowerCase()] ?? 0n;
 
-  function call({ data }) {
+  function call({ to, data }) {
+    const account = state.accounts[to.toLowerCase()];
+    if (account) {
+      if (!account.accepts) return "0x";
+      const { args } = decodeFunctionData({ abi: erc1271Abi, data });
+      return encodeFunctionResult({
+        abi: erc1271Abi,
+        functionName: "isValidSignature",
+        result: account.accepts(...args) ? "0x1626ba7e" : "0xffffffff",
+      });
+    }
     const { args } = decodeFunctionData({ abi: multicall3Abi, data });
     const results = args[0].map(({ target, callData }) => {
       if (state.broken.has(target.toLowerCase())) return { success: false, returnData: "0x" };
@@ -54,6 +71,9 @@ export function createFakeEthereum() {
     if (method === "eth_blockNumber") return reply("0x1");
     if (method === "eth_getBalance") {
       return reply(numberToHex(walletOf(params[0])?.eth ?? 0n));
+    }
+    if (method === "eth_getCode") {
+      return reply(state.accounts[params[0].toLowerCase()]?.code ?? "0x");
     }
     if (method === "eth_call") return reply(call(params[0]));
     return { jsonrpc: "2.0", id, error: { code: -32601, message: `No ${method} here` } };

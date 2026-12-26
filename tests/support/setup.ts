@@ -19,7 +19,13 @@ export function setUpTestWorld() {
   beforeEach(async () => {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
-    Object.assign(fake.state, { wallets: {}, prices: {}, rpcDown: false, pricesDown: false });
+    Object.assign(fake.state, {
+      wallets: {},
+      accounts: {},
+      prices: {},
+      rpcDown: false,
+      pricesDown: false,
+    });
     fake.state.broken.clear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
