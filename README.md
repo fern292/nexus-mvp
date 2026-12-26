@@ -62,6 +62,8 @@ A few choices worth knowing about:
 - **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't
   answer, the last balances stay. If prices are down, the last prices stay.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
+- **Only Nexus's own scripts run on a page.** A fresh script nonce per visit keeps an injected
+  script from asking a visitor's wallet for something Nexus never would.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 

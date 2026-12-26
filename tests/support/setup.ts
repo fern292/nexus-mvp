@@ -19,6 +19,7 @@ export function setUpTestWorld() {
   beforeEach(async () => {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
+    await prisma.attempt.deleteMany();
     Object.assign(fake.state, {
       wallets: {},
       accounts: {},

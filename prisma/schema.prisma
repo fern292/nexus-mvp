@@ -193,3 +193,12 @@ model Notification {
   @@index([read])
   @@index([createdAt])
 }
+
+// How often one visitor tried to sign in during the current minute. Holds no IP addresses.
+model Attempt {
+  key     String   @id
+  count   Int
+  resetAt DateTime
+
+  @@index([resetAt])
+}

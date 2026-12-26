@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { hashMessage } from "viem";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { createSiweMessage } from "viem/siwe";
+import { NextRequest } from "next/server";
+import { GET as getNonce } from "@/app/api/auth/nonce/route";
 import { findOrCreateUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createNonce, SignInUnavailable, verifySignIn } from "@/lib/siwe";
@@ -120,5 +122,25 @@ describe("findOrCreateUser", () => {
     const owner = await findOrCreateUser(watched);
     expect(owner.id).not.toBe(watcher.id);
     expect((await findOrCreateUser(watched)).id).toBe(owner.id);
+  });
+});
+
+describe("sign-in attempts", () => {
+  const ask = (ip: string) =>
+    getNonce(new NextRequest("https://nexus.test/", { headers: { "x-forwarded-for": ip } }));
+
+  it("stops one visitor after 20 in a minute, and nobody else", async () => {
+    const answers = await Promise.all(Array.from({ length: 25 }, () => ask("203.0.113.7")));
+    expect(answers.filter((res) => res.status === 200)).toHaveLength(20);
+    expect(answers.filter((res) => res.status === 429)).toHaveLength(5);
+    expect((await ask("203.0.113.8")).status).toBe(200);
+
+    await prisma.attempt.updateMany({ data: { resetAt: new Date(0) } });
+    expect((await ask("203.0.113.7")).status).toBe(200);
+  });
+
+  it("keeps no IP addresses", async () => {
+    await ask("203.0.113.7");
+    expect(JSON.stringify(await prisma.attempt.findMany())).not.toContain("203.0.113.7");
   });
 });

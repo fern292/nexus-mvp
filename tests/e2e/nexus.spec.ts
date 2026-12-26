@@ -45,6 +45,9 @@ const shot = (page: Page, name: string, project: string) =>
 test("a visitor can look around the demo", async ({ page }, { project }) => {
   const problems: string[] = [];
   page.on("pageerror", (err) => problems.push(err.message));
+  page.on("console", (line) => {
+    if (line.text().includes("Content Security Policy")) problems.push(line.text());
+  });
 
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Ethereum wallets are worth/);
@@ -141,4 +144,17 @@ test("declining in the wallet asks once and says what happened", async ({ page }
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await expect(page.getByText("You declined the request in your wallet.")).toBeVisible();
   await expect(page.getByRole("button", { name: /MetaMask/ })).toBeEnabled();
+});
+
+test("a script that isn't Nexus's own doesn't run", async ({ page }) => {
+  const response = await page.goto("/");
+  expect(response!.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
+  await page.evaluate(() => {
+    document.body.insertAdjacentHTML(
+      "beforeend",
+      `<img alt="" src="/nothing-here" onerror="window.injected = true">`
+    );
+  });
+  await page.waitForLoadState("networkidle");
+  expect(await page.evaluate(() => "injected" in window)).toBe(false);
 });

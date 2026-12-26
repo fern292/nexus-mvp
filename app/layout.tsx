@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import localFont from "next/font/local";
+import { connection } from "next/server";
 import { AppShell } from "@/components/AppShell";
 import { appUrl } from "@/lib/config";
 import "./globals.css";
@@ -27,7 +28,9 @@ export const metadata: Metadata = {
   twitter: { card: "summary", title, description },
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
+  await connection();
   return (
     <html lang="en">
       <body

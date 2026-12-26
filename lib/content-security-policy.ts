@@ -1,0 +1,30 @@
+import { BROWSER_RPC_URL } from "@/lib/config";
+
+const WALLETCONNECT_VERIFY = "https://verify.walletconnect.org";
+
+/** What a page may load and where it may connect. See proxy.ts. */
+export function contentSecurityPolicy(nonce: string): string {
+  const dev = process.env.NODE_ENV === "development";
+  const walletConnect = Boolean(process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID);
+  const connect = [
+    "'self'",
+    new URL(BROWSER_RPC_URL).origin,
+    // Carries the one signature request to a wallet on a phone, and tells it which site asks.
+    ...(walletConnect ? ["wss://relay.walletconnect.org", WALLETCONNECT_VERIFY] : []),
+  ];
+  return [
+    "default-src 'self'",
+    // React needs eval in development only, for its error messages.
+    `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
+    // Charts set sizes in style attributes, which nonces don't cover.
+    "style-src 'self' 'unsafe-inline'",
+    "img-src 'self' data:",
+    "font-src 'self'",
+    `connect-src ${connect.join(" ")}`,
+    `frame-src ${walletConnect ? WALLETCONNECT_VERIFY : "'none'"}`,
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+  ].join("; ");
+}

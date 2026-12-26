@@ -29,6 +29,7 @@ export interface CronResult {
 export async function runScheduledCheck(): Promise<CronResult> {
   const started = Date.now();
   await prisma.verificationToken.deleteMany({ where: { expires: { lt: new Date() } } });
+  await prisma.attempt.deleteMany({ where: { resetAt: { lt: new Date() } } });
   await deleteExpiredDemoUsers();
 
   const olderThan = (hours: number) => [

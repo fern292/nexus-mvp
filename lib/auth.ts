@@ -3,7 +3,17 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { demoEnabled } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { verifySignIn } from "@/lib/siwe";
+
+/** A week, extended on every visit. Afterwards the wallet has to show it still holds the key. */
+const SESSION_SECONDS = 7 * 24 * 60 * 60;
+
+// Session cookies are encrypted with AES-256, which is only as strong as the secret behind it.
+const secret = process.env.NEXTAUTH_SECRET;
+if (secret && secret.length < 32) {
+  throw new Error("NEXTAUTH_SECRET is too short. Make one with: openssl rand -hex 32");
+}
 
 /** The host a sign-in message has to name. Falls back to the request on preview deployments. */
 function expectedHost(headers: Record<string, unknown> | undefined): string {
@@ -47,14 +57,17 @@ export const authOptions: NextAuthOptions = {
       id: "demo",
       name: "Demo",
       credentials: {},
-      async authorize() {
+      async authorize(_credentials, req) {
         if (!demoEnabled()) return null;
+        if (!(await allowAttempt("demo", clientIp(req?.headers)))) {
+          throw new Error("That's a lot of demos. Wait a minute and try again.");
+        }
         const user = await createDemoUser();
         return { id: user.id, address: user.address, isDemo: true };
       },
     }),
   ],
-  session: { strategy: "jwt" },
+  session: { strategy: "jwt", maxAge: SESSION_SECONDS },
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
