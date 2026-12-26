@@ -86,10 +86,9 @@ jobs:
           cp desktop-{landing,dashboard,portfolio,by-hand,add-token,alerts,wallets,settings}.png \
             phone-{home,by-hand,alerts}.png \
             "$GITHUB_WORKSPACE/docs/screenshots/"
-          mkdir -p "$GITHUB_WORKSPACE/docs/look" && cp *.png "$GITHUB_WORKSPACE/docs/look/"
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/screenshots docs/look
+          git add docs/screenshots
           git diff --cached --quiet || git commit -m "Refresh screenshots"
           git push

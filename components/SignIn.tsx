@@ -96,8 +96,8 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-[15px] text-soft">
-        This stands in for MetaMask. It holds made-up coins at real prices, and everything in Nexus
-        works with it.
+        This stands in for MetaMask. It holds made-up coins at real prices, and you use Nexus with
+        it like with your own wallet.
       </p>
       <div className="space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[15px]">
         <div className="flex items-center gap-3">
