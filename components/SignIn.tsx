@@ -79,9 +79,9 @@ function WalletModal({ onClose }: { onClose: () => void }) {
             </button>
           ))}
         </div>
-        {error && (
+        {error?.from === "wallet" && (
           <p role="alert" className="mt-4 rounded-lg bg-red-900/30 p-3 text-sm text-red-300">
-            {error}
+            {error.message}
           </p>
         )}
         <p className="mt-4 text-center text-xs text-gray-400">
@@ -123,9 +123,9 @@ export function DemoButton() {
         {busy === "demo" && <Spinner />}
         Try the demo
       </button>
-      {error && busy === null && (
+      {error?.from === "demo" && (
         <p role="alert" className="mt-2 text-sm text-red-300">
-          {error}
+          {error.message}
         </p>
       )}
     </div>

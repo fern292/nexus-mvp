@@ -134,9 +134,12 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
 
       {type !== "NEW_ASSET" && (
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-medium text-gray-300">
-            Token
+          <div>
+            <label htmlFor="alert-token" className="block text-sm font-medium text-gray-300">
+              Token
+            </label>
             <select
+              id="alert-token"
               value={assetId}
               onChange={(e) => setAssetId(e.target.value)}
               required
@@ -149,10 +152,13 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
                 </option>
               ))}
             </select>
-          </label>
-          <label className="block text-sm font-medium text-gray-300">
-            {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
+          </div>
+          <div>
+            <label htmlFor="alert-threshold" className="block text-sm font-medium text-gray-300">
+              {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
+            </label>
             <input
+              id="alert-threshold"
               type="number"
               inputMode="decimal"
               step="any"
@@ -165,11 +171,9 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
               className={`${inputClass} mt-2`}
             />
             {asset && type !== "VALUE_DROP" && (
-              <span className="mt-1 block text-xs font-normal text-gray-400">
-                Now at {formatUsd(asset.priceUsd)}
-              </span>
+              <p className="mt-1 text-xs text-gray-400">Now at {formatUsd(asset.priceUsd)}</p>
             )}
-          </label>
+          </div>
         </div>
       )}
 

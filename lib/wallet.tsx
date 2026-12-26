@@ -16,7 +16,8 @@ interface EIP1193Provider {
 interface AuthContextValue {
   /** What is happening right now, for buttons and spinners. */
   busy: ConnectorId | "demo" | null;
-  error: string | null;
+  /** What went wrong last, and which way in it belongs to. */
+  error: { from: "wallet" | "demo"; message: string } | null;
   clearError: () => void;
   signInWithWallet: (connector: ConnectorId) => Promise<boolean>;
   signInToDemo: () => Promise<boolean>;
@@ -70,7 +71,7 @@ function readableError(err: unknown): string {
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [busy, setBusy] = useState<AuthContextValue["busy"]>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [error, setError] = useState<AuthContextValue["error"]>(null);
 
   const signInWithWallet = useCallback(async (connector: ConnectorId) => {
     setBusy(connector);
@@ -104,7 +105,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!result?.ok) throw new Error("That signature wasn't accepted. Try again.");
       return true;
     } catch (err) {
-      setError(readableError(err));
+      setError({ from: "wallet", message: readableError(err) });
       return false;
     } finally {
       // The session cookie takes over from here, so the pairing isn't needed any more.
@@ -121,7 +122,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!result?.ok) throw new Error("The demo couldn't start. Try again.");
       return true;
     } catch (err) {
-      setError(readableError(err));
+      setError({ from: "demo", message: readableError(err) });
       return false;
     } finally {
       setBusy(null);
