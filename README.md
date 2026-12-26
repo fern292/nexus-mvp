@@ -63,14 +63,24 @@ A few choices worth knowing about:
 
 ## Run it
 
-You need Node 22 and a PostgreSQL database.
+You need Node 22 and a PostgreSQL database. With Docker, this starts one that matches the settings
+in `.env.example`:
+
+```bash
+docker run -d --name nexus-db -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=nexus -p 5432:5432 postgres:16
+```
+
+Then, in the project folder:
 
 ```bash
 npm install
-cp .env.example .env.local   # fill in DATABASE_URL and NEXTAUTH_SECRET
+cp .env.example .env.local
+sed -i "s/^NEXTAUTH_SECRET=.*/NEXTAUTH_SECRET=\"$(openssl rand -hex 32)\"/" .env.local
 npm run db:migrate
 npm run dev
 ```
+
+On a Mac, write `sed -i ''` instead of `sed -i`.
 
 Open http://localhost:3000. Every setting is explained in [`.env.example`](.env.example).
 
