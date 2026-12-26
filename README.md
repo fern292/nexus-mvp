@@ -47,8 +47,9 @@ The screenshots show demo mode, which uses sample data. The fonts are IBM Plex S
 - **Alerts:** a price going above or below a level, a 24-hour drop, or a new token arriving. Each
   crossing sends one notification, and the alert is ready again once the price has moved back.
 - **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
-  screen with the sound of coins dropping onto a pile, and a short vibration on phones that allow
-  it. Sound, volume and vibration can be changed or turned off in Settings, for each device.
+  screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
+  vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in
+  Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
 - **Demo mode:** visitors get a private account with sample data and no wallet needed. It is
@@ -84,9 +85,11 @@ A few choices worth knowing about:
 - **One look covers every wallet.** An open page asks twice a minute whether anything arrived.
   The server reads all synced wallets in one request to Ethereum, at most every 20 seconds per
   account, and only syncs a wallet whose balance changed. Several open tabs play one sound.
-- **The coin sound is computed, not recorded.** `lib/coin-sound.ts` adds up sine waves in the
-  browser, so there is no file to load and no license to keep. Browsers allow sound and vibration
-  only after a first tap or click, and iPhones don't let web pages vibrate.
+- **The coin sounds are real coins.** Both start from public domain (CC0) recordings, and
+  [docs/coin-sounds.md](docs/coin-sounds.md) names them. `BIG_ARRIVAL_USD` in
+  `lib/coin-feedback.ts` sets when the longer one plays, by the total that arrived together.
+  Browsers allow sound and vibration only after a first tap or click, and iPhones don't let web
+  pages vibrate.
 - **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
 - **Up and down never rely on color.** Every change has a sign and an arrow too, text colors are
   tested for contrast, and the fonts and icons are served from the app.

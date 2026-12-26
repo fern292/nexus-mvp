@@ -6,7 +6,13 @@ import { createContext, useContext, useEffect, useRef, useState } from "react";
 import { walletName } from "@/components/HoldingsTable";
 import { Icon, TokenMark } from "@/components/icons";
 import { api, type Arrival } from "@/lib/client-api";
-import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
+import {
+  coinSize,
+  playCoins,
+  playCoinsOnce,
+  unlockSound,
+  type CoinSize,
+} from "@/lib/coin-feedback";
 import { formatBalance, formatUsd } from "@/lib/format";
 import { ETH } from "@/lib/tokens";
 
@@ -20,15 +26,19 @@ interface News {
   isSample: boolean;
 }
 
-const SAMPLE: Arrival = {
+const sample = (amount: string, valueUsd: number): Arrival => ({
   ...ETH,
   id: "sample",
-  amount: "250000000000000000",
-  valueUsd: 395,
+  amount,
+  valueUsd,
   wallet: { address: "", label: "Main wallet", ensName: null },
+});
+const SAMPLES: Record<CoinSize, Arrival> = {
+  few: sample("25000000000000000", 39.5),
+  many: sample("250000000000000000", 395),
 };
 
-const SampleContext = createContext<() => void>(() => undefined);
+const SampleContext = createContext<(size: CoinSize) => void>(() => undefined);
 /** Shows what it looks and sounds like when coins arrive, marked as a sample. */
 export const useSampleArrival = () => useContext(SampleContext);
 
@@ -136,7 +146,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
         // Other tabs look right away too, so that the one in front can be the one that plays.
         channel.current?.postMessage("look");
         show({ key: arrivals[0].id, arrivals, isSample: false });
-        void playCoinsOnce(arrivals[0].id);
+        void playCoinsOnce(arrivals[0].id, coinSize(arrivals));
         void queryClient.invalidateQueries({
           predicate: ({ queryKey }) => queryKey[0] !== "/api/arrivals",
         });
@@ -164,11 +174,11 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
     return () => opened.close();
   }, [queryClient]);
 
-  const showSample = () => {
+  const showSample = (size: CoinSize) => {
     unlockSound();
-    show({ key: "sample", arrivals: [SAMPLE], isSample: true });
+    show({ key: "sample", arrivals: [SAMPLES[size]], isSample: true });
     // Right after a press the sound can need a moment to be let through.
-    setTimeout(playCoins, 60);
+    setTimeout(() => playCoins(size), 60);
   };
 
   return (

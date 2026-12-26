@@ -1,7 +1,6 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
-import { coinSound } from "@/lib/coin-sound";
 
 // How coins are announced on this device: a phone and a computer can differ.
 export interface CoinSettings {
@@ -9,6 +8,17 @@ export interface CoinSettings {
   /** From 0 to 1. */
   volume: number;
   vibration: boolean;
+}
+
+/** From this total up, coins that arrive get the longer sound. Change it here. */
+export const BIG_ARRIVAL_USD = 100;
+
+export type CoinSize = "few" | "many";
+
+/** Which sound fits: several coins that arrive together count as one amount. */
+export function coinSize(arrivals: Array<{ valueUsd: number | null }>): CoinSize {
+  const total = arrivals.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
+  return total >= BIG_ARRIVAL_USD ? "many" : "few";
 }
 
 const KEY = "nexus:coins";
@@ -70,25 +80,46 @@ export const canVibrate = () =>
   typeof navigator.vibrate === "function" && matchMedia("(pointer: coarse)").matches;
 
 let audio: AudioContext | null = null;
-let buffer: AudioBuffer | null = null;
+const sounds = new Map<CoinSize, Promise<AudioBuffer | null>>();
+
+/** Both sounds are real coins. docs/coin-sounds.md says where they come from. */
+function load(context: AudioContext, size: CoinSize): Promise<AudioBuffer | null> {
+  let sound = sounds.get(size);
+  if (!sound) {
+    sound = fetch(`/sounds/coins-${size}.mp3`)
+      .then(async (answer) => {
+        if (!answer.ok) throw new Error(`Status ${answer.status}`);
+        return context.decodeAudioData(await answer.arrayBuffer());
+      })
+      .catch(() => {
+        // Try again next time. What arrived is on screen as well.
+        sounds.delete(size);
+        return null;
+      });
+    sounds.set(size, sound);
+  }
+  return sound;
+}
 
 /** Browsers only allow sound once someone has pressed something. Call this from that press. */
 export function unlockSound() {
   try {
     audio ??= new AudioContext();
     if (audio.state !== "running") void audio.resume().catch(() => undefined);
+    if (read().sound) {
+      // Have both ready, so that the sound comes together with the message.
+      void load(audio, "few");
+      void load(audio, "many");
+    }
   } catch {
     // No sound on this device. What arrived is always on screen as well.
   }
 }
 
-function playSound(volume: number) {
-  if (!audio || audio.state !== "running") return;
-  if (!buffer) {
-    const samples = coinSound(audio.sampleRate);
-    buffer = audio.createBuffer(1, samples.length, audio.sampleRate);
-    buffer.copyToChannel(samples, 0);
-  }
+async function playSound(size: CoinSize, volume: number) {
+  if (!audio) return;
+  const buffer = await load(audio, size);
+  if (!buffer || audio.state !== "running") return;
   const source = audio.createBufferSource();
   const gain = audio.createGain();
   source.buffer = buffer;
@@ -98,14 +129,14 @@ function playSound(volume: number) {
   source.start();
 }
 
-export function playCoins() {
+export function playCoins(size: CoinSize) {
   const { sound, volume, vibration } = read();
-  if (sound && volume > 0) playSound(volume);
+  if (sound && volume > 0) void playSound(size, volume);
   if (vibration && canVibrate()) navigator.vibrate(VIBRATION);
 }
 
 /** Play once for one arrival, however many tabs noticed it. The tab in front goes first. */
-export async function playCoinsOnce(arrivalId: string) {
+export async function playCoinsOnce(arrivalId: string, size: CoinSize) {
   // A tab nobody has pressed anything in yet can't play, so it leaves the turn to another.
   if (audio?.state !== "running" && !canVibrate()) return;
   if (document.hidden) await new Promise((resolve) => setTimeout(resolve, 1500));
@@ -119,5 +150,5 @@ export async function playCoinsOnce(arrivalId: string) {
     return true;
   };
   const isMine = navigator.locks ? await navigator.locks.request(PLAYED_KEY, claim) : claim();
-  if (isMine) playCoins();
+  if (isMine) playCoins(size);
 }

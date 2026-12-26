@@ -15,14 +15,16 @@ function DemoBanner() {
   const { data: session } = useSession();
   const showSample = useSampleArrival();
   if (!session?.user.isDemo) return null;
+  const link = "rounded font-medium text-ink underline underline-offset-4 hover:text-warn";
   return (
     <p className="bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
-      You&apos;re in the demo. Wallets, balances and prices here are sample data.{" "}
-      <button
-        onClick={showSample}
-        className="rounded font-medium text-ink underline underline-offset-4 hover:text-warn"
-      >
-        See coins arrive
+      You&apos;re in the demo. Wallets, balances and prices here are sample data. See coins arrive:{" "}
+      <button onClick={() => showSample("few")} className={link}>
+        a few
+      </button>{" "}
+      or{" "}
+      <button onClick={() => showSample("many")} className={link}>
+        a lot
       </button>
     </p>
   );

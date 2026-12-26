@@ -5,7 +5,12 @@ import { useSampleArrival } from "@/components/Arrivals";
 import { DeliverySettings } from "@/components/DeliverySettings";
 import { Icon } from "@/components/icons";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
-import { canVibrate, saveCoinSettings, useCoinSettings } from "@/lib/coin-feedback";
+import {
+  BIG_ARRIVAL_USD,
+  canVibrate,
+  saveCoinSettings,
+  useCoinSettings,
+} from "@/lib/coin-feedback";
 
 function CoinSettings() {
   const { sound, volume, vibration } = useCoinSettings();
@@ -26,7 +31,10 @@ function CoinSettings() {
         <div className={row}>
           <div>
             <p className="font-medium">Coin sound</p>
-            <p className="text-[15px] text-mute">Coins dropping onto a pile.</p>
+            <p className="text-[15px] text-mute">
+              A handful of coins, or a longer shower when ${BIG_ARRIVAL_USD} or more arrives at
+              once.
+            </p>
           </div>
           <Switch
             label="Coin sound"
@@ -68,11 +76,15 @@ function CoinSettings() {
       </div>
 
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-5">
-        <button onClick={showSample} className={secondaryButton}>
+        <button onClick={() => showSample("few")} className={secondaryButton}>
           <Icon name="arrive" />
-          Try it
+          Try a few coins
         </button>
-        <p className="text-[15px] text-mute">These choices are for this device only.</p>
+        <button onClick={() => showSample("many")} className={secondaryButton}>
+          <Icon name="arrive" />
+          Try a lot
+        </button>
+        <p className="w-full text-[15px] text-mute">These choices are for this device only.</p>
       </div>
     </section>
   );

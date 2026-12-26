@@ -51,6 +51,12 @@ const felt = (page: Page) =>
     ).felt;
     return { sounds: sounds.length, vibrations };
   });
+/** The handful lasts about a second, and the shower for bigger amounts more than one and a half. */
+const lastSound = (page: Page) =>
+  page.evaluate(() => {
+    const { sounds } = (window as unknown as { felt: { sounds: number[] } }).felt;
+    return sounds.length === 0 ? "none" : sounds[sounds.length - 1] > 1.4 ? "many" : "few";
+  });
 
 /** The layout must fit: nothing may make the page scroll sideways. */
 async function expectNoSidewaysScroll(page: Page) {
@@ -282,16 +288,21 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   await listenIn(page);
   await page.goto("/");
   await page.getByRole("button", { name: "Try the demo" }).click();
-  await page.getByRole("button", { name: "See coins arrive" }).click();
+  await page.getByRole("button", { name: "a lot" }).click();
   const news = page.getByRole("status", { name: "Coins that arrived" });
   await expect(news).toContainText("+0.25 ETH");
   await expect(news).toContainText("Sample");
   await expect.poll(() => felt(page)).toEqual({ sounds: 1, vibrations: isPhone ? 1 : 0 });
+  expect(await lastSound(page)).toBe("many");
   await page.waitForTimeout(1500);
   await expectNoSidewaysScroll(page);
   await shot(page, "arrival", project.name);
   await news.getByRole("button", { name: "Close this message" }).click();
   await expect(news).toHaveText("");
+  await page.getByRole("button", { name: "a few" }).click();
+  await expect(news).toContainText("+0.025 ETH");
+  await expect.poll(() => felt(page)).toEqual({ sounds: 2, vibrations: isPhone ? 2 : 0 });
+  expect(await lastSound(page)).toBe("few");
 
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
@@ -301,15 +312,16 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   // A computer has nothing that vibrates, so there is no switch that would do nothing.
   await expect(vibration).toHaveCount(isPhone ? 1 : 0);
   await page.getByRole("switch", { name: "Coin sound" }).click();
-  await page.getByRole("button", { name: "Try it" }).click();
+  await page.getByRole("button", { name: "Try a lot" }).click();
   await expect(news).toContainText("+0.25 ETH");
-  await expect.poll(() => felt(page)).toEqual({ sounds: 1, vibrations: isPhone ? 2 : 0 });
+  await page.waitForTimeout(500);
+  expect(await felt(page)).toEqual({ sounds: 2, vibrations: isPhone ? 3 : 0 });
   if (isPhone) await vibration.click();
 
   // The choice is still there after a reload.
   await page.reload();
-  await page.getByRole("button", { name: "Try it" }).click();
-  await expect(news).toContainText("+0.25 ETH");
+  await page.getByRole("button", { name: "Try a few coins" }).click();
+  await expect(news).toContainText("+0.025 ETH");
   await page.waitForTimeout(500);
   expect(await felt(page)).toEqual({ sounds: 0, vibrations: 0 });
 });
@@ -344,6 +356,7 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   await page.waitForTimeout(2500);
   const [here, there] = [await felt(page), await felt(other)];
   expect(here.sounds + there.sounds).toBe(1);
+  expect([await lastSound(page), await lastSound(other)].sort()).toEqual(["many", "none"]);
   expect(here.vibrations + there.vibrations).toBe(project.name === "phone" ? 1 : 0);
   // The totals on the page follow by themselves.
   await expect(page.getByText("$3,300.00")).toBeVisible();
