@@ -1,6 +1,6 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
-import { demoEnabled } from "@/lib/config";
+import { demoEnabled, FIRST_PORTFOLIO } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
@@ -27,7 +27,8 @@ export async function findOrCreateUser(address: string) {
     update: {},
     create: {
       signInAddress: address,
-      wallets: { create: { address, chainId: 1, isPrimary: true } },
+      // Empty on purpose: reading the wallet they signed in with is theirs to choose.
+      portfolios: { create: { name: FIRST_PORTFOLIO } },
     },
   });
 }

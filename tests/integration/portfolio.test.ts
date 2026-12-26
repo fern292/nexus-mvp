@@ -35,11 +35,12 @@ describe("syncWallet", () => {
     expect(eth).toMatchObject({ symbol: "ETH", balance: "2000000000000000000", valueUsd: 3200 });
     expect(link).toMatchObject({ symbol: "LINK", priceUsd: 8, valueUsd: 84, change24h: -20 });
 
-    const summary = await getSummary(id);
+    const summary = await getSummary({ userId: id });
     expect(summary.totalUsd).toBe(3284);
     // LINK was worth 105 yesterday, so the portfolio is down 21.
     expect(summary.change24hUsd).toBeCloseTo(-21);
-    expect(await prisma.portfolioSnapshot.count({ where: { userId: id } })).toBe(1);
+    // One point for everything, and one for the portfolio.
+    expect(await prisma.portfolioSnapshot.count({ where: { userId: id } })).toBe(2);
   });
 
   it("keeps every balance when Ethereum can't be reached", async () => {
@@ -98,7 +99,7 @@ describe("syncWallet", () => {
     const left = await assets(walletId);
     expect(left.map((a) => a.symbol).sort()).toEqual(["ETH", "LINK"]);
     expect(left.find((a) => a.symbol === "LINK")).toMatchObject({ balance: "0", valueUsd: 0 });
-    expect((await getSummary(id)).tokenCount).toBe(1);
+    expect((await getSummary({ userId: id })).tokenCount).toBe(1);
   });
 
   it("runs once when two requests arrive together", async () => {
@@ -133,5 +134,5 @@ it("refreshes prices without reading the wallet again", async () => {
   fake.state.rpcDown = true;
 
   await refreshPrices(id);
-  expect((await getSummary(id)).totalUsd).toBe(4084);
+  expect((await getSummary({ userId: id })).totalUsd).toBe(4084);
 });

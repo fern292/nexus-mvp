@@ -1,4 +1,5 @@
-import { DEMO_WALLETS, demoHoldings, demoPrices } from "@/lib/demo";
+import type { Holding } from "@/lib/chain";
+import { DEMO_LONG_TERM, DEMO_WALLETS, demoHoldings, demoPrices } from "@/lib/demo";
 import { toAmount } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 import { NATIVE } from "@/lib/tokens";
@@ -13,17 +14,36 @@ export async function deleteExpiredDemoUsers(): Promise<number> {
   return count;
 }
 
+/** Rows for the tokens a sample wallet or portfolio holds, already priced. */
+function sampleAssets(holdings: Holding[], now: Date, seed: number) {
+  const prices = demoPrices(
+    holdings.map((h) => h.contract),
+    now.getTime()
+  );
+  return holdings.map((h, i) => {
+    const price = prices.get(h.contract);
+    const changedAt = new Date(now.getTime() - (i * 7 + seed * 3 + 2) * 60 * 60 * 1000);
+    return {
+      ...h,
+      priceUsd: price?.usd ?? null,
+      valueUsd: price ? toAmount(h.balance, h.decimals) * price.usd : null,
+      change24h: price?.change24h ?? null,
+      priceUpdatedAt: now,
+      lastUpdated: changedAt,
+      // Half of them read as "added", the rest as a balance change.
+      createdAt: i % 2 === 0 ? changedAt : new Date(changedAt.getTime() - 9 * DAY_MS),
+    };
+  });
+}
+
 /**
- * Give a visitor their own throwaway account, filled with sample wallets, alerts and history.
+ * Give a visitor their own throwaway account, filled with sample portfolios, alerts and history.
  * Everyone gets a separate one, so visitors can't see or undo each other's changes.
  */
 export async function createDemoUser(): Promise<{ id: string; address: string }> {
   await deleteExpiredDemoUsers();
 
   const now = new Date();
-  const contracts = DEMO_WALLETS.flatMap((w) => demoHoldings(w.address).map((h) => h.contract));
-  const prices = demoPrices(contracts, now.getTime());
-
   const user = await prisma.user.create({
     data: {
       isDemo: true,
@@ -34,37 +54,35 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
           chainId: 1,
           isPrimary: i === 0,
           lastSyncedAt: now,
-          assets: {
-            create: demoHoldings(wallet.address).map((h, j) => {
-              const price = prices.get(h.contract);
-              const changedAt = new Date(now.getTime() - (j * 7 + i * 3 + 2) * 60 * 60 * 1000);
-              return {
-                contract: h.contract,
-                symbol: h.symbol,
-                name: h.name,
-                decimals: h.decimals,
-                balance: h.balance,
-                priceUsd: price?.usd ?? null,
-                valueUsd: price ? toAmount(h.balance, h.decimals) * price.usd : null,
-                change24h: price?.change24h ?? null,
-                priceUpdatedAt: now,
-                lastUpdated: changedAt,
-                // Half of them read as "added", the rest as a balance change.
-                createdAt: j % 2 === 0 ? changedAt : new Date(changedAt.getTime() - 9 * DAY_MS),
-              };
-            }),
-          },
+          assets: { create: sampleAssets(demoHoldings(wallet.address), now, i) },
         })),
       },
     },
     include: { wallets: { include: { assets: true } } },
+  });
+  const synced = await prisma.portfolio.create({
+    data: {
+      userId: user.id,
+      name: "My wallets",
+      isSynced: true,
+      wallets: { connect: user.wallets.map((w) => ({ id: w.id })) },
+      createdAt: now,
+    },
+  });
+  const typed = await prisma.portfolio.create({
+    data: {
+      userId: user.id,
+      name: "Long term",
+      assets: { create: sampleAssets(DEMO_LONG_TERM, now, 4) },
+      createdAt: new Date(now.getTime() + 1),
+    },
+    include: { assets: true },
   });
 
   const assets = user.wallets.flatMap((w) => w.assets);
   const find = (contract: string) => assets.find((a) => a.contract === contract)!;
   const enj = assets.find((a) => a.symbol === "ENJ")!;
   const aave = assets.find((a) => a.symbol === "AAVE")!;
-  const total = assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
 
   const firedAt = new Date(now.getTime() - 5 * 60 * 60 * 1000);
   const fired = await prisma.alert.create({
@@ -96,17 +114,31 @@ export async function createDemoUser(): Promise<{ id: string; address: string }>
     ],
   });
 
-  await prisma.portfolioSnapshot.createMany({
-    data: Array.from({ length: 30 }, (_, i) => {
+  const worth = (list: typeof assets) => list.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
+  const history = (portfolioId: string, total: number, seed: number) =>
+    Array.from({ length: 30 }, (_, i) => {
       const daysAgo = 30 - i;
-      const wave = 0.05 * Math.sin(i / 3.2) + 0.018 * Math.sin(i * 1.7);
+      const wave = 0.05 * Math.sin(i / 3.2 + seed) + 0.018 * Math.sin(i * 1.7);
       return {
         userId: user.id,
-        totalUsd: (total * (0.84 + 0.005 * i + wave)).toFixed(2),
-        data: {},
+        portfolioId,
+        value: total * (0.84 + 0.005 * i + wave),
         createdAt: new Date(now.getTime() - daysAgo * DAY_MS),
       };
-    }),
+    });
+  const wallets = history(synced.id, worth(assets), 0);
+  const longTerm = history(typed.id, worth(typed.assets), 2);
+  const everything = wallets.map((point, i) => ({
+    ...point,
+    portfolioId: null,
+    value: point.value + longTerm[i].value,
+  }));
+  await prisma.portfolioSnapshot.createMany({
+    data: [...everything, ...wallets, ...longTerm].map(({ value, ...point }) => ({
+      ...point,
+      totalUsd: value.toFixed(2),
+      data: {},
+    })),
   });
 
   return { id: user.id, address: DEMO_WALLETS[0].address };

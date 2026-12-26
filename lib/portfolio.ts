@@ -3,6 +3,7 @@ import { demoHoldings } from "@/lib/demo";
 import { formatBalance, toAmount } from "@/lib/format";
 import { fetchPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
+import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
 
@@ -155,31 +156,34 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   return result;
 }
 
-/** Refresh prices older than a minute. Keeps the stored ones when the price service is down. */
+/**
+ * Refresh prices older than a minute and record what everything is worth. Keeps the stored
+ * prices when the price service is down.
+ */
 export async function refreshPrices(userId: string): Promise<void> {
   const assets = await prisma.asset.findMany({
     where: {
-      wallet: { userId },
-      OR: [
-        { priceUpdatedAt: null },
-        { priceUpdatedAt: { lt: new Date(Date.now() - PRICE_MAX_AGE_MS) } },
+      AND: [
+        assetsIn({ userId }),
+        {
+          OR: [
+            { priceUpdatedAt: null },
+            { priceUpdatedAt: { lt: new Date(Date.now() - PRICE_MAX_AGE_MS) } },
+          ],
+        },
       ],
     },
-    select: {
-      id: true,
-      contract: true,
-      balance: true,
-      decimals: true,
-      wallet: { select: { user: { select: { isDemo: true } } } },
-    },
+    select: { id: true, contract: true, balance: true, decimals: true },
+    orderBy: { id: "asc" },
   });
   if (assets.length === 0) return;
 
+  const { isDemo } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
   let prices: PriceMap;
   try {
     prices = await fetchPrices(
       assets.map((a) => a.contract),
-      assets[0].wallet.user.isDemo
+      isDemo
     );
   } catch (err) {
     console.error("[prices] Refresh failed:", err instanceof Error ? err.message : err);
@@ -191,8 +195,9 @@ export async function refreshPrices(userId: string): Promise<void> {
   await prisma.$transaction(
     priced.map((a) => {
       const price = prices.get(a.contract)!;
-      return prisma.asset.update({
-        where: { id: a.id },
+      // Not `update`: the token may have been removed while its price was on the way.
+      return prisma.asset.updateMany({
+        where: { id: a.id, balance: a.balance },
         data: {
           priceUsd: price.usd,
           change24h: price.change24h,
@@ -202,51 +207,57 @@ export async function refreshPrices(userId: string): Promise<void> {
       });
     })
   );
+  if (priced.length > 0) await takeSnapshot(userId);
 }
 
-/** Record the portfolio's value, at most one point an hour. */
+/** Record the value of everything and of each portfolio, at most one point an hour. */
 export async function takeSnapshot(userId: string): Promise<void> {
-  const { _sum, _count } = await prisma.asset.aggregate({
-    where: { wallet: { userId } },
-    _sum: { valueUsd: true },
-    _count: true,
-  });
-  if (_count === 0) return;
+  await withLock(userId, async (tx) => {
+    const assets = await tx.asset.findMany({
+      where: assetsIn({ userId }),
+      select: { walletId: true, portfolioId: true, valueUsd: true },
+    });
+    const portfolios = await tx.portfolio.findMany({
+      where: { userId },
+      select: { id: true, isSynced: true, wallets: { select: { id: true } } },
+    });
+    const recent = await tx.portfolioSnapshot.findMany({
+      where: { userId, createdAt: { gt: new Date(Date.now() - SNAPSHOT_INTERVAL_MS) } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, portfolioId: true },
+    });
+    const latest = new Map(recent.map((s) => [s.portfolioId, s.id]));
 
-  const totalUsd = (_sum.valueUsd ?? 0).toFixed(2);
-  const latest = await prisma.portfolioSnapshot.findFirst({
-    where: { userId, createdAt: { gt: new Date(Date.now() - SNAPSHOT_INTERVAL_MS) } },
-    orderBy: { createdAt: "desc" },
+    const record = async (portfolioId: string | null, held: typeof assets) => {
+      const totalUsd = held.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0).toFixed(2);
+      const id = latest.get(portfolioId);
+      if (id) await tx.portfolioSnapshot.update({ where: { id }, data: { totalUsd } });
+      else if (held.length > 0) {
+        await tx.portfolioSnapshot.create({ data: { userId, portfolioId, totalUsd, data: {} } });
+      }
+    };
+    await record(null, assets);
+    for (const { id, isSynced, wallets } of portfolios) {
+      const inside = new Set(wallets.map((w) => w.id));
+      await record(
+        id,
+        assets.filter((a) => (isSynced ? inside.has(a.walletId ?? "") : a.portfolioId === id))
+      );
+    }
   });
-  if (latest) {
-    await prisma.portfolioSnapshot.update({ where: { id: latest.id }, data: { totalUsd } });
-  } else {
-    await prisma.portfolioSnapshot.create({ data: { userId, totalUsd, data: {} } });
-  }
 }
 
-export interface PortfolioSummary {
+export interface Totals {
   totalUsd: number;
   change24hUsd: number;
   change24hPercent: number;
   tokenCount: number;
-  walletCount: number;
-  activeAlerts: number;
-  unreadNotifications: number;
-  lastSyncAt: Date | null;
 }
 
-export async function getSummary(userId: string): Promise<PortfolioSummary> {
-  const [assets, wallets, activeAlerts, unreadNotifications] = await Promise.all([
-    prisma.asset.findMany({
-      where: { wallet: { userId }, balance: { not: "0" } },
-      select: { contract: true, valueUsd: true, change24h: true },
-    }),
-    prisma.wallet.findMany({ where: { userId }, select: { lastSyncedAt: true } }),
-    prisma.alert.count({ where: { userId, isActive: true } }),
-    prisma.notification.count({ where: { userId, read: false } }),
-  ]);
-
+/** Add up holdings. The 24-hour change assumes the same tokens were held yesterday. */
+export function addUp(
+  assets: Array<{ contract: string; valueUsd: number | null; change24h: number | null }>
+): Totals {
   let totalUsd = 0;
   let yesterdayUsd = 0;
   for (const { valueUsd, change24h } of assets) {
@@ -255,16 +266,39 @@ export async function getSummary(userId: string): Promise<PortfolioSummary> {
     const factor = 1 + (change24h ?? 0) / 100;
     yesterdayUsd += factor > 0 ? valueUsd / factor : valueUsd;
   }
+  return {
+    totalUsd,
+    change24hUsd: totalUsd - yesterdayUsd,
+    change24hPercent: yesterdayUsd > 0 ? (totalUsd / yesterdayUsd - 1) * 100 : 0,
+    tokenCount: new Set(assets.map((a) => a.contract)).size,
+  };
+}
+
+export interface PortfolioSummary extends Totals {
+  walletCount: number;
+  activeAlerts: number;
+  unreadNotifications: number;
+  lastSyncAt: Date | null;
+}
+
+export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
+  const { userId } = scope;
+  const [assets, wallets, activeAlerts, unreadNotifications] = await Promise.all([
+    prisma.asset.findMany({
+      where: { AND: [assetsIn(scope)], balance: { not: "0" } },
+      select: { contract: true, valueUsd: true, change24h: true },
+    }),
+    prisma.wallet.findMany({ where: walletsIn(scope), select: { lastSyncedAt: true } }),
+    prisma.alert.count({ where: { userId, isActive: true } }),
+    prisma.notification.count({ where: { userId, read: false } }),
+  ]);
 
   const synced = wallets
     .map((w) => w.lastSyncedAt?.getTime())
     .filter((t): t is number => t !== undefined);
 
   return {
-    totalUsd,
-    change24hUsd: totalUsd - yesterdayUsd,
-    change24hPercent: yesterdayUsd > 0 ? (totalUsd / yesterdayUsd - 1) * 100 : 0,
-    tokenCount: new Set(assets.map((a) => a.contract)).size,
+    ...addUp(assets),
     walletCount: wallets.length,
     activeAlerts,
     unreadNotifications,

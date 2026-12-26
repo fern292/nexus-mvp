@@ -1,79 +1,49 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
+import { AddWalletForm } from "@/components/AddWallet";
 import { useSync } from "@/components/SyncButton";
 import {
   cardClass,
+  dangerButton,
   inputClass,
   Notice,
   PageHeader,
-  primaryButton,
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
 import { api, errorMessage, useApi, type Wallet } from "@/lib/client-api";
 import { formatAddress, formatRelativeTime, formatUsd } from "@/lib/format";
+import { usePortfolio } from "@/lib/use-portfolio";
 
+/** Pick a portfolio, then the wallet it should sync with. */
 function AddWallet() {
-  const queryClient = useQueryClient();
-  const [address, setAddress] = useState("");
-  const [label, setLabel] = useState("");
-
-  const add = useMutation({
-    mutationFn: () =>
-      api<{ sync: { status: string; message?: string } }>("/api/wallets", "POST", {
-        address,
-        label,
-      }),
-    onSuccess: async () => {
-      setAddress("");
-      setLabel("");
-      await queryClient.invalidateQueries();
-    },
-  });
-
+  const { portfolios, portfolio } = usePortfolio();
+  const [pickedId, setPickedId] = useState("");
+  if (!portfolios) return <Skeleton className="h-40" />;
+  const target = portfolios.find((p) => p.id === pickedId) ?? portfolio ?? portfolios[0];
   return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        add.mutate();
-      }}
-      className={`${cardClass} space-y-3 p-5`}
-    >
-      <div>
-        <h2 className="font-semibold text-white">Follow another wallet</h2>
-        <p className="text-sm text-gray-400">
-          Paste any Ethereum address. Balances are public, so nothing needs signing.
-        </p>
-      </div>
-      <div className="flex flex-col gap-3 sm:flex-row">
-        <input
-          aria-label="Address or ENS name"
-          placeholder="0x... or name.eth"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          required
-          autoComplete="off"
-          spellCheck={false}
-          className={`${inputClass} font-mono sm:flex-[2]`}
-        />
-        <input
-          aria-label="Name (optional)"
-          placeholder="Name (optional)"
-          value={label}
-          onChange={(e) => setLabel(e.target.value)}
-          maxLength={40}
-          className={`${inputClass} sm:flex-1`}
-        />
-        <button type="submit" disabled={add.isPending} className={primaryButton}>
-          {add.isPending ? "Adding..." : "Add wallet"}
-        </button>
-      </div>
-      {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
-      {add.data?.sync.message && <Notice tone="warning">{add.data.sync.message}</Notice>}
-    </form>
+    <section className={`${cardClass} space-y-3 p-5`}>
+      <h2 className="font-semibold text-white">Add a wallet</h2>
+      {portfolios.length > 1 && (
+        <label className="flex flex-col gap-2 text-sm text-gray-300 sm:flex-row sm:items-center">
+          Portfolio
+          <select
+            value={target.id}
+            onChange={(e) => setPickedId(e.target.value)}
+            className={`${inputClass} sm:w-64`}
+          >
+            {portfolios.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <AddWalletForm key={target.id} portfolio={target} />
+    </section>
   );
 }
 
@@ -93,6 +63,7 @@ function WalletCard({
     onSuccess: () => queryClient.invalidateQueries(),
   });
   const name = wallet.label || wallet.ensName;
+  const isSynced = wallet.portfolios.some((p) => p.isSynced);
 
   return (
     <li className={`${cardClass} p-5`}>
@@ -112,9 +83,16 @@ function WalletCard({
             {wallet.address}
           </p>
           <p className="mt-1 text-xs text-gray-400">
-            {wallet.lastSyncedAt
-              ? `Synced ${formatRelativeTime(wallet.lastSyncedAt)}`
-              : "Not synced yet"}
+            In{" "}
+            {wallet.portfolios
+              .map((p) => (p.isSynced ? p.name : `${p.name} (sync off)`))
+              .join(", ")}{" "}
+            ·{" "}
+            {!isSynced
+              ? "Not read while sync is off"
+              : wallet.lastSyncedAt
+                ? `Synced ${formatRelativeTime(wallet.lastSyncedAt)}`
+                : "Not synced yet"}
           </p>
         </div>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -125,14 +103,14 @@ function WalletCard({
             </p>
           </div>
           <div className="flex gap-2">
-            <button onClick={onSync} disabled={syncing} className={secondaryButton}>
-              {syncing ? "Syncing..." : "Sync"}
-            </button>
-            {!wallet.isPrimary && (
-              <button onClick={() => setConfirming(true)} className={secondaryButton}>
-                Remove
+            {isSynced && (
+              <button onClick={onSync} disabled={syncing} className={secondaryButton}>
+                {syncing ? "Syncing..." : "Sync"}
               </button>
             )}
+            <button onClick={() => setConfirming(true)} className={secondaryButton}>
+              Remove
+            </button>
           </div>
         </div>
       </div>
@@ -140,12 +118,13 @@ function WalletCard({
       {confirming && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-gray-800 pt-4 text-sm">
           <span className="text-gray-300">
-            Stop following this wallet? Alerts on its tokens go too.
+            Stop following this wallet? It leaves every portfolio, along with alerts on tokens you
+            have nowhere else.{wallet.isPrimary && " You can still sign in with it."}
           </span>
           <button
             onClick={() => remove.mutate()}
             disabled={remove.isPending}
-            className="rounded-lg bg-red-600 px-4 py-2 font-medium text-white hover:bg-red-500 disabled:opacity-60"
+            className={dangerButton}
           >
             {remove.isPending ? "Removing..." : "Remove wallet"}
           </button>
@@ -169,26 +148,23 @@ function WalletCard({
 }
 
 export function WalletsView() {
-  const { data: session } = useSession();
   const { data, error } = useApi<{ data: Wallet[] }>("/api/wallets");
   const { sync, syncing, notice } = useSync();
   const [target, setTarget] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Wallets" subtitle="The wallets that make up your portfolio" />
-      {session?.user.isDemo ? (
-        <Notice tone="info">
-          Adding wallets is off in the demo. Connect your own wallet to follow real ones.
-        </Notice>
-      ) : (
-        <AddWallet />
-      )}
+      <PageHeader title="Wallets" subtitle="The real wallets your portfolios can sync with" />
+      <AddWallet />
       {notice}
       {error && !data ? (
         <Notice tone="error">{error.message}</Notice>
       ) : !data ? (
         <Skeleton className="h-28" />
+      ) : data.data.length === 0 ? (
+        <p className="text-sm text-gray-400">
+          No wallets yet. Your portfolios work without one, with amounts you type in.
+        </p>
       ) : (
         <ul className="space-y-3">
           {data.data.map((wallet) => (
@@ -198,7 +174,7 @@ export function WalletsView() {
               syncing={syncing && target === wallet.id}
               onSync={() => {
                 setTarget(wallet.id);
-                sync(wallet.id);
+                sync({ walletId: wallet.id });
               }}
             />
           ))}

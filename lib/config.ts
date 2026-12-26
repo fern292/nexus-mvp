@@ -16,3 +16,6 @@ export const emailEnabled = () => Boolean(process.env.RESEND_API_KEY && process.
 
 /** The Ethereum node a visitor's own browser asks for their ENS name. */
 export const BROWSER_RPC_URL = mainnet.rpcUrls.default.http[0];
+
+/** The portfolio every account starts with. */
+export const FIRST_PORTFOLIO = "My portfolio";

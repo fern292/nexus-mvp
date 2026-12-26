@@ -3,10 +3,12 @@
 import Link from "next/link";
 import { useApi, type Summary } from "@/lib/client-api";
 import { formatRelativeTime, formatUsd } from "@/lib/format";
+import { usePortfolio } from "@/lib/use-portfolio";
 import { Change, Notice, Skeleton, StatCard } from "@/components/ui";
 
 export function SummaryCards() {
-  const { data, error } = useApi<Summary>("/api/dashboard/summary");
+  const { portfolio, scoped } = usePortfolio();
+  const { data, error } = useApi<Summary>(scoped("/api/dashboard/summary"));
   if (error && !data) return <Notice tone="error">{error.message}</Notice>;
   if (!data) {
     return (
@@ -21,7 +23,7 @@ export function SummaryCards() {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <StatCard
-        label="Portfolio value"
+        label={portfolio ? "Portfolio value" : "Total value"}
         value={formatUsd(data.totalUsd)}
         detail={
           <span className="text-gray-400">
@@ -38,15 +40,27 @@ export function SummaryCards() {
           </Link>
         }
       />
-      <StatCard
-        label="Wallets"
-        value={data.walletCount}
-        detail={
-          <Link href="/wallets" className={link}>
-            {data.lastSyncAt ? `Synced ${formatRelativeTime(data.lastSyncAt)}` : "Not synced yet"}
-          </Link>
-        }
-      />
+      {portfolio && !portfolio.isSynced ? (
+        <StatCard
+          label="Amounts"
+          value="By hand"
+          detail={
+            <Link href="/portfolio" className={link}>
+              Edit or sync
+            </Link>
+          }
+        />
+      ) : (
+        <StatCard
+          label="Synced wallets"
+          value={data.walletCount}
+          detail={
+            <Link href="/wallets" className={link}>
+              {data.lastSyncAt ? `Synced ${formatRelativeTime(data.lastSyncAt)}` : "Not synced yet"}
+            </Link>
+          }
+        />
+      )}
       <StatCard
         label="Active alerts"
         value={data.activeAlerts}

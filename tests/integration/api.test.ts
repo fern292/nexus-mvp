@@ -45,26 +45,33 @@ describe("wallets", () => {
     fake.state.wallets[FRIEND] = { eth: tokens(1), tokens: {} };
     fake.state.prices = { native: { usd: 1600, change24h: 0 } };
 
-    const added = await addWallet(request("/api/wallets", { address: FRIEND, label: "Friend" }));
+    const added = await addWallet(
+      request("/api/wallets", { address: FRIEND, label: "Friend", portfolioId: user.portfolioId })
+    );
     expect(added.status).toBe(201);
     const { data } = await (await listWallets()).json();
     expect(data).toHaveLength(2);
     expect(data[1]).toMatchObject({ label: "Friend", isPrimary: false, valueUsd: 1600 });
 
     const again = await addWallet(
-      request("/api/wallets", { address: FRIEND.toUpperCase().replace("0X", "0x") })
+      request("/api/wallets", {
+        address: FRIEND.toUpperCase().replace("0X", "0x"),
+        portfolioId: user.portfolioId,
+      })
     );
     expect(again.status).toBe(409);
 
     const remove = (id: string) => removeWallet(request("/"), { params: Promise.resolve({ id }) });
-    expect((await remove(user.walletId)).status).toBe(400);
     expect((await remove(data[1].id)).status).toBe(200);
     expect(await prisma.asset.count()).toBe(0);
+    // Signing in doesn't need the wallet to be followed, so it can go as well.
+    expect((await remove(user.walletId)).status).toBe(200);
+    expect(await prisma.portfolio.findFirst()).toMatchObject({ isSynced: false });
   });
 
   it("explains itself when the address isn't one", async () => {
-    await signIn();
-    const res = await addWallet(request("/api/wallets", { address: "0x123" }));
+    const { portfolioId } = await signIn();
+    const res = await addWallet(request("/api/wallets", { address: "0x123", portfolioId }));
     expect(res.status).toBe(400);
     expect((await res.json()).error).toContain("Ethereum address");
   });

@@ -57,7 +57,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Try the demo" }).click();
   await expect(page.getByText("You're in the demo")).toBeVisible();
   await expect(page.getByRole("cell", { name: "Ethereum" }).first()).toBeVisible();
-  await expect(page.getByText("Portfolio value")).toBeVisible();
+  await expect(page.getByText("Total value")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "home", project.name);
 
@@ -68,7 +68,9 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await shot(page, "dashboard", project.name);
 
   await page.goto("/portfolio");
-  await expect(page.getByRole("row")).toHaveCount(10);
+  // Nine tokens in two wallets, three typed in by hand, and the header.
+  await expect(page.getByRole("row")).toHaveCount(13);
+  await expect(page.getByRole("button", { name: /^My wallets Synced/ })).toBeVisible();
   await shot(page, "portfolio", project.name);
   await expectNoSidewaysScroll(page);
   await page.getByLabel("Search tokens").fill("enjin");
@@ -76,8 +78,43 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByLabel("Search tokens").fill("nothing like this");
   await expect(page.getByText("No tokens match")).toBeVisible();
 
+  await page.getByRole("button", { name: /^Long term By hand/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portfolio");
+  await expect(page.getByRole("row")).toHaveCount(4);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "by-hand", project.name);
+  await page.getByLabel("Find a token to add").fill("enj");
+  await page.getByRole("button", { name: /Enjin Coin/ }).click();
+  await page.getByLabel("Amount of ENJ").fill("10000");
+  await expect(page.getByText(/^Worth \$15/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "add-token", project.name);
+  await page.getByRole("button", { name: "Add token", exact: true }).click();
+  await expect(page.getByRole("row", { name: /Enjin Coin/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Edit Enjin Coin" }).click();
+  await page.getByLabel("Amount of ENJ").fill("20000");
+  await expectNoSidewaysScroll(page);
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("row", { name: /20,000 ENJ/ })).toBeVisible();
+
+  // Syncing swaps the typed amounts for the wallet's, and turning it off brings them back.
+  await page.getByRole("button", { name: "Sync with a wallet" }).click();
+  await expect(page.getByText("The 4 tokens you typed in are kept")).toBeVisible();
+  await page.getByRole("button", { name: "Savings", exact: true }).click();
+  await expect(page.getByRole("cell", { name: /Uniswap/ })).toBeVisible();
+  await expect(page.getByText(/20,000 ENJ/)).toHaveCount(0);
+  await shot(page, "synced", project.name);
+  await page.getByRole("button", { name: "Turn sync off" }).click();
+  await page.getByRole("button", { name: "Keep it by hand" }).click();
+  await expect(page.getByRole("row", { name: /20,000 ENJ/ })).toBeVisible();
+  await page.goto("/dashboard");
+  await expect(page.getByText("Long term, with amounts you typed in")).toBeVisible();
+  await page.getByLabel("Portfolio", { exact: true }).selectOption({ label: "All portfolios" });
+  await expect(page.getByText("Everything in your 2 portfolios")).toBeVisible();
+
   await page.goto("/wallets");
-  await expect(page.getByText("Main wallet")).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Main wallet" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "wallets", project.name);
 
@@ -101,6 +138,11 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
   await shot(page, "connect", project.name);
   await page.getByRole("button", { name: /MetaMask/ }).click();
 
+  await expect(page.getByText("My portfolio is empty")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "start", project.name);
+  await page.getByRole("button", { name: "Sync my wallet" }).click();
+
   // 1.25 ETH at $1,600, 12,000 ENJ at $0.015 and 40 LINK at $8.
   await expect(page.getByText("$2,500.00")).toBeVisible();
   await expect(page.getByRole("cell", { name: "Enjin Coin" })).toBeVisible();
@@ -115,6 +157,33 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
   await card.getByRole("button", { name: "Remove" }).click();
   await card.getByRole("button", { name: "Remove wallet" }).click();
   await expect(card).toHaveCount(0);
+
+  await page.goto("/portfolio");
+  await page.getByRole("button", { name: "New portfolio" }).click();
+  await page.getByLabel("Portfolio name").fill("Someday");
+  await page.getByRole("button", { name: "Create" }).click();
+  await expect(page.getByText("Someday, with amounts you typed in")).toBeVisible();
+  const finder = page.getByLabel("Find a token to add");
+  await finder.fill("0x9999999999999999999999999999999999999999");
+  await expect(page.getByText(/^Not Chainlink\. This is a different token/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "look-alike", project.name);
+  await finder.fill("eth");
+  await expect(page.getByRole("button", { name: /^Ethereum ETH/ })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "search", project.name);
+  await finder.fill("chainlink");
+  await page.getByRole("button", { name: /Chainlink/ }).click();
+  await page.getByLabel("Amount of LINK").fill("100");
+  await page.getByRole("button", { name: "Add token", exact: true }).click();
+  await expect(page.getByRole("row", { name: /Chainlink/ })).toContainText("$800.00");
+  await page.getByLabel("Portfolio", { exact: true }).selectOption({ label: "My portfolio" });
+  await expect(page.getByRole("row", { name: /Chainlink/ })).toContainText("$320.00");
+  await page.getByLabel("Portfolio", { exact: true }).selectOption({ label: "Someday" });
+  await page.getByRole("button", { name: "Delete portfolio" }).click();
+  await shot(page, "delete", project.name);
+  await page.getByRole("button", { name: "Delete Someday" }).click();
+  await expect(page.getByText("My portfolio, synced with 1 wallet")).toBeVisible();
 
   await page.goto("/alerts");
   await page.getByRole("button", { name: "New alert" }).click();

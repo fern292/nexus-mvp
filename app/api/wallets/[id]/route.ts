@@ -1,21 +1,16 @@
 import { NextRequest, NextResponse } from "next/server";
-import { ApiError, withUser } from "@/lib/api";
+import { withUser } from "@/lib/api";
 import { takeSnapshot } from "@/lib/portfolio";
-import { prisma } from "@/lib/prisma";
+import { removeWallet } from "@/lib/tracking";
 
-/** DELETE /api/wallets/[id]: stop following a wallet. Alerts on its tokens go with it. */
+/**
+ * DELETE /api/wallets/[id]: stop following a wallet. With ?portfolioId= it only leaves that
+ * portfolio, unless it is in no other one.
+ */
 export const DELETE = withUser(
-  async (user, _request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-    const wallet = await prisma.wallet.findFirst({
-      where: { id: (await params).id, userId: user.id },
-    });
-    if (!wallet) throw new ApiError(404, "Wallet not found");
-    if (wallet.isPrimary) throw new ApiError(400, "You can't remove the wallet you sign in with");
-
-    await prisma.$transaction([
-      prisma.alert.deleteMany({ where: { userId: user.id, asset: { walletId: wallet.id } } }),
-      prisma.wallet.delete({ where: { id: wallet.id } }),
-    ]);
+  async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
+    const portfolioId = request.nextUrl.searchParams.get("portfolioId") ?? undefined;
+    await removeWallet(user.id, (await params).id, portfolioId);
     await takeSnapshot(user.id);
     return NextResponse.json({ success: true });
   }

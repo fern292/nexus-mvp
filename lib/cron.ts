@@ -1,7 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
-import { syncWallet } from "@/lib/portfolio";
+import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -22,6 +22,22 @@ export interface CronResult {
   alerts: CheckResult;
 }
 
+/** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
+async function recordTypedPortfolios(since: Date) {
+  const users = await prisma.user.findMany({
+    where: {
+      isDemo: false,
+      portfolios: { some: { isSynced: false, assets: { some: {} } } },
+      snapshots: { none: { createdAt: { gt: since } } },
+    },
+    take: MAX_WALLETS_PER_RUN,
+    select: { id: true },
+  });
+  for (const { id } of users) {
+    await refreshPrices(id).catch((err) => console.error("[cron] Prices failed:", err));
+  }
+}
+
 /**
  * The scheduled job: refresh the stalest wallets, then check every price alert.
  * Wallets that don't fit in one run go first in the next.
@@ -39,6 +55,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
   const wallets = await prisma.wallet.findMany({
     where: {
       user: { isDemo: false },
+      portfolios: { some: { isSynced: true } },
       OR: [
         { OR: olderThan(20) },
         // Someone waiting for new tokens gets looked at every hour instead of once a day.
@@ -68,6 +85,8 @@ export async function runScheduledCheck(): Promise<CronResult> {
       walletsFailed++;
     }
   }
+
+  await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
   return { walletsSynced, walletsFailed, alerts: await checkAlerts() };
 }

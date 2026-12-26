@@ -1,23 +1,29 @@
 # Nexus
 
 Nexus shows what your Ethereum wallets are worth and tells you when a token's price moves.
-Sign in with MetaMask, see your tokens with live prices, and get alerts in the app, by email or
-in Discord. It only reads balances: it never asks to move funds.
+Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
+tokens and amounts you type in yourself. Get alerts in the app, by email or in Discord. Nexus only
+reads balances: it never asks to move funds.
 
 ![The dashboard, with sample data](docs/screenshots/desktop-dashboard.png)
 
-| Portfolio                                                 | Alerts                                              |
-| --------------------------------------------------------- | --------------------------------------------------- |
-| ![Portfolio page](docs/screenshots/desktop-portfolio.png) | ![Alerts page](docs/screenshots/desktop-alerts.png) |
+| All portfolios                                            | One kept by hand                                             |
+| --------------------------------------------------------- | ------------------------------------------------------------ |
+| ![Portfolio page](docs/screenshots/desktop-portfolio.png) | ![A portfolio by hand](docs/screenshots/desktop-by-hand.png) |
 
 <details>
-<summary>More: landing page, wallets, and on a phone</summary>
+<summary>More: adding a token, alerts, wallets, the landing page, and on a phone</summary>
+
+![Adding a token by hand](docs/screenshots/desktop-add-token.png)
+
+![Alerts page](docs/screenshots/desktop-alerts.png)
 
 ![Landing page](docs/screenshots/desktop-landing.png)
 
 ![Wallets page](docs/screenshots/desktop-wallets.png)
 
 <img src="docs/screenshots/phone-home.png" alt="Home on a phone" width="300">
+<img src="docs/screenshots/phone-by-hand.png" alt="A portfolio kept by hand, on a phone" width="300">
 <img src="docs/screenshots/phone-alerts.png" alt="Alerts on a phone" width="300">
 
 </details>
@@ -26,13 +32,19 @@ The screenshots show demo mode, which uses sample data.
 
 ## What it does
 
-- **Portfolio:** ETH and ERC-20 tokens across up to ten wallets, with price, 24-hour change,
-  value and share of the total. Search it, sort it, or look at one wallet.
-- **Dashboard:** total value over 30 days, how it splits by token and by wallet, and what
-  changed recently.
+- **Portfolios:** as many as twenty, each with its own name, value and history. Look at one, or at
+  all of them together.
+- **By hand or synced, your choice:** search for a token by symbol, name or contract address and
+  type in how much you have, or sync the portfolio with one or more wallets. Typed amounts never
+  change because of a wallet. Turning sync on hides them, and turning it off brings them back.
+- **Holdings:** price, 24-hour change, value and share of the total. Search, sort, or look at one
+  wallet.
+- **Dashboard:** value over 30 days, how it splits by token and by wallet, and what changed
+  recently.
 - **Alerts:** a price going above or below a level, a 24-hour drop, or a new token arriving. Each
   crossing sends one notification, and the alert is ready again once the price has moved back.
-- **Wallets:** the one you sign in with, plus any address or ENS name you want to follow.
+- **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
+  twenty. One wallet can be in several portfolios.
 - **Demo mode:** visitors get a private account with sample data and no wallet needed. It is
   deleted after a day.
 
@@ -44,6 +56,7 @@ MetaMask ── signs a one-time message ──▶ NextAuth session
 Next.js API routes ◀──────────────────────────┘
    ├─ balances   viem + Multicall3 on Ethereum mainnet (Alchemy finds the long tail, optional)
    ├─ prices     DefiLlama, looked up by contract address, no key
+   ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ storage    PostgreSQL through Prisma
    └─ schedule   GET /api/cron/alerts, protected by a secret
 ```
@@ -59,6 +72,14 @@ A few choices worth knowing about:
   for a quantum-resistant one. The old key can still sign a login message, so Nexus asks Ethereum
   how the account is controlled today, and lets the account's own contract decide when it has one
   (ERC-1271). That also lets contract wallets sign in.
+- **Signing in doesn't sync anything.** A new account starts with an empty portfolio and asks
+  whether to fill it from the wallet or by hand.
+- **A wallet counts once.** It is stored and read once however many portfolios it is in, so the
+  total for all of them doesn't count it twice.
+- **Alerts follow the token.** Deleting a portfolio or a wallet keeps an alert when the same token
+  is still in another one, and removes it otherwise.
+- **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.
+  Pasting an address finds any token, and says when it borrows the name of a known one.
 - **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't
   answer, the last balances stay. If prices are down, the last prices stay.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
@@ -144,7 +165,7 @@ Nexus, because Nexus never asks a wallet for a transaction.
 
 ## Not in it yet
 
-- NFTs, and chains other than Ethereum mainnet.
+- NFTs, and reading wallets on chains other than Ethereum mainnet.
 - Enjin's own blockchain. Its wallets use different addresses, so they can't be looked up from a
   MetaMask sign-in. An early client is in [`lib/enjin.ts`](lib/enjin.ts), not connected to
   anything.

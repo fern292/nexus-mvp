@@ -3,7 +3,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
-import { walletName } from "@/components/HoldingsTable";
 import {
   cardClass,
   inputClass,
@@ -13,8 +12,8 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
-import { api, errorMessage, useApi, type AssetPage } from "@/lib/client-api";
-import { formatRelativeTime, formatUsd } from "@/lib/format";
+import { api, errorMessage, useApi } from "@/lib/client-api";
+import { formatAddress, formatRelativeTime, formatUsd } from "@/lib/format";
 
 type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
 type Channel = "INAPP" | "EMAIL" | "DISCORD";
@@ -28,6 +27,15 @@ interface Alert {
   armed: boolean;
   triggeredAt: string | null;
   asset: { name: string | null; symbol: string | null; priceUsd: number | null } | null;
+}
+
+/** A token held anywhere. One alert covers it in every portfolio. */
+interface WatchableToken {
+  id: string;
+  contract: string;
+  name: string | null;
+  symbol: string | null;
+  priceUsd: number | null;
 }
 
 interface Notification {
@@ -49,7 +57,7 @@ const TYPES: Array<{ value: AlertType; label: string; description: string }> = [
   { value: "PRICE_ABOVE", label: "Price goes above", description: "When a token reaches a price" },
   { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
-  { value: "NEW_ASSET", label: "New token", description: "When a token arrives in a wallet" },
+  { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
 ];
 
 const CHANNELS: Record<Channel, string> = {
@@ -68,14 +76,14 @@ function describe(alert: Alert): string {
     case "VALUE_DROP":
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "NEW_ASSET":
-      return "A new token arrives in any wallet";
+      return "A new token arrives in a synced wallet";
   }
 }
 
 function NewAlertForm({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
   const { data: session } = useSession();
-  const { data: assets } = useApi<AssetPage>("/api/assets?limit=100");
+  const { data: assets } = useApi<{ data: WatchableToken[] }>("/api/alerts/tokens");
   const { data: settings } = useApi<Settings>("/api/settings");
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
   const [assetId, setAssetId] = useState("");
@@ -148,7 +156,7 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
               <option value="">Pick a token</option>
               {assets?.data.map((a) => (
                 <option key={a.id} value={a.id}>
-                  {a.name || a.symbol} ({walletName(a.wallet)})
+                  {a.name || a.symbol} ({a.symbol || formatAddress(a.contract)})
                 </option>
               ))}
             </select>

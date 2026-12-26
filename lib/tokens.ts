@@ -1,4 +1,7 @@
-/** How ETH is stored in Asset.contract, since it has no contract of its own. */
+/**
+ * How ETH is stored in Asset.contract, since it has no contract of its own. Coins of other
+ * chains, which can only be typed in by hand, are stored under their price id (see COINS).
+ */
 export const NATIVE = "native";
 
 export interface Token {
@@ -68,4 +71,32 @@ export const KNOWN_TOKENS: Token[] = [
   t("0xbb0e17ef65f82ab018d8edd776e8dd940327b28b", "AXS", "Axie Infinity"),
   t("0x5283d291dbcf85356a21ba090e6db59121208b44", "BLUR", "Blur"),
   t("0x2b591e99afe9f32eaa6214f7b7629768c40eeb39", "HEX", "HEX", 8),
+];
+
+const coin = (id: string, symbol: string, name: string, decimals: number): Token =>
+  t(`coingecko:${id}`, symbol, name, decimals);
+
+/** Well-known coins that don't live on Ethereum. Nexus can price them, but not read a balance. */
+export const COINS: Token[] = [
+  coin("bitcoin", "BTC", "Bitcoin", 8),
+  coin("solana", "SOL", "Solana", 9),
+  coin("ripple", "XRP", "XRP", 6),
+  coin("binancecoin", "BNB", "BNB", 8),
+  coin("dogecoin", "DOGE", "Dogecoin", 8),
+  coin("cardano", "ADA", "Cardano", 6),
+  coin("tron", "TRX", "TRON", 6),
+  coin("avalanche-2", "AVAX", "Avalanche", 18),
+  coin("polkadot", "DOT", "Polkadot", 10),
+  coin("litecoin", "LTC", "Litecoin", 8),
+  coin("bitcoin-cash", "BCH", "Bitcoin Cash", 8),
+  coin("stellar", "XLM", "Stellar", 7),
+  coin("sui", "SUI", "Sui", 9),
+  coin("near", "NEAR", "NEAR Protocol", 24),
+  coin("cosmos", "ATOM", "Cosmos Hub", 6),
+  coin("hedera-hashgraph", "HBAR", "Hedera", 8),
+  coin("monero", "XMR", "Monero", 12),
+  coin("ethereum-classic", "ETC", "Ethereum Classic", 18),
+  coin("hyperliquid", "HYPE", "Hyperliquid", 8),
+  coin("algorand", "ALGO", "Algorand", 6),
+  coin("aptos", "APT", "Aptos", 8),
 ];

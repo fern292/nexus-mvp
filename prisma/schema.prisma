@@ -22,12 +22,34 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
+  portfolios    Portfolio[]
   wallets       Wallet[]
   alerts        Alert[]
   notifications Notification[]
   snapshots     PortfolioSnapshot[]
   accounts      Account[]
   sessions      Session[]
+}
+
+// A named portfolio. By hand, it holds the tokens and amounts someone typed in, whatever their
+// wallets hold. Synced, it shows its wallets instead, and keeps the typed ones for later.
+// A wallet can be in several.
+model Portfolio {
+  id       String  @id @default(cuid())
+  userId   String
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  name     String
+  // Only ever on while the portfolio has a wallet.
+  isSynced Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  wallets   Wallet[]
+  assets    Asset[] // the ones typed in by hand
+  snapshots PortfolioSnapshot[]
+
+  @@index([userId])
 }
 
 model Wallet {
@@ -48,7 +70,8 @@ model Wallet {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  assets Asset[]
+  portfolios Portfolio[]
+  assets     Asset[]
 
   @@unique([userId, address])
   @@index([address])
@@ -64,9 +87,13 @@ model Asset {
   balance  String    @default("0")
   type     AssetType @default(TOKEN)
   chainId  Int       @default(1)
-  walletId String
-  wallet   Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
   metadata Json?
+
+  // Read from a wallet, or typed into a portfolio by hand. The database checks that exactly one is set.
+  walletId    String?
+  wallet      Wallet?    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  portfolioId String?
+  portfolio   Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
 
   priceUsd       Float?
   valueUsd       Float?
@@ -78,6 +105,7 @@ model Asset {
   updatedAt   DateTime @updatedAt
   alerts      Alert[]
 
+  @@unique([portfolioId, contract])
   @@index([walletId])
   @@index([contract])
   @@index([type])
@@ -126,14 +154,18 @@ enum NotificationChannel {
 }
 
 model PortfolioSnapshot {
-  id        String   @id @default(cuid())
-  userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  totalUsd  String
-  data      Json
-  createdAt DateTime @default(now())
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Empty for the total of everything the account tracks.
+  portfolioId String?
+  portfolio   Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  totalUsd    String
+  data        Json
+  createdAt   DateTime   @default(now())
 
   @@index([userId])
+  @@index([portfolioId])
   @@index([createdAt])
 }
 

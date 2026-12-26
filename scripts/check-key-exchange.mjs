@@ -84,6 +84,7 @@ function targets() {
           ...https("Ethereum node", "https://eth.llamarpc.com"),
         ]),
     ...https("Prices", env.PRICE_API_URL || "https://coins.llama.fi"),
+    ...https("Token list", env.TOKEN_LIST_URL || "https://tokens.uniswap.org"),
     ...https("Email", "https://api.resend.com"),
     ...https("Discord", "https://discord.com"),
     ...process.argv.slice(2).flatMap((host) => https("Asked for", `https://${host}`)),

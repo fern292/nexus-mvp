@@ -7,7 +7,7 @@ export interface Price {
   change24h: number | null;
 }
 
-/** Keyed by lower-case contract address, or "native" for ETH. */
+/** Keyed the way Asset.contract stores tokens: an address, "native", or a coin's price id. */
 export type PriceMap = Map<string, Price>;
 
 const BATCH_SIZE = 50;
@@ -18,7 +18,11 @@ const MAX_AGE_SECONDS = 24 * 60 * 60;
 const baseUrl = () => process.env.PRICE_API_URL || "https://coins.llama.fi";
 
 const toCoin = (contract: string) =>
-  contract === NATIVE ? "coingecko:ethereum" : `ethereum:${contract.toLowerCase()}`;
+  contract === NATIVE
+    ? "coingecko:ethereum"
+    : contract.startsWith("coingecko:")
+      ? contract
+      : `ethereum:${contract.toLowerCase()}`;
 
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${baseUrl()}${path}`, {

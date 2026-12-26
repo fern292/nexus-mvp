@@ -174,6 +174,29 @@ export async function getHoldings(walletAddress: string): Promise<HoldingsResult
   return { holdings, unread: discoveryFailed ? [...unread, "*"] : unread };
 }
 
+/** What an ERC-20 contract says about itself. Null when the address isn't one. */
+export async function readToken(contract: string): Promise<Token | null> {
+  const rpc = client();
+  const base = { address: contract as Address, abi: erc20Abi } as const;
+  // Throws when Ethereum can't be reached. The multicall below would only report failed calls.
+  if (!(await rpc.getCode({ address: base.address }))) return null;
+  const [decimals, symbol, name, supply] = await rpc.multicall({
+    contracts: [
+      { ...base, functionName: "decimals" },
+      { ...base, functionName: "symbol" },
+      { ...base, functionName: "name" },
+      { ...base, functionName: "totalSupply" },
+    ],
+  });
+  if (decimals.status !== "success" || supply.status !== "success") return null;
+  return {
+    contract: contract.toLowerCase(),
+    decimals: decimals.result,
+    symbol: symbol.status === "success" ? cleanLabel(symbol.result) : "",
+    name: name.status === "success" ? cleanLabel(name.result) : "",
+  };
+}
+
 /** Anyone can deploy a token with any name, so keep names short and printable. */
 function cleanLabel(value: unknown): string {
   return String(value)

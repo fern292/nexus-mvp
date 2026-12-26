@@ -83,7 +83,8 @@ jobs:
         run: |
           mkdir -p docs/screenshots
           cd /tmp/browser-tests/test-results/screenshots
-          cp desktop-{landing,dashboard,portfolio,alerts,wallets}.png phone-{home,alerts}.png \
+          cp desktop-{landing,dashboard,portfolio,by-hand,add-token,alerts,wallets}.png \
+            phone-{home,by-hand,alerts}.png \
             "$GITHUB_WORKSPACE/docs/screenshots/"
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"

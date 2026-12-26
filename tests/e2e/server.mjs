@@ -12,6 +12,11 @@ fake.state.everyoneElse = {
   },
 };
 fake.state.wallets["0x4444444444444444444444444444444444444444"] = { eth: units(2), tokens: {} };
+fake.state.tokenInfo["0x9999999999999999999999999999999999999999"] = {
+  symbol: "LINK",
+  name: "ChainLink Token",
+  decimals: 18,
+};
 fake.state.prices = {
   native: { usd: 1600, change24h: 2.5 },
   "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c": { usd: 0.015, change24h: 5 },
@@ -26,6 +31,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     ...process.env,
     ETHEREUM_RPC_URL: upstream,
     PRICE_API_URL: upstream,
+    TOKEN_LIST_URL: `${upstream}/token-list`,
     NEXTAUTH_URL: `http://localhost:${port}`,
     NEXTAUTH_SECRET: "only-for-tests-only-for-tests-only",
     CRON_SECRET: "test-cron",

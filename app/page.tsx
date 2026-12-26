@@ -7,13 +7,31 @@ import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
 import { SummaryCards } from "@/components/SummaryCards";
 import { SyncButton, useSync } from "@/components/SyncButton";
-import { cardClass, Notice, PageHeader, Skeleton, Spinner } from "@/components/ui";
-import { useApi, type AssetPage, type Wallet } from "@/lib/client-api";
+import {
+  cardClass,
+  Notice,
+  PageHeader,
+  primaryButton,
+  secondaryButton,
+  Skeleton,
+  Spinner,
+} from "@/components/ui";
+import { useAddWallet } from "@/components/AddWallet";
+import { PortfolioPicker } from "@/components/PortfolioPicker";
+import {
+  errorMessage,
+  useApi,
+  type AssetPage,
+  type Portfolio,
+  type Wallet,
+} from "@/lib/client-api";
+import { formatAddress } from "@/lib/format";
+import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 const FEATURES = [
   {
     title: "Every token, one total",
-    text: "Your ETH and tokens across up to ten wallets, priced and added up.",
+    text: "Keep several portfolios. Sync one with your wallets, or type in what you like.",
   },
   {
     title: "Alerts that reach you",
@@ -50,45 +68,103 @@ function Landing() {
   );
 }
 
+/** An empty portfolio, and the two ways to fill it. */
+function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
+  const { data: session } = useSession();
+  const add = useAddWallet();
+  const address = session?.user.address ?? "";
+  return (
+    <section className={`${cardClass} p-6`}>
+      <h2 className="text-lg font-semibold text-white">{portfolio.name} is empty</h2>
+      <p className="mt-1 text-sm text-gray-400">
+        How do you want to fill it? You can change later.
+      </p>
+      <div className="mt-5 grid gap-4 sm:grid-cols-2">
+        <div className="space-y-3 rounded-lg border border-gray-800 p-4">
+          <h3 className="font-medium text-white">Sync with your wallet</h3>
+          <p className="text-sm text-gray-400">
+            Shows the real tokens and amounts in {formatAddress(address)}. Nothing to sign.
+          </p>
+          <button
+            onClick={() => add.mutate({ address, portfolioId: portfolio.id })}
+            disabled={add.isPending || session?.user.isDemo}
+            className={primaryButton}
+          >
+            {add.isPending ? "Reading your wallet..." : "Sync my wallet"}
+          </button>
+        </div>
+        <div className="space-y-3 rounded-lg border border-gray-800 p-4">
+          <h3 className="font-medium text-white">Add tokens by hand</h3>
+          <p className="text-sm text-gray-400">
+            Search for a token and type in an amount. Your wallet won&apos;t change it.
+          </p>
+          <Link href="/portfolio" className={`${secondaryButton} inline-block`}>
+            Add tokens
+          </Link>
+        </div>
+      </div>
+      {add.error && (
+        <div className="mt-4">
+          <Notice tone="error">{errorMessage(add.error)}</Notice>
+        </div>
+      )}
+    </section>
+  );
+}
+
 function Home() {
-  const { data, error } = useApi<AssetPage>("/api/assets?limit=5");
+  const { portfolios, portfolio, scoped } = usePortfolio();
+  const { data, error } = useApi<AssetPage>(scoped("/api/assets?limit=5"));
   const { data: wallets } = useApi<{ data: Wallet[] }>("/api/wallets");
   const { sync, syncing, notice } = useSync();
 
-  // A new account has a wallet that was never read, so read it without being asked.
-  const neverSynced = wallets?.data.some((w) => !w.lastSyncedAt && !w.syncError) ?? false;
+  // A synced wallet that was never read gets read without being asked.
+  const neverSynced =
+    wallets?.data.some(
+      (w) => !w.lastSyncedAt && !w.syncError && w.portfolios.some((p) => p.isSynced)
+    ) ?? false;
   useEffect(() => {
     if (neverSynced) sync(undefined);
   }, [neverSynced, sync]);
 
+  const isEmpty = portfolio && !portfolio.isSynced && portfolio.typedCount === 0;
   return (
     <div className="space-y-6">
-      <PageHeader title="Home" subtitle="Your portfolio at a glance">
+      <PageHeader title="Home" subtitle={describeView(portfolio, portfolios?.length)}>
+        <PortfolioPicker />
         <SyncButton sync={sync} syncing={syncing} />
       </PageHeader>
       {notice}
-      <SummaryCards />
-      <section>
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-white">Top holdings</h2>
-          <Link href="/portfolio" className="text-sm text-indigo-300 hover:text-indigo-200">
-            Full portfolio
-          </Link>
-        </div>
-        {error && !data ? (
-          <Notice tone="error">{error.message}</Notice>
-        ) : !data ? (
-          <Skeleton className="h-64" />
-        ) : data.data.length > 0 ? (
-          <HoldingsTable assets={data.data} />
-        ) : syncing ? (
-          <div className={`${cardClass} flex items-center justify-center gap-3 p-10 text-gray-300`}>
-            <Spinner /> Reading your wallet from Ethereum...
-          </div>
-        ) : (
-          <NoHoldings />
-        )}
-      </section>
+      {isEmpty ? (
+        <StartPortfolio key={portfolio.id} portfolio={portfolio} />
+      ) : (
+        <>
+          <SummaryCards />
+          <section>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-lg font-semibold text-white">Top holdings</h2>
+              <Link href="/portfolio" className="text-sm text-indigo-300 hover:text-indigo-200">
+                See everything
+              </Link>
+            </div>
+            {error && !data ? (
+              <Notice tone="error">{error.message}</Notice>
+            ) : !data ? (
+              <Skeleton className="h-64" />
+            ) : data.data.length > 0 ? (
+              <HoldingsTable assets={data.data} />
+            ) : syncing ? (
+              <div
+                className={`${cardClass} flex items-center justify-center gap-3 p-10 text-gray-300`}
+              >
+                <Spinner /> Reading your wallet from Ethereum...
+              </div>
+            ) : (
+              <NoHoldings isSynced={portfolio?.isSynced ?? true} />
+            )}
+          </section>
+        </>
+      )}
     </div>
   );
 }

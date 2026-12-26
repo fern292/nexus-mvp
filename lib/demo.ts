@@ -1,6 +1,6 @@
 import type { Holding } from "@/lib/chain";
 import type { PriceMap } from "@/lib/prices";
-import { ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
+import { COINS, ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
 
 // Sample data for demo mode. None of it is read from Ethereum, and the addresses are made up.
 
@@ -18,10 +18,17 @@ const SAMPLE_PRICES: Record<string, { usd: number; change24h: number }> = {
   WBTC: { usd: 49400, change24h: 0.9 },
   AAVE: { usd: 94.2, change24h: -12.6 },
   SAND: { usd: 0.0288, change24h: -1.7 },
+  BTC: { usd: 49300, change24h: 0.8 },
+  SOL: { usd: 60, change24h: 3.6 },
 };
 
+/** The tokens a visitor can add by hand: those with a sample price. */
+export const DEMO_TOKENS = [ETH, ...COINS, ...KNOWN_TOKENS].filter(
+  (t) => t.symbol in SAMPLE_PRICES
+);
+
 const bySymbol = (symbol: string): Token => {
-  const token = symbol === "ETH" ? ETH : KNOWN_TOKENS.find((t) => t.symbol === symbol);
+  const token = DEMO_TOKENS.find((t) => t.symbol === symbol);
   if (!token) throw new Error(`Unknown demo token ${symbol}`);
   return token;
 };
@@ -45,6 +52,9 @@ const DEMO_HOLDINGS: Record<string, Holding[]> = {
   [DEMO_WALLETS[1].address]: [hold("WBTC", 0.0415), hold("ETH", 1.25), hold("UNI", 112)],
 };
 
+/** A portfolio typed in by hand, with no wallet behind it. */
+export const DEMO_LONG_TERM = [hold("BTC", 0.12), hold("SOL", 45), hold("LINK", 300)];
+
 export function demoHoldings(address: string): Holding[] {
   return DEMO_HOLDINGS[address] ?? [];
 }
@@ -53,9 +63,9 @@ export function demoHoldings(address: string): Holding[] {
 export function demoPrices(contracts: string[], now: number = Date.now()): PriceMap {
   const prices: PriceMap = new Map();
   for (const contract of contracts) {
-    const token = contract === NATIVE ? ETH : KNOWN_TOKENS.find((t) => t.contract === contract);
-    const sample = token && SAMPLE_PRICES[token.symbol];
-    if (!token || !sample) continue;
+    const token = DEMO_TOKENS.find((t) => t.contract === contract);
+    if (!token) continue;
+    const sample = SAMPLE_PRICES[token.symbol];
     const isStable = token.symbol === "USDC";
     const phase = token.symbol.charCodeAt(0) + token.symbol.charCodeAt(1);
     const drift = isStable ? 0 : 0.01 * Math.sin((now / 3_600_000) * 2 * Math.PI + phase);

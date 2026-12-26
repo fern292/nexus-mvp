@@ -4,15 +4,17 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { api, errorMessage, type SyncResponse } from "@/lib/client-api";
 import { Notice, secondaryButton, Spinner } from "@/components/ui";
+import { usePortfolio } from "@/lib/use-portfolio";
 
-/** Reads balances again, for one wallet or all of them, and refreshes whatever is on screen. */
+type Target = { walletId: string } | { portfolioId: string } | undefined;
+
+/** Reads balances again, for a wallet, a portfolio or everything, and refreshes the screen. */
 export function useSync() {
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<{ tone: "info" | "warning" | "error"; text: string }>();
 
   const mutation = useMutation({
-    mutationFn: (walletId?: string) =>
-      api<SyncResponse>("/api/assets/sync", "POST", walletId ? { walletId } : {}),
+    mutationFn: (target: Target) => api<SyncResponse>("/api/assets/sync", "POST", target ?? {}),
     onMutate: () => setMessage(undefined),
     onSuccess: async ({ results }) => {
       const failed = results.find((r) => r.status === "error");
@@ -34,13 +36,17 @@ export function useSync() {
   };
 }
 
+/** Reads the wallets on screen again. Amounts typed in by hand have nothing to sync. */
 export function SyncButton({
   sync,
   syncing,
 }: Pick<ReturnType<typeof useSync>, "sync" | "syncing">) {
+  const { portfolios, portfolio } = usePortfolio();
+  const shown = portfolio ? [portfolio] : (portfolios ?? []);
+  if (!shown.some((p) => p.isSynced)) return null;
   return (
     <button
-      onClick={() => sync(undefined)}
+      onClick={() => sync(portfolio ? { portfolioId: portfolio.id } : undefined)}
       disabled={syncing}
       className={`${secondaryButton} flex items-center gap-2`}
     >

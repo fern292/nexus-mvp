@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseChannel, parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
+import { assetsIn } from "@/lib/scope";
 
 const MAX_ALERTS = 50;
 
@@ -30,10 +31,10 @@ export const POST = withUser(async (user, request: NextRequest) => {
   if (type !== "NEW_ASSET") {
     if (typeof body.assetId !== "string" || !body.assetId) throw new ApiError(400, "Pick a token");
     const asset = await prisma.asset.findFirst({
-      where: { id: body.assetId, wallet: { userId: user.id } },
+      where: { AND: [assetsIn({ userId: user.id })], id: body.assetId },
       select: { id: true },
     });
-    if (!asset) throw new ApiError(404, "That token isn't in your wallets");
+    if (!asset) throw new ApiError(404, "That token isn't in your portfolios");
     assetId = asset.id;
   }
 

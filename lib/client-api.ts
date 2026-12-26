@@ -59,7 +59,9 @@ export interface Asset {
   valueUsd: number | null;
   change24h: number | null;
   lastUpdated: string;
-  wallet: { id: string; address: string; label: string | null; ensName: string | null };
+  /** Where it was read from. Null for a token typed in by hand, which has a portfolio instead. */
+  wallet: { id: string; address: string; label: string | null; ensName: string | null } | null;
+  portfolio: { id: string; name: string } | null;
 }
 
 export interface AssetPage {
@@ -73,10 +75,41 @@ export interface Wallet {
   ensName: string | null;
   label: string | null;
   isPrimary: boolean;
+  portfolios: Array<{ id: string; name: string; isSynced: boolean }>;
   lastSyncedAt: string | null;
   syncError: string | null;
   tokenCount: number;
   valueUsd: number;
+}
+
+export interface Portfolio {
+  id: string;
+  name: string;
+  /** Shows what its wallets hold. Otherwise it shows the amounts typed in by hand. */
+  isSynced: boolean;
+  totalUsd: number;
+  change24hPercent: number;
+  tokenCount: number;
+  wallets: Array<{
+    id: string;
+    address: string;
+    ensName: string | null;
+    label: string | null;
+    valueUsd: number;
+    isElsewhere: boolean;
+  }>;
+  /** Tokens typed in by hand, also counted while sync hides them. */
+  typedCount: number;
+}
+
+export interface FoundToken {
+  contract: string;
+  symbol: string;
+  name: string;
+  decimals: number;
+  listed: boolean;
+  looksLike?: string;
+  priceUsd: number | null;
 }
 
 export interface Slice {

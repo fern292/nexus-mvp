@@ -10,6 +10,24 @@ import {
   numberToHex,
 } from "viem";
 
+// Shaped like https://tokens.uniswap.org.
+const TOKEN_LIST = [
+  {
+    chainId: 1,
+    address: "0x69af81e73A73B40adF4f3d4223Cd9b1ECE623074",
+    symbol: "MASK",
+    name: "Mask Network",
+    decimals: 18,
+  },
+  {
+    chainId: 137,
+    address: "0x2B9E7ccDF0F4e5B24757c1E1a80e311E34Cb10c7",
+    symbol: "MASK",
+    name: "Mask Network",
+    decimals: 18,
+  },
+];
+
 export function createFakeEthereum() {
   const state = {
     /** @type {Record<string, { eth: bigint, tokens: Record<string, bigint> }>} by address */
@@ -24,6 +42,11 @@ export function createFakeEthereum() {
      * @type {Record<string, { code: string, accepts?: (hash: string, signature: string) => boolean }>}
      */
     accounts: {},
+    /**
+     * What other token contracts say about themselves, by lower-case address.
+     * @type {Record<string, { symbol: string, name: string, decimals: number }>}
+     */
+    tokenInfo: {},
     rpcDown: false,
     pricesDown: false,
     /** Contracts whose balanceOf reverts. */
@@ -48,7 +71,15 @@ export function createFakeEthereum() {
     const results = args[0].map(({ target, callData }) => {
       if (state.broken.has(target.toLowerCase())) return { success: false, returnData: "0x" };
       const { functionName, args: inner } = decodeFunctionData({ abi: erc20Abi, data: callData });
-      if (functionName !== "balanceOf") return { success: false, returnData: "0x" };
+      if (functionName !== "balanceOf") {
+        const info = { totalSupply: 1n, ...state.tokenInfo[target.toLowerCase()] };
+        if (info.symbol === undefined) return { success: false, returnData: "0x" };
+        const result = info[functionName];
+        return {
+          success: true,
+          returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result }),
+        };
+      }
       return {
         success: true,
         returnData: encodeFunctionResult({
@@ -73,7 +104,8 @@ export function createFakeEthereum() {
       return reply(numberToHex(walletOf(params[0])?.eth ?? 0n));
     }
     if (method === "eth_getCode") {
-      return reply(state.accounts[params[0].toLowerCase()]?.code ?? "0x");
+      const address = params[0].toLowerCase();
+      return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
     if (method === "eth_call") return reply(call(params[0]));
     return { jsonrpc: "2.0", id, error: { code: -32601, message: `No ${method} here` } };
@@ -92,8 +124,9 @@ export function createFakeEthereum() {
       return send(200, Array.isArray(body) ? body.map(rpc) : rpc(body));
     }
 
-    if (state.pricesDown) return send(503, {});
     const { pathname } = new URL(req.url, "http://localhost");
+    if (pathname === "/token-list") return send(200, { tokens: TOKEN_LIST });
+    if (state.pricesDown) return send(503, {});
     const coins = decodeURIComponent(pathname.split("/").pop()).split(",");
     const lookup = (coin) =>
       state.prices[coin === "coingecko:ethereum" ? "native" : coin.replace("ethereum:", "")];
