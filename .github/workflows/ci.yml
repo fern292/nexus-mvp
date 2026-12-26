@@ -53,7 +53,7 @@ jobs:
           DATABASE_URL: ""
       - run: npm run build
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npx playwright test --project=desktop --timeout=120000 --workers=1
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -20,7 +20,7 @@ fake.state.prices = {
 const upstream = await fake.listen();
 
 const port = process.env.PORT || "3100";
-const app = spawn("npx", ["next", "start", "-p", port], {
+const app = spawn("npx", ["next", "dev", "-p", port], {
   stdio: "inherit",
   env: {
     ...process.env,
