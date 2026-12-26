@@ -1,85 +1,51 @@
-import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { NextResponse } from "next/server";
+import { withUser } from "@/lib/api";
+import { formatAddress } from "@/lib/format";
 import { prisma } from "@/lib/prisma";
 
-/**
- * GET /api/dashboard/allocation
- *
- * Returns allocation data for charts:
- * - byType: [{ name, count }]
- * - byChain: [{ name, count }]
- * - byContract: [{ name, count }] (top 10 collections)
- */
-export async function GET(request: NextRequest) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+const MAX_SLICES = 6;
 
-    const userId = session.user.id;
-
-    const userWallets = await prisma.wallet.findMany({
-      where: { userId },
-      select: { id: true },
-    });
-    const walletIds = userWallets.map((w: { id: string }) => w.id);
-
-    if (walletIds.length === 0) {
-      return NextResponse.json({ byType: [], byChain: [], byContract: [] });
-    }
-
-    const selectAlloc = {
-      type: true,
-      chainId: true,
-      contract: true,
-    } as const;
-
-    const assets: Array<{ type: string; chainId: number; contract: string }> =
-      await prisma.asset.findMany({
-        where: { walletId: { in: walletIds } },
-        select: selectAlloc,
-      });
-
-    // Allocation by type
-    const typeMap = new Map<string, number>();
-    for (const a of assets) {
-      typeMap.set(a.type, (typeMap.get(a.type) ?? 0) + 1);
-    }
-    const byType = Array.from(typeMap.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Allocation by chain
-    const chainMap = new Map<string, number>();
-    for (const a of assets) {
-      const key = `Chain ${a.chainId}`;
-      chainMap.set(key, (chainMap.get(key) ?? 0) + 1);
-    }
-    const byChain = Array.from(chainMap.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count);
-
-    // Allocation by contract (top 10)
-    const contractMap = new Map<string, number>();
-    for (const a of assets) {
-      contractMap.set(a.contract, (contractMap.get(a.contract) ?? 0) + 1);
-    }
-    const byContract = Array.from(contractMap.entries())
-      .map(([name, count]) => ({ name, count }))
-      .sort((a, b) => b.count - a.count)
-      .slice(0, 10);
-
-    return NextResponse.json({ byType, byChain, byContract });
-  } catch (err) {
-    console.error("[GET /api/dashboard/allocation] Error:", err);
-    return NextResponse.json(
-      {
-        error: "Failed to fetch allocation",
-        details: err instanceof Error ? err.message : "Unknown",
-      },
-      { status: 500 }
-    );
-  }
+interface Slice {
+  name: string;
+  valueUsd: number;
 }
+
+function toSlices(totals: Map<string, Slice>): Slice[] {
+  const sorted = Array.from(totals.values())
+    .filter((s) => s.valueUsd > 0)
+    .sort((a, b) => b.valueUsd - a.valueUsd);
+  if (sorted.length <= MAX_SLICES) return sorted;
+  const rest = sorted.slice(MAX_SLICES - 1);
+  return [
+    ...sorted.slice(0, MAX_SLICES - 1),
+    { name: "Other", valueUsd: rest.reduce((sum, s) => sum + s.valueUsd, 0) },
+  ];
+}
+
+/** GET /api/dashboard/allocation: portfolio value split by token and by wallet. */
+export const GET = withUser(async (user) => {
+  const assets = await prisma.asset.findMany({
+    where: { wallet: { userId: user.id }, valueUsd: { gt: 0 } },
+    select: {
+      contract: true,
+      symbol: true,
+      valueUsd: true,
+      wallet: { select: { id: true, address: true, label: true, ensName: true } },
+    },
+  });
+
+  const byToken = new Map<string, Slice>();
+  const byWallet = new Map<string, Slice>();
+  const add = (map: Map<string, Slice>, key: string, name: string, value: number) => {
+    const slice = map.get(key) ?? { name, valueUsd: 0 };
+    slice.valueUsd += value;
+    map.set(key, slice);
+  };
+  for (const { contract, symbol, valueUsd, wallet } of assets) {
+    add(byToken, contract, symbol || formatAddress(contract), valueUsd!);
+    const walletName = wallet.label || wallet.ensName || formatAddress(wallet.address);
+    add(byWallet, wallet.id, walletName, valueUsd!);
+  }
+
+  return NextResponse.json({ byToken: toSlices(byToken), byWallet: toSlices(byWallet) });
+});

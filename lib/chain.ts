@@ -1,0 +1,194 @@
+import {
+  createPublicClient,
+  erc20Abi,
+  fallback,
+  getAddress,
+  http,
+  isAddress,
+  type Address,
+} from "viem";
+import { mainnet } from "viem/chains";
+import { normalize } from "viem/ens";
+import { ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
+
+export interface Holding extends Token {
+  /** Raw integer balance, as the contract returns it. */
+  balance: string;
+}
+
+export interface HoldingsResult {
+  holdings: Holding[];
+  /** Contracts that did not answer. Their stored balances must be left alone. */
+  unread: string[];
+}
+
+const PUBLIC_RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com"];
+const MAX_DISCOVERED = 400;
+
+function rpcUrls(): string[] {
+  if (process.env.ETHEREUM_RPC_URL) return [process.env.ETHEREUM_RPC_URL];
+  if (process.env.ALCHEMY_API_KEY) return [alchemyUrl()!, ...PUBLIC_RPCS];
+  return PUBLIC_RPCS;
+}
+
+function alchemyUrl(): string | null {
+  const key = process.env.ALCHEMY_API_KEY;
+  return key ? `https://eth-mainnet.g.alchemy.com/v2/${key}` : null;
+}
+
+function client() {
+  return createPublicClient({
+    chain: mainnet,
+    transport: fallback(rpcUrls().map((url) => http(url, { timeout: 10_000, retryCount: 1 }))),
+  });
+}
+
+/** Every ERC-20 a wallet has a balance of, from Alchemy's index. */
+async function discoverContracts(address: string): Promise<string[]> {
+  const url = alchemyUrl();
+  if (!url) return [];
+
+  const found: string[] = [];
+  let pageKey: string | undefined;
+  do {
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "alchemy_getTokenBalances",
+        params: [address, "erc20", ...(pageKey ? [{ pageKey }] : [])],
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+    if (!res.ok) throw new Error(`Alchemy answered HTTP ${res.status}`);
+    const json = (await res.json()) as {
+      result?: {
+        tokenBalances: Array<{ contractAddress: string; tokenBalance: string | null }>;
+        pageKey?: string;
+      };
+      error?: { message: string };
+    };
+    if (!json.result) throw new Error(json.error?.message ?? "Alchemy returned no result");
+    for (const row of json.result.tokenBalances) {
+      if (row.tokenBalance && /[1-9a-f]/i.test(row.tokenBalance.slice(2))) {
+        found.push(row.contractAddress.toLowerCase());
+      }
+    }
+    pageKey = json.result.pageKey;
+  } while (pageKey && found.length < MAX_DISCOVERED);
+
+  return found.slice(0, MAX_DISCOVERED);
+}
+
+/**
+ * Read a wallet's ETH and ERC-20 balances from Ethereum mainnet.
+ * Throws when the network cannot be reached at all, so callers never mistake an outage
+ * for an empty wallet.
+ */
+export async function getHoldings(walletAddress: string): Promise<HoldingsResult> {
+  const address = getAddress(walletAddress);
+  const rpc = client();
+
+  let discovered: string[] = [];
+  let discoveryFailed = false;
+  try {
+    discovered = await discoverContracts(address);
+  } catch (err) {
+    // The known tokens below still work without it.
+    console.error("[chain] Token discovery failed:", err instanceof Error ? err.message : err);
+    discoveryFailed = true;
+  }
+
+  const known = new Map(KNOWN_TOKENS.map((token) => [token.contract, token]));
+  const extra = discovered.filter((contract) => !known.has(contract));
+
+  const [ethBalance, knownBalances, extraDetails] = await Promise.all([
+    rpc.getBalance({ address }),
+    rpc.multicall({
+      contracts: KNOWN_TOKENS.map((token) => ({
+        address: token.contract as Address,
+        abi: erc20Abi,
+        functionName: "balanceOf" as const,
+        args: [address] as const,
+      })),
+    }),
+    extra.length === 0
+      ? []
+      : rpc.multicall({
+          contracts: extra.flatMap((contract) => {
+            const base = { address: contract as Address, abi: erc20Abi } as const;
+            return [
+              { ...base, functionName: "balanceOf", args: [address] } as const,
+              { ...base, functionName: "decimals" } as const,
+              { ...base, functionName: "symbol" } as const,
+              { ...base, functionName: "name" } as const,
+            ];
+          }),
+        }),
+  ]);
+
+  const holdings: Holding[] = [];
+  const unread: string[] = [];
+
+  if (ethBalance > BigInt(0)) holdings.push({ ...ETH, balance: ethBalance.toString() });
+
+  KNOWN_TOKENS.forEach((token, i) => {
+    const result = knownBalances[i];
+    if (result.status !== "success") unread.push(token.contract);
+    else if (result.result > BigInt(0)) {
+      holdings.push({ ...token, balance: result.result.toString() });
+    }
+  });
+
+  // One token failing is normal. All of them failing means the call itself failed.
+  if (unread.length === KNOWN_TOKENS.length) {
+    throw new Error("Ethereum did not return any token balances");
+  }
+
+  extra.forEach((contract, i) => {
+    const [balance, decimals, symbol, name] = extraDetails.slice(i * 4, i * 4 + 4);
+    if (balance?.status !== "success" || decimals?.status !== "success") {
+      unread.push(contract);
+      return;
+    }
+    if ((balance.result as bigint) === BigInt(0)) return;
+    holdings.push({
+      contract,
+      balance: (balance.result as bigint).toString(),
+      decimals: Number(decimals.result),
+      symbol: symbol?.status === "success" ? cleanLabel(symbol.result) : "",
+      name: name?.status === "success" ? cleanLabel(name.result) : "",
+    });
+  });
+
+  return { holdings, unread: discoveryFailed ? [...unread, "*"] : unread };
+}
+
+/** Anyone can deploy a token with any name, so keep names short and printable. */
+function cleanLabel(value: unknown): string {
+  return String(value)
+    .replace(/[^\x20-\x7e]/g, "")
+    .trim()
+    .slice(0, 40);
+}
+
+/** Accepts a 0x address or an ENS name. Returns null when it is neither. */
+export async function resolveAddress(
+  input: string
+): Promise<{ address: string; ensName: string | null } | null> {
+  const value = input.trim();
+  if (isAddress(value, { strict: false })) return { address: value.toLowerCase(), ensName: null };
+  if (!/^[^\s]+\.[^\s]+$/.test(value) || value.length > 255) return null;
+
+  let name: string;
+  try {
+    name = normalize(value);
+  } catch {
+    return null;
+  }
+  const address = await client().getEnsAddress({ name });
+  return address ? { address: address.toLowerCase(), ensName: name } : null;
+}

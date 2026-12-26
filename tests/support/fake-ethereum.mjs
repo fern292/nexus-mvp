@@ -1,0 +1,107 @@
+// A stand-in for Ethereum and the price service, so tests run the app's real code over HTTP
+// without the internet. Speaks just enough JSON-RPC for viem: eth_getBalance and Multicall3.
+import { createServer } from "node:http";
+import {
+  decodeFunctionData,
+  encodeFunctionResult,
+  erc20Abi,
+  multicall3Abi,
+  numberToHex,
+} from "viem";
+
+export function createFakeEthereum() {
+  const state = {
+    /** @type {Record<string, { eth: bigint, tokens: Record<string, bigint> }>} by address */
+    wallets: {},
+    /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
+    everyoneElse: null,
+    /** @type {Record<string, { usd: number, change24h: number, confidence?: number }>} by contract */
+    prices: {},
+    rpcDown: false,
+    pricesDown: false,
+    /** Contracts whose balanceOf reverts. */
+    broken: /** @type {Set<string>} */ (new Set()),
+  };
+
+  const walletOf = (owner) => state.wallets[owner.toLowerCase()] ?? state.everyoneElse;
+  const balanceOf = (contract, owner) => walletOf(owner)?.tokens?.[contract.toLowerCase()] ?? 0n;
+
+  function call({ data }) {
+    const { args } = decodeFunctionData({ abi: multicall3Abi, data });
+    const results = args[0].map(({ target, callData }) => {
+      if (state.broken.has(target.toLowerCase())) return { success: false, returnData: "0x" };
+      const { functionName, args: inner } = decodeFunctionData({ abi: erc20Abi, data: callData });
+      if (functionName !== "balanceOf") return { success: false, returnData: "0x" };
+      return {
+        success: true,
+        returnData: encodeFunctionResult({
+          abi: erc20Abi,
+          functionName: "balanceOf",
+          result: balanceOf(target, inner[0]),
+        }),
+      };
+    });
+    return encodeFunctionResult({
+      abi: multicall3Abi,
+      functionName: "aggregate3",
+      result: results,
+    });
+  }
+
+  function rpc({ id, method, params }) {
+    const reply = (result) => ({ jsonrpc: "2.0", id, result });
+    if (method === "eth_chainId") return reply("0x1");
+    if (method === "eth_blockNumber") return reply("0x1");
+    if (method === "eth_getBalance") {
+      return reply(numberToHex(walletOf(params[0])?.eth ?? 0n));
+    }
+    if (method === "eth_call") return reply(call(params[0]));
+    return { jsonrpc: "2.0", id, error: { code: -32601, message: `No ${method} here` } };
+  }
+
+  const server = createServer(async (req, res) => {
+    const send = (status, body) => {
+      res.writeHead(status, { "Content-Type": "application/json" });
+      res.end(JSON.stringify(body));
+    };
+    if (req.method === "POST") {
+      if (state.rpcDown) return send(503, {});
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      const body = JSON.parse(text);
+      return send(200, Array.isArray(body) ? body.map(rpc) : rpc(body));
+    }
+
+    if (state.pricesDown) return send(503, {});
+    const { pathname } = new URL(req.url, "http://localhost");
+    const coins = decodeURIComponent(pathname.split("/").pop()).split(",");
+    const lookup = (coin) =>
+      state.prices[coin === "coingecko:ethereum" ? "native" : coin.replace("ethereum:", "")];
+    const known = coins.filter((coin) => lookup(coin));
+    if (pathname.startsWith("/percentage/")) {
+      return send(200, {
+        coins: Object.fromEntries(known.map((coin) => [coin, lookup(coin).change24h])),
+      });
+    }
+    const timestamp = Math.floor(Date.now() / 1000);
+    return send(200, {
+      coins: Object.fromEntries(
+        known.map((coin) => [
+          coin,
+          { price: lookup(coin).usd, confidence: lookup(coin).confidence ?? 0.99, timestamp },
+        ])
+      ),
+    });
+  });
+
+  return {
+    state,
+    listen: (port = 0) =>
+      new Promise((resolve) => {
+        server.listen(port, "127.0.0.1", () =>
+          resolve(`http://127.0.0.1:${server.address().port}`)
+        );
+      }),
+    close: () => new Promise((resolve) => server.close(resolve)),
+  };
+}

@@ -1,36 +1,105 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Nexus
 
-## Getting Started
+Nexus shows what your Ethereum wallets are worth and tells you when a token's price moves.
+Sign in with MetaMask, see your tokens with live prices, and get alerts in the app, by email or
+in Discord. It only reads balances: it never asks to move funds.
 
-First, run the development server:
+![The dashboard, with sample data](docs/screenshots/dashboard.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+|                                                   |                                               |
+| ------------------------------------------------- | --------------------------------------------- |
+| ![Portfolio page](docs/screenshots/portfolio.png) | ![Alerts page](docs/screenshots/alerts.png)   |
+| ![Signing in](docs/screenshots/connect.png)       | ![Wallets page](docs/screenshots/wallets.png) |
+
+The screenshots show demo mode, which uses sample data.
+
+## What it does
+
+- **Portfolio:** ETH and ERC-20 tokens across up to ten wallets, with price, 24-hour change,
+  value and share of the total. Search it, sort it, or look at one wallet.
+- **Dashboard:** total value over 30 days, how it splits by token and by wallet, and what
+  changed recently.
+- **Alerts:** a price going above or below a level, a 24-hour drop, or a new token arriving. Each
+  crossing sends one notification, and the alert is ready again once the price has moved back.
+- **Wallets:** the one you sign in with, plus any address or ENS name you want to follow.
+- **Demo mode:** visitors get a private account with sample data and no wallet needed. It is
+  deleted after a day.
+
+## How it works
+
+```
+MetaMask ── signs a one-time message ──▶ NextAuth session
+                                              │
+Next.js API routes ◀──────────────────────────┘
+   ├─ balances   viem + Multicall3 on Ethereum mainnet (Alchemy finds the long tail, optional)
+   ├─ prices     DefiLlama, looked up by contract address, no key
+   ├─ storage    PostgreSQL through Prisma
+   └─ schedule   GET /api/cron/alerts, protected by a secret
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+A few choices worth knowing about:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- **Sign-in messages work once.** The nonce lives in the database and using it deletes it, so a
+  captured signature can't be replayed, and it works across serverless instances. The message
+  also has to name this site.
+- **Following a wallet is not owning it.** Any address can be followed, so sign-in only ever
+  matches the wallet that created the account.
+- **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't
+  answer, the last balances stay. If prices are down, the last prices stay.
+- **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
+- **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
+  [`lib/tokens.ts`](lib/tokens.ts).
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Run it
 
-## Learn More
+You need Node 22 and a PostgreSQL database.
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL and NEXTAUTH_SECRET
+npm run db:migrate
+npm run dev
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Open http://localhost:3000. Every setting is explained in [`.env.example`](.env.example).
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+If your database was made with `prisma db push` before migrations existed, run
+`npx prisma migrate resolve --applied 0_init` once before `npm run db:migrate`.
 
-## Deploy on Vercel
+## Test it
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm run typecheck && npm run lint
+TEST_DATABASE_URL=postgresql://... npm test   # empties that database, so use a spare one
+npm run build && npm run test:e2e             # needs `npx playwright install chromium` once
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The tests run the real code against a small stand-in for Ethereum and the price service
+([`tests/support/fake-ethereum.mjs`](tests/support/fake-ethereum.mjs)), so they need no internet
+and no real wallet. CI runs all of them on every push.
+
+## Deploy it
+
+It runs anywhere Next.js does. On Vercel:
+
+1. Import the repository and add a PostgreSQL database.
+2. Set `DATABASE_URL`, `NEXTAUTH_SECRET`, `NEXTAUTH_URL` and `CRON_SECRET`, and
+   `NEXT_PUBLIC_DEMO_MODE=true` if you want the demo.
+3. Run `npm run db:migrate` against that database, then deploy.
+
+`vercel.json` checks alerts once a day, which is all Vercel's free plan allows. To check every
+15 minutes instead, set the two values described in
+[`check-alerts.yml`](.github/workflows/check-alerts.yml), or point any scheduler at
+`/api/cron/alerts`.
+
+## Not in it yet
+
+- NFTs, and chains other than Ethereum mainnet.
+- Enjin's own blockchain. Its wallets use different addresses, so they can't be looked up from a
+  MetaMask sign-in. An early client is in [`lib/enjin.ts`](lib/enjin.ts), not connected to
+  anything.
+
+## Built with
+
+Next.js 14, TypeScript, Tailwind CSS, Prisma 7, PostgreSQL, NextAuth, viem, TanStack Query,
+Recharts, Vitest and Playwright.

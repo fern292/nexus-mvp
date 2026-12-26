@@ -1,266 +1,172 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { createPublicClient, http as viemHttp, type Address, isAddress, toHex } from "viem";
+import { signIn, signOut, useSession } from "next-auth/react";
+import { createPublicClient, getAddress, http, type Address } from "viem";
 import { mainnet } from "viem/chains";
+import { createSiweMessage } from "viem/siwe";
 
-interface ConnectedWallet {
-  address: Address;
-  chainId: number;
-  connector: "injected" | "walletConnect";
-  connectorName: string;
-  provider?: unknown;
+export type ConnectorId = "injected" | "walletConnect";
+
+interface EIP1193Provider {
+  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
+  disconnect?: () => Promise<void>;
 }
 
-interface WalletContextValue {
-  wallet: ConnectedWallet | null;
-  isConnecting: boolean;
-  isConnected: boolean;
+interface AuthContextValue {
+  /** What is happening right now, for buttons and spinners. */
+  busy: ConnectorId | "demo" | null;
   error: string | null;
-  connectInjected: () => Promise<void>;
-  connectWalletConnect: () => Promise<void>;
-  disconnect: () => void;
-  switchChain: (chainId: number) => Promise<void>;
-  publicClient: ReturnType<typeof createPublicClient>;
+  clearError: () => void;
+  signInWithWallet: (connector: ConnectorId) => Promise<boolean>;
+  signInToDemo: () => Promise<boolean>;
+  signOut: () => Promise<void>;
 }
 
-const WalletContext = createContext<WalletContextValue | null>(null);
+const AuthContext = createContext<AuthContextValue | null>(null);
 
-export function useWallet() {
-  const ctx = useContext(WalletContext);
-  if (!ctx) throw new Error("useWallet must be used within WalletProvider");
+export function useAuth() {
+  const ctx = useContext(AuthContext);
+  if (!ctx) throw new Error("useAuth must be used within AuthProvider");
   return ctx;
 }
 
-const mainnetClient = createPublicClient({
-  chain: mainnet,
-  transport: viemHttp(),
-});
+export const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
+export const isDemoAvailable = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-export function useEnsName(address: Address | null) {
+async function getProvider(connector: ConnectorId): Promise<EIP1193Provider> {
+  if (connector === "injected") {
+    const provider = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
+    if (!provider) throw new Error("No wallet found in this browser. Install MetaMask first.");
+    return provider;
+  }
+
+  const { EthereumProvider } = await import("@walletconnect/ethereum-provider");
+  const provider = await EthereumProvider.init({
+    projectId: walletConnectProjectId,
+    chains: [1],
+    showQrModal: true,
+    // Signing in is all Nexus ever asks a wallet for.
+    methods: ["personal_sign"],
+    events: ["chainChanged", "accountsChanged"],
+    metadata: {
+      name: "Nexus Portfolio",
+      description: "Ethereum portfolio tracker",
+      url: window.location.origin,
+      icons: [],
+    },
+  });
+  await provider.enable();
+  return provider as unknown as EIP1193Provider;
+}
+
+/** Wallets report a declined request with code 4001. */
+function readableError(err: unknown): string {
+  if (typeof err === "object" && err !== null && "code" in err && err.code === 4001) {
+    return "You declined the request in your wallet.";
+  }
+  return err instanceof Error && err.message ? err.message : "Sign-in failed. Try again.";
+}
+
+export function AuthProvider({ children }: { children: React.ReactNode }) {
+  const [busy, setBusy] = useState<AuthContextValue["busy"]>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  const signInWithWallet = useCallback(async (connector: ConnectorId) => {
+    setBusy(connector);
+    setError(null);
+    let provider: EIP1193Provider | null = null;
+    try {
+      provider = await getProvider(connector);
+      const accounts = (await provider.request({ method: "eth_requestAccounts" })) as string[];
+      if (!accounts?.[0]) throw new Error("Your wallet didn't share an account.");
+      const address = getAddress(accounts[0]);
+
+      const nonceResponse = await fetch("/api/auth/nonce");
+      if (!nonceResponse.ok) throw new Error("Sign-in isn't available right now. Try again soon.");
+      const { nonce } = (await nonceResponse.json()) as { nonce: string };
+
+      const message = createSiweMessage({
+        domain: window.location.host,
+        address,
+        statement: "Sign in to Nexus. This is free and moves no funds.",
+        uri: window.location.origin,
+        version: "1",
+        chainId: 1,
+        nonce,
+      });
+      const signature = (await provider.request({
+        method: "personal_sign",
+        params: [message, address],
+      })) as string;
+
+      const result = await signIn("ethereum", { message, signature, redirect: false });
+      if (!result?.ok) throw new Error("That signature wasn't accepted. Try again.");
+      return true;
+    } catch (err) {
+      setError(readableError(err));
+      return false;
+    } finally {
+      // The session cookie takes over from here, so the pairing isn't needed any more.
+      if (connector === "walletConnect") provider?.disconnect?.().catch(() => undefined);
+      setBusy(null);
+    }
+  }, []);
+
+  const signInToDemo = useCallback(async () => {
+    setBusy("demo");
+    setError(null);
+    try {
+      const result = await signIn("demo", { redirect: false });
+      if (!result?.ok) throw new Error("The demo couldn't start. Try again.");
+      return true;
+    } catch (err) {
+      setError(readableError(err));
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }, []);
+
+  const value = useMemo<AuthContextValue>(
+    () => ({
+      busy,
+      error,
+      clearError: () => setError(null),
+      signInWithWallet,
+      signInToDemo,
+      signOut: async () => {
+        await signOut({ redirect: false });
+      },
+    }),
+    [busy, error, signInWithWallet, signInToDemo]
+  );
+
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
+}
+
+const ensClient = createPublicClient({ chain: mainnet, transport: http() });
+
+/** The signed-in wallet's ENS name, once it is known. */
+export function useEnsName(): string | null {
+  const { data: session } = useSession();
+  const address = session && !session.user.isDemo ? session.user.address : null;
   const [ensName, setEnsName] = useState<string | null>(null);
 
   useEffect(() => {
-    if (!address || !isAddress(address)) {
-      setEnsName(null);
-      return;
-    }
+    setEnsName(null);
+    if (!address) return;
     let cancelled = false;
-    mainnetClient
-      .getEnsName({ address })
+    ensClient
+      .getEnsName({ address: address as Address })
       .then((name) => {
         if (!cancelled) setEnsName(name);
       })
-      .catch(() => {
-        if (!cancelled) setEnsName(null);
-      });
+      .catch(() => undefined);
     return () => {
       cancelled = true;
     };
   }, [address]);
 
   return ensName;
-}
-
-interface EIP1193Provider {
-  request: (args: { method: string; params?: unknown[] }) => Promise<unknown>;
-  on: (event: string, handler: (...args: unknown[]) => void) => void;
-  removeListener: (event: string, handler: (...args: unknown[]) => void) => void;
-  isMetaMask?: boolean;
-}
-
-const STORAGE_KEY = "nexus_connected_wallet";
-
-export function WalletProvider({ children }: { children: React.ReactNode }) {
-  const [wallet, setWallet] = useState<ConnectedWallet | null>(null);
-  const [isConnecting, setIsConnecting] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  const publicClient = useMemo(
-    () =>
-      createPublicClient({
-        chain: mainnet,
-        transport: viemHttp(),
-      }),
-    []
-  );
-
-  useEffect(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored) as ConnectedWallet;
-        if (isAddress(parsed.address)) {
-          setWallet(parsed);
-        }
-      }
-    } catch {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (wallet) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(wallet));
-    } else {
-      localStorage.removeItem(STORAGE_KEY);
-    }
-  }, [wallet]);
-
-  const connectInjected = useCallback(async () => {
-    setIsConnecting(true);
-    setError(null);
-
-    try {
-      const eth = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
-      if (!eth) {
-        throw new Error("No wallet detected. Please install MetaMask or another Ethereum wallet.");
-      }
-
-      const accounts = (await eth.request({
-        method: "eth_requestAccounts",
-      })) as string[];
-
-      const chainIdHex = (await eth.request({
-        method: "eth_chainId",
-      })) as string;
-
-      const address = accounts[0] as Address;
-      const chainId = parseInt(chainIdHex, 16);
-
-      setWallet({
-        address,
-        chainId,
-        connector: "injected",
-        connectorName: eth.isMetaMask ? "MetaMask" : "Injected Wallet",
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "Connection failed";
-      setError(msg);
-    } finally {
-      setIsConnecting(false);
-    }
-  }, []);
-
-  const connectWalletConnect = useCallback(async () => {
-    setIsConnecting(true);
-    setError(null);
-
-    try {
-      const { EthereumProvider } = await import("@walletconnect/ethereum-provider");
-
-      const projectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "nexus-mvp";
-
-      const provider = await EthereumProvider.init({
-        projectId,
-        chains: [1],
-        showQrModal: true,
-        methods: ["eth_sendTransaction", "personal_sign", "eth_signTypedData"],
-        events: ["chainChanged", "accountsChanged"],
-        metadata: {
-          name: "Nexus Portfolio",
-          description: "Enjin NFT Portfolio Tracker",
-          url: typeof window !== "undefined" ? window.location.origin : "",
-          icons: [],
-        },
-      });
-
-      await provider.enable();
-
-      const accounts = provider.accounts as Address[];
-      const chainId = provider.chainId;
-
-      setWallet({
-        address: accounts[0],
-        chainId,
-        connector: "walletConnect",
-        connectorName: "Enjin Wallet",
-        provider: provider as unknown,
-      });
-
-      provider.on("accountsChanged", (accs: unknown) => {
-        const newAccs = accs as string[];
-        if (newAccs.length === 0) {
-          setWallet(null);
-        } else {
-          setWallet((prev) => (prev ? { ...prev, address: newAccs[0] as Address } : null));
-        }
-      });
-
-      provider.on("chainChanged", (id: unknown) => {
-        setWallet((prev) => (prev ? { ...prev, chainId: id as number } : null));
-      });
-
-      provider.on("disconnect", () => {
-        setWallet(null);
-      });
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : "WalletConnect failed";
-      setError(msg);
-    } finally {
-      setIsConnecting(false);
-    }
-  }, []);
-
-  const disconnect = useCallback(() => {
-    setWallet((prev) => {
-      if (prev?.provider) {
-        try {
-          (prev.provider as { disconnect?: () => Promise<void> }).disconnect?.();
-        } catch {
-          // ignore
-        }
-      }
-      return null;
-    });
-    setError(null);
-    localStorage.removeItem(STORAGE_KEY);
-  }, []);
-
-  const switchChain = useCallback(
-    async (chainId: number) => {
-      if (!wallet) return;
-
-      try {
-        const eth = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
-        if (wallet.connector === "injected" && eth) {
-          await eth.request({
-            method: "wallet_switchEthereumChain",
-            params: [{ chainId: toHex(chainId) }],
-          });
-          setWallet((prev) => (prev ? { ...prev, chainId } : null));
-        }
-      } catch (err) {
-        const msg = err instanceof Error ? err.message : "Failed to switch chain";
-        setError(msg);
-      }
-    },
-    [wallet]
-  );
-
-  const value = useMemo<WalletContextValue>(
-    () => ({
-      wallet,
-      isConnecting,
-      isConnected: !!wallet,
-      error,
-      connectInjected,
-      connectWalletConnect,
-      disconnect,
-      switchChain,
-      publicClient,
-    }),
-    [
-      wallet,
-      isConnecting,
-      error,
-      connectInjected,
-      connectWalletConnect,
-      disconnect,
-      switchChain,
-      publicClient,
-    ]
-  );
-
-  return <WalletContext.Provider value={value}>{children}</WalletContext.Provider>;
 }

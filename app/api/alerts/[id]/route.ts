@@ -1,95 +1,40 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { parseChannel, parseThreshold } from "@/lib/alert-input";
+import { ApiError, readJson, withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
-type NotificationChannel = "EMAIL" | "DISCORD" | "INAPP";
 
-/**
- * PUT /api/alerts/[id]
- * Update an alert (toggle active, change threshold, channel, etc.)
- */
-export async function PUT(request: NextRequest, { params }: { params: Promise<{ id: string }> }) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+type Context = { params: { id: string } };
 
-    const { id } = await params;
-    const body = await request.json();
-    const { isActive, threshold, channel, condition } = body as {
-      isActive?: boolean;
-      threshold?: string | number;
-      channel?: NotificationChannel;
-      condition?: Record<string, unknown>;
-    };
-
-    // Verify ownership
-    const existing = await prisma.alert.findFirst({
-      where: { id, userId: session.user.id },
-    });
-    if (!existing) {
-      return NextResponse.json({ error: "Alert not found" }, { status: 404 });
-    }
-
-    const update: Record<string, unknown> = {};
-    if (typeof isActive === "boolean") update.isActive = isActive;
-    if (threshold !== undefined) update.threshold = threshold.toString();
-    if (channel) update.channel = channel;
-    if (condition !== undefined) update.condition = condition;
-
-    const alert = await prisma.alert.update({
-      where: { id },
-      data: update as never,
-      include: {
-        asset: {
-          select: {
-            id: true,
-            name: true,
-            symbol: true,
-            contract: true,
-            type: true,
-          },
-        },
-      },
-    });
-
-    return NextResponse.json({ data: alert });
-  } catch (err) {
-    console.error("[PUT /api/alerts/:id] Error:", err);
-    return NextResponse.json({ error: "Failed to update alert" }, { status: 500 });
-  }
+async function findOwn(userId: string, id: string) {
+  const alert = await prisma.alert.findFirst({ where: { id, userId } });
+  if (!alert) throw new ApiError(404, "Alert not found");
+  return alert;
 }
 
-/**
- * DELETE /api/alerts/[id]
- * Delete an alert.
- */
-export async function DELETE(
-  _request: NextRequest,
-  { params }: { params: Promise<{ id: string }> }
-) {
-  try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+/** PUT /api/alerts/[id]: change an alert. Body: { isActive?, threshold?, channel? } */
+export const PUT = withUser(async (user, request: NextRequest, { params }: Context) => {
+  const existing = await findOwn(user.id, params.id);
+  const body = await readJson(request);
 
-    const { id } = await params;
+  const alert = await prisma.alert.update({
+    where: { id: existing.id },
+    data: {
+      // Turning an alert back on, or moving its threshold, makes it ready to fire again.
+      ...(typeof body.isActive === "boolean"
+        ? { isActive: body.isActive, ...(body.isActive ? { armed: true } : {}) }
+        : {}),
+      ...(body.threshold !== undefined
+        ? { threshold: parseThreshold(body.threshold, existing.type), armed: true }
+        : {}),
+      ...(body.channel !== undefined ? { channel: parseChannel(body.channel) } : {}),
+    },
+  });
+  return NextResponse.json({ data: alert });
+});
 
-    // Verify ownership
-    const existing = await prisma.alert.findFirst({
-      where: { id, userId: session.user.id },
-    });
-    if (!existing) {
-      return NextResponse.json({ error: "Alert not found" }, { status: 404 });
-    }
-
-    await prisma.alert.delete({ where: { id } });
-
-    return NextResponse.json({ success: true });
-  } catch (err) {
-    console.error("[DELETE /api/alerts/:id] Error:", err);
-    return NextResponse.json({ error: "Failed to delete alert" }, { status: 500 });
-  }
-}
+/** DELETE /api/alerts/[id] */
+export const DELETE = withUser(async (user, _request: NextRequest, { params }: Context) => {
+  const existing = await findOwn(user.id, params.id);
+  await prisma.alert.delete({ where: { id: existing.id } });
+  return NextResponse.json({ success: true });
+});

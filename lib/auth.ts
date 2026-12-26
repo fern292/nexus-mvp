@@ -1,71 +1,56 @@
 import { NextAuthOptions } from "next-auth";
-import { PrismaAdapter } from "@auth/prisma-adapter";
 import CredentialsProvider from "next-auth/providers/credentials";
+import { demoEnabled } from "@/lib/config";
+import { createDemoUser } from "@/lib/demo-user";
 import { prisma } from "@/lib/prisma";
-import { SiweMessage } from "siwe";
+import { verifySignIn } from "@/lib/siwe";
+
+/** The host a sign-in message has to name. Falls back to the request on preview deployments. */
+function expectedHost(headers: Record<string, unknown> | undefined): string {
+  if (process.env.NEXTAUTH_URL) return new URL(process.env.NEXTAUTH_URL).host;
+  return String(headers?.["x-forwarded-host"] ?? headers?.host ?? "");
+}
+
+export async function findOrCreateUser(address: string) {
+  return prisma.user.upsert({
+    where: { signInAddress: address },
+    update: {},
+    create: {
+      signInAddress: address,
+      wallets: { create: { address, chainId: 1, isPrimary: true } },
+    },
+  });
+}
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma),
   providers: [
     CredentialsProvider({
+      id: "ethereum",
       name: "Ethereum",
       credentials: {
         message: { label: "Message", type: "text" },
         signature: { label: "Signature", type: "text" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         if (!credentials?.message || !credentials?.signature) return null;
-
-        try {
-          const siwe = new SiweMessage(JSON.parse(credentials.message));
-          const result = await siwe.verify({
-            signature: credentials.signature,
-          });
-
-          if (!result.success) return null;
-
-          const address = result.data.address.toLowerCase();
-
-          // Find or create user
-          let user = await prisma.user.findFirst({
-            where: {
-              wallets: {
-                some: { address },
-              },
-            },
-            include: { wallets: true },
-          });
-
-          if (!user) {
-            user = await prisma.user.create({
-              data: {
-                wallets: {
-                  create: {
-                    address,
-                    chainId: result.data.chainId,
-                    isPrimary: true,
-                  },
-                },
-              },
-              include: { wallets: true },
-            });
-          }
-
-          return {
-            id: user.id,
-            name: address,
-            wallets: user.wallets.map(
-              (w: { id: string; address: string; chainId: number; isPrimary: boolean }) => ({
-                id: w.id,
-                address: w.address,
-                chainId: w.chainId,
-                isPrimary: w.isPrimary,
-              })
-            ),
-          };
-        } catch {
-          return null;
-        }
+        const address = await verifySignIn(
+          credentials.message,
+          credentials.signature,
+          expectedHost(req?.headers)
+        );
+        if (!address) return null;
+        const user = await findOrCreateUser(address);
+        return { id: user.id, address, isDemo: false };
+      },
+    }),
+    CredentialsProvider({
+      id: "demo",
+      name: "Demo",
+      credentials: {},
+      async authorize() {
+        if (!demoEnabled()) return null;
+        const user = await createDemoUser();
+        return { id: user.id, address: user.address, isDemo: true };
       },
     }),
   ],
@@ -74,28 +59,18 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.wallets = ((
-          user as {
-            wallets?: Array<{
-              id: string;
-              address: string;
-              chainId: number;
-              isPrimary: boolean;
-            }>;
-          }
-        ).wallets || []) as NonNullable<typeof token.wallets>;
+        token.address = user.address;
+        token.isDemo = user.isDemo;
       }
       return token;
     },
     async session({ session, token }) {
-      if (token) {
-        (session.user as { id: string }).id = token.id as string;
-        (session.user as { wallets: unknown[] }).wallets = (token.wallets as unknown[]) || [];
-      }
+      session.user = { id: token.id, address: token.address, isDemo: token.isDemo };
       return session;
     },
   },
   pages: {
     signIn: "/",
+    error: "/",
   },
 };

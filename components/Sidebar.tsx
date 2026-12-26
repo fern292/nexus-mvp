@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const navItems = [
+  { href: "/", label: "Home", icon: "🏠" },
   { href: "/dashboard", label: "Dashboard", icon: "📊" },
   { href: "/portfolio", label: "Portfolio", icon: "💼" },
   { href: "/alerts", label: "Alerts", icon: "🔔" },
@@ -21,7 +22,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
     >
       <div className="flex items-center justify-between border-b border-gray-800 p-4 lg:p-6">
         <div>
-          <h1 className="text-xl font-bold text-white">Nexus</h1>
+          <p className="text-xl font-bold text-white">Nexus</p>
           <p className="text-sm text-gray-400">Portfolio Tracker</p>
         </div>
         <button
@@ -42,7 +43,7 @@ export function Sidebar({ open, onClose }: { open: boolean; onClose: () => void 
       <nav className="flex-1 p-4">
         <ul className="space-y-2">
           {navItems.map((item) => {
-            const isActive = pathname === item.href || pathname.startsWith(item.href + "/");
+            const isActive = pathname === item.href;
             return (
               <li key={item.href}>
                 <Link

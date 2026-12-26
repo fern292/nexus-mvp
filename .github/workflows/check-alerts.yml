@@ -1,0 +1,26 @@
+# Calls the alert check every 15 minutes, for hosts whose own scheduler runs less often
+# (Vercel's free plan allows one run a day). Does nothing until you set both of these under
+# Settings > Secrets and variables > Actions:
+#   variable APP_URL      the address of your deployment, such as https://nexus.example.com
+#   secret   CRON_SECRET  the same value the deployment has
+name: Check alerts
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  check:
+    if: vars.APP_URL != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - run: >-
+          curl --fail-with-body --silent --show-error --max-time 90
+          --header "Authorization: Bearer $CRON_SECRET" "$APP_URL/api/cron/alerts"
+        env:
+          APP_URL: ${{ vars.APP_URL }}
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}

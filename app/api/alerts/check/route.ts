@@ -1,30 +1,13 @@
 import { NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
-import { checkAllAlerts } from "@/lib/alert-checker";
+import { checkAlerts } from "@/lib/alert-checker";
+import { ApiError, withUser } from "@/lib/api";
 
-/**
- * POST /api/alerts/check
- * Manually trigger alert checking for the current user.
- * In production, this would be called by a cron job every 5 minutes.
- */
-export async function POST() {
+/** POST /api/alerts/check: check the current user's price alerts right now. */
+export const POST = withUser(async (user) => {
   try {
-    const session = await getServerSession(authOptions);
-    if (!session?.user?.id) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
-
-    const results = await checkAllAlerts(session.user.id);
-    const triggered = results.filter((r) => r.triggered);
-
-    return NextResponse.json({
-      checked: results.length,
-      triggered: triggered.length,
-      results: triggered,
-    });
+    return NextResponse.json(await checkAlerts(user.id));
   } catch (err) {
-    console.error("[POST /api/alerts/check] Error:", err);
-    return NextResponse.json({ error: "Failed to check alerts" }, { status: 500 });
+    console.error("[alerts] Check failed:", err);
+    throw new ApiError(502, "Prices couldn't be read just now. Try again in a minute.");
   }
-}
+});

@@ -1,0 +1,89 @@
+"use client";
+
+import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { signOut } from "next-auth/react";
+
+/** Call our API. Throws an Error whose message can be shown as is. */
+export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
+  let res: Response;
+  try {
+    res = await fetch(path, {
+      method,
+      ...(body === undefined
+        ? {}
+        : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+    });
+  } catch {
+    throw new Error("Nexus can't be reached. Check your connection.");
+  }
+  const json = await res.json().catch(() => null);
+  if (!res.ok) {
+    if (res.status === 401) await signOut({ redirect: false });
+    throw new Error(json?.error ?? "Something went wrong");
+  }
+  return json as T;
+}
+
+/** Load something and keep it fresh once a minute while the page is open. */
+export function useApi<T>(path: string) {
+  return useQuery({
+    queryKey: [path],
+    queryFn: () => api<T>(path),
+    refetchInterval: 60_000,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export const errorMessage = (err: unknown) =>
+  err instanceof Error ? err.message : "Something went wrong";
+
+export interface Summary {
+  totalUsd: number;
+  change24hUsd: number;
+  change24hPercent: number;
+  tokenCount: number;
+  walletCount: number;
+  activeAlerts: number;
+  unreadNotifications: number;
+  lastSyncAt: string | null;
+}
+
+export interface Asset {
+  id: string;
+  contract: string;
+  name: string | null;
+  symbol: string | null;
+  decimals: number;
+  balance: string;
+  priceUsd: number | null;
+  valueUsd: number | null;
+  change24h: number | null;
+  lastUpdated: string;
+  wallet: { id: string; address: string; label: string | null; ensName: string | null };
+}
+
+export interface AssetPage {
+  data: Asset[];
+  pagination: { page: number; limit: number; total: number; totalPages: number };
+}
+
+export interface Wallet {
+  id: string;
+  address: string;
+  ensName: string | null;
+  label: string | null;
+  isPrimary: boolean;
+  lastSyncedAt: string | null;
+  syncError: string | null;
+  tokenCount: number;
+  valueUsd: number;
+}
+
+export interface Slice {
+  name: string;
+  valueUsd: number;
+}
+
+export interface SyncResponse {
+  results: Array<{ status: "success" | "skipped" | "error"; message?: string }>;
+}

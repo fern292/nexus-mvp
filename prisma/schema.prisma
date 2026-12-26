@@ -12,8 +12,15 @@ model User {
   emailVerified DateTime?
   name          String?
   image         String?
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
+
+  // The wallet that signs in to this account. Watch-only wallets never count.
+  signInAddress     String? @unique
+  // Throwaway account made by demo mode, with sample data only.
+  isDemo            Boolean @default(false)
+  discordWebhookUrl String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
   wallets       Wallet[]
   alerts        Alert[]
@@ -24,37 +31,49 @@ model User {
 }
 
 model Wallet {
-  id            String   @id @default(cuid())
-  address       String   @unique
-  chainId       Int      @default(1)
+  id            String  @id @default(cuid())
+  address       String
+  chainId       Int     @default(1)
   userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  isPrimary     Boolean  @default(false)
+  user          User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isPrimary     Boolean @default(false)
   ensName       String?
+  label         String?
   connectorType String?
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime @updatedAt
 
-  assets     Asset[]
+  syncStartedAt DateTime? // claimed at the start of a sync, so two never overlap
+  lastSyncedAt  DateTime? // last sync that finished
+  syncError     String?
 
-  @@index([userId])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  assets Asset[]
+
+  @@unique([userId, address])
   @@index([address])
 }
 
 model Asset {
-  id          String   @id @default(cuid())
-  tokenId     String?
-  contract    String
-  name        String?
-  symbol      String?
-  decimals    Int      @default(18)
-  balance     String   @default("0")
-  type        AssetType @default(TOKEN)
-  chainId     Int      @default(1)
-  walletId    String
-  wallet      Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
-  metadata    Json?
-  lastUpdated DateTime @default(now())
+  id       String    @id @default(cuid())
+  tokenId  String?
+  contract String
+  name     String?
+  symbol   String?
+  decimals Int       @default(18)
+  balance  String    @default("0")
+  type     AssetType @default(TOKEN)
+  chainId  Int       @default(1)
+  walletId String
+  wallet   Wallet    @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  metadata Json?
+
+  priceUsd       Float?
+  valueUsd       Float?
+  change24h      Float?
+  priceUpdatedAt DateTime?
+
+  lastUpdated DateTime @default(now()) // last time the balance changed
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
   alerts      Alert[]
@@ -80,6 +99,9 @@ model Alert {
   channel       NotificationChannel @default(INAPP)
   condition     Json?
   isActive      Boolean             @default(true)
+  // Cleared when the alert fires, set again once its condition stops being true,
+  // so one crossing sends one notification.
+  armed         Boolean             @default(true)
   triggeredAt   DateTime?
   createdAt     DateTime            @default(now())
   updatedAt     DateTime            @updatedAt
@@ -155,17 +177,17 @@ model VerificationToken {
 }
 
 model Notification {
-  id        String    @id @default(cuid())
+  id        String              @id @default(cuid())
   userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   alertId   String?
-  alert     Alert?    @relation(fields: [alertId], references: [id], onDelete: SetNull)
+  alert     Alert?              @relation(fields: [alertId], references: [id], onDelete: SetNull)
   title     String
   message   String
   channel   NotificationChannel
-  read      Boolean   @default(false)
+  read      Boolean             @default(false)
   metadata  Json?
-  createdAt DateTime  @default(now())
+  createdAt DateTime            @default(now())
 
   @@index([userId])
   @@index([read])

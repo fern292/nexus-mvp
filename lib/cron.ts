@@ -1,0 +1,72 @@
+import { timingSafeEqual } from "node:crypto";
+import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
+import { deleteExpiredDemoUsers } from "@/lib/demo-user";
+import { syncWallet } from "@/lib/portfolio";
+import { prisma } from "@/lib/prisma";
+
+const HOUR_MS = 60 * 60 * 1000;
+const MAX_WALLETS_PER_RUN = 25;
+const SYNC_BUDGET_MS = 35_000;
+
+export function isCronRequest(authorization: string | null): boolean {
+  const secret = process.env.CRON_SECRET;
+  if (!secret || !authorization) return false;
+  const expected = Buffer.from(`Bearer ${secret}`);
+  const actual = Buffer.from(authorization);
+  return expected.length === actual.length && timingSafeEqual(expected, actual);
+}
+
+export interface CronResult {
+  walletsSynced: number;
+  walletsFailed: number;
+  alerts: CheckResult;
+}
+
+/**
+ * The scheduled job: refresh the stalest wallets, then check every price alert.
+ * Wallets that don't fit in one run go first in the next.
+ */
+export async function runScheduledCheck(): Promise<CronResult> {
+  const started = Date.now();
+  await prisma.verificationToken.deleteMany({ where: { expires: { lt: new Date() } } });
+  await deleteExpiredDemoUsers();
+
+  const olderThan = (hours: number) => [
+    { syncStartedAt: null },
+    { syncStartedAt: { lt: new Date(started - hours * HOUR_MS) } },
+  ];
+  const wallets = await prisma.wallet.findMany({
+    where: {
+      user: { isDemo: false },
+      OR: [
+        { OR: olderThan(20) },
+        // Someone waiting for new tokens gets looked at every hour instead of once a day.
+        {
+          AND: [
+            { OR: olderThan(1) },
+            { user: { alerts: { some: { type: "NEW_ASSET", isActive: true } } } },
+          ],
+        },
+      ],
+    },
+    orderBy: { syncStartedAt: { sort: "asc", nulls: "first" } },
+    take: MAX_WALLETS_PER_RUN,
+    select: { id: true },
+  });
+
+  let walletsSynced = 0;
+  let walletsFailed = 0;
+  for (const { id } of wallets) {
+    if (Date.now() - started > SYNC_BUDGET_MS) break;
+    try {
+      const { status } = await syncWallet(id);
+      if (status === "success") walletsSynced++;
+      if (status === "error") walletsFailed++;
+    } catch (err) {
+      console.error("[cron] Sync failed:", err);
+      walletsFailed++;
+    }
+  }
+
+  return { walletsSynced, walletsFailed, alerts: await checkAlerts() };
+}
