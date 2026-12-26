@@ -4,9 +4,9 @@ import { createSiweMessage } from "viem/siwe";
 import { findOrCreateUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { createNonce, verifySignIn } from "@/lib/siwe";
-import { useTestWorld } from "../support/setup";
+import { setUpTestWorld } from "../support/setup";
 
-useTestWorld();
+setUpTestWorld();
 
 const HOST = "nexus.test";
 

@@ -7,6 +7,11 @@ export const metadata: Metadata = {
   robots: { index: false },
 };
 
-export default function ConfirmEmailPage({ searchParams }: { searchParams: { token?: string } }) {
-  return <ConfirmEmail token={typeof searchParams.token === "string" ? searchParams.token : ""} />;
+export default async function ConfirmEmailPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ token?: string | string[] }>;
+}) {
+  const { token } = await searchParams;
+  return <ConfirmEmail token={typeof token === "string" ? token : ""} />;
 }

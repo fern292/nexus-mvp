@@ -5,7 +5,7 @@ import { prisma } from "@/lib/prisma";
 export const fake = createFakeEthereum();
 
 /** Point the app at the fake network and an empty test database. Call once per test file. */
-export function useTestWorld() {
+export function setUpTestWorld() {
   beforeAll(async () => {
     const url = process.env.TEST_DATABASE_URL;
     if (!url) throw new Error("Set TEST_DATABASE_URL to a database the tests may empty");

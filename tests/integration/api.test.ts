@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { createUser, fake, LINK, tokens, useTestWorld, WALLET } from "../support/setup";
+import { createUser, fake, LINK, tokens, setUpTestWorld, WALLET } from "../support/setup";
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
@@ -15,7 +15,7 @@ import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/rout
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as listWallets, POST as addWallet } from "@/app/api/wallets/route";
 
-useTestWorld();
+setUpTestWorld();
 beforeEach(() => {
   session.user = null;
 });
@@ -56,7 +56,7 @@ describe("wallets", () => {
     );
     expect(again.status).toBe(409);
 
-    const remove = (id: string) => removeWallet(request("/"), { params: { id } });
+    const remove = (id: string) => removeWallet(request("/"), { params: Promise.resolve({ id }) });
     expect((await remove(user.walletId)).status).toBe(400);
     expect((await remove(data[1].id)).status).toBe(200);
     expect(await prisma.asset.count()).toBe(0);
@@ -85,10 +85,10 @@ describe("other people's things", () => {
     expect((await list.json()).data).toEqual([]);
     const watch = { type: "PRICE_ABOVE", assetId: asset.id, threshold: "1" };
     expect((await createAlert(request("/api/alerts", watch))).status).toBe(404);
-    const params = { params: { id: alert.id } };
+    const params = { params: Promise.resolve({ id: alert.id }) };
     expect((await updateAlert(request("/", { isActive: false }), params)).status).toBe(404);
     expect((await deleteAlert(request("/"), params)).status).toBe(404);
-    const wallet = { params: { id: other.walletId } };
+    const wallet = { params: Promise.resolve({ id: other.walletId }) };
     expect((await removeWallet(request("/"), wallet)).status).toBe(404);
   });
 });

@@ -63,7 +63,7 @@ A few choices worth knowing about:
 
 ## Run it
 
-You need Node 22 and a PostgreSQL database. With Docker, this starts one that matches the settings
+You need Node 22.12 or newer and a PostgreSQL database. With Docker, this starts one that matches the settings
 in `.env.example`:
 
 ```bash
@@ -122,5 +122,5 @@ It runs anywhere Next.js does. On Vercel:
 
 ## Built with
 
-Next.js 14, TypeScript, Tailwind CSS, Prisma 7, PostgreSQL, NextAuth, viem, TanStack Query,
+Next.js 16, React 19, TypeScript, Tailwind CSS, Prisma 7, PostgreSQL, NextAuth, viem, TanStack Query,
 Recharts, Vitest and Playwright.

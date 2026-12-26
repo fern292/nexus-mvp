@@ -2,7 +2,6 @@ import type { EnjinToken, EnjinCollection, EnjinWalletBalance, AssetMetadata } f
 
 const ENJIN_PLATFORM_URL = "https://platform.enjin.io";
 const ENJIN_GRAPHQL_ENDPOINT = `${ENJIN_PLATFORM_URL}/graphql`;
-const ENJIN_REST_ENDPOINT = `${ENJIN_PLATFORM_URL}/api/v1`;
 
 // Rate limiting configuration
 const RATE_LIMIT_DELAY_MS = 1000; // 1 request per second

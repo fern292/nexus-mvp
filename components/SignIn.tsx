@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
+import { QRCodeSVG } from "qrcode.react";
 import { formatAddress } from "@/lib/format";
 import {
   isDemoAvailable,
@@ -10,7 +11,7 @@ import {
   walletConnectProjectId,
   type ConnectorId,
 } from "@/lib/wallet";
-import { Spinner } from "@/components/ui";
+import { secondaryButton, Spinner } from "@/components/ui";
 
 const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon: string }> = [
   { id: "injected", name: "MetaMask", description: "Or any wallet in this browser", icon: "🦊" },
@@ -26,12 +27,46 @@ const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon:
     : []),
 ];
 
+/** Shown while a phone wallet is being paired: scan it, open it on this phone, or copy it. */
+function PairingCode({ uri }: { uri: string }) {
+  const [copied, setCopied] = useState(false);
+  return (
+    <div className="space-y-4 text-center">
+      <div className="mx-auto w-fit rounded-xl bg-white p-4">
+        <QRCodeSVG value={uri} size={224} title="WalletConnect code" />
+      </div>
+      <p className="text-sm text-gray-300">Scan this with the wallet app on your phone.</p>
+      <div className="flex justify-center gap-2">
+        <a href={uri} className={`${secondaryButton} sm:hidden`}>
+          Open a wallet app
+        </a>
+        <button
+          onClick={async () => {
+            await navigator.clipboard.writeText(uri).then(
+              () => setCopied(true),
+              () => setCopied(false)
+            );
+          }}
+          className={secondaryButton}
+        >
+          {copied ? "Copied" : "Copy link"}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 function WalletModal({ onClose }: { onClose: () => void }) {
-  const { busy, error, clearError, signInWithWallet } = useAuth();
+  const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet } = useAuth();
+
+  const close = () => {
+    cancelPairing();
+    onClose();
+  };
 
   useEffect(() => {
     clearError();
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && close();
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
     // Only when the dialog opens.
@@ -51,14 +86,15 @@ function WalletModal({ onClose }: { onClose: () => void }) {
             Connect wallet
           </h2>
           <button
-            onClick={onClose}
+            onClick={close}
             aria-label="Close"
             className="rounded-lg p-2 text-gray-400 hover:bg-gray-800 hover:text-white"
           >
             ✕
           </button>
         </div>
-        <div className="space-y-3">
+        {pairingUri && <PairingCode uri={pairingUri} />}
+        <div className={pairingUri ? "hidden" : "space-y-3"}>
           {WALLETS.map((wallet) => (
             <button
               key={wallet.id}

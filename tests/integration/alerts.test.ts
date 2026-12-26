@@ -4,9 +4,9 @@ import { runScheduledCheck } from "@/lib/cron";
 import { createDemoUser } from "@/lib/demo-user";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
-import { createUser, fake, LINK, tokens, useTestWorld, WALLET } from "../support/setup";
+import { createUser, fake, LINK, tokens, setUpTestWorld, WALLET } from "../support/setup";
 
-useTestWorld();
+setUpTestWorld();
 
 async function userWithLinkAlert(channel: "INAPP" | "DISCORD" | "EMAIL" = "INAPP") {
   fake.state.wallets[WALLET] = { eth: tokens(0), tokens: { [LINK]: tokens(10) } };

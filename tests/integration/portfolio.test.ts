@@ -8,11 +8,11 @@ import {
   LINK,
   tokens,
   UNI,
-  useTestWorld,
+  setUpTestWorld,
   WALLET,
 } from "../support/setup";
 
-useTestWorld();
+setUpTestWorld();
 
 const assets = (walletId: string) =>
   prisma.asset.findMany({ where: { walletId }, orderBy: { valueUsd: "desc" } });

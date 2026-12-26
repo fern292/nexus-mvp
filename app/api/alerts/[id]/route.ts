@@ -3,7 +3,7 @@ import { parseChannel, parseThreshold } from "@/lib/alert-input";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
-type Context = { params: { id: string } };
+type Context = { params: Promise<{ id: string }> };
 
 async function findOwn(userId: string, id: string) {
   const alert = await prisma.alert.findFirst({ where: { id, userId } });
@@ -13,7 +13,7 @@ async function findOwn(userId: string, id: string) {
 
 /** PUT /api/alerts/[id]: change an alert. Body: { isActive?, threshold?, channel? } */
 export const PUT = withUser(async (user, request: NextRequest, { params }: Context) => {
-  const existing = await findOwn(user.id, params.id);
+  const existing = await findOwn(user.id, (await params).id);
   const body = await readJson(request);
 
   const alert = await prisma.alert.update({
@@ -34,7 +34,7 @@ export const PUT = withUser(async (user, request: NextRequest, { params }: Conte
 
 /** DELETE /api/alerts/[id] */
 export const DELETE = withUser(async (user, _request: NextRequest, { params }: Context) => {
-  const existing = await findOwn(user.id, params.id);
+  const existing = await findOwn(user.id, (await params).id);
   await prisma.alert.delete({ where: { id: existing.id } });
   return NextResponse.json({ success: true });
 });
