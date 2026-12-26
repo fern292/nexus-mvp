@@ -3,6 +3,7 @@ const nextConfig = {
   reactStrictMode: true,
   // Don't let `next dev` write an AGENTS.md into the repository.
   agentRules: false,
+  experimental: { agentUpgrade: false },
   async headers() {
     return [
       {
