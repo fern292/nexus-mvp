@@ -64,6 +64,7 @@ Next.js API routes ◀───────────────────�
    ├─ balances   viem + Multicall3 on Ethereum mainnet (Alchemy finds the long tail, optional)
    ├─ prices     DefiLlama, looked up by contract address, no key
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
+   ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address
    ├─ storage    PostgreSQL through Prisma
    └─ schedule   GET /api/cron/alerts, protected by a secret
 ```
@@ -93,6 +94,9 @@ A few choices worth knowing about:
 - **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
 - **Up and down never rely on color.** Every change has a sign and an arrow too, text colors are
   tested for contrast, and the fonts and icons are served from the app.
+- **Token logos go by contract address,** never by symbol, so a look-alike doesn't get the real one's
+  logo. Known tokens come with theirs in `public/tokens`. The server fetches any other, so no
+  outside service learns what a visitor holds, and a token without a logo gets a plain shape.
 - **Signing in doesn't sync anything.** A new account starts with an empty portfolio and asks
   whether to fill it from the wallet or by hand.
 - **A wallet counts once.** It is stored and read once however many portfolios it is in, so the

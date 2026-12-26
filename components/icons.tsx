@@ -1,5 +1,8 @@
-import { useId } from "react";
+"use client";
+
+import { useId, useState } from "react";
 import { tokenTints } from "@/lib/theme";
+import { logoPath } from "@/lib/tokens";
 
 // Drawn for Nexus on a 24-pixel grid with one stroke width.
 const PATHS = {
@@ -60,7 +63,7 @@ export function Mark({ className = "h-8 w-8" }: { className?: string }) {
   );
 }
 
-// Plain shapes, on purpose: none of them is a project's logo.
+// Plain shapes for tokens without a logo. None of them looks like a project's own.
 const SHAPES = [
   "M7 14.5a9 9 0 0 1 18 0ZM7 17.5h18V25H7Z",
   "M8 8h16v16H8Z",
@@ -85,7 +88,7 @@ const FIXED = [
   "0x3845badade8e6dff049820680d1f14bd3903a5d0",
 ];
 
-/** The same token always gets the same shape and color, on every page. */
+/** A token's own logo, or a shape in its place when it has none. */
 export function TokenMark({
   contract,
   className = "h-9 w-9",
@@ -93,6 +96,23 @@ export function TokenMark({
   contract: string;
   className?: string;
 }) {
+  const [missing, setMissing] = useState<string | null>(null);
+  if (missing === contract) return <TokenShape contract={contract} className={className} />;
+  return (
+    // Already small, and next/image would refuse the ones that need a session.
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={logoPath(contract)}
+      alt=""
+      onError={() => setMissing(contract)}
+      // Some logos are dark lines on nothing, made to stand on white.
+      className={`shrink-0 rounded-full bg-white object-contain ${className}`}
+    />
+  );
+}
+
+/** The same token always gets the same shape and color, on every page. */
+function TokenShape({ contract, className }: { contract: string; className: string }) {
   let shape = FIXED.indexOf(contract);
   let tint = shape;
   if (shape < 0) {

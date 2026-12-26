@@ -100,3 +100,14 @@ export const COINS: Token[] = [
   coin("algorand", "ALGO", "Algorand", 6),
   coin("aptos", "APT", "Aptos", 8),
 ];
+
+const BUILT_IN = new Set([ETH, ...KNOWN_TOKENS, ...COINS].map((token) => token.contract));
+
+/**
+ * Where a token's logo is. The tokens above come with theirs, in public/tokens; add one there with
+ * each new token. Any other is asked for by contract address, and may not have one.
+ */
+export const logoPath = (contract: string) =>
+  BUILT_IN.has(contract)
+    ? `/tokens/${contract.replace(":", "-")}.webp`
+    : `/api/logos/${encodeURIComponent(contract)}`;

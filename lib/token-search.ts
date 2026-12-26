@@ -10,7 +10,8 @@ const MAX_RESULTS = 8;
 // Uniswap's own list: tokens people have checked, about 500 of them on Ethereum. No key needed.
 const listUrl = () => process.env.TOKEN_LIST_URL || "https://tokens.uniswap.org";
 
-let cached: { url: string; tokens: Token[]; until: number } | undefined;
+type Logos = Map<string, string>;
+let cached: { url: string; tokens: Token[]; logos: Logos; until: number } | undefined;
 
 interface TokenList {
   tokens: Array<{
@@ -19,6 +20,7 @@ interface TokenList {
     symbol: string;
     name: string;
     decimals: number;
+    logoURI?: string;
   }>;
 }
 
@@ -42,13 +44,26 @@ async function listedTokens(): Promise<Token[]> {
         decimals: Number(t.decimals),
       }))
       .filter((t) => !seen.has(t.contract) && Number.isInteger(t.decimals) && t.decimals >= 0);
-    cached = { url, tokens: [...builtIn, ...extra], until: Date.now() + DAY_MS };
+    const logos: Logos = new Map();
+    for (const { chainId, address, logoURI } of tokens) {
+      // CoinGecko's "thumb" and "small" are too few pixels to look sharp.
+      const logo = String(logoURI ?? "").replace(/\/(thumb|small)\//, "/large/");
+      if (chainId === 1 && logo) logos.set(address.toLowerCase(), logo);
+    }
+    cached = { url, tokens: [...builtIn, ...extra], logos, until: Date.now() + DAY_MS };
   } catch (err) {
     console.error("[tokens] Reading the list failed:", err instanceof Error ? err.message : err);
-    const tokens = cached?.url === url ? cached.tokens : builtIn;
-    cached = { url, tokens, until: Date.now() + RETRY_MS };
+    const { tokens, logos } =
+      cached?.url === url ? cached : { tokens: builtIn, logos: new Map() as Logos };
+    cached = { url, tokens, logos, until: Date.now() + RETRY_MS };
   }
   return cached.tokens;
+}
+
+/** Where the list says a token's logo is, by lower-case contract address. */
+export async function listedLogo(contract: string): Promise<string | undefined> {
+  await listedTokens();
+  return cached?.logos.get(contract);
 }
 
 /** Best match first: the exact symbol, then how a symbol or name starts, then anything inside. */
