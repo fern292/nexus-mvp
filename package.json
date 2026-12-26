@@ -51,5 +51,10 @@
   },
   "engines": {
     "node": ">=22.12.0"
+  },
+  "overrides": {
+    "effect": "^3.22.1",
+    "es-toolkit": "^1.54.0",
+    "mysql2": "^3.27.0"
   }
 }

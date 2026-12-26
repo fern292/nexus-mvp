@@ -1,6 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  // Don't let `next dev` write an AGENTS.md into the repository.
+  agentRules: false,
   async headers() {
     return [
       {

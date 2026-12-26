@@ -99,6 +99,10 @@ The tests run the real code against a small stand-in for Ethereum and the price 
 ([`tests/support/fake-ethereum.mjs`](tests/support/fake-ethereum.mjs)), so they need no internet
 and no real wallet. CI runs all of them on every push.
 
+`npm run lint` uses ESLint 10 with Next's, React's and TypeScript's rules. The `overrides` in
+`package.json` pick patched releases of three packages that Prisma and WalletConnect still pin to
+older ones. They can go once `npm audit` stays clean without them.
+
 ## Deploy it
 
 It runs anywhere Next.js does. On Vercel:
