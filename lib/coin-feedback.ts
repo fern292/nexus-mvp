@@ -23,7 +23,7 @@ export function coinSize(arrivals: Array<{ valueUsd: number | null }>): CoinSize
 
 const KEY = "nexus:coins";
 const PLAYED_KEY = "nexus:coins-played";
-const DEFAULTS: CoinSettings = { sound: true, volume: 0.6, vibration: true };
+const DEFAULTS: CoinSettings = { sound: true, volume: 0.8, vibration: true };
 const VIBRATION = [35, 45, 25, 35, 20];
 
 const listeners = new Set<() => void>();
