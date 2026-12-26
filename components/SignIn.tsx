@@ -211,7 +211,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   }
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <span className="truncate text-[15px] text-soft">
+      <span className="hidden truncate text-[15px] text-soft sm:inline">
         {isDemo ? "Demo" : (ensName ?? formatAddress(address))}
       </span>
       <button onClick={signOut} className={quietButton}>

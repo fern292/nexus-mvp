@@ -10,13 +10,14 @@ import {
   hashMessage,
   http,
   isAddress,
+  parseAbi,
   verifyMessage,
   type Address,
   type Hex,
 } from "viem";
 import { mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
-import { ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
+import { ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
 
 export interface Holding extends Token {
   /** Raw integer balance, as the contract returns it. */
@@ -172,6 +173,52 @@ export async function getHoldings(walletAddress: string): Promise<HoldingsResult
   });
 
   return { holdings, unread: discoveryFailed ? [...unread, "*"] : unread };
+}
+
+const multicall3Extras = parseAbi([
+  "function getEthBalance(address account) view returns (uint256 balance)",
+]);
+
+/** With an Alchemy key a full sync can turn up any token. Without one it reads a fixed list. */
+export const findsEveryToken = () => Boolean(process.env.ALCHEMY_API_KEY);
+
+/**
+ * Balances of several wallets at once, by address and contract, in as few requests as possible.
+ * What didn't answer is left out. For a quick look at whether anything changed.
+ */
+export async function peekBalances(
+  wallets: Array<{ address: string; contracts: string[] }>
+): Promise<Map<string, Map<string, string>>> {
+  const asked = wallets.flatMap(({ address, contracts }) =>
+    contracts.map((contract) => ({ address, contract }))
+  );
+  const results = await client().multicall({
+    // About 300 balances a request, where the default would be 28.
+    batchSize: 12_000,
+    contracts: asked.map(({ address, contract }) =>
+      contract === NATIVE
+        ? {
+            address: mainnet.contracts.multicall3.address,
+            abi: multicall3Extras,
+            functionName: "getEthBalance" as const,
+            args: [address as Address] as const,
+          }
+        : {
+            address: contract as Address,
+            abi: erc20Abi,
+            functionName: "balanceOf" as const,
+            args: [address as Address] as const,
+          }
+    ),
+  });
+  const balances = new Map(wallets.map((w) => [w.address, new Map<string, string>()]));
+  asked.forEach(({ address, contract }, i) => {
+    const result = results[i];
+    if (result.status === "success") {
+      balances.get(address)!.set(contract, String(result.result));
+    }
+  });
+  return balances;
 }
 
 /** What an ERC-20 contract says about itself. Null when the address isn't one. */

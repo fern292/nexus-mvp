@@ -105,6 +105,38 @@ export function Change({
   );
 }
 
+export function Switch({
+  checked,
+  onChange,
+  disabled,
+  label,
+}: {
+  checked: boolean;
+  onChange: () => void;
+  disabled?: boolean;
+  label: string;
+}) {
+  return (
+    <button
+      type="button"
+      role="switch"
+      aria-checked={checked}
+      aria-label={label}
+      onClick={onChange}
+      disabled={disabled}
+      className={`relative h-6 w-11 shrink-0 rounded-full transition-colors ${
+        checked ? "bg-accent" : "bg-edge"
+      }`}
+    >
+      <span
+        className={`absolute left-0.5 top-0.5 h-5 w-5 rounded-full transition-transform ${
+          checked ? "translate-x-5 bg-on-accent" : "translate-x-0 bg-rail"
+        }`}
+      />
+    </button>
+  );
+}
+
 export function Skeleton({ className }: { className: string }) {
   return <div className={`animate-pulse rounded-3xl bg-panel ${className}`} />;
 }

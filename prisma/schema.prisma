@@ -14,10 +14,12 @@ model User {
   image         String?
 
   // The wallet that signs in to this account. Watch-only wallets never count.
-  signInAddress     String? @unique
+  signInAddress     String?   @unique
   // Throwaway account made by demo mode, with sample data only.
-  isDemo            Boolean @default(false)
+  isDemo            Boolean   @default(false)
   discordWebhookUrl String?
+  // Claimed when an open page looks for coins that arrived, so several tabs ask Ethereum once.
+  arrivalsCheckedAt DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -27,6 +29,7 @@ model User {
   alerts        Alert[]
   notifications Notification[]
   snapshots     PortfolioSnapshot[]
+  arrivals      Arrival[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -66,12 +69,15 @@ model Wallet {
   syncStartedAt DateTime? // claimed at the start of a sync, so two never overlap
   lastSyncedAt  DateTime? // last sync that finished
   syncError     String?
+  // Tokens the last sync couldn't read or left out as spam. Seeing one later is not an arrival.
+  unseen        String[]  @default([])
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   portfolios Portfolio[]
   assets     Asset[]
+  arrivals   Arrival[]
 
   @@unique([userId, address])
   @@index([address])
@@ -109,6 +115,28 @@ model Asset {
   @@index([walletId])
   @@index([contract])
   @@index([type])
+}
+
+// Coins that came into a synced wallet, kept for a week so that open pages can announce them.
+model Arrival {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  walletId String
+  wallet   Wallet @relation(fields: [walletId], references: [id], onDelete: Cascade)
+
+  contract String
+  symbol   String?
+  name     String?
+  decimals Int
+  amount   String // raw integer, what was added
+  balance  String // raw integer, what the wallet held after
+  valueUsd Float
+
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt])
+  @@index([walletId, contract])
 }
 
 enum AssetType {

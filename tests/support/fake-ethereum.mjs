@@ -8,7 +8,10 @@ import {
   erc20Abi,
   multicall3Abi,
   numberToHex,
+  toFunctionSelector,
 } from "viem";
+
+const GET_ETH_BALANCE = toFunctionSelector("getEthBalance(address)");
 
 // Shaped like https://tokens.uniswap.org.
 const TOKEN_LIST = [
@@ -70,6 +73,10 @@ export function createFakeEthereum() {
     const { args } = decodeFunctionData({ abi: multicall3Abi, data });
     const results = args[0].map(({ target, callData }) => {
       if (state.broken.has(target.toLowerCase())) return { success: false, returnData: "0x" };
+      if (callData.startsWith(GET_ETH_BALANCE)) {
+        const owner = `0x${callData.slice(-40)}`;
+        return { success: true, returnData: numberToHex(walletOf(owner)?.eth ?? 0n, { size: 32 }) };
+      }
       const { functionName, args: inner } = decodeFunctionData({ abi: erc20Abi, data: callData });
       if (functionName !== "balanceOf") {
         const info = { totalSupply: 1n, ...state.tokenInfo[target.toLowerCase()] };

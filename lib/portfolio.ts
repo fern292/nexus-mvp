@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { getHoldings, type HoldingsResult } from "@/lib/chain";
 import { demoHoldings } from "@/lib/demo";
 import { formatBalance, toAmount } from "@/lib/format";
@@ -21,6 +22,23 @@ export interface SyncResult {
   updated: number;
   removed: number;
   message?: string;
+}
+
+/** Less than a cent is dust, which scammers send so that their address shows up in a history. */
+const MIN_ARRIVAL_USD = 0.01;
+const REPEAT_MS = 10 * 60 * 1000;
+
+async function recordArrivals(walletId: string, arrived: Prisma.ArrivalCreateManyInput[]) {
+  if (arrived.length === 0) return;
+  // An Ethereum node that lags behind can show an old balance for a moment. When the newer one
+  // comes back, that is the same arrival and not another.
+  const recent = await prisma.arrival.findMany({
+    where: { walletId, createdAt: { gt: new Date(Date.now() - REPEAT_MS) } },
+    select: { contract: true, balance: true },
+  });
+  const isRepeat = (a: Prisma.ArrivalCreateManyInput) =>
+    recent.some((r) => r.contract === a.contract && r.balance === a.balance);
+  await prisma.arrival.createMany({ data: arrived.filter((a) => !isRepeat(a)) });
 }
 
 /** Read one wallet from Ethereum and store what changed. A failed read changes no balances. */
@@ -85,9 +103,19 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
       (pricesFailed && wallet.assets.some((a) => a.contract === h.contract))
   );
 
+  const kept = new Set(holdings.map((h) => h.contract));
+  const unseen = [
+    ...read.unread,
+    ...read.holdings.map((h) => h.contract).filter((contract) => !kept.has(contract)),
+  ];
+  /** Not there at the last sync, as opposed to there but unread or taken for spam. */
+  const wasAbsent = (contract: string) =>
+    !wallet.unseen.includes(contract) && (KNOWN.has(contract) || !wallet.unseen.includes("*"));
+
   const now = new Date();
   const existing = new Map(wallet.assets.map((a) => [a.contract, a]));
   const added: string[] = [];
+  const arrived: Prisma.ArrivalCreateManyInput[] = [];
 
   for (const h of holdings) {
     const before = existing.get(h.contract);
@@ -103,6 +131,22 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
         ? {}
         : { priceUsd: usd, change24h: price?.change24h ?? null, priceUpdatedAt: now }),
     };
+
+    const gained = BigInt(h.balance) - BigInt(before?.balance ?? 0);
+    const gainedUsd = usd === null ? 0 : toAmount(gained.toString(), h.decimals) * usd;
+    if (gainedUsd >= MIN_ARRIVAL_USD && (before || wasAbsent(h.contract))) {
+      arrived.push({
+        userId: wallet.userId,
+        walletId,
+        contract: h.contract,
+        symbol: h.symbol,
+        name: h.name,
+        decimals: h.decimals,
+        amount: gained.toString(),
+        balance: h.balance,
+        valueUsd: gainedUsd,
+      });
+    }
 
     if (!before) {
       await prisma.asset.create({
@@ -145,11 +189,14 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
   await prisma.wallet.update({
     where: { id: walletId },
-    data: { lastSyncedAt: now, syncError: null },
+    data: { lastSyncedAt: now, syncError: null, unseen },
   });
 
   // Everything is "new" on the first sync, which is not worth an alert.
-  if (wallet.lastSyncedAt && added.length > 0) await notifyNewAssets(wallet.userId, added);
+  if (wallet.lastSyncedAt) {
+    if (added.length > 0) await notifyNewAssets(wallet.userId, added);
+    await recordArrivals(walletId, arrived);
+  }
 
   await takeSnapshot(wallet.userId);
   if (pricesFailed) result.message = "Balances are up to date, but prices couldn't be refreshed.";

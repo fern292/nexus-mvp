@@ -25,7 +25,32 @@ async function installWallet(page: Page, { declines = false } = {}) {
     },
     { address: account.address.toLowerCase(), declines }
   );
+  return account.address;
 }
+
+/** Count sounds and vibrations instead of only making them. */
+async function listenIn(page: Page) {
+  await page.addInitScript(() => {
+    const felt = { sounds: [] as number[], vibrations: 0 };
+    Object.assign(window, { felt });
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      felt.sounds.push(this.buffer!.duration);
+      return start.apply(this, args);
+    };
+    navigator.vibrate = () => {
+      felt.vibrations++;
+      return true;
+    };
+  });
+}
+const felt = (page: Page) =>
+  page.evaluate(() => {
+    const { sounds, vibrations } = (
+      window as unknown as { felt: { sounds: number[]; vibrations: number } }
+    ).felt;
+    return { sounds: sounds.length, vibrations };
+  });
 
 /** The layout must fit: nothing may make the page scroll sideways. */
 async function expectNoSidewaysScroll(page: Page) {
@@ -45,8 +70,9 @@ async function choosePortfolio(page: Page, name: string) {
 }
 
 async function shot(page: Page, name: string, project: string) {
-  // Wait for the font and for whatever was still loading.
+  // Wait for the font, for colors that were still fading, and for whatever was still loading.
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(250);
   await expect(page.locator(".animate-pulse")).toHaveCount(0);
   const window = page.viewportSize()!;
   // A phone picture shows the whole page. Making the window that tall keeps the bar at the bottom.
@@ -249,6 +275,78 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
 
   await page.getByRole("button", { name: "Sign out" }).click();
   await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
+});
+
+test("a visitor can try the coin sound and turn it off", async ({ page }, { project }) => {
+  const isPhone = project.name === "phone";
+  await listenIn(page);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await page.getByRole("button", { name: "See coins arrive" }).click();
+  const news = page.getByRole("status", { name: "Coins that arrived" });
+  await expect(news).toContainText("+0.25 ETH");
+  await expect(news).toContainText("Sample");
+  await expect.poll(() => felt(page)).toEqual({ sounds: 1, vibrations: isPhone ? 1 : 0 });
+  await page.waitForTimeout(1500);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "arrival", project.name);
+  await news.getByRole("button", { name: "Close this message" }).click();
+  await expect(news).toHaveText("");
+
+  await page.getByRole("link", { name: "Settings" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "settings", project.name);
+  const vibration = page.getByRole("switch", { name: "Vibration" });
+  // A computer has nothing that vibrates, so there is no switch that would do nothing.
+  await expect(vibration).toHaveCount(isPhone ? 1 : 0);
+  await page.getByRole("switch", { name: "Coin sound" }).click();
+  await page.getByRole("button", { name: "Try it" }).click();
+  await expect(news).toContainText("+0.25 ETH");
+  await expect.poll(() => felt(page)).toEqual({ sounds: 1, vibrations: isPhone ? 2 : 0 });
+  if (isPhone) await vibration.click();
+
+  // The choice is still there after a reload.
+  await page.reload();
+  await page.getByRole("button", { name: "Try it" }).click();
+  await expect(news).toContainText("+0.25 ETH");
+  await page.waitForTimeout(500);
+  expect(await felt(page)).toEqual({ sounds: 0, vibrations: 0 });
+});
+
+test("coins that arrive are heard once, in whichever tab", async ({ page, context }, {
+  project,
+}) => {
+  test.setTimeout(120_000);
+  const address = await installWallet(page);
+  await listenIn(page);
+  await page.goto("/");
+  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: /MetaMask/ }).click();
+  await page.getByRole("button", { name: "Sync my wallet" }).click();
+  await expect(page.getByText("$2,500.00")).toBeVisible();
+
+  const other = await context.newPage();
+  await listenIn(other);
+  await other.goto("/dashboard");
+  await other.getByRole("heading", { level: 1 }).click();
+  await page.waitForTimeout(3000);
+  // Everything found by the first sync was there already.
+  expect((await felt(page)).sounds + (await felt(other)).sounds).toBe(0);
+
+  await context.request.post(`http://127.0.0.1:3199/${address}`, { data: "0.5" });
+  const news = (tab: Page) => tab.getByRole("status", { name: "Coins that arrived" });
+  await expect(news(page)).toContainText("+0.5 ETH", { timeout: 80_000 });
+  await expect(news(page)).toContainText("Worth $800.00");
+  await expect(news(page)).not.toContainText("Sample");
+  await shot(page, "arrival-real", project.name);
+  await expect(news(other)).toContainText("+0.5 ETH");
+  await page.waitForTimeout(2500);
+  const [here, there] = [await felt(page), await felt(other)];
+  expect(here.sounds + there.sounds).toBe(1);
+  expect(here.vibrations + there.vibrations).toBe(project.name === "phone" ? 1 : 0);
+  // The totals on the page follow by themselves.
+  await expect(page.getByText("$3,300.00")).toBeVisible();
 });
 
 test("trouble is said in words, with a way on", async ({ page }, { project }) => {

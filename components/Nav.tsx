@@ -14,6 +14,31 @@ const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/wallets", label: "Wallets", icon: "wallet" },
 ];
 
+/** The way to the settings, for the bar on the left and for the top of a phone. */
+export function SettingsLink({ stacked = false }: { stacked?: boolean }) {
+  const isCurrent = usePathname() === "/settings";
+  const ink = isCurrent ? "text-ink" : "text-mute hover:text-ink";
+  if (!stacked) {
+    return (
+      <Link href="/settings" aria-label="Settings" className={`-m-2 rounded-xl p-2 ${ink}`}>
+        <Icon name="settings" className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
+      </Link>
+    );
+  }
+  return (
+    <Link
+      href="/settings"
+      aria-current={isCurrent ? "page" : undefined}
+      className={`mx-auto flex h-16 w-[76px] flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${ink} ${
+        isCurrent ? "bg-raised" : "hover:bg-panel"
+      }`}
+    >
+      <Icon name="settings" className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
+      Settings
+    </Link>
+  );
+}
+
 /** A bar on the left of a wide screen, and within reach of a thumb on a phone. */
 export function Nav() {
   const pathname = usePathname();
@@ -54,7 +79,8 @@ export function Nav() {
           })}
         </ul>
       </nav>
-      <div className="mt-auto hidden w-full pt-6 lg:block">
+      <div className="mt-auto hidden w-full space-y-3 pt-6 lg:block">
+        <SettingsLink stacked />
         <AccountMenu stacked />
       </div>
     </div>

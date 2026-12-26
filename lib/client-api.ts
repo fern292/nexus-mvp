@@ -129,3 +129,22 @@ export interface Slice {
 export interface SyncResponse {
   results: Array<{ status: "success" | "skipped" | "error"; message?: string }>;
 }
+
+/** Where alerts can go besides the app. */
+export interface DeliverySettings {
+  emailAvailable: boolean;
+  email: string | null;
+  hasDiscord: boolean;
+}
+
+export interface Arrival {
+  id: string;
+  contract: string;
+  symbol: string | null;
+  name: string | null;
+  decimals: number;
+  /** What was added, as a raw integer. */
+  amount: string;
+  valueUsd: number;
+  wallet: { address: string; label: string | null; ensName: string | null };
+}

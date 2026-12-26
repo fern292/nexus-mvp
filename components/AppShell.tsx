@@ -5,17 +5,25 @@ import { useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { SessionProvider, useSession } from "next-auth/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { Arrivals, useSampleArrival } from "@/components/Arrivals";
 import { Mark } from "@/components/icons";
-import { Nav } from "@/components/Nav";
+import { Nav, SettingsLink } from "@/components/Nav";
 import { AccountMenu } from "@/components/SignIn";
 import { AuthProvider } from "@/lib/wallet";
 
 function DemoBanner() {
   const { data: session } = useSession();
+  const showSample = useSampleArrival();
   if (!session?.user.isDemo) return null;
   return (
     <p className="bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
-      You&apos;re in the demo. Wallets, balances and prices here are sample data.
+      You&apos;re in the demo. Wallets, balances and prices here are sample data.{" "}
+      <button
+        onClick={showSample}
+        className="rounded font-medium text-ink underline underline-offset-4 hover:text-warn"
+      >
+        See coins arrive
+      </button>
     </p>
   );
 }
@@ -46,7 +54,10 @@ function Frame({ children }: { children: React.ReactNode }) {
             <Mark />
             Nexus
           </Link>
-          <AccountMenu />
+          <div className="flex min-w-0 items-center gap-5">
+            {signedIn && <SettingsLink />}
+            <AccountMenu />
+          </div>
         </header>
         <DemoBanner />
         <main
@@ -80,7 +91,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <PerAccount>
           <ErrorBoundary>
-            <Frame>{children}</Frame>
+            <Arrivals>
+              <Frame>{children}</Frame>
+            </Arrivals>
           </ErrorBoundary>
         </PerAccount>
       </AuthProvider>
