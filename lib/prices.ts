@@ -1,3 +1,4 @@
+import type { Range } from "@/lib/history";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -92,6 +93,33 @@ export async function getMoves(contracts: string[]) {
 }
 
 const DAY = 24 * 60 * 60; // in seconds, as the price service counts
+const HOUR = 60 * 60;
+
+/** How far apart the points of a coin's chart are, and how long one answer is good for. */
+const STEPS: Record<Range, { days: number; step: number; keep: number }> = {
+  "1D": { days: 1, step: HOUR / 2, keep: HOUR / 6 },
+  "1W": { days: 7, step: 2 * HOUR, keep: HOUR / 2 },
+  "1M": { days: 30, step: 8 * HOUR, keep: 2 * HOUR },
+  "1Y": { days: 365, step: 3 * DAY, keep: 12 * HOUR },
+};
+
+/** One token's recorded prices over a stretch of time, oldest first. */
+export async function getHistory(contract: string, range: Range) {
+  const { days, step, keep } = STEPS[range];
+  const coin = toCoin(contract);
+  // The same start for everyone who asks within `keep`, so that they share one answer.
+  const start = Math.floor(Date.now() / 1000 / keep) * keep - days * DAY;
+  const span = Math.ceil((days * DAY) / step) + 1;
+  const { coins } = await getJson<{
+    coins: Record<string, { prices?: Array<{ timestamp: number; price: number }> }>;
+  }>(
+    `/chart/${encodeURIComponent(coin)}?start=${start}&span=${span}&period=${step / 60}m&searchWidth=${step / 60}m`,
+    keep
+  );
+  const points = (coins[coin]?.prices ?? []).filter((p) => Number.isFinite(p.price) && p.price > 0);
+  return points.map((p) => ({ at: new Date(p.timestamp * 1000), usd: p.price }));
+}
+
 const TREND_COINS = 10;
 const TREND_POINTS = 42; // every four hours for a week
 

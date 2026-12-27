@@ -341,6 +341,29 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await expect(page.getByRole("row", { name: /Kaspa/ })).toContainText("$24.30");
   await page.goto("/alerts");
   await expect(page.getByText("Kaspa goes above $0.05")).toBeVisible();
+
+  // The coin's own page, and back to the list as it was left.
+  await page.getByRole("link", { name: "Market", exact: true }).click();
+  await page.getByLabel("Search coins").fill("kaspa");
+  await page.getByRole("row").getByRole("link", { name: "Kaspa" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa");
+  await expect(page).toHaveTitle(/Kaspa/);
+  await expect(page.getByText("You have 1,000 KAS, worth $24.30")).toBeVisible();
+  await expect(page.getByText("Kaspa is money & more.")).toBeVisible();
+  await expect(page.getByText("A second paragraph.")).toHaveCount(0);
+  await page.getByRole("button", { name: "Read more" }).click();
+  await expect(page.getByText("A second paragraph.")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Website" })).toHaveAttribute("rel", /noreferrer/);
+  await expect(page.getByText("in a week")).toBeVisible();
+  await page.getByRole("button", { name: "One year" }).click();
+  await expect(page.getByText("in a year")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Alerts: 1" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Watch" })).toHaveAttribute("aria-pressed", "true");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "coin", project.name);
+  await page.getByRole("link", { name: "Market Watch" }).click();
+  await expect(page.getByLabel("Search coins")).toHaveValue("kaspa");
+  await expect(page.getByRole("row")).toHaveCount(2);
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

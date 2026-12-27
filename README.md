@@ -48,7 +48,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   a week, market cap, volume and circulating supply. Above them are the size of the whole market
   and the day's top gainers and losers. Search and sort them, star the ones to watch,
   set an alert, put one in a portfolio, or add a coin that isn't there by its contract address on
-  any network.
+  any network. Each coin has its own page, with its price over a day, a week, a month or a year,
+  its key numbers, what it is, its links and contract addresses, and how much of it you have.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or

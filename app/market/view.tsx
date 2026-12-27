@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
+import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddToPortfolio } from "@/components/AddToPortfolio";
 import { AlertForm } from "@/components/AlertForm";
@@ -21,11 +22,10 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
-import { describe, type Alert } from "@/lib/alert-text";
+import { describe } from "@/lib/alert-text";
 import {
   api,
   errorMessage,
-  useApi,
   type MarketCoin,
   type MarketPick,
   type MarketTotals,
@@ -39,9 +39,9 @@ import {
   type Sort,
   type SortKey,
 } from "@/lib/market-sort";
+import { coinPath, PICKS, useMarketPicks } from "@/lib/use-market";
 
 const PER_PAGE = 100;
-const PICKS = "/api/market/picks";
 const VIEWS = [
   { key: "all", label: "All coins" },
   { key: "watched", label: "Watch list" },
@@ -158,7 +158,12 @@ function CoinRow({
           </span>
           <TokenMark contract={coin.contract} coinId={coin.id} className="h-8 w-8" />
           <span className="w-24 min-w-0 sm:w-32 2xl:w-48">
-            <span className="block truncate text-[15px] font-semibold">{coin.name}</span>
+            <Link
+              href={coinPath(coin)}
+              className="block truncate rounded text-[15px] font-semibold hover:underline"
+            >
+              {coin.name}
+            </Link>
             <span className="block truncate text-sm text-mute">{coin.symbol}</span>
           </span>
           {/* One above the other on a phone, where the numbers need the room. */}
@@ -235,8 +240,15 @@ function Empty({ view, query }: { view: View; query: string }) {
   );
 }
 
+/** Where the list was left, for whoever comes back to it from a coin's page. */
+let last: { view: View; query: string; sort: Sort; page: number } = {
+  view: "all",
+  query: "",
+  sort: { key: "marketCap", descending: true },
+  page: 1,
+};
+
 export function MarketView() {
-  const queryClient = useQueryClient();
   const { data: session } = useSession();
   const market = useQuery({
     queryKey: ["/api/market"],
@@ -253,12 +265,14 @@ export function MarketView() {
     enabled: market.isSuccess,
     staleTime: 30 * 60_000,
   });
-  const picks = useApi<{ data: MarketPick[] }>(PICKS);
-  const alerts = useApi<{ data: Alert[] }>("/api/alerts");
-  const [view, setView] = useState<View>("all");
-  const [query, setQuery] = useState("");
-  const [sort, setSort] = useState<Sort>({ key: "marketCap", descending: true });
-  const [page, setPage] = useState(1);
+  const { isReady, byContract, alertCounts, watch, remove, error } = useMarketPicks();
+  const [view, setView] = useState<View>(last.view);
+  const [query, setQuery] = useState(last.query);
+  const [sort, setSort] = useState<Sort>(last.sort);
+  const [page, setPage] = useState(last.page);
+  useEffect(() => {
+    last = { view, query, sort, page };
+  }, [view, query, sort, page]);
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState<MarketCoin | null>(null);
   const [alerting, setAlerting] = useState<MarketCoin | null>(null);
@@ -270,28 +284,6 @@ export function MarketView() {
     return () => clearTimeout(timer);
   }, [message]);
 
-  const refreshPicks = () => queryClient.invalidateQueries({ queryKey: [PICKS] });
-  const watch = useMutation({
-    mutationFn: (body: { contract: string; isWatched: boolean }) => api(PICKS, "PUT", body),
-    onSuccess: refreshPicks,
-  });
-  const remove = useMutation({
-    mutationFn: (contract: string) =>
-      api(`${PICKS}?contract=${encodeURIComponent(contract)}`, "DELETE"),
-    onSuccess: refreshPicks,
-  });
-
-  const byContract = useMemo(
-    () => new Map(picks.data?.data.map((p) => [p.contract, p])),
-    [picks.data]
-  );
-  const alertCounts = useMemo(() => {
-    const counts = new Map<string, number>();
-    for (const { contract } of alerts.data?.data ?? []) {
-      if (contract) counts.set(contract, (counts.get(contract) ?? 0) + 1);
-    }
-    return counts;
-  }, [alerts.data]);
   const shown = useMemo(() => {
     const top = market.data?.data ?? [];
     const others = [...byContract.values()].flatMap((p) => p.coin ?? []);
@@ -312,7 +304,6 @@ export function MarketView() {
     setSort(next);
     setPage(1);
   };
-  const error = watch.error ?? remove.error;
 
   return (
     <div className="space-y-6">
@@ -427,7 +418,7 @@ export function MarketView() {
 
         {market.error && !market.data ? (
           <Notice tone="error">{market.error.message}</Notice>
-        ) : !market.data || !picks.data ? (
+        ) : !market.data || !isReady ? (
           <Skeleton className="h-96" />
         ) : (
           // One plain color, as the names stay in place while the numbers slide under them.

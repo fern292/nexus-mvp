@@ -100,6 +100,33 @@ function market(url) {
   if (url.pathname === "/coins/list") {
     return all.map(({ id, symbol, name, platforms }) => ({ id, symbol, name, platforms }));
   }
+  const one = all.find((c) => url.pathname === `/coins/${c.id}`);
+  if (one) {
+    return {
+      id: one.id,
+      description: {
+        en: `${one.name} is <a href="https://evil.example">money</a> &amp; more.\r\n\r\nA second paragraph.`,
+      },
+      categories: ["Layer 1 (L1)", null],
+      platforms: one.platforms,
+      links: {
+        homepage: ["https://coin.example/", ""],
+        whitepaper: "javascript:alert(1)",
+        blockchain_site: ["", "https://explorer.example/"],
+        twitter_screen_name: "coin",
+        repos_url: { github: [] },
+      },
+      market_data: {
+        ath: { usd: one.quote.current_price * 2 },
+        ath_date: { usd: "2025-10-06T18:57:42.558Z" },
+        atl: { usd: one.quote.current_price / 100 },
+        atl_date: { usd: "2015-07-06T00:00:00.000Z" },
+        fully_diluted_valuation: { usd: one.quote.market_cap * 1.1 },
+        max_supply: null,
+        max_supply_infinite: true,
+      },
+    };
+  }
   const ids = url.searchParams.get("ids")?.split(",");
   if (ids) return all.filter((c) => ids.includes(c.id)).map(quote);
   const size = Number(url.searchParams.get("per_page"));

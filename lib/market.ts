@@ -8,10 +8,11 @@ import {
   readAddresses,
   type MarketCoin,
 } from "@/lib/market-data";
+import { toAmount } from "@/lib/format";
 import { getMoves, getPrices } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
-import { withLock } from "@/lib/scope";
+import { assetsIn, withLock } from "@/lib/scope";
 import { lookUpToken } from "@/lib/token-search";
 
 const MAX_WATCHED = 200;
@@ -88,6 +89,27 @@ export async function listPicks(userId: string): Promise<Pick[]> {
           },
     };
   });
+}
+
+/** One coin of the list, or one this person added, by CoinGecko's name for it or by contract. */
+export async function findCoin(userId: string, key: string): Promise<ListedCoin> {
+  const { coins } = await getMarket();
+  const coin = coins.find((c) => c.id === key) ?? coins.find((c) => c.contract === key);
+  if (coin) return listed(coin);
+  const pick = (await listPicks(userId)).find((p) => p.contract === key);
+  if (pick?.coin) return pick.coin;
+  throw new ApiError(404, "That coin isn't on the list. You can add it by its contract address.");
+}
+
+/** How much of a token someone has in all their portfolios. Null when they have none. */
+export async function readHeld(userId: string, contract: string, price: number | null) {
+  const assets = await prisma.asset.findMany({
+    where: { AND: [assetsIn({ userId }), { contract }], balance: { not: "0" } },
+    select: { balance: true, decimals: true },
+  });
+  if (assets.length === 0) return null;
+  const amount = assets.reduce((sum, a) => sum + toAmount(a.balance, a.decimals), 0);
+  return { amount, valueUsd: price === null ? null : amount * price };
 }
 
 /** Put a coin on the watch list, or take it off. */

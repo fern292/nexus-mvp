@@ -52,7 +52,7 @@ export function Nav() {
       <nav aria-label="Pages" className="lg:mt-7">
         <ul className="flex justify-around px-1 py-1.5 lg:flex-col lg:gap-2 lg:p-0">
           {ITEMS.map(({ href, label, icon }) => {
-            const isCurrent = pathname === href;
+            const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
             return (
               <li key={href} className="min-w-0 flex-1">
                 <Link

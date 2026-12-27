@@ -9,6 +9,9 @@ vi.mock("next-auth", () => ({ getServerSession: async () => session.user && sess
 import { POST as watchPrice } from "@/app/api/alerts/route";
 import { POST as bringIn } from "@/app/api/market/import/route";
 import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/market/picks/route";
+import { GET as readDetails } from "@/app/api/market/coins/[id]/details/route";
+import { GET as readHistory } from "@/app/api/market/coins/[id]/history/route";
+import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
 import { GET as list } from "@/app/api/market/route";
 import { GET as listTrends } from "@/app/api/market/trends/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
@@ -190,6 +193,74 @@ describe("importing", () => {
       looksLike: "Chainlink",
     });
     expect(await picks()).toMatchObject([{ coin: { price: 0.5, change24h: 3, marketCap: null } }]);
+  });
+});
+
+describe("a coin's own page", () => {
+  type Route = typeof readCoin;
+  const read = (route: Route, id: string, status = 200, query = "") =>
+    answer(route(request(`/${query}`), { params: Promise.resolve({ id }) }), status);
+
+  it("opens by CoinGecko's name or by contract, with what someone has of it", async () => {
+    const { data } = await read(readCoin, "chainlink");
+    expect(data).toMatchObject({ coin: { name: "Chainlink", contract: LINK }, held: null });
+    expect((await read(readCoin, LINK)).data.coin.id).toBe("chainlink");
+    await prisma.portfolio.update({ where: { id: user.portfolioId }, data: { isSynced: false } });
+    await answer(
+      addToken(request("/", { contract: LINK, amount: "2.5" }), {
+        params: Promise.resolve({ id: user.portfolioId }),
+      }),
+      201
+    );
+    expect((await read(readCoin, "chainlink")).data.held).toEqual({ amount: 2.5, valueUsd: 20 });
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    expect((await read(readCoin, "chainlink")).data.held).toBeNull();
+    expect((await read(readCoin, "nothing", 404)).error).toContain("isn't on the list");
+  });
+
+  it("says what the coin is, in words only and with safe links, asked once a day", async () => {
+    await answer(list());
+    const calls = fake.state.marketCalls;
+    const { data } = await read(readDetails, "chainlink");
+    expect(data.about).toEqual(["Chainlink is money & more.", "A second paragraph."]);
+    expect(data.links).toEqual([
+      { label: "Website", url: "https://coin.example/" },
+      { label: "Explorer", url: "https://explorer.example/" },
+      { label: "X", url: "https://x.com/coin" },
+    ]);
+    expect(data).toMatchObject({
+      categories: ["Layer 1 (L1)"],
+      contracts: [{ network: "Ethereum", address: LINK }],
+      high: { price: 16 },
+      maxSupply: "none",
+    });
+    await read(readDetails, "chainlink");
+    expect(fake.state.marketCalls).toBe(calls + 1);
+
+    fake.state.marketDown = true;
+    expect((await read(readDetails, "chainlink")).data.about).toHaveLength(2);
+    expect((await read(readDetails, "bitcoin")).data).toBeNull();
+  });
+
+  it("draws the price until now, and says so when it can't", async () => {
+    fake.state.prices = { "coingecko:chainlink": { usd: 7.9, change24h: 1 } };
+    const { range, points } = await read(readHistory, "chainlink", 200, "?range=1M");
+    expect(range).toBe("1M");
+    expect(points.length).toBeGreaterThan(20);
+    expect(points[points.length - 1].usd).toBe(8);
+    expect((await read(readHistory, "kaspa")).points).toEqual([]);
+    fake.state.pricesDown = true;
+    await read(readHistory, "bitcoin", 502);
+  });
+
+  it("works for a token only Ethereum knows, for whoever added it", async () => {
+    fake.state.tokenInfo = { [UNLISTED]: { symbol: "NEW", name: "New Token", decimals: 18 } };
+    await answer(list());
+    await importIt(UNLISTED);
+    expect((await read(readCoin, UNLISTED)).data.coin).toMatchObject({ name: "New Token" });
+    expect((await read(readDetails, UNLISTED)).data).toBeNull();
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    await read(readCoin, UNLISTED, 404);
   });
 });
 

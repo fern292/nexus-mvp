@@ -3,20 +3,14 @@
 import Link from "next/link";
 import { useState } from "react";
 import { MoverBars, ValueChart, type Point } from "@/components/charts";
+import { RangePicker } from "@/components/RangePicker";
 import { TokenMark } from "@/components/icons";
 import { PortfolioButton } from "@/components/PortfolioForms";
 import { cardClass, Change, linkClass, Notice, Panel, Skeleton, Total } from "@/components/ui";
 import { useApi, type Mover, type Summary } from "@/lib/client-api";
 import { formatGain, formatPercent, formatRelativeTime } from "@/lib/format";
-import { RANGES, type Range } from "@/lib/history";
+import type { Range } from "@/lib/history";
 import { usePortfolio } from "@/lib/use-portfolio";
-
-const RANGE_NAMES: Record<Range, string> = {
-  "1D": "One day",
-  "1W": "One week",
-  "1M": "One month",
-  "1Y": "One year",
-};
 
 interface History {
   range: Range;
@@ -63,23 +57,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
           )}
         </div>
         {!compact && history && (
-          <div role="group" aria-label="Time shown" className="flex gap-1">
-            {(Object.keys(RANGES) as Range[])
-              .filter((range) => history.ranges.includes(range))
-              .map((range) => (
-                <button
-                  key={range}
-                  onClick={() => setAsked(range)}
-                  aria-pressed={range === history.range}
-                  aria-label={RANGE_NAMES[range]}
-                  className={`rounded-full px-3.5 py-1.5 text-[15px] font-medium transition-colors ${
-                    range === history.range ? "bg-raised text-ink" : "text-mute hover:text-ink"
-                  }`}
-                >
-                  {range}
-                </button>
-              ))}
-          </div>
+          <RangePicker ranges={history.ranges} chosen={history.range} onChoose={setAsked} />
         )}
       </div>
 

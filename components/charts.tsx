@@ -31,18 +31,24 @@ export function ValueChart({
   points,
   range,
   compact = false,
+  isPrice = false,
 }: {
   points: Point[];
   range: Range;
   /** The line alone, for a glance. */
   compact?: boolean;
+  /** Of one coin, which can cost a tiny part of a cent. */
+  isPrice?: boolean;
 }) {
   const data = points.map((p) => ({ at: new Date(p.at).getTime(), totalUsd: p.totalUsd }));
   const first = data[0];
   const last = data[data.length - 1];
   const values = data.map((d) => d.totalUsd);
+  // Room for all the zeros of a very small price.
+  const longest = isPrice ? formatUsd(Number(Math.max(...values).toPrecision(3))).length : 0;
+  const axisWidth = Math.max(62, Math.min(longest * 8, 132));
   const when = range === "1D" ? hour : day;
-  const summary = `Value from ${formatUsd(first.totalUsd)} on ${day(first.at)} to ${formatUsd(
+  const summary = `${isPrice ? "Price" : "Value"} from ${formatUsd(first.totalUsd)} on ${day(first.at)} to ${formatUsd(
     last.totalUsd
   )} now. Lowest ${formatUsd(Math.min(...values))}, highest ${formatUsd(Math.max(...values))}.`;
 
@@ -81,14 +87,15 @@ export function ValueChart({
               v.toLocaleString("en-US", {
                 style: "currency",
                 currency: "USD",
-                notation: "compact",
-                maximumFractionDigits: 1,
+                ...(isPrice && v < 10_000
+                  ? { maximumSignificantDigits: 4 }
+                  : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
               })
             }
             tick={{ fill: theme.mute, fontSize: 13 }}
             tickLine={false}
             axisLine={false}
-            width={62}
+            width={axisWidth}
           />
           {!compact && (
             <Tooltip
@@ -101,7 +108,7 @@ export function ValueChart({
                   ? `${day(Number(at))}, ${hour(Number(at))}`
                   : day(Number(at))
               }
-              formatter={(value) => [formatUsd(Number(value)), "Value"]}
+              formatter={(value) => [formatUsd(Number(value)), isPrice ? "Price" : "Value"]}
             />
           )}
           <Area

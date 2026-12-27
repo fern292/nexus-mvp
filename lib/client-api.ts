@@ -127,6 +127,14 @@ export interface MarketCoin {
   change7d: number | null;
 }
 
+export type { CoinDetails } from "@/lib/coin-details";
+
+/** One coin's page: its numbers, and what the visitor has of it. */
+export interface CoinPage {
+  coin: MarketCoin;
+  held: { amount: number; valueUsd: number | null } | null;
+}
+
 /** Every coin there is, taken together. */
 export interface MarketTotals {
   marketCap: number;

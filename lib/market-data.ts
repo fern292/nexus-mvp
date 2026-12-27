@@ -71,7 +71,10 @@ const baseUrl = () => process.env.MARKET_API_URL || "https://api.coingecko.com/a
  * Without a key the service answers about five times a minute, and then says how long to wait.
  * Only a visitor with nothing to look at yet is worth that wait.
  */
-async function getJson<T>(path: string, { timeout = 10_000, isPatient = false } = {}): Promise<T> {
+export async function getJson<T>(
+  path: string,
+  { timeout = 10_000, isPatient = false } = {}
+): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   const ask = () =>
     fetch(`${baseUrl()}${path}`, {
@@ -106,10 +109,10 @@ interface Quote {
 }
 
 const COLUMNS = "vs_currency=usd&price_change_percentage=1h,24h,7d";
-const number = (value: unknown) =>
+export const number = (value: unknown) =>
   typeof value === "number" && Number.isFinite(value) ? value : null;
 /** The service writes 0 for what it doesn't know. */
-const amount = (value: unknown) => number(value) || null;
+export const amount = (value: unknown) => number(value) || null;
 
 const toCoin = (q: Quote, contract: string, isTop: boolean): MarketCoin => ({
   id: q.id,
@@ -134,7 +137,7 @@ const OWN_KEYS = new Map([
 ]);
 
 /** Only one visitor at a time fetches something, and not more often than once a minute. */
-async function claim(key: string): Promise<boolean> {
+export async function claim(key: string): Promise<boolean> {
   const now = new Date();
   const before = new Date(now.getTime() - RETRY_MS);
   const rows = await prisma.$queryRaw<unknown[]>`
@@ -144,7 +147,7 @@ async function claim(key: string): Promise<boolean> {
   return rows.length > 0;
 }
 
-const save = (key: string, value: unknown) => {
+export const save = (key: string, value: unknown) => {
   const data = value as Prisma.InputJsonValue;
   const now = new Date();
   return prisma.marketData.upsert({

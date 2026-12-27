@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useMemo } from "react";
 import { TokenMark } from "@/components/icons";
 import { Change, Panel } from "@/components/ui";
 import type { MarketCoin, MarketTotals } from "@/lib/client-api";
 import { formatUsdShort } from "@/lib/format";
+import { coinPath } from "@/lib/use-market";
 import { describeMood, findMovers, MIN_VOLUME_USD } from "@/lib/market-movers";
 
 const SHOWN = 5;
@@ -29,8 +31,10 @@ function Movers({ title, coins }: { title: string; coins: MarketCoin[] }) {
               />
               <span className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-2.5">
                 <span className="truncate font-medium sm:flex-1">
-                  <span className="sm:hidden">{coin.symbol}</span>
-                  <span className="hidden sm:inline">{coin.name}</span>
+                  <Link href={coinPath(coin)} className="rounded hover:underline">
+                    <span className="sm:hidden">{coin.symbol}</span>
+                    <span className="hidden sm:inline">{coin.name}</span>
+                  </Link>
                 </span>
                 <span className="font-mono text-sm">
                   <Change percent={coin.change24h} />
