@@ -118,6 +118,11 @@ export function PortfolioView() {
               <span className="text-[15px] font-normal text-mute"> from coins you sold</span>
             </p>
           )}
+          {(summary.gain || summary.takenUsd !== null) && (
+            <Link href="/portfolio/bitcoin" className={linkClass}>
+              Compare with Bitcoin
+            </Link>
+          )}
         </div>
       ) : summaryError ? (
         <Notice tone="error">{summaryError.message}</Notice>

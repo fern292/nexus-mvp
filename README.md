@@ -50,7 +50,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   and Binance let you download, or from a simple table. Your browser reads the file, and only the
   trades in it are sent to Nexus. Rewards and staking come along, counted at
   what they were worth that day. Everything can be downloaded as an Excel file, with holdings,
-  purchases and sales, and what sales made each year. For taxes in the United States there is a
+  purchases and sales, and what sales made each year. A page of its own compares it all with the
+  same dollars in Bitcoin. For taxes in the United States there is a
   report of each year's sales in which the coins bought first are sold first, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
   the columns of Form 8949.

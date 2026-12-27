@@ -137,6 +137,40 @@ export async function getPricesOn(contracts: string[], day: Date): Promise<Map<s
   return prices;
 }
 
+const BLOCK_DAYS = 500; // the most the service gives at once
+
+/** What one token cost around noon on each of these days, written as 2026-03-14. */
+export async function getDailyPrices(
+  contract: string,
+  days: string[]
+): Promise<Map<string, number>> {
+  const coin = toCoin(contract);
+  const today = Math.floor(Date.now() / 1000 / DAY);
+  // The same blocks of days for everyone, so that they share the answers.
+  const blocks = new Set(
+    days.map((day) => Math.floor(Date.parse(day) / 1000 / DAY / BLOCK_DAYS) * BLOCK_DAYS)
+  );
+  const prices = new Map<string, number>();
+  await Promise.all(
+    [...blocks].map(async (first) => {
+      const span = Math.min(BLOCK_DAYS, today - first + 1);
+      if (span < 1) return;
+      const { coins } = await getJson<{
+        coins: Record<string, { prices?: Array<{ timestamp: number; price: number }> }>;
+      }>(
+        `/chart/${encodeURIComponent(coin)}?start=${first * DAY + DAY / 2}&span=${span}&period=1d&searchWidth=12h`,
+        span < BLOCK_DAYS ? HOUR : DAY
+      );
+      for (const { timestamp, price } of coins[coin]?.prices ?? []) {
+        if (!Number.isFinite(price) || price <= 0) continue;
+        const day = Math.round((timestamp - DAY / 2) / DAY);
+        prices.set(new Date(day * DAY * 1000).toISOString().slice(0, 10), price);
+      }
+    })
+  );
+  return prices;
+}
+
 const TREND_COINS = 10;
 const TREND_POINTS = 42; // every four hours for a week
 

@@ -28,6 +28,7 @@ import {
   PUT as setAmount,
 } from "@/app/api/portfolios/[id]/tokens/[tokenId]/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
+import { GET as compare } from "@/app/api/compare/route";
 import { GET as readTaxes } from "@/app/api/tax-report/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
@@ -592,6 +593,42 @@ describe("purchases", () => {
 
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
+  });
+
+  it("are compared with the same dollars in Bitcoin", async () => {
+    expect((await answer(compare())).data).toBeNull();
+    // Bitcoin costs half of today's price on any day in the past, so it doubled.
+    fake.state.prices = { "coingecko:bitcoin": { usd: 30_000, change24h: 0 } };
+    await answer(buy(request("/", { ...first, amount: "10", paidUsd: "50" })), 201);
+    const sale = { ...first, kind: "SELL", boughtOn: "2025-01-01", amount: "4", paidUsd: "30" };
+    await answer(buy(request("/", sale)), 201);
+    expect((await answer(compare())).data).toMatchObject({
+      since: "2024-02-29",
+      paidUsd: 20,
+      gainUsd: 10,
+      bitcoinGainUsd: expect.closeTo(0),
+      coins: [{ coin: { symbol: "LINK" } }],
+      left: [],
+    });
+    await prisma.asset.create({
+      data: {
+        walletId: user.walletId,
+        contract: LINK,
+        symbol: "LINK",
+        name: "Chainlink",
+        balance: "6",
+        decimals: 0,
+        priceUsd: 8,
+      },
+    });
+    fake.state.prices[LINK] = { usd: 8, change24h: 0 };
+    expect((await answer(compare())).data).toMatchObject({
+      paidUsd: 50,
+      gainUsd: 10 + 18,
+      bitcoinGainUsd: expect.closeTo(30),
+    });
+    fake.state.pricesDown = true;
+    await answer(compare(), 502);
   });
 
   it("can be rewards, by hand and from a file, there and back", async () => {

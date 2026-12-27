@@ -521,6 +521,14 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   const report = page.waitForEvent("download");
   await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
   expect((await report).suggestedFilename()).toMatch(/^nexus-us-taxes-\d+\.xlsx$/);
+
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
+  await expect(page.getByText(/You did \$[\d,.]+ (better|worse) than Bitcoin/)).toBeVisible();
+  const coins = page.getByRole("region", { name: "Coin by coin" }).getByRole("listitem");
+  await expect(coins.filter({ hasText: "Solana" })).toHaveCount(1);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "bitcoin", project.name);
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

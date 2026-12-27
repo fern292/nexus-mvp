@@ -274,6 +274,14 @@ export function createFakeEthereum() {
       const start = Number(url.searchParams.get("start")) || timestamp - 7 * 24 * 60 * 60;
       const points = (coin) => {
         const { usd, days = 7 } = lookup(coin);
+        if (url.searchParams.get("period") === "1d") {
+          // Like the prices of single days above.
+          const day = 24 * 60 * 60;
+          return Array.from({ length: Number(url.searchParams.get("span")) }, (_, i) => ({
+            timestamp: start + i * day - 1,
+            price: usd * (start + i * day < timestamp - 2 * day ? 0.5 : 1),
+          })).filter((p) => p.timestamp <= timestamp);
+        }
         const count = days * 6;
         return Array.from({ length: count }, (_, i) => ({
           timestamp: timestamp - (count - 1 - i) * 4 * 60 * 60,
