@@ -1,9 +1,12 @@
 import type { Holding } from "@/lib/chain";
 import {
   DEMO_LONG_TERM,
-  DEMO_PURCHASES,
+  DEMO_FACTORS,
+  DEMO_SALES,
   DEMO_SAVINGS,
+  DEMO_TYPED_PURCHASES,
   DEMO_WALLET,
+  DEMO_WALLET_PURCHASES,
   demoToken,
   fallbackPrices,
 } from "@/lib/demo";
@@ -61,40 +64,89 @@ async function currentPrices(now: Date): Promise<{ prices: PriceMap; pricedAt: D
   }
 }
 
-/** Made-up purchases and a sale of the demo's coins, at what they really cost on those days. */
-async function samplePurchases(prices: PriceMap, now: Date) {
-  const { symbols, times, sale } = DEMO_PURCHASES;
-  const holdings = [...DEMO_WALLET.holdings, ...DEMO_SAVINGS.holdings, ...DEMO_LONG_TERM];
-  const contracts = symbols.map((symbol) => demoToken(symbol).contract);
-  const bought = await Promise.all(
-    [...times, sale].map(async (time, i) => {
-      const { daysAgo, factor } = time;
-      const isSale = time === sale;
-      const day = new Date(now.getTime() - daysAgo * DAY_MS);
-      day.setUTCHours(0, 0, 0, 0);
-      const then = await getPricesOn(contracts, day).catch(() => new Map<string, number>());
-      return contracts.flatMap((contract) => {
-        const isSold = contract === demoToken(sale.symbol).contract;
-        if (isSale && !isSold) return [];
-        // The first time also brought in what was sold later.
-        const part = time.part + (i === 0 && isSold ? sale.part : 0);
-        const held = holdings
-          .filter((h) => h.contract === contract)
-          .reduce((sum, h) => sum + toAmount(h.balance, h.decimals), 0);
-        const amount = Number((held * part).toFixed(6));
-        const today = (prices.get(contract) ?? fallbackPrices().get(contract)!).usd;
-        const paidUsd = Number((amount * (then.get(contract) ?? today * factor)).toFixed(2));
-        return {
-          kind: isSale ? ("SELL" as const) : ("BUY" as const),
-          contract,
-          boughtOn: day,
-          amount,
-          paidUsd,
-        };
-      });
+/** What coins cost on the days the demo bought and sold, or a guess when nobody knows. */
+async function pastPrices(prices: PriceMap, now: Date) {
+  const contracts = [...fallbackPrices().keys()];
+  const known = new Map<string, number>();
+  await Promise.all(
+    Object.keys(DEMO_FACTORS).map(async (daysAgo) => {
+      const day = dayBefore(now, Number(daysAgo));
+      const found = await getPricesOn(contracts, day).catch(() => new Map<string, number>());
+      for (const [contract, usd] of found) known.set(`${daysAgo}|${contract}`, usd);
     })
   );
-  return bought.flat();
+  return (contract: string, daysAgo: number) =>
+    known.get(`${daysAgo}|${contract}`) ??
+    (prices.get(contract) ?? fallbackPrices().get(contract)!).usd * DEMO_FACTORS[daysAgo];
+}
+
+function dayBefore(now: Date, days: number) {
+  const day = new Date(now.getTime() - days * DAY_MS);
+  day.setUTCHours(0, 0, 0, 0);
+  return day;
+}
+
+/**
+ * Made-up purchases of everything the demo has, at what coins really cost on those days, with a
+ * sale that made money and one that lost some. What is left adds up to what is there.
+ */
+async function samplePurchases(prices: PriceMap, now: Date, typedId: string) {
+  const priceOn = await pastPrices(prices, now);
+  const coins = [
+    { times: DEMO_WALLET_PURCHASES, holdings: [...DEMO_WALLET.holdings, ...DEMO_SAVINGS.holdings] },
+    { times: DEMO_TYPED_PURCHASES, holdings: DEMO_LONG_TERM, portfolioId: typedId },
+  ].flatMap(({ times, holdings, portfolioId = null }) =>
+    Object.entries(times).map(([symbol, bought]) => {
+      const { contract } = demoToken(symbol);
+      const held = holdings
+        .filter((h) => h.contract === contract)
+        .reduce((sum, h) => sum + toAmount(h.balance, h.decimals), 0);
+      return { symbol, contract, portfolioId, bought, held };
+    })
+  );
+  type Coin = (typeof coins)[number];
+
+  /** How a sale did against what the coins had cost by then. */
+  const outcome = ({ contract, bought }: Coin, { daysAgo, part }: (typeof DEMO_SALES)[number]) => {
+    const before = bought.filter(([days]) => days > daysAgo);
+    const parts = before.map(([, p], i) => p + (i === 0 ? part : 0));
+    const cost = before.reduce((sum, [days], i) => sum + parts[i] * priceOn(contract, days), 0);
+    return priceOn(contract, daysAgo) / (cost / parts.reduce((a, b) => a + b, 0)) - 1;
+  };
+  const sales = DEMO_SALES.map((sale) => {
+    const options = coins
+      .filter((c) => sale.symbols.includes(c.symbol))
+      .map((coin) => ({ coin, result: outcome(coin, sale) * (sale.isGain ? 1 : -1) }))
+      .sort((a, b) => sale.symbols.indexOf(a.coin.symbol) - sale.symbols.indexOf(b.coin.symbol));
+    const best = options.reduce((a, b) => (b.result > a.result ? b : a));
+    return { ...sale, coin: (options.find((o) => o.result > 0.01) ?? best).coin };
+  });
+
+  const round = (value: number, digits: number) => Number(value.toFixed(digits));
+  return coins.flatMap((coin) => {
+    const { contract, portfolioId, bought, held } = coin;
+    const trade = (kind: "BUY" | "SELL", daysAgo: number, amount: number) => ({
+      kind,
+      contract,
+      portfolioId,
+      boughtOn: dayBefore(now, daysAgo),
+      amount,
+      paidUsd: round(amount * priceOn(contract, daysAgo), 2),
+    });
+    const sold = sales
+      .filter((s) => s.coin === coin)
+      .map((s) => trade("SELL", s.daysAgo, round(held * s.part, 6)));
+    let rest = held;
+    const purchases = bought.map(([daysAgo, part], i) => {
+      // The last one is what is left, so that rounding can't make a difference.
+      const amount = i === bought.length - 1 ? round(rest, 6) : round(held * part, 6);
+      rest -= amount;
+      // What was sold later came in with the first one.
+      const extra = i === 0 ? sold.reduce((sum, s) => sum + s.amount, 0) : 0;
+      return trade("BUY", daysAgo, round(amount + extra, 6));
+    });
+    return [...purchases, ...sold];
+  });
 }
 
 /**
@@ -108,11 +160,9 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
   const { prices, pricedAt } = await currentPrices(now);
   const samples = (holdings: Holding[], seed: number) =>
     sampleAssets(holdings, prices, pricedAt, now, seed);
-  const purchases = await samplePurchases(prices, now);
   const user = await prisma.user.create({
     data: {
       isDemo: true,
-      purchases: { create: purchases },
       wallets: {
         create: [{ ...DEMO_WALLET, address }, DEMO_SAVINGS].map((wallet, i) => ({
           address: wallet.address,
@@ -144,6 +194,10 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
       createdAt: new Date(now.getTime() + 1),
     },
     include: { assets: true },
+  });
+  const purchases = await samplePurchases(prices, now, typed.id);
+  await prisma.purchase.createMany({
+    data: purchases.map((purchase) => ({ userId: user.id, ...purchase })),
   });
 
   const assets = user.wallets.flatMap((w) => w.assets);

@@ -12,6 +12,7 @@ import { GET as listAssets } from "@/app/api/assets/route";
 import { POST as receive } from "@/app/api/demo/receive/route";
 import { DELETE as deleteFeedback } from "@/app/api/feedback/[id]/route";
 import { GET as readFeedback, POST as give, PUT as markRead } from "@/app/api/feedback/route";
+import { GET as listTrades } from "@/app/api/purchases/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as list } from "@/app/api/portfolios/route";
 import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/route";
@@ -19,6 +20,7 @@ import { GET as search } from "@/app/api/tokens/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as wallets, POST as addWallet } from "@/app/api/wallets/route";
 import { checkAlerts } from "@/lib/alert-checker";
+import { toAmount } from "@/lib/format";
 import { createDemoUser } from "@/lib/demo-user";
 
 setUpTestWorld();
@@ -62,6 +64,38 @@ describe("the demo", () => {
     const { data } = await answer(listAssets(request("/")));
     const link = data.find((a: { contract: string }) => a.contract === LINK);
     expect(link).toMatchObject({ priceUsd: 20, change24h: -2 });
+  });
+
+  it("has purchases of every coin that add up to what is there, and two sales", async () => {
+    for (const isDown of [false, true]) {
+      fake.state.pricesDown = isDown;
+      const { id, typed } = await openDemo();
+      const [assets, trades] = await Promise.all([
+        prisma.asset.findMany({
+          where: { OR: [{ wallet: { userId: id } }, { portfolioId: typed.id }] },
+        }),
+        prisma.purchase.findMany({ where: { userId: id } }),
+      ]);
+      const sum = (contract: string, isTyped: boolean) => [
+        assets
+          .filter((a) => a.contract === contract && (a.portfolioId !== null) === isTyped)
+          .reduce((total, a) => total + toAmount(a.balance, a.decimals), 0),
+        trades
+          .filter((t) => t.contract === contract && (t.portfolioId !== null) === isTyped)
+          .reduce((total, t) => total + (t.kind === "BUY" ? t.amount : -t.amount), 0),
+      ];
+      for (const contract of new Set(assets.map((a) => a.contract))) {
+        for (const isTyped of [true, false]) {
+          const [held, bought] = sum(contract, isTyped);
+          expect(bought).toBeCloseTo(held, 6);
+        }
+      }
+      expect(trades.filter((t) => t.kind === "SELL")).toHaveLength(2);
+      const { data } = await answer(listTrades());
+      const gains = data.flatMap((t: { gainUsd: number | null }) => t.gainUsd ?? []);
+      // With prices that are known, the stand-in has every past day at half of today's.
+      if (isDown) expect(gains.map(Math.sign).sort()).toEqual([-1, 1]);
+    }
   });
 
   it("starts without Ethereum and without the price service too", async () => {

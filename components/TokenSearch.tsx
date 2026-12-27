@@ -3,8 +3,9 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { TokenMark } from "@/components/icons";
+import { PurchaseFields } from "@/components/PurchaseFields";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
-import { api, errorMessage, type FoundToken } from "@/lib/client-api";
+import { api, errorMessage, type FoundToken, refreshHoldings } from "@/lib/client-api";
 import { formatAddress, formatUsd } from "@/lib/format";
 
 /** Wait until typing pauses, so a word is one search and not one per letter. */
@@ -134,20 +135,32 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
   const queryClient = useQueryClient();
   const [token, setToken] = useState<FoundToken | null>(null);
   const [amount, setAmount] = useState("");
+  const [day, setDay] = useState("");
+  const [paid, setPaid] = useState("");
+  const clear = () => {
+    setAmount("");
+    setDay("");
+    setPaid("");
+  };
 
   const add = useMutation({
     mutationFn: () =>
-      api(`/api/portfolios/${portfolioId}/tokens`, "POST", { contract: token!.contract, amount }),
+      api(`/api/portfolios/${portfolioId}/tokens`, "POST", {
+        contract: token!.contract,
+        amount,
+        boughtOn: day,
+        paidUsd: paid,
+      }),
     onSuccess: async () => {
       setToken(null);
-      setAmount("");
-      await queryClient.invalidateQueries();
+      clear();
+      await refreshHoldings(queryClient);
     },
   });
 
   const pick = (found: FoundToken | null) => {
     add.reset();
-    setAmount("");
+    clear();
     setToken(found);
   };
   const worth = token?.priceUsd != null && Number(amount) > 0 ? Number(amount) * token.priceUsd : 0;
@@ -166,28 +179,46 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
           <div className="flex items-center gap-3">
             <TokenDetails token={token} />
           </div>
-          <div className="flex flex-col gap-3 sm:flex-row">
-            <input
-              aria-label={`Amount of ${token.symbol || "this token"}`}
-              placeholder="Amount, like 1.5"
-              inputMode="decimal"
-              autoComplete="off"
-              autoFocus
-              required
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              className={`${inputClass} sm:flex-1`}
-            />
-            <div className="flex gap-2">
-              <button type="submit" disabled={add.isPending} className={primaryButton}>
-                {add.isPending ? "Adding..." : "Add token"}
-              </button>
-              <button type="button" onClick={() => pick(null)} className={secondaryButton}>
-                Pick another
-              </button>
+          <div className="grid gap-4 md:grid-cols-3">
+            <div>
+              <label
+                htmlFor={`${portfolioId}-amount`}
+                className="mb-2 block text-[15px] font-medium text-soft"
+              >
+                Amount of {token.symbol || "this token"}
+              </label>
+              <input
+                id={`${portfolioId}-amount`}
+                placeholder="Amount, like 1.5"
+                inputMode="decimal"
+                autoComplete="off"
+                autoFocus
+                required
+                value={amount}
+                onChange={(e) => setAmount(e.target.value)}
+                className={inputClass}
+              />
+              {worth > 0 && <p className="mt-2 text-sm text-mute">Worth {formatUsd(worth)} now</p>}
             </div>
+            <PurchaseFields
+              symbol={token.symbol}
+              coinKey={token.contract}
+              amount={amount}
+              day={day}
+              paid={paid}
+              onDay={setDay}
+              onPaid={setPaid}
+              isOptional
+            />
           </div>
-          {worth > 0 && <p className="text-sm text-mute">Worth {formatUsd(worth)} now</p>}
+          <div className="flex gap-2">
+            <button type="submit" disabled={add.isPending} className={primaryButton}>
+              {add.isPending ? "Adding..." : "Add token"}
+            </button>
+            <button type="button" onClick={() => pick(null)} className={secondaryButton}>
+              Pick another
+            </button>
+          </div>
           {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
         </form>
       ) : (

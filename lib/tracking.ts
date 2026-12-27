@@ -1,10 +1,12 @@
 import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
+import { toAmount } from "@/lib/format";
+import { MAX_PURCHASES } from "@/lib/purchases";
 import { withLock } from "@/lib/scope";
+import { MAX_TYPED_TOKENS } from "@/lib/typed-amounts";
 
 export const MAX_PORTFOLIOS = 20;
 export const MAX_WALLETS = 20;
-export const MAX_TYPED_TOKENS = 50;
 
 type Tx = Prisma.TransactionClient;
 
@@ -164,32 +166,69 @@ export function removeWallet(userId: string, id: string, portfolioId?: string) {
   });
 }
 
-/** Add a token someone typed in. Its price is filled in by the next refresh. */
+/**
+ * Add a token someone typed in, with when it was bought and for how much if they know. Its price
+ * is filled in by the next refresh.
+ */
 export function addTypedToken(
   userId: string,
   portfolioId: string,
   token: { contract: string; symbol: string; name: string; decimals: number },
-  balance: string
+  balance: string,
+  purchase?: { kind: "BUY" | "SELL"; boughtOn: Date; amount: number; paidUsd: number }
 ) {
   return withLock(userId, async (tx) => {
     const portfolio = await tx.portfolio.findUniqueOrThrow({ where: { id: portfolioId } });
     if (portfolio.isSynced) {
       throw new ApiError(409, "This portfolio shows your wallets. Turn sync off to add tokens.");
     }
-    const typed = await tx.asset.findMany({ where: { portfolioId }, select: { contract: true } });
-    if (typed.some((a) => a.contract === token.contract)) {
-      throw new ApiError(409, "You already added that token here. Change its amount instead.");
+    const typed = await tx.asset.findMany({ where: { portfolioId } });
+    const { contract, symbol, name, decimals } = token;
+    // One that was sold is still there, with nothing in it.
+    const existing = typed.find((a) => a.contract === contract);
+    if (existing && existing.balance !== "0" && !purchase) {
+      throw new ApiError(
+        409,
+        "You already have that here. Say when you bought these to add them, or change its amount."
+      );
     }
-    if (typed.length >= MAX_TYPED_TOKENS) {
+    if (!existing && typed.length >= MAX_TYPED_TOKENS) {
       throw new ApiError(400, `A portfolio holds up to ${MAX_TYPED_TOKENS} tokens added by hand`);
     }
-    const { contract, symbol, name, decimals } = token;
+    if (purchase) {
+      if ((await tx.purchase.count({ where: { userId } })) >= MAX_PURCHASES) {
+        throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
+      }
+      await tx.purchase.create({ data: { userId, contract, portfolioId, ...purchase } });
+    }
+    if (existing) {
+      const sum = (BigInt(existing.balance) + BigInt(balance)).toString();
+      const { priceUsd } = existing;
+      return tx.asset.update({
+        where: { id: existing.id },
+        data: {
+          balance: sum,
+          valueUsd: priceUsd === null ? null : toAmount(sum, existing.decimals) * priceUsd,
+          lastUpdated: new Date(),
+        },
+      });
+    }
     return tx.asset.create({
       data: { portfolioId, contract, symbol, name, decimals, balance, chainId: 1 },
     });
   });
 }
 
+/** Take a token out. What was written down about buying it stays, but counts there no longer. */
 export function removeTypedToken(userId: string, id: string) {
-  return withLock(userId, (tx) => tx.asset.deleteMany({ where: { id, portfolio: { userId } } }));
+  return withLock(userId, async (tx) => {
+    const asset = await tx.asset.findFirst({ where: { id, portfolio: { userId } } });
+    if (!asset) return;
+    const { contract, portfolioId } = asset;
+    await tx.purchase.updateMany({
+      where: { userId, contract, portfolioId },
+      data: { portfolioId: null },
+    });
+    await tx.asset.delete({ where: { id } });
+  });
 }

@@ -44,7 +44,7 @@ createServer(async (req, res) => {
   const wallet = (fake.state.wallets[address] ??= structuredClone(fake.state.everyoneElse));
   wallet.eth += units(Number(amount));
   res.end();
-}).listen(3199, "127.0.0.1");
+}).listen(Number(process.env.GIFT_PORT || 3199), "127.0.0.1");
 
 const port = process.env.PORT || "3100";
 const app = spawn("npx", ["next", "start", "-p", port], {

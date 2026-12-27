@@ -44,7 +44,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   sort, or look at one wallet. Press a coin for its own page, where you can write down when you
   bought or sold it and for how much. Nexus suggests what it cost that day, and shows your average price
   and what you gained or lost since, for each coin and for the whole portfolio, and what your sales made. The
-  coin's price chart marks both. Purchases and sales can also be brought in from the files Coinbase
+  coin's price chart marks both. In a portfolio kept by hand a purchase adds to
+  what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Nexus points
+  out when the two don't match. Purchases and sales can also be brought in from the files Coinbase
   and Binance let you download, or from a simple table. Your browser reads the file, and only the
   trades in it are sent to Nexus. Everything can be downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year.

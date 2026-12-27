@@ -3,9 +3,10 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
+import { PurchaseFields } from "@/components/PurchaseFields";
 import { Select } from "@/components/PortfolioPicker";
 import { inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
-import { api, errorMessage, type MarketCoin } from "@/lib/client-api";
+import { api, errorMessage, type MarketCoin, refreshHoldings } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -28,6 +29,8 @@ export function AddToPortfolio({
   const [chosen, setChosen] = useState("");
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
+  const [day, setDay] = useState("");
+  const [paid, setPaid] = useState("");
   const target = chosen || typed[0]?.id || NEW;
 
   const dialog = useRef<HTMLDialogElement>(null);
@@ -57,11 +60,13 @@ export function AddToPortfolio({
       await api(`/api/portfolios/${portfolio.id}/tokens`, "POST", {
         contract: coin.contract,
         amount,
+        boughtOn: day,
+        paidUsd: paid,
       });
       return portfolio.name;
     },
     onSuccess: async (portfolio) => {
-      await queryClient.invalidateQueries();
+      await refreshHoldings(queryClient);
       onAdded(portfolio);
       close();
     },
@@ -119,6 +124,16 @@ export function AddToPortfolio({
           />
           {worth > 0 && <p className="mt-1 text-sm text-mute">Worth {formatUsd(worth)} now</p>}
         </div>
+        <PurchaseFields
+          symbol={coin.symbol}
+          coinKey={coin.id ?? coin.contract}
+          amount={amount}
+          day={day}
+          paid={paid}
+          onDay={setDay}
+          onPaid={setPaid}
+          isOptional
+        />
 
         {typed.length > 0 && (
           <div>

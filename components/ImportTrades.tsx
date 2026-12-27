@@ -5,7 +5,8 @@ import { useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { Notice, primaryButton, secondaryButton } from "@/components/ui";
-import { api, errorMessage, type ImportAnswer } from "@/lib/client-api";
+import { api, errorMessage, type ImportAnswer, refreshHoldings } from "@/lib/client-api";
+import { usePortfolio } from "@/lib/use-portfolio";
 import { FileProblem, readTradeFile, type TradeFile } from "@/lib/trade-files";
 
 const MAX_BYTES = 10_000_000;
@@ -17,22 +18,30 @@ const describe = (purchases: number, sales: number) =>
     .filter(Boolean)
     .join(" and ");
 
-const send = (file: TradeFile, leaveOut: string[], save: boolean) =>
+/** What the trades of a file do to the amounts: nothing, or count in a portfolio kept by hand. */
+type Target = { portfolioId: string | null };
+
+const send = (file: TradeFile, leaveOut: string[], target?: Target) =>
   api<{ data: ImportAnswer }>("/api/purchases/import", "POST", {
     trades: file.trades,
     leaveOut,
-    save,
+    save: target !== undefined,
+    ...target,
   }).then(({ data }) => data);
 
 function ImportForm({
   onSaved,
   onClose,
 }: {
-  onSaved: (ids: string[]) => void;
+  onSaved: (ids: string[], oversold: string[]) => void;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const { portfolios } = usePortfolio();
+  const typed = (portfolios ?? []).filter((p) => !p.isSynced);
   const [leaveOut, setLeaveOut] = useState<string[]>([]);
+  // Not chosen for anyone, as the wrong one counts every coin twice.
+  const [target, setTarget] = useState<Target>();
 
   const read = useMutation({
     mutationFn: async (chosen: File) => {
@@ -41,15 +50,18 @@ function ImportForm({
       if (file.trades.length === 0) {
         throw new FileProblem("There are no purchases or sales of coins in that file");
       }
-      return { file, answer: await send(file, [], false) };
+      return { file, answer: await send(file, []) };
     },
-    onMutate: () => setLeaveOut([]),
+    onMutate: () => {
+      setLeaveOut([]);
+      setTarget(undefined);
+    },
   });
   const save = useMutation({
-    mutationFn: () => send(read.data!.file, leaveOut, true),
-    onSuccess: async ({ saved }) => {
-      await queryClient.invalidateQueries();
-      onSaved(saved ?? []);
+    mutationFn: () => send(read.data!.file, leaveOut, target!),
+    onSuccess: async ({ saved, oversold }) => {
+      await refreshHoldings(queryClient);
+      onSaved(saved ?? [], oversold);
     },
   });
 
@@ -185,12 +197,40 @@ function ImportForm({
         </div>
       )}
 
+      {coins.length > 0 && (
+        <fieldset disabled={save.isPending}>
+          <legend className="mb-1 font-medium text-ink">
+            Does Nexus already count these coins in what you have?
+          </legend>
+          {[
+            { portfolioId: null, text: "Yes, or they are in my wallets. Only add the history." },
+            ...typed.map((p) => ({ portfolioId: p.id, text: `No, add them to ${p.name}` })),
+          ].map(({ portfolioId, text }) => (
+            <label key={portfolioId} className="flex cursor-pointer items-start gap-3 py-1.5">
+              <input
+                type="radio"
+                name="target"
+                checked={target?.portfolioId === portfolioId}
+                onChange={() => setTarget({ portfolioId })}
+                className="mt-1 h-4 w-4 shrink-0 accent-accent"
+              />
+              {text}
+            </label>
+          ))}
+          {typed.length === 0 && (
+            <p className="text-sm text-mute">
+              To have them counted, make a portfolio that isn&apos;t synced first.
+            </p>
+          )}
+        </fieldset>
+      )}
+
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
       <div className="flex flex-wrap gap-2">
         {coins.length > 0 && (
           <button
             onClick={() => save.mutate()}
-            disabled={chosen.length === 0 || save.isPending || read.isPending}
+            disabled={chosen.length === 0 || !target || save.isPending || read.isPending}
             className={primaryButton}
           >
             {save.isPending
@@ -211,11 +251,13 @@ export function ImportTrades() {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
+  const [oversold, setOversold] = useState<string[]>([]);
   const undo = useMutation({
     mutationFn: () => api("/api/purchases", "DELETE", { ids: saved }),
     onSuccess: async () => {
       setSaved([]);
-      await queryClient.invalidateQueries();
+      setOversold([]);
+      await refreshHoldings(queryClient);
     },
   });
   return (
@@ -229,12 +271,19 @@ export function ImportTrades() {
           Undo adding {saved.length.toLocaleString("en-US")}
         </button>
       )}
+      {oversold.length > 0 && (
+        <Notice tone="info">
+          The file sells more {oversold.join(", ")} than it buys, so you have none of{" "}
+          {oversold.length === 1 ? "it" : "them"} left there.
+        </Notice>
+      )}
       {undo.error && <Notice tone="error">{errorMessage(undo.error)}</Notice>}
       {open && (
         <Dialog title="Import purchases and sales" onClose={() => setOpen(false)}>
           <ImportForm
-            onSaved={(ids) => {
+            onSaved={(ids, sold) => {
               setSaved(ids);
+              setOversold(sold);
               setOpen(false);
             }}
             onClose={() => setOpen(false)}

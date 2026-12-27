@@ -1,8 +1,12 @@
+import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
+import { toAmount } from "@/lib/format";
+import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
+import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
-import { withLock } from "@/lib/scope";
+import { assetsIn, withLock } from "@/lib/scope";
 
 export const MAX_PURCHASES = 3000;
 const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
@@ -31,7 +35,7 @@ function parseNumber(value: unknown): number {
   return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
 }
 
-function parsePurchase(body: Record<string, unknown>) {
+export function parsePurchase(body: Record<string, unknown>) {
   const kind: Purchase["kind"] = body.kind === "SELL" ? "SELL" : "BUY";
   const amount = parseNumber(body.amount);
   if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
@@ -53,13 +57,22 @@ export type Row = {
   boughtOn: Date;
   amount: number;
   paidUsd: number;
+  portfolioId: string | null;
 };
-export const toPurchase = ({ id, kind, boughtOn, amount, paidUsd }: Row): Purchase => ({
+export const toPurchase = ({
+  id,
+  kind,
+  boughtOn,
+  amount,
+  paidUsd,
+  portfolioId,
+}: Row): Purchase => ({
   id,
   kind,
   boughtOn: boughtOn.toISOString().slice(0, 10),
   amount,
   paidUsd,
+  portfolioId,
 });
 export const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
 
@@ -85,35 +98,109 @@ export async function groupPurchases(userId: string): Promise<Map<string, Purcha
   return byContract;
 }
 
-export function addPurchase(userId: string, contract: string, body: Record<string, unknown>) {
+/** The portfolio kept by hand that a trade should count in. Null leaves every amount as it is. */
+export async function readTarget(tx: Prisma.TransactionClient, userId: string, id: unknown) {
+  if (id === undefined || id === null || id === "") return null;
+  return (await findTypedPortfolio(tx, userId, String(id))).id;
+}
+
+/** After amounts changed, what everything is worth did too. */
+async function settle(userId: string) {
+  await refreshPrices(userId);
+  await takeSnapshot(userId);
+}
+
+export async function addPurchase(
+  userId: string,
+  contract: string,
+  body: Record<string, unknown>
+): Promise<{ id: string }> {
   const purchase = parsePurchase(body);
-  return withLock(userId, async (tx) => {
+  const row = await withLock(userId, async (tx) => {
     if ((await tx.purchase.count({ where: { userId } })) >= MAX_PURCHASES) {
       throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
     }
-    return tx.purchase.create({ data: { userId, contract, ...purchase }, select: { id: true } });
+    const portfolioId = await readTarget(tx, userId, body.portfolioId);
+    await applyTrades(tx, userId, { added: [{ contract, portfolioId, ...purchase }] });
+    return tx.purchase.create({
+      data: { userId, contract, portfolioId, ...purchase },
+      select: { id: true, portfolioId: true },
+    });
   });
+  if (row.portfolioId) await settle(userId);
+  return { id: row.id };
 }
 
 export async function changePurchase(userId: string, id: string, body: Record<string, unknown>) {
-  const { count } = await prisma.purchase.updateMany({
-    where: { id, userId },
-    data: parsePurchase(body),
+  const purchase = parsePurchase(body);
+  const isCounted = await withLock(userId, async (tx) => {
+    const old = await tx.purchase.findFirst({ where: { id, userId } });
+    if (!old) throw new ApiError(404, "Purchase not found");
+    await applyTrades(tx, userId, { removed: [old], added: [{ ...old, ...purchase }] });
+    await tx.purchase.update({ where: { id }, data: purchase });
+    return old.portfolioId !== null;
   });
-  if (count === 0) throw new ApiError(404, "Purchase not found");
+  if (isCounted) await settle(userId);
 }
 
 export async function removePurchase(userId: string, id: string) {
-  const { count } = await prisma.purchase.deleteMany({ where: { id, userId } });
-  if (count === 0) throw new ApiError(404, "Purchase not found");
+  const isCounted = await withLock(userId, async (tx) => {
+    const old = await tx.purchase.findFirst({ where: { id, userId } });
+    if (!old) throw new ApiError(404, "Purchase not found");
+    // Without a sale the amount was lowered by hand, and that shouldn't be in the way.
+    const { contract, portfolioId } = old;
+    const sales = portfolioId
+      ? await tx.purchase.count({ where: { userId, contract, portfolioId, kind: "SELL" } })
+      : 0;
+    await applyTrades(tx, userId, { removed: [old], strict: sales > 0 });
+    await tx.purchase.delete({ where: { id } });
+    return portfolioId !== null;
+  });
+  if (isCounted) await settle(userId);
 }
 
 /** Take back several at once. Ones that aren't there, or aren't theirs, are passed over. */
 export async function removePurchases(userId: string, ids: string[]): Promise<number> {
-  const { count } = await prisma.purchase.deleteMany({
-    where: { userId, id: { in: ids.slice(0, MAX_PURCHASES) } },
+  const where = { userId, id: { in: ids.slice(0, MAX_PURCHASES) } };
+  const old = await withLock(userId, async (tx) => {
+    const rows = await tx.purchase.findMany({ where });
+    await applyTrades(tx, userId, { removed: rows, strict: false });
+    await tx.purchase.deleteMany({ where });
+    return rows;
   });
-  return count;
+  if (old.some((row) => row.portfolioId)) await settle(userId);
+  return old.length;
+}
+
+/**
+ * Purchases and sales can leave more coins than there are. This says that they are right, by
+ * putting the rest in a portfolio kept by hand.
+ */
+export async function countMissing(userId: string, contract: string, target: unknown) {
+  await withLock(userId, async (tx) => {
+    const portfolioId = await readTarget(tx, userId, target);
+    if (!portfolioId) throw new ApiError(400, "Choose a portfolio");
+    const [rows, assets] = await Promise.all([
+      tx.purchase.findMany({ where: { userId, contract } }),
+      tx.asset.findMany({
+        where: { AND: [assetsIn({ userId }), { contract }], balance: { not: "0" } },
+      }),
+    ]);
+    const held = assets.reduce((sum, a) => sum + toAmount(a.balance, a.decimals), 0);
+    const missing = measurePosition(rows.map(toPurchase), held, null)?.missing ?? 0;
+    if (missing <= 0) throw new ApiError(409, "These already match");
+    await applyTrades(tx, userId, {
+      added: [{ contract, portfolioId, kind: "BUY", amount: missing }],
+    });
+    // With all of the coin in this one place, every trade is about it from now on.
+    if (assets.every((a) => a.portfolioId === portfolioId)) {
+      await tx.purchase.updateMany({
+        where: { userId, contract, portfolioId: null },
+        data: { portfolioId },
+      });
+    }
+  });
+  await settle(userId);
 }
 
 /** A purchase or sale with its coin. */

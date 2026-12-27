@@ -7,6 +7,8 @@ export interface Purchase {
   amount: number;
   /** Paid or received for all of it together. Zero for coins that were a gift. */
   paidUsd: number;
+  /** The portfolio kept by hand whose amount it changed, if any. */
+  portfolioId?: string | null;
 }
 
 export interface Position {
@@ -16,6 +18,8 @@ export interface Position {
   costUsd: number;
   /** How much of the coin has no purchase behind it, so that nobody knows what it cost. */
   unexplained: number;
+  /** How many coins purchases and sales leave beyond what is there. */
+  missing: number;
   gainUsd: number | null;
   /** Null without a price, and for coins that cost nothing. */
   gainPercent: number | null;
@@ -81,6 +85,7 @@ export function measurePosition(
     averageUsd,
     costUsd,
     unexplained: isSpeck(held - amount, held) ? 0 : held - amount,
+    missing: isSpeck(amount - held, amount) ? 0 : amount - held,
     gainUsd: worth === null ? null : worth - costUsd,
     gainPercent: gainPercent(worth, costUsd),
     takenUsd: taken.length > 0 ? taken.reduce((sum, gain) => sum + gain, 0) : null,

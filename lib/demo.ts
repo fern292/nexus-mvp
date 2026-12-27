@@ -57,18 +57,63 @@ export const DEMO_SAVINGS = {
 export const DEMO_LONG_TERM = [hold("BTC", 0.12), hold("SOL", 45), hold("LINK", 300)];
 
 /**
- * When the demo's coins were bought, and what part of them each time. The others are left for the
- * visitor to fill in.
+ * When the demo's coins were bought: how many days ago, and what part of them each time. They add
+ * up to what is there. `factor` stands in for that day's price when nobody knows it.
  */
-export const DEMO_PURCHASES = {
-  symbols: ["ETH", "BTC", "SOL", "LINK"],
-  times: [
-    { daysAgo: 300, part: 0.6, factor: 0.82 },
-    { daysAgo: 45, part: 0.4, factor: 1.06 },
-  ],
-  /** Sold again in between, on top of what is still there. */
-  sale: { symbol: "SOL", daysAgo: 100, part: 0.2, factor: 1.1 },
+type Times = Array<[daysAgo: number, part: number]>;
+export const DEMO_FACTORS: Record<number, number> = {
+  300: 0.82,
+  160: 1.15,
+  100: 1.1,
+  70: 0.7,
+  45: 1.06,
 };
+export const DEMO_WALLET_PURCHASES: Record<string, Times> = {
+  ETH: [
+    [300, 0.4],
+    [160, 0.35],
+    [45, 0.25],
+  ],
+  ENJ: [
+    [300, 0.7],
+    [45, 0.3],
+  ],
+  USDC: [[45, 1]],
+  LINK: [[160, 1]],
+  AAVE: [
+    [160, 0.6],
+    [45, 0.4],
+  ],
+  SAND: [[300, 1]],
+  WBTC: [[160, 1]],
+  UNI: [
+    [300, 0.5],
+    [160, 0.5],
+  ],
+};
+/** Of the portfolio kept by hand. */
+export const DEMO_TYPED_PURCHASES: Record<string, Times> = {
+  BTC: [
+    [300, 0.6],
+    [45, 0.4],
+  ],
+  SOL: [
+    [300, 0.6],
+    [45, 0.4],
+  ],
+  LINK: [
+    [300, 0.5],
+    [45, 0.5],
+  ],
+};
+/**
+ * Coins that were sold again, on top of what is there. Prices are real, so which coin was up or
+ * down on that day isn't known beforehand: the first of these that was is taken.
+ */
+export const DEMO_SALES = [
+  { isGain: true, daysAgo: 100, part: 0.2, symbols: ["SOL", "BTC"] },
+  { isGain: false, daysAgo: 70, part: 0.25, symbols: ["UNI", "SAND", "ENJ", "AAVE"] },
+];
 
 export const fallbackPrices = (): PriceMap =>
   new Map(TOKENS.map((t) => [t.contract, FALLBACK_PRICES[t.symbol]]));

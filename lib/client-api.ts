@@ -1,6 +1,6 @@
 "use client";
 
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
 
 /** Call our API. Throws an Error whose message can be shown as is. */
@@ -33,6 +33,16 @@ export function useApi<T>(path: string) {
     placeholderData: keepPreviousData,
   });
 }
+
+/** What the market service says about a coin, which is slow at times and the same for everyone. */
+const MARKET_FACTS = /^\/api\/market($|\/categories|\/trends|\/coins\/[^/]+\/)/;
+
+/** Load again whatever depends on what someone has, bought or sold. */
+export const refreshHoldings = (queryClient: QueryClient) =>
+  queryClient.invalidateQueries({
+    // The rest of the address can be in parts, like [".../coins/bitcoin", "details"].
+    predicate: ({ queryKey }) => !MARKET_FACTS.test(queryKey.join("/")),
+  });
 
 export const errorMessage = (err: unknown) =>
   err instanceof Error ? err.message : "Something went wrong";
@@ -142,7 +152,12 @@ export type { ImportAnswer } from "@/lib/import-trades";
 /** One coin's page: its numbers, and what the visitor has of it. */
 export interface CoinPage {
   coin: MarketCoin;
-  held: { amount: number; valueUsd: number | null; places: string[] } | null;
+  held: {
+    amount: number;
+    valueUsd: number | null;
+    places: string[];
+    typed: Array<{ id: string; name: string; amount: number }>;
+  } | null;
   purchases: Purchase[];
 }
 

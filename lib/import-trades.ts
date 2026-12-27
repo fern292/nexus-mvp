@@ -1,9 +1,12 @@
 import { ApiError } from "@/lib/api";
 import { coinsBySymbol, nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { priceKey } from "@/lib/market";
+import { getMarket } from "@/lib/market-data";
 import { getPricesOn } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import { MAX_PURCHASES, parseDay } from "@/lib/purchases";
+import { MAX_PURCHASES, parseDay, readTarget } from "@/lib/purchases";
+import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
+import { applyTrades } from "@/lib/typed-amounts";
 import { allowAttempt } from "@/lib/rate-limit";
 import { withLock } from "@/lib/scope";
 
@@ -32,6 +35,8 @@ export interface ImportAnswer {
   unknownSymbols: string[];
   /** Coins with a trade nobody knows the price of. */
   unpriced: string[];
+  /** Symbols of coins the file sells more of than there are, so that they end at nothing. */
+  oversold: string[];
   /** The new ones, by id, once they are saved. */
   saved: string[] | null;
 }
@@ -86,7 +91,8 @@ async function readPrices(wanted: Array<{ coin: NamedCoin; day: Date }>) {
 
 /**
  * Bring in trades from a file: say what would be added, or add it when `save` is set. `leaveOut`
- * has the contracts of coins that weren't wanted.
+ * has the contracts of coins that weren't wanted. With the `portfolioId` of one kept by hand, the
+ * trades also change how much there is in it.
  */
 export async function importTrades(
   user: { id: string },
@@ -105,6 +111,10 @@ export async function importTrades(
   }
   const leaveOut = new Set(Array.isArray(body.leaveOut) ? body.leaveOut : []);
 
+  // Without the list only a few hundred coins are known by their symbol.
+  await getMarket().catch((err) => {
+    console.error("[import] Market failed:", err instanceof Error ? err.message : err);
+  });
   const trades = input.map(parseTrade).filter((t) => t !== null);
   const [bySymbol, byContract, existing] = await Promise.all([
     coinsBySymbol(),
@@ -159,15 +169,23 @@ export async function importTrades(
   }
 
   let saved: string[] | null = null;
+  let oversold: string[] = [];
   if (body.save === true) {
     const rows = await withLock(user.id, async (tx) => {
       // Someone pressing the button twice mustn't get everything twice.
       if ((await tx.purchase.count({ where: { userId: user.id } })) !== existing.length) {
         throw new ApiError(409, "Your purchases just changed. Choose the file again.");
       }
-      return tx.purchase.createManyAndReturn({ data, select: { id: true } });
+      const portfolioId = await readTarget(tx, user.id, body.portfolioId);
+      const added = data.map((trade) => ({ ...trade, portfolioId }));
+      oversold = await applyTrades(tx, user.id, { added, strict: false });
+      return tx.purchase.createManyAndReturn({ data: added, select: { id: true } });
     });
     saved = rows.map((row) => row.id);
+    if (body.portfolioId) {
+      await refreshPrices(user.id);
+      await takeSnapshot(user.id);
+    }
   }
   const count = (c: ImportedCoin) => c.purchases + c.sales;
   return {
@@ -176,6 +194,7 @@ export async function importTrades(
     unreadable: input.length - trades.length,
     unknownSymbols: [...unknownSymbols].sort(),
     unpriced: [...unpriced].sort(),
+    oversold: oversold.map((contract) => coins.get(contract)?.symbol ?? contract).sort(),
     saved,
   };
 }

@@ -382,65 +382,95 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   await openDemo(page);
   await page.goto("/portfolio");
   await expect(page.getByText("from coins you sold")).toBeVisible();
-  await expect(page.getByText(/since you bought, for 4 of \d+ coins/)).toBeVisible();
+  await expect(page.getByText("since you bought", { exact: true })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "portfolio-gain", project.name);
   await page.getByRole("link", { name: "Ethereum", exact: true }).first().click();
   await expect(page).toHaveURL(/\/portfolio\/native$/);
   const eth = page.getByRole("region", { name: "Your Ethereum" });
   await expect(eth.getByText("Gain or loss")).toBeVisible();
-  await expect(eth.getByRole("listitem")).toHaveCount(2);
+  await expect(eth.getByRole("listitem")).toHaveCount(3);
   const price = page.getByRole("region", { name: "Price" });
   await price.getByRole("button", { name: "Show when you bought or sold" }).click();
-  await expect(price.locator("[data-mark=BUY]")).toHaveCount(2);
+  await expect(price.locator("[data-mark=BUY]")).toHaveCount(3);
   await expect(price.getByText("You bought", { exact: true })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "holding", project.name);
   await page.getByRole("main").getByRole("link", { name: "Portfolio" }).click();
 
-  // Anywhere on the row will do. Nothing is known about this one yet.
-  await page.getByRole("row", { name: /Aave/ }).getByRole("cell").last().click();
-  const aave = page.getByRole("region", { name: "Your Aave" });
-  await expect(aave).toContainText("6.75 AAVE");
-  await expect(aave).toContainText("not when you bought it");
-  await aave.getByRole("button", { name: "Add a purchase" }).click();
-  const form = page.getByRole("dialog", { name: "When you bought Aave" });
-  await expect(form.getByLabel(/How much AAVE/)).toHaveValue("6.75");
+  // A coin that is kept by hand, added without saying when it was bought.
+  await choosePortfolio(page, "Long term");
+  await page.getByLabel("Find a token to add").fill("enj");
+  await page.getByRole("button", { name: /Enjin Coin/ }).click();
+  await page.getByLabel("Amount of ENJ").fill("100");
+  await page.getByLabel(/When did you buy it/).fill("2025-03-14");
+  await expect(page.getByRole("button", { name: /^Use \$/ })).toBeVisible();
+  await shot(page, "add-token-bought", project.name);
+  await page.getByLabel(/When did you buy it/).fill("");
+  await page.getByRole("button", { name: "Add token", exact: true }).click();
+  const row = page.getByRole("row", { name: /Enjin Coin/ });
+  await expect(row).toContainText("100 ENJ");
+
+  // Anywhere on the row will do. The demo wallet has some too.
+  await row.getByRole("cell").nth(1).or(row.getByText("100 ENJ")).last().click();
+  const enj = page.getByRole("region", { name: "Your Enjin Coin" });
+  await expect(enj).toContainText("48,350 ENJ");
+  await expect(enj).toContainText("what 100 ENJ of these cost");
+  const add = enj.getByRole("button", { name: "Add a purchase" });
+  await add.click();
+  const form = page.getByRole("dialog", { name: "When you bought Enjin Coin" });
+  await expect(form.getByLabel(/How much ENJ/)).toHaveValue("100");
+  await expect(form.getByRole("radio", { name: "Part of what I have" })).toBeChecked();
   await form.getByLabel(/When did you buy/).fill("2025-03-14");
-  await form.getByLabel(/How much AAVE/).fill("5");
   await form.getByRole("button", { name: /^Use \$/ }).click();
   await expect(form.getByLabel(/What did you pay/)).not.toHaveValue("");
-  await form.getByLabel(/What did you pay/).fill("100");
+  await form.getByLabel(/What did you pay/).fill("10");
   await shot(page, "purchase", project.name);
   await form.getByRole("button", { name: "Save purchase" }).click();
   await expect(form).toHaveCount(0);
-  await expect(aave).toContainText("$20.00 each on average");
-  await expect(aave).toContainText("since Mar 14, 2025");
-  await expect(aave).toContainText("what 1.75 AAVE of these cost");
+  await expect(enj).not.toContainText("of these cost");
+  await expect(enj).toContainText("48,350 ENJ");
 
-  await aave.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
-  const edit = page.getByRole("dialog", { name: "Change this purchase" });
-  await edit.getByLabel(/How much AAVE/).fill("6.75");
-  await edit.getByRole("button", { name: "Save purchase" }).click();
-  await expect(aave).not.toContainText("of these cost");
-  await aave.getByRole("button", { name: "Add a sale" }).click();
-  const sale = page.getByRole("dialog", { name: "When you sold Aave" });
+  // New ones raise the total, and selling lowers it.
+  await add.click();
+  await form.getByLabel(/How much ENJ/).fill("50");
+  await form.getByLabel(/When did you buy/).fill("2025-03-20");
+  await form.getByLabel(/What did you pay/).fill("5");
+  await form.getByRole("radio", { name: /New, add them to Long term/ }).check();
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(enj).toContainText("48,400 ENJ");
+  await enj.getByRole("button", { name: "Add a sale" }).click();
+  const sale = page.getByRole("dialog", { name: "When you sold Enjin Coin" });
   await sale.getByLabel(/When did you sell/).fill("2025-04-01");
-  await sale.getByLabel(/How much AAVE/).fill("1.35");
+  await sale.getByLabel(/How much ENJ/).fill("500");
   await sale.getByLabel(/What did you get/).fill("50");
+  await expect(sale.getByRole("radio", { name: /Yes, take them out of Long term/ })).toBeChecked();
+  await sale.getByRole("button", { name: "Save sale" }).click();
+  await expect(sale.getByRole("alert")).toContainText("only 150 ENJ");
+  await sale.getByLabel(/How much ENJ/).fill("30");
   await sale.getByRole("button", { name: "Save sale" }).click();
   await expect(sale).toHaveCount(0);
-  // A fifth of what was bought for $100.
-  await expect(aave).toContainText("+$30.00");
-  await expect(aave.getByText("from this sale")).toBeVisible();
-  await expect(aave.getByRole("listitem")).toHaveCount(2);
-  await expectNoSidewaysScroll(page);
-  await aave.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
+  await expect(enj).toContainText("48,370 ENJ");
+  await enj.getByRole("button", { name: "Edit the purchase of Mar 20, 2025" }).click();
+  const edit = page.getByRole("dialog", { name: "Change this purchase" });
+  await expect(edit).toContainText("This counts in Long term");
   await edit.getByRole("button", { name: "Delete" }).click();
-  await expect(aave).toContainText("You sold 1.35 AAVE more than");
-  await aave.getByRole("button", { name: "Edit the sale of Apr 1, 2025" }).click();
-  await page.getByRole("button", { name: "Delete" }).click();
-  await expect(aave).toContainText("not when you bought it");
+  await expect(enj).toContainText("48,320 ENJ");
+  await expectNoSidewaysScroll(page);
+
+  // A wallet's amount can't be changed, so buying more than it has is pointed out.
+  await add.click();
+  await form.getByLabel(/How much ENJ/).fill("1000");
+  await form.getByLabel(/When did you buy/).fill("2025-05-01");
+  await form.getByLabel(/What did you pay/).fill("100");
+  await form.getByRole("radio", { name: "Part of what I have" }).check();
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(enj).toContainText("What about the other 1,000 ENJ?");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "mismatch", project.name);
+  await enj.getByRole("button", { name: "I have them: add to Long term" }).click();
+  await expect(enj).not.toContainText("What about the other");
+  await expect(enj).toContainText("49,320 ENJ");
 });
 
 test("a visitor imports what they bought from an exchange's file", async ({ page }, {
@@ -452,6 +482,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await page.getByRole("link", { name: "Purchases and sales" }).click();
   await expect(page.getByRole("heading", { name: "Purchases and sales", level: 1 })).toBeVisible();
   const list = page.getByRole("region", { name: "All purchases and sales" });
+  await expect(list.getByRole("listitem").first()).toBeVisible();
   const before = await list.getByRole("listitem").count();
   expect(before).toBeGreaterThan(4);
 
@@ -484,7 +515,10 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await form.getByText("What is left out").click();
   await expect(form.getByText(/1 × coins moved in or out/)).toBeVisible();
   await shot(page, "import-found", project.name);
-  await form.getByRole("button", { name: "Add 1 purchase and 1 sale" }).click();
+  const save = form.getByRole("button", { name: "Add 1 purchase and 1 sale" });
+  await expect(save).toBeDisabled();
+  await form.getByRole("radio", { name: /Only add the history/ }).check();
+  await save.click();
   await expect(form).toHaveCount(0);
   await expect(list.getByRole("listitem")).toHaveCount(before + 2);
   await expect(list).toContainText("Sold 4 LINK on May 20, 2025");
@@ -647,7 +681,9 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   // Everything found by the first sync was there already.
   expect((await felt(page)).sounds + (await felt(other)).sounds).toBe(0);
 
-  await context.request.post(`http://127.0.0.1:3199/${address}`, { data: "0.5" });
+  await context.request.post(`http://127.0.0.1:${process.env.GIFT_PORT || 3199}/${address}`, {
+    data: "0.5",
+  });
   const news = (tab: Page) => tab.getByRole("status", { name: "Coins that arrived" });
   await expect(news(page)).toContainText("+0.5 ETH", { timeout: 80_000 });
   await expect(news(page)).toContainText("Worth $800.00");

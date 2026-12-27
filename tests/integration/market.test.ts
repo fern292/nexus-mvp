@@ -22,6 +22,11 @@ import { GET as listTrends } from "@/app/api/market/trends/route";
 import { DELETE as forget, PUT as change } from "@/app/api/purchases/[id]/route";
 import { POST as bringTrades } from "@/app/api/purchases/import/route";
 import { DELETE as takeBack, GET as listTrades, POST as buy } from "@/app/api/purchases/route";
+import { POST as match } from "@/app/api/purchases/match/route";
+import {
+  DELETE as dropToken,
+  PUT as setAmount,
+} from "@/app/api/portfolios/[id]/tokens/[tokenId]/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
@@ -227,6 +232,7 @@ describe("a coin's own page", () => {
       amount: 2.5,
       valueUsd: 20,
       places: ["My portfolio"],
+      typed: [{ id: user.portfolioId, name: "My portfolio", amount: 2.5 }],
     });
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect((await read(readCoin, "chainlink")).data.held).toBeNull();
@@ -357,6 +363,139 @@ describe("purchases", () => {
     for (const part of wrong) await answer(buy(request("/", { ...first, ...part })), 400);
     await answer(buy(request("/", { ...first, contract: "coingecko:nothing" })), 404);
     expect(await prisma.purchase.count()).toBe(0);
+  });
+
+  describe("of coins kept by hand", () => {
+    let portfolioId: string;
+    const amount = async () => (await coin()).held?.amount ?? 0;
+    const trade = (more = {}, status = 201) =>
+      answer(
+        buy(request("/", { ...first, amount: "10", paidUsd: "50", portfolioId, ...more })),
+        status
+      ).then((json) => json.data?.id);
+    const put = (more = {}, status = 201) =>
+      answer(
+        addToken(request("/", { contract: LINK, amount: "10", ...more }), own(portfolioId)),
+        status
+      );
+    beforeEach(async () => {
+      const data = { userId: user.id, name: "By hand" };
+      ({ id: portfolioId } = await prisma.portfolio.create({ data }));
+    });
+
+    it("change how much there is, also when they are changed or deleted", async () => {
+      const id = await trade();
+      expect(await amount()).toBe(10);
+      const second = await trade({ amount: "0.123456789", paidUsd: "1" });
+      expect(await amount()).toBe(10.123456789);
+      const sale = await trade({ kind: "SELL", amount: "4" });
+      expect(await amount()).toBe(6.123456789);
+      const edit = (amount: string, status = 200) =>
+        answer(change(request("/", { ...first, amount }), own(id)), status);
+      await edit("12");
+      expect(await amount()).toBe(8.123456789);
+      // Some of it was sold, so it can't have been this little.
+      await edit("3", 400);
+      await answer(forget(request("/"), own(id)), 400);
+      expect(await amount()).toBe(8.123456789);
+      await answer(forget(request("/"), own(sale)));
+      await answer(forget(request("/"), own(id)));
+      await answer(forget(request("/"), own(second)));
+      expect((await coin()).held).toBeNull();
+      // It is still known, at nothing, and can be added again.
+      await put();
+      expect(await amount()).toBe(10);
+    });
+
+    it("can't sell more than there is", async () => {
+      await trade({ kind: "SELL" }, 400);
+      await trade();
+      await trade({ kind: "SELL", amount: "10.5" }, 400);
+      await trade({ kind: "SELL", amount: "10" });
+      expect((await coin()).held).toBeNull();
+      expect(await prisma.purchase.count()).toBe(2);
+    });
+
+    it("leave the amount alone when they are about coins that were counted", async () => {
+      await put();
+      const id = await trade({ portfolioId: null });
+      expect(await amount()).toBe(10);
+      await answer(forget(request("/"), own(id)));
+      expect(await amount()).toBe(10);
+    });
+
+    it("come along when a coin is added", async () => {
+      await put({ boughtOn: "2024-02-29", paidUsd: "50" });
+      expect(await coin()).toMatchObject({
+        held: { amount: 10, typed: [{ id: portfolioId, name: "By hand", amount: 10 }] },
+        purchases: [{ amount: 10, paidUsd: 50, portfolioId }],
+      });
+      await put({}, 409);
+      await put({ boughtOn: "2024-03-01", paidUsd: "0", amount: "5" });
+      expect(await amount()).toBe(15);
+      await put({ boughtOn: "2024-03-01" }, 400);
+      await put({ paidUsd: "5" }, 400);
+      expect(await amount()).toBe(15);
+    });
+
+    it("can put right what doesn't match", async () => {
+      await put();
+      const fix = (status = 200) =>
+        answer(match(request("/", { contract: LINK, portfolioId })), status);
+      const id = await trade({ portfolioId: null, amount: "17" });
+      await fix();
+      expect(await amount()).toBe(17);
+      await fix(409);
+      // From here on it is about these coins.
+      await answer(forget(request("/"), own(id)));
+      expect((await coin()).held).toBeNull();
+    });
+
+    it("stay when the coin or the portfolio goes, and count there no more", async () => {
+      const id = await trade();
+      const asset = await prisma.asset.findFirstOrThrow({ where: { portfolioId } });
+      const params = () => ({ params: Promise.resolve({ id: portfolioId, tokenId: asset.id }) });
+      // Lowered by hand, which a purchase that is taken back can live with.
+      await answer(setAmount(request("/", { amount: "3" }), params()));
+      await answer(dropToken(request("/"), params()));
+      expect(await prisma.purchase.findUnique({ where: { id } })).toMatchObject({
+        portfolioId: null,
+      });
+      const other = await trade();
+      await prisma.portfolio.delete({ where: { id: portfolioId } });
+      expect(await prisma.purchase.findUnique({ where: { id: other } })).toMatchObject({
+        portfolioId: null,
+      });
+    });
+
+    it("only count in one's own portfolio that isn't synced", async () => {
+      await prisma.portfolio.update({ where: { id: portfolioId }, data: { isSynced: true } });
+      await trade({}, 409);
+      session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+      await trade({}, 404);
+      expect(await prisma.purchase.count()).toBe(0);
+    });
+
+    it("come from a file with their amounts, and take them along again", async () => {
+      await put();
+      const usd = 10;
+      const trades = [
+        { kind: "BUY", day: "2024-02-29", symbol: "LINK", amount: 5, usd },
+        { kind: "SELL", day: "2024-03-01", symbol: "LINK", amount: 2, usd },
+        { kind: "BUY", day: "2024-03-01", symbol: "BTC", amount: 0.5, usd },
+        { kind: "SELL", day: "2024-03-02", symbol: "BTC", amount: 0.6, usd },
+        { kind: "BUY", day: "2024-03-01", symbol: "KAS", amount: 100, usd },
+      ];
+      const { data } = await answer(bringTrades(request("/", { trades, save: true, portfolioId })));
+      expect(data.oversold).toEqual(["BTC"]);
+      expect(await amount()).toBe(13);
+      expect((await coin("kaspa")).held.amount).toBe(100);
+      expect((await coin("bitcoin")).held).toBeNull();
+      const undo = { method: "DELETE", body: JSON.stringify({ ids: data.saved }) };
+      await answer(takeBack(new NextRequest("https://nexus.test/", undo)));
+      expect(await amount()).toBe(10);
+      expect((await coin("kaspa")).held).toBeNull();
+    });
   });
 
   it("come from a file, once, and can be taken back", async () => {
