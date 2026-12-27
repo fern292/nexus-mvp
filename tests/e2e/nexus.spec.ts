@@ -1,4 +1,4 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { OWNER_KEY } from "./owner.mjs";
 
@@ -64,6 +64,23 @@ async function openDemo(page: Page) {
   await page.getByRole("button", { name: "Try the demo" }).click();
   await page.getByRole("button", { name: "Sign and open the demo" }).click();
   await expect(page.getByText("You're using a demo wallet")).toBeVisible();
+}
+
+/** A finger that moves sideways over something, and lets go unless told to hold. */
+async function swipe(page: Page, on: Locator, by: number, { hold = false } = {}) {
+  const box = (await on.boundingBox())!;
+  const touch = await page.context().newCDPSession(page);
+  const y = box.y + box.height / 2;
+  const at = (x: number) => ({ touchPoints: [{ x, y }] });
+  const from = box.x + box.width - 60;
+  await touch.send("Input.dispatchTouchEvent", { type: "touchStart", ...at(from) });
+  for (let step = 1; step <= 10; step++) {
+    await touch.send("Input.dispatchTouchEvent", {
+      type: "touchMove",
+      ...at(from + (by * step) / 10),
+    });
+  }
+  if (!hold) await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
 }
 
 /** The layout must fit: nothing may make the page scroll sideways. */
@@ -604,4 +621,49 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await item.getByRole("button", { name: "Delete" }).click();
   await expect(item).toHaveCount(0);
   await context.close();
+});
+
+test("a notification can be swiped away", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/alerts");
+  await page.getByRole("button", { name: "Check now" }).click();
+  const link = page.getByRole("listitem").filter({ hasText: "Chainlink is above $7.40" });
+  const enjin = page.getByRole("listitem").filter({ hasText: "Enjin Coin is above" });
+  await expect(link).toBeVisible();
+  await expect(page.getByText("2 new", { exact: true }).first()).toBeVisible();
+
+  if (project.name === "phone") {
+    await link.scrollIntoViewIfNeeded();
+    const under = link.getByText("Delete", { exact: true });
+    // Hardly moved: it goes back. A little further: Delete stays in view, and going back hides it.
+    await swipe(page, link, -30);
+    await expect.poll(async () => (await under.boundingBox())!.width).toBe(0);
+    await swipe(page, link, -80);
+    await expect.poll(async () => (await under.boundingBox())!.width).toBe(88);
+    await expectNoSidewaysScroll(page);
+    await page.screenshot({ path: "test-results/screenshots/phone-swipe.png" });
+    await swipe(page, link, 50);
+    await expect.poll(async () => (await under.boundingBox())!.width).toBe(0);
+    // Most of the way deletes, and so does a press on Delete.
+    await swipe(page, link, -230);
+    await expect(link).toHaveCount(0);
+    await enjin.scrollIntoViewIfNeeded();
+    await swipe(page, enjin, -80);
+    await expect
+      .poll(async () => (await enjin.getByText("Delete", { exact: true }).boundingBox())!.width)
+      .toBe(88);
+    await enjin.getByText("Delete", { exact: true }).tap();
+  } else {
+    await link.getByRole("button", { name: /^Delete notification/ }).click();
+    await expect(link).toHaveCount(0);
+    await enjin.getByRole("button", { name: /^Delete notification/ }).focus();
+    await page.keyboard.press("Enter");
+  }
+  await expect(enjin).toHaveCount(0);
+  await expect(page.getByText("When an alert fires, it shows up here.")).toBeVisible();
+  // They are gone for good, and the alerts they came from are still there.
+  await page.reload();
+  await expect(page.getByText("When an alert fires, it shows up here.")).toBeVisible();
+  await expect(page.getByText("Chainlink goes above $7.40")).toBeVisible();
 });

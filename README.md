@@ -50,7 +50,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   any network.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
-  ready again once the price has moved back.
+  ready again once the price has moved back. Swipe a notification to the left to delete it, or
+  press its cross.
 - **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
   screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
   vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in

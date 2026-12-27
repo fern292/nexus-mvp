@@ -11,6 +11,8 @@ import { GET as listAssets } from "@/app/api/assets/route";
 import { GET as cron } from "@/app/api/cron/alerts/route";
 import { POST as confirmEmail } from "@/app/api/settings/confirm/route";
 import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/route";
+import { DELETE as deleteNotification } from "@/app/api/notifications/[id]/route";
+import { GET as notifications } from "@/app/api/notifications/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as listWallets, POST as addWallet } from "@/app/api/wallets/route";
 
@@ -135,5 +137,38 @@ describe("settings", () => {
     expect((await confirm(token)).status).toBe(200);
     expect(await email()).toBe("me@example.com");
     expect((await confirm(token)).status).toBe(400);
+  });
+});
+
+describe("notifications", () => {
+  it("can be thrown away one by one, by whoever they are for", async () => {
+    const other = await createUser(FRIEND);
+    const me = await signIn();
+    const alert = await prisma.alert.create({
+      data: { userId: me.id, type: "PRICE_ABOVE", contract: LINK, threshold: "1" },
+    });
+    const tell = (userId: string, title: string) =>
+      prisma.notification.create({
+        data: { userId, title, message: "", channel: "INAPP", alertId: alert.id },
+      });
+    const [mine, , theirs] = [
+      await tell(me.id, "One"),
+      await tell(me.id, "Two"),
+      await tell(other.id, "Three"),
+    ];
+    const remove = async (id: string) =>
+      (await deleteNotification(request("/"), { params: Promise.resolve({ id }) })).status;
+
+    expect(await remove(mine.id)).toBe(200);
+    // Twice is fine, somebody else's stays where it is.
+    expect(await remove(mine.id)).toBe(200);
+    await remove(theirs.id);
+    expect(await prisma.notification.count({ where: { userId: other.id } })).toBe(1);
+    const left = await (await notifications(request("/api/notifications"))).json();
+    expect(left).toMatchObject({ unreadCount: 1, data: [{ title: "Two" }] });
+    expect(await prisma.alert.count()).toBe(1);
+
+    session.user = null;
+    expect(await remove(theirs.id)).toBe(401);
   });
 });
