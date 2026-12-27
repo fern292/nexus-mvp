@@ -5,6 +5,7 @@ import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { getMarket } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
+import { sendDueSummaries } from "@/lib/weekly-summary";
 
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_WALLETS_PER_RUN = 25;
@@ -25,6 +26,7 @@ export interface CronResult {
   walletsSynced: number;
   walletsFailed: number;
   alerts: CheckResult;
+  summariesSent: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -96,8 +98,12 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts] = await Promise.all([
+  const [alerts, summariesSent] = await Promise.all([
     checkAlerts(),
+    sendDueSummaries().catch((err) => {
+      console.error("[cron] Summaries failed:", err);
+      return 0;
+    }),
     // So that whoever opens the market page next finds a recent list waiting.
     // One category first, as the list uses up what the service answers in a minute.
     refreshOneCategory()
@@ -105,5 +111,5 @@ export async function runScheduledCheck(): Promise<CronResult> {
       .then(getMarket)
       .catch((err) => console.error("[cron] Market failed:", err)),
   ]);
-  return { walletsSynced, walletsFailed, alerts };
+  return { walletsSynced, walletsFailed, alerts, summariesSent };
 }

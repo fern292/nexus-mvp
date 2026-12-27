@@ -48,8 +48,10 @@ export async function notify(input: {
   channel: NotificationChannel;
   title: string;
   message: string;
+  /** What a notification on a device opens. */
+  path?: string;
 }): Promise<void> {
-  const { userId, alertId, channel, title, message } = input;
+  const { userId, alertId, channel, title, message, path = "/alerts" } = input;
   let deliveryError: string | null = null;
 
   if (channel !== "INAPP") {
@@ -83,5 +85,5 @@ export async function notify(input: {
       metadata: deliveryError ? { deliveryError } : undefined,
     },
   });
-  await pushToDevices(userId, { title, message, path: "/alerts" });
+  await pushToDevices(userId, { title, message, path });
 }

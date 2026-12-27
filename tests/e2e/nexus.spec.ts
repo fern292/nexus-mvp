@@ -576,6 +576,24 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
   await expect(page.getByRole("button", { name: "Undo adding 2" })).toHaveCount(0);
 });
 
+test("a visitor gets a summary of their week", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/alerts");
+  const toggle = page.getByRole("switch", { name: "Weekly summary" });
+  await expect(toggle).toBeEnabled();
+  await expect(toggle).not.toBeChecked();
+  await toggle.click();
+  await expect(toggle).toBeChecked();
+  await page.getByRole("button", { name: "Send me one now" }).click();
+  await expect(page.getByText(/^Your week: up \d/)).toBeVisible();
+  await expect(page.getByText(/more than a week ago\. Up most: /)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "weekly-summary", project.name);
+  await toggle.click();
+  await expect(toggle).not.toBeChecked();
+});
+
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");
