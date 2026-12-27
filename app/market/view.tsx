@@ -4,6 +4,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AddToPortfolio } from "@/components/AddToPortfolio";
+import { AlertForm } from "@/components/AlertForm";
+import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { Select } from "@/components/PortfolioPicker";
 import {
@@ -18,6 +20,7 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
+import { describe, type Alert } from "@/lib/alert-text";
 import { api, errorMessage, useApi, type MarketCoin, type MarketPick } from "@/lib/client-api";
 import { formatAmount, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
 import {
@@ -107,14 +110,19 @@ function ImportCoin({
 function CoinRow({
   coin,
   pick,
+  alerts,
   onWatch,
   onAdd,
+  onAlert,
   onRemove,
 }: {
   coin: MarketCoin;
   pick?: MarketPick;
+  /** How many alerts this person has on it. */
+  alerts: number;
   onWatch: () => void;
   onAdd: () => void;
+  onAlert: () => void;
   onRemove: () => void;
 }) {
   const cell = "px-2 py-2.5 text-right font-mono text-sm tabular-nums whitespace-nowrap";
@@ -143,14 +151,28 @@ function CoinRow({
             <span className="block truncate text-[15px] font-semibold">{coin.name}</span>
             <span className="block truncate text-sm text-mute">{coin.symbol}</span>
           </span>
-          <button
-            onClick={onAdd}
-            aria-label={`Add ${coin.name} to a portfolio`}
-            title="Add to a portfolio"
-            className="-my-1 rounded-lg p-1.5 text-accent hover:bg-raised"
-          >
-            <Icon name="plus" />
-          </button>
+          {/* One above the other on a phone, where the numbers need the room. */}
+          <span className="-my-2 flex flex-col sm:my-0 sm:flex-row">
+            <button
+              onClick={onAdd}
+              aria-label={`Add ${coin.name} to a portfolio`}
+              title="Add to a portfolio"
+              className="rounded-lg p-1 sm:p-1.5 text-accent hover:bg-raised"
+            >
+              <Icon name="plus" className="h-5 w-5" />
+            </button>
+            <button
+              onClick={onAlert}
+              aria-label={`Set an alert for ${coin.name}${alerts ? `, ${alerts} set` : ""}`}
+              title={alerts ? `Set another alert. You have ${alerts}.` : "Set an alert"}
+              className={`rounded-lg p-1 hover:bg-raised sm:p-1.5 ${alerts ? "text-warn" : "text-accent"}`}
+            >
+              <Icon
+                name="bell"
+                className={`h-5 w-5 ${alerts ? "[&>path:first-child]:fill-current" : ""}`}
+              />
+            </button>
+          </span>
         </div>
       </th>
       <td className={`${cell} text-[15px] font-medium`}>
@@ -213,12 +235,14 @@ export function MarketView() {
     refetchInterval: 2 * 60_000,
   });
   const picks = useApi<{ data: MarketPick[] }>(PICKS);
+  const alerts = useApi<{ data: Alert[] }>("/api/alerts");
   const [view, setView] = useState<View>("all");
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<Sort>({ key: "marketCap", descending: true });
   const [page, setPage] = useState(1);
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState<MarketCoin | null>(null);
+  const [alerting, setAlerting] = useState<MarketCoin | null>(null);
   const [message, setMessage] = useState<{ tone: "info" | "warning"; text: string } | null>(null);
   const table = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -242,6 +266,13 @@ export function MarketView() {
     () => new Map(picks.data?.data.map((p) => [p.contract, p])),
     [picks.data]
   );
+  const alertCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const { contract } of alerts.data?.data ?? []) {
+      if (contract) counts.set(contract, (counts.get(contract) ?? 0) + 1);
+    }
+    return counts;
+  }, [alerts.data]);
   const shown = useMemo(() => {
     const top = market.data?.data ?? [];
     const others = [...byContract.values()].flatMap((p) => p.coin ?? []);
@@ -433,7 +464,9 @@ export function MarketView() {
                           key={coin.contract}
                           coin={coin}
                           pick={pick}
+                          alerts={alertCounts.get(coin.contract) ?? 0}
                           onAdd={() => setAdding(coin)}
+                          onAlert={() => setAlerting(coin)}
                           onRemove={() => remove.mutate(coin.contract)}
                           onWatch={() =>
                             watch.mutate({ contract: coin.contract, isWatched: !pick?.isWatched })
@@ -488,6 +521,17 @@ export function MarketView() {
         )}
       </div>
 
+      {alerting && (
+        <Dialog title={`Alert for ${alerting.name}`} onClose={() => setAlerting(null)}>
+          <AlertForm
+            coin={{ ...alerting, priceUsd: alerting.price, listed: true }}
+            onClose={() => setAlerting(null)}
+            onCreated={(alert) =>
+              setMessage({ tone: "info", text: `Alert set: ${describe(alert)}.` })
+            }
+          />
+        </Dialog>
+      )}
       {adding && (
         <AddToPortfolio
           coin={adding}

@@ -46,7 +46,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
   a week, market cap, volume and circulating supply. Search and sort them, star the ones to watch,
-  put one in a portfolio, or add a coin that isn't there by its contract address on any network.
+  set an alert, put one in a portfolio, or add a coin that isn't there by its contract address on
+  any network.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
   ready again once the price has moved back.

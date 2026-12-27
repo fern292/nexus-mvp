@@ -284,6 +284,17 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Add to portfolio", exact: true }).click();
   await expect(page.getByText("Added Kaspa to Long term.")).toBeVisible();
 
+  await page.getByRole("button", { name: "Set an alert for Kaspa" }).click();
+  const alertForm = page.getByRole("dialog", { name: "Alert for Kaspa" });
+  await expect(alertForm.getByText("Now at $0.0243")).toBeVisible();
+  await alertForm.getByLabel("Price in dollars").fill("0.05");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "market-alert", project.name);
+  await alertForm.getByRole("button", { name: "Create alert" }).click();
+  await expect(alertForm).toHaveCount(0);
+  await expect(page.getByText("Alert set: Kaspa goes above $0.05.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Set an alert for Kaspa, 1 set" })).toBeFocused();
+
   await page.getByRole("button", { name: "Add a coin" }).click();
   await page.getByLabel("Contract address").fill("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
   await shot(page, "market-import", project.name);
@@ -302,6 +313,8 @@ test("a visitor watches the market", async ({ page }, { project }) => {
 
   await page.goto("/portfolio");
   await expect(page.getByRole("row", { name: /Kaspa/ })).toContainText("$24.30");
+  await page.goto("/alerts");
+  await expect(page.getByText("Kaspa goes above $0.05")).toBeVisible();
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

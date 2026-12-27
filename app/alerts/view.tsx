@@ -1,11 +1,9 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState } from "react";
 import {
   cardClass,
-  inputClass,
   Notice,
   PageHeader,
   linkClass,
@@ -15,42 +13,11 @@ import {
   Skeleton,
   Switch,
 } from "@/components/ui";
+import { AlertForm } from "@/components/AlertForm";
 import { Icon, TokenMark } from "@/components/icons";
-import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
-import {
-  api,
-  errorMessage,
-  useApi,
-  type DeliverySettings,
-  type FoundToken,
-} from "@/lib/client-api";
+import { CHANNELS, describe, type Alert } from "@/lib/alert-text";
+import { api, errorMessage, useApi } from "@/lib/client-api";
 import { formatRelativeTime, formatUsd } from "@/lib/format";
-
-type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
-type Channel = "INAPP" | "EMAIL" | "DISCORD";
-
-interface Alert {
-  id: string;
-  type: AlertType;
-  threshold: string | null;
-  channel: Channel;
-  isActive: boolean;
-  armed: boolean;
-  triggeredAt: string | null;
-  /** The token it watches. None for a new token arriving. */
-  contract: string | null;
-  name: string | null;
-  symbol: string | null;
-  priceUsd: number | null;
-}
-
-/** A token in a portfolio. Offered first, though an alert can watch any other too. */
-interface HeldToken {
-  contract: string;
-  name: string | null;
-  symbol: string | null;
-  priceUsd: number | null;
-}
 
 interface Notification {
   id: string;
@@ -59,197 +26,6 @@ interface Notification {
   read: boolean;
   metadata: { deliveryError?: string } | null;
   createdAt: string;
-}
-
-const TYPES: Array<{ value: AlertType; label: string; description: string }> = [
-  { value: "PRICE_ABOVE", label: "Price goes above", description: "When a token reaches a price" },
-  { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
-  { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
-  { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
-];
-
-const CHANNELS: Record<Channel, string> = {
-  INAPP: "In the app",
-  EMAIL: "Email",
-  DISCORD: "Discord",
-};
-
-function describe(alert: Alert): string {
-  const name = alert.name || alert.symbol || "This token";
-  switch (alert.type) {
-    case "PRICE_ABOVE":
-      return `${name} goes above ${formatUsd(Number(alert.threshold))}`;
-    case "PRICE_BELOW":
-      return `${name} goes below ${formatUsd(Number(alert.threshold))}`;
-    case "VALUE_DROP":
-      return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
-    case "NEW_ASSET":
-      return "A new token arrives in a synced wallet";
-  }
-}
-
-function NewAlertForm({ onClose }: { onClose: () => void }) {
-  const queryClient = useQueryClient();
-  const { data: held } = useApi<{ data: HeldToken[] }>("/api/alerts/tokens");
-  const { data: settings } = useApi<DeliverySettings>("/api/settings");
-  const [type, setType] = useState<AlertType>("PRICE_ABOVE");
-  const [token, setToken] = useState<FoundToken | null>(null);
-  const [threshold, setThreshold] = useState("");
-  const [channel, setChannel] = useState<Channel>("INAPP");
-
-  const create = useMutation({
-    mutationFn: () =>
-      api("/api/alerts", "POST", { type, contract: token?.contract, threshold, channel }),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries();
-      onClose();
-    },
-  });
-
-  const available: Record<Channel, boolean> = {
-    INAPP: true,
-    EMAIL: Boolean(settings?.email),
-    DISCORD: Boolean(settings?.hasDiscord),
-  };
-  const isAboutPrice = type !== "NEW_ASSET";
-
-  return (
-    <form
-      onSubmit={(e) => {
-        e.preventDefault();
-        create.mutate();
-      }}
-      className={`${cardClass} space-y-5 p-5`}
-    >
-      <h2 className="text-lg font-semibold text-ink">New alert</h2>
-
-      <fieldset>
-        <legend className="mb-2 text-[15px] font-medium text-soft">Tell me when</legend>
-        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          {TYPES.map((t) => (
-            <button
-              key={t.value}
-              type="button"
-              aria-pressed={type === t.value}
-              onClick={() => {
-                setType(t.value);
-                setThreshold("");
-              }}
-              className={`rounded-xl border p-3 text-left text-[15px] transition-colors ${
-                type === t.value
-                  ? "border-accent bg-raised text-ink"
-                  : "border-edge text-soft hover:border-ink"
-              }`}
-            >
-              <span className="block font-medium">{t.label}</span>
-              <span className="mt-0.5 block text-sm text-mute">{t.description}</span>
-            </button>
-          ))}
-        </div>
-      </fieldset>
-
-      {isAboutPrice && (
-        <div className="space-y-4">
-          <div>
-            <p className="mb-2 text-[15px] font-medium text-soft">Token</p>
-            {token ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <TokenDetails token={token} />
-                  <button type="button" onClick={() => setToken(null)} className={quietButton}>
-                    Change
-                  </button>
-                </div>
-                {token.priceUsd === null && (
-                  <Notice tone="warning">
-                    Nexus has no price for this token now. The alert can only fire once there is
-                    one.
-                  </Notice>
-                )}
-              </div>
-            ) : (
-              <TokenPicker
-                label="Find a token to watch"
-                held={(held?.data ?? []).map((t) => ({
-                  ...t,
-                  name: t.name ?? "",
-                  symbol: t.symbol ?? "",
-                  listed: true,
-                }))}
-                onPick={setToken}
-              />
-            )}
-          </div>
-          <div className="sm:max-w-sm">
-            <label htmlFor="alert-threshold" className="block text-[15px] font-medium text-soft">
-              {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
-            </label>
-            <input
-              id="alert-threshold"
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min="0"
-              max={type === "VALUE_DROP" ? 100 : undefined}
-              value={threshold}
-              onChange={(e) => setThreshold(e.target.value)}
-              placeholder={type === "VALUE_DROP" ? "10" : ""}
-              required={type !== "VALUE_DROP"}
-              className={`${inputClass} mt-2`}
-            />
-            {token?.priceUsd != null && type !== "VALUE_DROP" && (
-              <p className="mt-1 text-sm text-mute">Now at {formatUsd(token.priceUsd)}</p>
-            )}
-          </div>
-        </div>
-      )}
-
-      <fieldset>
-        <legend className="mb-2 text-[15px] font-medium text-soft">Send it to</legend>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(CHANNELS) as Channel[]).map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={channel === c}
-              disabled={!available[c]}
-              onClick={() => setChannel(c)}
-              className={`rounded-xl border px-4 py-2 text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                channel === c
-                  ? "border-accent bg-raised text-ink"
-                  : "border-edge text-soft hover:border-ink"
-              }`}
-            >
-              {CHANNELS[c]}
-            </button>
-          ))}
-        </div>
-        {(!available.EMAIL || !available.DISCORD) && (
-          <p className="mt-2 text-sm text-mute">
-            Set up email or Discord in{" "}
-            <Link href="/settings" className={linkClass}>
-              Settings
-            </Link>{" "}
-            to use them here. Every alert also shows in the app.
-          </p>
-        )}
-      </fieldset>
-
-      {create.error && <Notice tone="error">{errorMessage(create.error)}</Notice>}
-      <div className="flex gap-2">
-        <button
-          type="submit"
-          disabled={create.isPending || (isAboutPrice && !token)}
-          className={primaryButton}
-        >
-          {create.isPending ? "Creating..." : "Create alert"}
-        </button>
-        <button type="button" onClick={onClose} className={secondaryButton}>
-          Cancel
-        </button>
-      </div>
-    </form>
-  );
 }
 
 function AlertRow({ alert }: { alert: Alert }) {
@@ -411,7 +187,12 @@ export function AlertsView() {
 
       {check.error && <Notice tone="error">{errorMessage(check.error)}</Notice>}
       {checkMessage && <Notice tone="info">{checkMessage}</Notice>}
-      {adding && <NewAlertForm onClose={() => setAdding(false)} />}
+      {adding && (
+        <section className={`${cardClass} p-5`}>
+          <h2 className="mb-5 text-lg font-semibold text-ink">New alert</h2>
+          <AlertForm onClose={() => setAdding(false)} />
+        </section>
+      )}
 
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
