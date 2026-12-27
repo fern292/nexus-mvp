@@ -491,6 +491,15 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expectNoSidewaysScroll(page);
   await shot(page, "history", project.name);
 
+  for (const [link, ending] of [
+    ["everything for Excel", /^nexus-.+\.xlsx$/],
+    ["only this list as CSV", /^nexus-.+\.csv$/],
+  ] as const) {
+    const download = page.waitForEvent("download");
+    await page.getByRole("link", { name: link }).click();
+    expect((await download).suggestedFilename()).toMatch(ending);
+  }
+
   await page.getByRole("button", { name: "Undo adding 2" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(before);
 });

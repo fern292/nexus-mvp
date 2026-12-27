@@ -74,6 +74,17 @@ export function HistoryView() {
       >
         <ImportTrades />
       </PageHeader>
+      <p className="text-[15px] text-mute">
+        Download{" "}
+        <a href="/api/export?as=xlsx" download className={linkClass}>
+          everything for Excel
+        </a>{" "}
+        with your holdings and what your sales made each year, or{" "}
+        <a href="/api/export?as=csv" download className={linkClass}>
+          only this list as CSV
+        </a>
+        .
+      </p>
       {error && !trades ? (
         <Notice tone="error">{error.message}</Notice>
       ) : !trades ? (

@@ -7,6 +7,7 @@ const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: b
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
 import { GET as listAssets } from "@/app/api/assets/route";
+import { GET as download } from "@/app/api/export/route";
 import { GET as readSummary } from "@/app/api/dashboard/summary/route";
 import { POST as watchPrice } from "@/app/api/alerts/route";
 import { POST as bringIn } from "@/app/api/market/import/route";
@@ -27,6 +28,7 @@ import { refreshOneCategory } from "@/lib/category-coins";
 import { createDemoUser } from "@/lib/demo-user";
 import { CATEGORIES } from "@/lib/market-categories";
 import { forgetMarket } from "@/lib/market-data";
+import { readTradeFile } from "@/lib/trade-files";
 
 setUpTestWorld();
 
@@ -422,6 +424,34 @@ describe("purchases", () => {
     await bring({ trades: Array(3001).fill(trades[0]) }, 400);
     fake.state.pricesDown = true;
     await bring({ trades: [{ ...trades[3], day: "2024-04-02" }] }, 502);
+  });
+
+  it("can be downloaded, and imported again", async () => {
+    await answer(buy(request("/", { ...first, amount: "10", paidUsd: "50" })), 201);
+    const sale = { ...first, kind: "SELL", boughtOn: "2025-01-01", amount: "4", paidUsd: "30" };
+    await answer(buy(request("/", sale)), 201);
+    const csv = await download(request("/?as=csv"));
+    expect(csv.headers.get("content-disposition")).toMatch(
+      /^attachment; filename="nexus-.+\.csv"$/
+    );
+    const { trades } = readTradeFile(await csv.text());
+    expect(trades).toMatchObject([
+      { kind: "SELL", day: "2025-01-01", contract: LINK, amount: 4, usd: 30 },
+      { kind: "BUY", day: "2024-02-29", contract: LINK, amount: 10, usd: 50 },
+    ]);
+    const again = async () =>
+      (await answer(bringTrades(request("/", { trades, save: true })))).data;
+    expect(await again()).toMatchObject({ known: 2, saved: [] });
+    await prisma.purchase.deleteMany();
+    expect((await again()).saved).toHaveLength(2);
+
+    const xlsx = await download(request("/?as=xlsx"));
+    expect(xlsx.status).toBe(200);
+    const bytes = Buffer.from(await xlsx.arrayBuffer());
+    expect(bytes.subarray(0, 2).toString()).toBe("PK");
+
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
   });
 
   it("come with what the coin cost that day, when someone knows", async () => {
