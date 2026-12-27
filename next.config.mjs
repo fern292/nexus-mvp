@@ -4,6 +4,10 @@ const nextConfig = {
   // Don't let `next dev` write an AGENTS.md into the repository.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  async redirects() {
+    // Where the comparison lived when it was with Bitcoin alone.
+    return [{ source: "/portfolio/bitcoin", destination: "/portfolio/compare", permanent: false }];
+  },
   async headers() {
     return [
       {

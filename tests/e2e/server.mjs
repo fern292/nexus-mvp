@@ -54,6 +54,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     ETHEREUM_RPC_URL: upstream,
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
+    INDEX_API_URL: upstream,
     TOKEN_LIST_URL: `${upstream}/token-list`,
     NEXTAUTH_URL: `http://localhost:${port}`,
     NEXTAUTH_SECRET: "only-for-tests-only-for-tests-only",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { RequireSession } from "@/components/SignIn";
 import { CompareView } from "./view";
 
-export const metadata: Metadata = { title: "Compared with Bitcoin" };
+export const metadata: Metadata = { title: "How you compare" };
 
 export default function ComparePage() {
   return (

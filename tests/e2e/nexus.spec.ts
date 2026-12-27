@@ -524,8 +524,19 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   expect((await report).suggestedFilename()).toMatch(/^nexus-us-taxes-\d+\.xlsx$/);
 
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
+  await page.getByRole("link", { name: "Compare with Bitcoin and stocks" }).click();
   await expect(page.getByText(/You did \$[\d,.]+ (better|worse) than Bitcoin/)).toBeVisible();
+  // While the new numbers are on their way, the old ones mustn't stand under the new name.
+  let answerNow = () => {};
+  const held = new Promise<void>((resolve) => (answerNow = resolve));
+  await page.route("**/api/compare?with=sp500", async (route) => {
+    await held;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "S&P 500" }).click();
+  await expect(page.getByText(/^You did/)).toHaveCount(0);
+  answerNow();
+  await expect(page.getByText(/You did .+ the S&P 500/)).toBeVisible();
   const coins = page.getByRole("region", { name: "Coin by coin" }).getByRole("listitem");
   await expect(coins.filter({ hasText: "Solana" })).toHaveCount(1);
   await expectNoSidewaysScroll(page);

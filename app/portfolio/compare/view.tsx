@@ -1,8 +1,19 @@
 "use client";
 
 import Link from "next/link";
+import { useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
-import { cardClass, Change, linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
+import {
+  cardClass,
+  Change,
+  linkClass,
+  Notice,
+  PageHeader,
+  Panel,
+  secondaryButton,
+  Skeleton,
+} from "@/components/ui";
+import { type Rival, RIVALS } from "@/lib/compare";
 import { type ComparisonReport, useApi } from "@/lib/client-api";
 import { formatDay, formatGain, formatPercent, formatUsd } from "@/lib/format";
 
@@ -23,37 +34,38 @@ function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; pai
   );
 }
 
-function Report({ report }: { report: ComparisonReport }) {
-  const { paidUsd, gainUsd, bitcoinGainUsd, rewardsUsd, since, coins, left } = report;
-  const lead = gainUsd - bitcoinGainUsd;
+function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
+  const name = RIVALS[rival];
+  const { paidUsd, gainUsd, otherGainUsd, rewardsUsd, since, coins, left } = report;
+  const lead = gainUsd - otherGainUsd;
   const isEven = Math.abs(lead) < 0.01;
   return (
     <>
       <p className="text-2xl font-semibold">
         {isEven ? (
-          "You did just as well as Bitcoin"
+          `You did just as well as ${name}`
         ) : (
           <>
             You did{" "}
             <span className={lead > 0 ? "text-gain" : "text-loss"}>
               {formatUsd(Math.abs(lead))} {lead > 0 ? "better" : "worse"}
             </span>{" "}
-            than Bitcoin
+            than {name}
           </>
         )}
         <span className="block text-[15px] font-normal text-mute">since {formatDay(since)}</span>
       </p>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Side label="Your coins" gainUsd={gainUsd} paidUsd={paidUsd} />
-        <Side label="The same dollars in Bitcoin" gainUsd={bitcoinGainUsd} paidUsd={paidUsd} />
+        <Side label={`The same dollars in ${name}`} gainUsd={otherGainUsd} paidUsd={paidUsd} />
       </dl>
       <Panel title="Coin by coin">
         <p className="mb-2 text-[15px] text-mute">
-          How far each coin is ahead of Bitcoin, or behind it.
+          How far each coin is ahead of {name}, or behind.
         </p>
         <ul>
           {coins.map((c) => {
-            const ahead = c.gainUsd - c.bitcoinGainUsd;
+            const ahead = c.gainUsd - c.otherGainUsd;
             return (
               <li
                 key={c.coin.contract}
@@ -68,7 +80,7 @@ function Report({ report }: { report: ComparisonReport }) {
                     {c.coin.name}
                   </Link>
                   <p className="text-sm tabular-nums text-mute">
-                    {formatGain(c.gainUsd)}, Bitcoin {formatGain(c.bitcoinGainUsd)}
+                    {formatGain(c.gainUsd)}, {name} {formatGain(c.otherGainUsd)}
                   </p>
                 </div>
                 <p className="shrink-0 font-medium">
@@ -91,7 +103,7 @@ function Report({ report }: { report: ComparisonReport }) {
       <Panel title="How this works">
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[15px] text-mute">
           <li>
-            Each time you bought a coin, Nexus buys Bitcoin for the same dollars at that day&apos;s
+            Each time you bought a coin, Nexus buys {name} for the same dollars at that day&apos;s
             price. When you sold, it sells that part on the same day.
           </li>
           <li>Coins without a purchase written down don&apos;t count on either side.</li>
@@ -102,16 +114,26 @@ function Report({ report }: { report: ComparisonReport }) {
               were worth when they came in.
             </li>
           )}
-          <li>Taxes and what the exchange would have charged for Bitcoin are left out.</li>
+          {rival === "sp500" && (
+            <li>
+              The S&amp;P 500 follows 500 large American companies. The numbers are from the end of
+              each trading day, from S&amp;P Dow Jones Indices through the Federal Reserve Bank of
+              St. Louis, and leave out dividends. They go back ten years.
+            </li>
+          )}
+          <li>Taxes and what buying {name} would have cost in fees are left out.</li>
         </ul>
       </Panel>
     </>
   );
 }
 
-/** Whether someone would have done better by just buying Bitcoin. */
+/** Whether someone would have done better by just buying something else. */
 export function CompareView() {
-  const { data, error } = useApi<{ data: ComparisonReport | null }>("/api/compare");
+  const [rival, setRival] = useState<Rival>("bitcoin");
+  const { data, error, isPlaceholderData } = useApi<{ data: ComparisonReport | null }>(
+    `/api/compare?with=${rival}`
+  );
   return (
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
@@ -119,12 +141,24 @@ export function CompareView() {
         Portfolio
       </Link>
       <PageHeader
-        title="Compared with Bitcoin"
-        subtitle="What if you had bought Bitcoin each time instead?"
+        title="How you compare"
+        subtitle={`What if you had bought ${RIVALS[rival]} each time instead?`}
       />
+      <div role="group" aria-label="Compare with" className="flex flex-wrap gap-2">
+        {(Object.keys(RIVALS) as Rival[]).map((r) => (
+          <button
+            key={r}
+            onClick={() => setRival(r)}
+            aria-pressed={r === rival}
+            className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
+          >
+            {RIVALS[r].replace("the ", "")}
+          </button>
+        ))}
+      </div>
       {error && !data ? (
         <Notice tone="error">{error.message}</Notice>
-      ) : !data ? (
+      ) : !data || isPlaceholderData ? ( // The numbers of the one before mustn't stand under this name.
         <Skeleton className="h-96" />
       ) : !data.data || data.data.coins.length === 0 ? (
         <p className={`${cardClass} p-6 text-[15px] text-mute`}>
@@ -136,7 +170,7 @@ export function CompareView() {
           .
         </p>
       ) : (
-        <Report report={data.data} />
+        <Report report={data.data} rival={rival} />
       )}
     </div>
   );

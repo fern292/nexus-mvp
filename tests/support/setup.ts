@@ -17,6 +17,7 @@ export function setUpTestWorld() {
     process.env.ETHEREUM_RPC_URL = base;
     process.env.ALCHEMY_API_URL = base;
     process.env.PRICE_API_URL = base;
+    process.env.INDEX_API_URL = base;
     process.env.MARKET_API_URL = base;
     process.env.TOKEN_LIST_URL = `${base}/token-list`;
   });

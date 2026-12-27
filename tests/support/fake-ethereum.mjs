@@ -261,6 +261,11 @@ export function createFakeEthereum() {
       const isDown = state.marketDown || (state.totalsDown && pathname === "/global");
       return isDown ? send(429, {}) : send(200, market(url));
     }
+    if (pathname === "/graph/fredgraph.csv") {
+      res.writeHead(state.pricesDown ? 503 : 200, { "Content-Type": "text/csv" });
+      // It doubled at the start of 2025.
+      return res.end("observation_date,SP500\n2024-02-28,3000\n2024-12-31,3000\n2025-01-02,6000\n");
+    }
     if (pathname === "/token-list") return send(200, { tokens: TOKEN_LIST });
     if (state.pricesDown) return send(503, {});
     const coins = decodeURIComponent(pathname.split("/").pop()).split(",");

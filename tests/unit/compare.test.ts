@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { compareCoin } from "@/lib/compare";
+import { readIndex } from "@/lib/index-prices";
 import type { Purchase } from "@/lib/position";
 
 const trade = (kind: Purchase["kind"], boughtOn: string, amount: number, paidUsd: number) => ({
@@ -18,7 +19,7 @@ it("puts the same dollars in Bitcoin on the same days", () => {
   expect(compareCoin(trades, 10, 50, bitcoin)).toEqual({
     paidUsd: 300,
     gainUsd: 200,
-    bitcoinGainUsd: 300,
+    otherGainUsd: 300,
     rewardsUsd: 0,
   });
 });
@@ -29,19 +30,19 @@ it("sells the same part on the same day", () => {
   expect(compareCoin(trades, 5, 20, bitcoin)).toMatchObject({
     paidUsd: 100,
     gainUsd: 90,
-    bitcoinGainUsd: 250,
+    otherGainUsd: 250,
   });
   expect(compareCoin(trades, 0, null, bitcoin)).toMatchObject({
     paidUsd: 50,
     gainUsd: 40,
-    bitcoinGainUsd: 150,
+    otherGainUsd: 150,
   });
 });
 
 it("is even for Bitcoin itself", () => {
   const trades = [trade("BUY", "2025-01-01", 2, 200), trade("SELL", "2025-02-01", 1, 200)];
   const result = compareCoin(trades, 1, 300, bitcoin)!;
-  expect(result.gainUsd).toBeCloseTo(result.bitcoinGainUsd);
+  expect(result.gainUsd).toBeCloseTo(result.otherGainUsd);
 });
 
 it("counts a reward for the coin, and nothing for Bitcoin", () => {
@@ -52,7 +53,7 @@ it("counts a reward for the coin, and nothing for Bitcoin", () => {
   expect(compareCoin(trades, 2, 100, bitcoin)).toEqual({
     paidUsd: 100,
     gainUsd: 100,
-    bitcoinGainUsd: 200,
+    otherGainUsd: 200,
     rewardsUsd: 60,
   });
 });
@@ -68,4 +69,18 @@ it("only counts what purchases explain", () => {
   expect(compareCoin([trade("SELL", "2025-02-01", 8, 400)], 0, 5, bitcoin)).toBeNull();
   expect(compareCoin([trade("BUY", "2010-01-01", 8, 400)], 8, 5, bitcoin)).toBeNull();
   expect(compareCoin(trades.slice(0, 1), 4, null, bitcoin)).toBeNull();
+});
+
+it("reads an index, with the last close for days without trading", () => {
+  const index = readIndex(
+    "observation_date,SP500\r\n2026-11-25,7000\r\n2026-11-26,\r\n2026-11-27,7100\r\n"
+  )!;
+  expect(index.now).toBe(7100);
+  expect(["2026-11-25", "2026-11-26", "2026-11-29", "2026-11-24"].map(index.on)).toEqual([
+    7000,
+    7000,
+    7100,
+    null,
+  ]);
+  expect(readIndex("<html>Busy</html>")).toBeNull();
 });

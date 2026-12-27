@@ -595,18 +595,18 @@ describe("purchases", () => {
     expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
   });
 
-  it("are compared with the same dollars in Bitcoin", async () => {
-    expect((await answer(compare())).data).toBeNull();
+  it("are compared with the same dollars in Bitcoin, Ethereum and shares", async () => {
+    expect((await answer(compare(request("/")))).data).toBeNull();
     // Bitcoin costs half of today's price on any day in the past, so it doubled.
     fake.state.prices = { "coingecko:bitcoin": { usd: 30_000, change24h: 0 } };
     await answer(buy(request("/", { ...first, amount: "10", paidUsd: "50" })), 201);
     const sale = { ...first, kind: "SELL", boughtOn: "2025-01-01", amount: "4", paidUsd: "30" };
     await answer(buy(request("/", sale)), 201);
-    expect((await answer(compare())).data).toMatchObject({
+    expect((await answer(compare(request("/")))).data).toMatchObject({
       since: "2024-02-29",
       paidUsd: 20,
       gainUsd: 10,
-      bitcoinGainUsd: expect.closeTo(0),
+      otherGainUsd: expect.closeTo(0),
       coins: [{ coin: { symbol: "LINK" } }],
       left: [],
     });
@@ -622,13 +622,22 @@ describe("purchases", () => {
       },
     });
     fake.state.prices[LINK] = { usd: 8, change24h: 0 };
-    expect((await answer(compare())).data).toMatchObject({
+    expect((await answer(compare(request("/")))).data).toMatchObject({
       paidUsd: 50,
       gainUsd: 10 + 18,
-      bitcoinGainUsd: expect.closeTo(30),
+      otherGainUsd: expect.closeTo(30),
     });
+    // The index doubled in 2025, and has no number on New Year's Day.
+    fake.state.prices.native = { usd: 2000, change24h: 0 };
+    const gains = [];
+    for (const rival of ["sp500", "ethereum", "nonsense"]) {
+      const { data } = await answer(compare(request(`/?with=${rival}`)));
+      gains.push(data.otherGainUsd);
+    }
+    expect(gains).toEqual([30, 30, 30].map((usd) => expect.closeTo(usd)));
     fake.state.pricesDown = true;
-    await answer(compare(), 502);
+    await answer(compare(request("/?with=sp500")), 502);
+    await answer(compare(request("/")), 502);
   });
 
   it("can be rewards, by hand and from a file, there and back", async () => {
