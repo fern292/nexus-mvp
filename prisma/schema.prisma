@@ -32,6 +32,7 @@ model User {
   arrivals      Arrival[]
   marketPicks   MarketPick[]
   purchases     Purchase[]
+  pushDevices   PushDevice[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -319,6 +320,20 @@ model Purchase {
 enum TradeKind {
   BUY
   SELL
+}
+
+// A browser that shows someone's alerts as notifications, also while Nexus is closed. The address
+// is of the browser maker's push service, and the keys are for writing messages only it can read.
+model PushDevice {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 // How often one visitor tried something lately, such as signing in. Holds no IP addresses.

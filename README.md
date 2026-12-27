@@ -65,6 +65,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or
   press its cross.
+  A switch on the Alerts page shows them as notifications on a phone or computer, also while Nexus
+  is closed. They go through the push service of whoever made the browser, written so that only that
+  browser can read them. An iPhone or iPad wants Nexus on its home screen first.
 - **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
   screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
   vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in

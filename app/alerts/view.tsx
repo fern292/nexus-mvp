@@ -15,6 +15,7 @@ import {
 } from "@/components/ui";
 import { AlertForm } from "@/components/AlertForm";
 import { Icon, TokenMark } from "@/components/icons";
+import { PushSwitch } from "@/components/PushSwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
 import { CHANNELS, describe, type Alert } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
@@ -250,6 +251,9 @@ export function AlertsView() {
           )}
         </div>
         <div className="space-y-6">
+          <section aria-label="Notifications on this device" className={`${cardClass} p-5`}>
+            <PushSwitch />
+          </section>
           <Inbox />
         </div>
       </div>

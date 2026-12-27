@@ -1,5 +1,6 @@
 import { emailEnabled } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
+import { pushToDevices } from "@/lib/push";
 
 export type NotificationChannel = "EMAIL" | "DISCORD" | "INAPP";
 
@@ -37,7 +38,8 @@ async function sendDiscord(webhookUrl: string, title: string, message: string): 
 }
 
 /**
- * Tell a user something happened. It always lands in the app; email and Discord come on top.
+ * Tell a user something happened. It always lands in the app and on the devices they switched on;
+ * email and Discord come on top.
  * When one of those fails, the in-app copy says so instead of hiding it.
  */
 export async function notify(input: {
@@ -81,4 +83,5 @@ export async function notify(input: {
       metadata: deliveryError ? { deliveryError } : undefined,
     },
   });
+  await pushToDevices(userId, { title, message, path: "/alerts" });
 }

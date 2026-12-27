@@ -10,6 +10,7 @@ import React, {
   useState,
 } from "react";
 import { signIn, signOut, useSession } from "next-auth/react";
+import { forgetThisDevice } from "@/lib/push-client";
 import { createPublicClient, getAddress, http, type Address } from "viem";
 import { mainnet } from "viem/chains";
 import { createSiweMessage } from "viem/siwe";
@@ -181,6 +182,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       signInWithWallet,
       signInToDemo,
       signOut: async () => {
+        await forgetThisDevice();
         await signOut({ redirect: false });
       },
     }),

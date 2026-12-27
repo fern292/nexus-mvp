@@ -11,6 +11,7 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
+import { PushSwitch } from "@/components/PushSwitch";
 import { api, errorMessage, useApi, type DeliverySettings as Settings } from "@/lib/client-api";
 
 export function DeliverySettings() {
@@ -35,6 +36,8 @@ export function DeliverySettings() {
   return (
     <section className={`${cardClass} space-y-4 p-5`}>
       <h2 className="text-lg font-semibold text-ink">Where alerts can go</h2>
+
+      <PushSwitch />
 
       <div>
         <p className="text-[15px] font-medium text-soft">Email</p>
