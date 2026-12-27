@@ -19,7 +19,8 @@ import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
 import { GET as list } from "@/app/api/market/route";
 import { GET as listTrends } from "@/app/api/market/trends/route";
 import { DELETE as forget, PUT as change } from "@/app/api/purchases/[id]/route";
-import { POST as buy } from "@/app/api/purchases/route";
+import { POST as bringTrades } from "@/app/api/purchases/import/route";
+import { DELETE as takeBack, GET as listTrades, POST as buy } from "@/app/api/purchases/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
@@ -354,6 +355,73 @@ describe("purchases", () => {
     for (const part of wrong) await answer(buy(request("/", { ...first, ...part })), 400);
     await answer(buy(request("/", { ...first, contract: "coingecko:nothing" })), 404);
     expect(await prisma.purchase.count()).toBe(0);
+  });
+
+  it("come from a file, once, and can be taken back", async () => {
+    fake.state.prices = { "coingecko:bitcoin": { usd: 60_000, change24h: 1 } };
+    const trades = [
+      { kind: "BUY", day: "2024-02-29", symbol: "LINK", amount: 10, usd: 50 },
+      { kind: "BUY", day: "2024-02-29", symbol: "LINK", amount: 10, usd: 50 },
+      { kind: "SELL", day: "2024-03-01", symbol: "LINK", amount: 5, usd: 40 },
+      { kind: "BUY", day: "2024-03-01", symbol: "BTC", amount: 0.5, usd: null },
+      { kind: "BUY", day: "2024-03-01", symbol: "NOSUCHCOIN", amount: 1, usd: 1 },
+      { kind: "BUY", day: "2999-01-01", symbol: "LINK", amount: 1, usd: 1 },
+      { kind: "GIFT" },
+      null,
+    ];
+    const bring = async (more = {}, status = 200) =>
+      (await answer(bringTrades(request("/", { trades, ...more })), status)).data;
+    // One of them was written down by hand before.
+    await answer(buy(request("/", { ...first, amount: "10", paidUsd: "51" })), 201);
+    const preview = await bring();
+    expect(preview).toMatchObject({
+      known: 1,
+      unreadable: 3,
+      unknownSymbols: ["NOSUCHCOIN"],
+      unpriced: [],
+      saved: null,
+    });
+    expect(preview.coins).toMatchObject([
+      { contract: LINK, name: "Chainlink", purchases: 1, sales: 1, estimated: 0 },
+      { contract: "coingecko:bitcoin", purchases: 1, sales: 0, estimated: 1 },
+    ]);
+    expect(await prisma.purchase.count()).toBe(1);
+
+    const { saved } = await bring({ save: true, leaveOut: [LINK] });
+    expect(saved).toHaveLength(1);
+    expect((await bring({ save: true })).saved).toHaveLength(2);
+    expect(await bring({ save: true })).toMatchObject({ coins: [], known: 4, saved: [] });
+    const { data } = await answer(listTrades());
+    expect(data).toHaveLength(4);
+    expect(data.find((t: { kind: string }) => t.kind === "SELL")).toMatchObject({
+      coin: { id: "chainlink", symbol: "LINK" },
+      gainUsd: 40 - 5 * 5.05,
+    });
+    // At noon that day it was half of what it is today.
+    expect(data.find((t: { coin: { symbol: string } }) => t.coin.symbol === "BTC").paidUsd).toBe(
+      15_000
+    );
+
+    const undo = (ids: unknown) =>
+      answer(
+        takeBack(
+          new NextRequest("https://nexus.test/", {
+            method: "DELETE",
+            body: JSON.stringify({ ids }),
+          })
+        )
+      );
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    expect((await undo(saved)).data.count).toBe(0);
+    session.user = { id: user.id, isDemo: false };
+    expect((await undo(saved)).data.count).toBe(1);
+    await undo("everything");
+    expect(await prisma.purchase.count()).toBe(3);
+
+    await bring({ trades: [] }, 400);
+    await bring({ trades: Array(3001).fill(trades[0]) }, 400);
+    fake.state.pricesDown = true;
+    await bring({ trades: [{ ...trades[3], day: "2024-04-02" }] }, 502);
   });
 
   it("come with what the coin cost that day, when someone knows", async () => {

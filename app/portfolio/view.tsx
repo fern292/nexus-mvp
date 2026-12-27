@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { NewPortfolio, PortfolioCards, PortfolioSettings } from "@/components/PortfolioForms";
 import { Icon } from "@/components/icons";
@@ -11,6 +12,7 @@ import {
   cardClass,
   Change,
   inputClass,
+  linkClass,
   Notice,
   PageHeader,
   primaryButton,
@@ -140,7 +142,12 @@ export function PortfolioView() {
       )}
 
       <section className={`${cardClass} space-y-4 p-4 sm:p-5`}>
-        <h2 className="font-semibold">Holdings</h2>
+        <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h2 className="font-semibold">Holdings</h2>
+          <Link href="/portfolio/history" className={`${linkClass} -my-2 py-2`}>
+            Purchases and sales
+          </Link>
+        </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
             type="search"

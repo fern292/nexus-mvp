@@ -44,7 +44,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   sort, or look at one wallet. Press a coin for its own page, where you can write down when you
   bought or sold it and for how much. Nexus suggests what it cost that day, and shows your average price
   and what you gained or lost since, for each coin and for the whole portfolio, and what your sales made. The
-  coin's price chart marks both.
+  coin's price chart marks both. Purchases and sales can also be brought in from the files Coinbase
+  and Binance let you download, or from a simple table. Your browser reads the file, and only the
+  trades in it are sent to Nexus.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and

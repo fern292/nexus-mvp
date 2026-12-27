@@ -14,16 +14,8 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type CoinPage, type MarketCoin } from "@/lib/client-api";
-import { formatAmount, formatGain, formatUsd } from "@/lib/format";
+import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
-
-const formatDay = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-    timeZone: "UTC",
-  });
 
 /** Today where the visitor is, as 2026-03-14. */
 function today() {

@@ -25,7 +25,7 @@ interface TokenList {
 }
 
 /** Every token that can be found by name. The built-in ones stay when the list can't be read. */
-async function listedTokens(): Promise<Token[]> {
+export async function listedTokens(): Promise<Token[]> {
   const url = listUrl();
   if (cached?.url === url && cached.until > Date.now()) return cached.tokens;
 

@@ -443,6 +443,58 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   await expect(aave).toContainText("not when you bought it");
 });
 
+test("a visitor imports what they bought from an exchange's file", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Purchases and sales" }).click();
+  await expect(page.getByRole("heading", { name: "Purchases and sales", level: 1 })).toBeVisible();
+  const list = page.getByRole("region", { name: "All purchases and sales" });
+  const before = await list.getByRole("listitem").count();
+  expect(before).toBeGreaterThan(4);
+
+  await page.getByRole("button", { name: "Import from a file" }).click();
+  const form = page.getByRole("dialog", { name: "Import purchases and sales" });
+  await shot(page, "import", project.name);
+  const choose = (name: string, text: string) =>
+    form
+      .locator("input[type=file]")
+      .setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
+  await choose("holiday.csv", "Place,Weather\nRome,Sunny\n");
+  await expect(form.getByRole("alert")).toContainText("doesn't know this kind of file");
+
+  const file = [
+    "Transactions",
+    "User,Someone Private,0000-1111",
+    "ID,Timestamp,Transaction Type,Asset,Quantity Transacted,Price Currency,Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes",
+    "1,2025-03-04 09:12:00 UTC,Buy,LINK,10,USD,$14.00,$140.00,$142.00,$2.00,Bought 10 LINK for $142.00 USD",
+    "2,2025-05-20 16:45:10 UTC,Sell,LINK,-4,USD,$20.00,-$80.00,-$79.00,$1.00,Sold 4 LINK for $79.00 USD",
+    "3,2025-05-21 16:45:10 UTC,Buy,BTC,0.01,USD,$90000,$900.00,$905.00,$5.00,Bought 0.01 BTC for $905.00 USD",
+    "4,2025-06-01 08:00:00 UTC,Send,BTC,-0.001,USD,$90000,-$90.00,-$90.00,$0.00,Sent 0.001 BTC",
+  ].join("\n");
+  const sent = page.waitForRequest("**/api/purchases/import");
+  await choose("coinbase.csv", file);
+  expect((await sent).postData()).not.toContain("Private");
+  await expect(form.getByRole("listitem").filter({ hasText: "Chainlink" })).toContainText(
+    "1 purchase and 1 sale"
+  );
+  await form.getByRole("checkbox", { name: /Bitcoin/ }).uncheck();
+  await form.getByText("What is left out").click();
+  await expect(form.getByText(/1 × coins moved in or out/)).toBeVisible();
+  await shot(page, "import-found", project.name);
+  await form.getByRole("button", { name: "Add 1 purchase and 1 sale" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(list.getByRole("listitem")).toHaveCount(before + 2);
+  await expect(list).toContainText("Sold 4 LINK on May 20, 2025");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "history", project.name);
+
+  await page.getByRole("button", { name: "Undo adding 2" }).click();
+  await expect(list.getByRole("listitem")).toHaveCount(before);
+});
+
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");

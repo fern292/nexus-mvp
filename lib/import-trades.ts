@@ -1,0 +1,181 @@
+import { ApiError } from "@/lib/api";
+import { coinsBySymbol, nameCoins, type NamedCoin } from "@/lib/coin-names";
+import { priceKey } from "@/lib/market";
+import { getPricesOn } from "@/lib/prices";
+import { prisma } from "@/lib/prisma";
+import { MAX_PURCHASES, parseDay } from "@/lib/purchases";
+import { allowAttempt } from "@/lib/rate-limit";
+import { withLock } from "@/lib/scope";
+
+interface Trade {
+  kind: "BUY" | "SELL";
+  day: Date;
+  symbol: string;
+  contract: string | null;
+  amount: number;
+  usd: number | null;
+}
+
+export interface ImportedCoin extends NamedCoin {
+  purchases: number;
+  sales: number;
+  /** For how many the dollars come from that day's price, because the file didn't have them. */
+  estimated: number;
+}
+
+export interface ImportAnswer {
+  coins: ImportedCoin[];
+  /** Trades that were written down before. */
+  known: number;
+  unreadable: number;
+  /** Symbols that no coin goes by. */
+  unknownSymbols: string[];
+  /** Coins with a trade nobody knows the price of. */
+  unpriced: string[];
+  /** The new ones, by id, once they are saved. */
+  saved: string[] | null;
+}
+
+/** A trade as the browser read it. Null when it makes no sense. */
+function parseTrade(input: unknown): Trade | null {
+  const { kind, day, symbol, contract, amount, usd } = (input ?? {}) as Record<string, unknown>;
+  if (kind !== "BUY" && kind !== "SELL") return null;
+  if (typeof symbol !== "string" || symbol === "" || symbol.length > 40) return null;
+  if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) return null;
+  if (usd !== null && (typeof usd !== "number" || !(usd >= 0 && usd < 1e12))) return null;
+  try {
+    const key = typeof contract === "string" && contract.length <= 200 ? contract : null;
+    return { kind, day: parseDay(day), symbol, contract: key, amount, usd };
+  } catch {
+    return null;
+  }
+}
+
+const dayText = (day: Date) => day.toISOString().slice(0, 10);
+
+/** The same coin, day, side and amount is the same trade, however it was written down. */
+const mark = (t: { contract: string; kind: string; boughtOn: Date; amount: number }) =>
+  [t.contract, t.kind, dayText(t.boughtOn), Number(t.amount.toPrecision(9))].join("|");
+
+const PRICE_LOOKUPS = 8; // days at the same time
+
+/** What coins cost on the days asked for, by day and contract. */
+async function readPrices(wanted: Array<{ coin: NamedCoin; day: Date }>) {
+  const days = new Map<number, Map<string, NamedCoin>>();
+  for (const { coin, day } of wanted) {
+    const coins = days.get(day.getTime()) ?? new Map<string, NamedCoin>();
+    days.set(day.getTime(), coins.set(priceKey(coin), coin));
+  }
+  const queue = [...days];
+  const prices = new Map<string, number>();
+  const work = async () => {
+    for (let next = queue.pop(); next; next = queue.pop()) {
+      const [time, coins] = next;
+      const found = await getPricesOn([...coins.keys()], new Date(time));
+      for (const [key, usd] of found) prices.set(`${time}|${coins.get(key)!.contract}`, usd);
+    }
+  };
+  try {
+    await Promise.all(Array.from({ length: PRICE_LOOKUPS }, work));
+  } catch (err) {
+    console.error("[import] Prices failed:", err instanceof Error ? err.message : err);
+    throw new ApiError(502, "Prices of those days can't be read just now. Try again in a minute.");
+  }
+  return prices;
+}
+
+/**
+ * Bring in trades from a file: say what would be added, or add it when `save` is set. `leaveOut`
+ * has the contracts of coins that weren't wanted.
+ */
+export async function importTrades(
+  user: { id: string },
+  body: Record<string, unknown>
+): Promise<ImportAnswer> {
+  const input = Array.isArray(body.trades) ? body.trades : [];
+  if (input.length === 0) throw new ApiError(400, "There are no purchases or sales in that file");
+  if (input.length > MAX_PURCHASES) {
+    throw new ApiError(
+      400,
+      `That file has more than ${MAX_PURCHASES} purchases and sales. Download a shorter period.`
+    );
+  }
+  if (!(await allowAttempt("import-trades", user.id))) {
+    throw new ApiError(429, "That's a lot of files. Wait a minute.");
+  }
+  const leaveOut = new Set(Array.isArray(body.leaveOut) ? body.leaveOut : []);
+
+  const trades = input.map(parseTrade).filter((t) => t !== null);
+  const [bySymbol, byContract, existing] = await Promise.all([
+    coinsBySymbol(),
+    nameCoins(
+      user.id,
+      trades.flatMap((t) => t.contract ?? [])
+    ),
+    prisma.purchase.findMany({
+      where: { userId: user.id },
+      select: { contract: true, kind: true, boughtOn: true, amount: true },
+    }),
+  ]);
+  if (bySymbol.size === 0) throw new ApiError(502, "The list of coins can't be read just now");
+
+  const unknownSymbols = new Set<string>();
+  const matched = trades.flatMap((trade) => {
+    const coin = trade.contract ? byContract.get(trade.contract) : bySymbol.get(trade.symbol);
+    if (!coin) unknownSymbols.add(trade.symbol);
+    return coin && !leaveOut.has(coin.contract) ? [{ ...trade, coin }] : [];
+  });
+
+  // Two equal trades on one day are two trades, so each one written down stands for only one.
+  const before = new Map<string, number>();
+  for (const row of existing) before.set(mark(row), (before.get(mark(row)) ?? 0) + 1);
+  const fresh = matched.filter(({ coin, kind, day, amount }) => {
+    const key = mark({ contract: coin.contract, kind, boughtOn: day, amount });
+    const count = before.get(key) ?? 0;
+    if (count > 0) before.set(key, count - 1);
+    return count === 0;
+  });
+
+  const prices = await readPrices(fresh.filter((t) => t.usd === null));
+  const coins = new Map<string, ImportedCoin>();
+  const unpriced = new Set<string>();
+  const data = fresh.flatMap(({ coin, kind, day, amount, usd }) => {
+    const price = prices.get(`${day.getTime()}|${coin.contract}`);
+    const paidUsd = usd ?? (price === undefined ? null : price * amount);
+    if (paidUsd === null) {
+      unpriced.add(coin.symbol);
+      return [];
+    }
+    const { contract } = coin;
+    const sum = coins.get(contract) ?? { ...coin, purchases: 0, sales: 0, estimated: 0 };
+    if (kind === "BUY") sum.purchases++;
+    else sum.sales++;
+    if (usd === null) sum.estimated++;
+    coins.set(contract, sum);
+    return [{ userId: user.id, contract, kind, boughtOn: day, amount, paidUsd }];
+  });
+  if (existing.length + data.length > MAX_PURCHASES) {
+    throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
+  }
+
+  let saved: string[] | null = null;
+  if (body.save === true) {
+    const rows = await withLock(user.id, async (tx) => {
+      // Someone pressing the button twice mustn't get everything twice.
+      if ((await tx.purchase.count({ where: { userId: user.id } })) !== existing.length) {
+        throw new ApiError(409, "Your purchases just changed. Choose the file again.");
+      }
+      return tx.purchase.createManyAndReturn({ data, select: { id: true } });
+    });
+    saved = rows.map((row) => row.id);
+  }
+  const count = (c: ImportedCoin) => c.purchases + c.sales;
+  return {
+    coins: [...coins.values()].sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name)),
+    known: matched.length - fresh.length,
+    unreadable: input.length - trades.length,
+    unknownSymbols: [...unknownSymbols].sort(),
+    unpriced: [...unpriced].sort(),
+    saved,
+  };
+}

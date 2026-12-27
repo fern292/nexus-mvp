@@ -1,7 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readJson, withUser } from "@/lib/api";
 import { findCoin } from "@/lib/market";
-import { addPurchase } from "@/lib/purchases";
+import { addPurchase, listTrades, removePurchases } from "@/lib/purchases";
+
+/** GET /api/purchases: everything you bought and sold, of every coin, the latest first */
+export const GET = withUser(async (user) => NextResponse.json({ data: await listTrades(user.id) }));
+
+/** DELETE /api/purchases: take back several at once, such as an import. Body: { ids } */
+export const DELETE = withUser(async (user, request: NextRequest) => {
+  const { ids } = await readJson(request);
+  const count = await removePurchases(user.id, Array.isArray(ids) ? ids.map(String) : []);
+  return NextResponse.json({ data: { count } });
+});
 
 /**
  * POST /api/purchases: write down that you bought or sold a coin.

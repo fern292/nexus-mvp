@@ -1,0 +1,121 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import { ImportTrades } from "@/components/ImportTrades";
+import { Icon, TokenMark } from "@/components/icons";
+import {
+  cardClass,
+  Change,
+  inputClass,
+  linkClass,
+  Notice,
+  PageHeader,
+  secondaryButton,
+  Skeleton,
+} from "@/components/ui";
+import { useApi, type Trade } from "@/lib/client-api";
+import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
+
+const STEP = 50;
+
+function TradeRow({ trade }: { trade: Trade }) {
+  const { coin, kind, boughtOn, amount, paidUsd, gainUsd } = trade;
+  const isSale = kind === "SELL";
+  return (
+    <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
+      <TokenMark contract={coin.contract} />
+      <div className="min-w-0 flex-1">
+        <Link
+          href={`/portfolio/${encodeURIComponent(coin.contract)}`}
+          className="block truncate rounded font-semibold hover:underline"
+        >
+          {coin.name}
+        </Link>
+        <p className="text-sm tabular-nums text-mute">
+          {isSale ? "Sold" : "Bought"} {formatAmount(amount)} {coin.symbol} on {formatDay(boughtOn)}
+        </p>
+      </div>
+      <div className="shrink-0 text-right">
+        <p className="font-medium tabular-nums">{formatUsd(paidUsd)}</p>
+        {isSale && (
+          <p className="text-sm">
+            {gainUsd === null ? (
+              <span className="text-mute">cost unknown</span>
+            ) : (
+              <Change percent={gainUsd} text={formatGain(gainUsd)} />
+            )}
+          </p>
+        )}
+      </div>
+    </li>
+  );
+}
+
+/** Everything someone bought and sold, also of coins that are gone. */
+export function HistoryView() {
+  const { data, error } = useApi<{ data: Trade[] }>("/api/purchases");
+  const [search, setSearch] = useState("");
+  const [shown, setShown] = useState(STEP);
+  const trades = data?.data;
+  const text = search.trim().toLowerCase();
+  const matching = (trades ?? []).filter(({ coin }) =>
+    `${coin.name} ${coin.symbol}`.toLowerCase().includes(text)
+  );
+  return (
+    <div className="space-y-6">
+      <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
+        <Icon name="down" className="h-4 w-4 rotate-90" />
+        Portfolio
+      </Link>
+      <PageHeader
+        title="Purchases and sales"
+        subtitle="Everything you wrote down or imported. Open a coin to change one."
+      >
+        <ImportTrades />
+      </PageHeader>
+      {error && !trades ? (
+        <Notice tone="error">{error.message}</Notice>
+      ) : !trades ? (
+        <Skeleton className="h-96" />
+      ) : trades.length === 0 ? (
+        <p className={`${cardClass} p-6 text-[15px] text-mute`}>
+          Nothing here yet. Import a file from Coinbase or Binance, or open a coin in your portfolio
+          to add when you bought it.
+        </p>
+      ) : (
+        <section aria-label="All purchases and sales" className={`${cardClass} p-4 sm:p-5`}>
+          {trades.length > 10 && (
+            <input
+              type="search"
+              aria-label="Search coins"
+              placeholder="Search by coin"
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setShown(STEP);
+              }}
+              className={`${inputClass} mb-3`}
+            />
+          )}
+          {matching.length === 0 && (
+            <p className="py-6 text-center text-[15px] text-mute">No coin matches that.</p>
+          )}
+          <ul>
+            {matching.slice(0, shown).map((trade) => (
+              <TradeRow key={trade.id} trade={trade} />
+            ))}
+          </ul>
+          {matching.length > shown && (
+            <button
+              onClick={() => setShown(shown + STEP)}
+              className={`${secondaryButton} mt-3 w-full`}
+            >
+              Show more
+            </button>
+          )}
+        </section>
+      )}
+    </div>
+  );
+}

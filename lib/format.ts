@@ -76,3 +76,12 @@ export function formatRelativeTime(date: string | Date, now: number = Date.now()
 export function formatGain(value: number): string {
   return `${value > 0 ? "+" : ""}${formatUsd(value)}`;
 }
+
+/** A day such as 2026-03-14, as Mar 14, 2026. */
+export const formatDay = (day: string) =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });

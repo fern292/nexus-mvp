@@ -1,0 +1,154 @@
+import { describe, expect, it } from "vitest";
+import { FileProblem, parseTable, readTradeFile } from "@/lib/trade-files";
+
+const file = (...lines: string[]) => readTradeFile(lines.join("\r\n"));
+
+describe("parseTable", () => {
+  it("reads quotes, commas and new lines inside cells", () => {
+    expect(parseTable('a,"b, ""c""\nd",e\r\n\n,,\nf', ",")).toEqual([
+      ["a", 'b, "c"\nd', "e"],
+      ["f"],
+    ]);
+  });
+});
+
+describe("Coinbase", () => {
+  const top = [
+    "",
+    "Transactions",
+    "User,Someone,1234",
+    "ID,Timestamp,Transaction Type,Asset,Quantity Transacted,Price Currency,Price at Transaction,Subtotal,Total (inclusive of fees and/or spread),Fees and/or Spread,Notes",
+  ];
+  it("reads purchases, sales and conversions, and says what it left out", () => {
+    expect(
+      file(
+        ...top,
+        '1,2025-03-04 23:59:00 UTC,Buy,BTC,0.004,USD,"$62,000.00",$248.00,$251.72,$3.72,Bought 0.004 BTC for $251.72 USD',
+        '2,2025-05-20 16:45:10 UTC,Advanced Trade Sell,ETH,-1.5,USD,$2000,"-$3,000.00","-$2,990.00",$10.00,Sold 1.5 ETH for 2990 USDC on ETH-USDC at 2000 USDC/ETH',
+        '3,2025-05-21 16:45:10 UTC,Convert,ETH,-1,USD,$2000,$2000,$2010,$10,"Converted 1 ETH to 1,200.5 ADA"',
+        "4,2025-05-22 16:45:10 UTC,Convert,ETH2,-1,USD,$2000,$2000,$2010,$10,Converted 1 ETH2 to 2010 USDC",
+        "5,2025-05-23 16:45:10 UTC,Advanced Trade Buy,SOL,10,USD,$150,$1500,$1505,$5,Bought 10 SOL for 0.6 ETH on SOL-ETH at 0.06 ETH/SOL",
+        "6,2025-06-01 08:00:00 UTC,Send,BTC,-0.001,USD,$64000,-$64.00,-$64.00,$0.00,Sent",
+        "7,2025-06-01 08:00:00 UTC,Staking Income,ETH,0.003,USD,$1500,$4.50,$4.50,$0.00,",
+        "8,2025-06-01 08:00:00 UTC,Buy,USDC,100,USD,$1,$100,$100,$0.00,Bought 100 USDC for $100 USD",
+        "9,someday,Buy,BTC,1,USD,$1,$100,$100,$0.00,"
+      )
+    ).toEqual({
+      source: "Coinbase",
+      trades: [
+        { kind: "BUY", day: "2025-03-04", symbol: "BTC", amount: 0.004, usd: 251.72 },
+        { kind: "SELL", day: "2025-05-20", symbol: "ETH", amount: 1.5, usd: 2990 },
+        { kind: "SELL", day: "2025-05-21", symbol: "ETH", amount: 1, usd: 2010 },
+        { kind: "BUY", day: "2025-05-21", symbol: "ADA", amount: 1200.5, usd: 2010 },
+        { kind: "SELL", day: "2025-05-22", symbol: "ETH", amount: 1, usd: 2010 },
+        { kind: "SELL", day: "2025-05-23", symbol: "ETH", amount: 0.6, usd: 1505 },
+        { kind: "BUY", day: "2025-05-23", symbol: "SOL", amount: 10, usd: 1505 },
+      ],
+      left: [
+        { reason: "coins moved in or out, or money paid in or out", count: 1 },
+        { reason: "rewards and staking", count: 1 },
+        { reason: "dollar coins like USDC, which count as dollars", count: 1 },
+        { reason: "lines that couldn't be read", count: 1 },
+      ],
+    });
+  });
+
+  it("doesn't take pounds for dollars", () => {
+    const line =
+      "1,2025-03-04 09:12:00 UTC,Buy,BTC,0.004,GBP,£62000.00,£248.00,£251.72,£3.72,Bought 0.004 BTC for £251.72 GBP";
+    expect(file(...top, line).trades).toEqual([
+      { kind: "BUY", day: "2025-03-04", symbol: "BTC", amount: 0.004, usd: null },
+    ]);
+  });
+
+  it("reads files from years ago", () => {
+    expect(
+      file(
+        "Timestamp,Transaction Type,Asset,Quantity Transacted,USD Spot Price at Transaction,USD Subtotal,USD Total (inclusive of fees),USD Fees,Notes",
+        "2020-12-30T06:57:59Z,Buy,CGLD,5,2,10,10.99,0.99,Bought 5 CGLD for $10.99 USD"
+      ).trades
+    ).toEqual([{ kind: "BUY", day: "2020-12-30", symbol: "CELO", amount: 5, usd: 10.99 }]);
+  });
+});
+
+describe("Binance", () => {
+  const top = "\uFEFFDate(UTC),Pair,Side,Price,Executed,Amount,Fee";
+  it("puts the parts of an order together, and counts the fee", () => {
+    const { source, trades, left } = file(
+      top,
+      '2024-01-05 10:00:00,BTCUSDT,BUY,"40,000","0.1BTC","4,000USDT",0.0001BTC',
+      '2024-01-05 10:00:00,BTCUSDT,BUY,"40,000","0.2BTC","8,000USDT",0.0002BTC',
+      "24-02-05 10:00:00,1INCHFDUSD,SELL,0.5,1001INCH,50FDUSD,0.05FDUSD",
+      "2024-02-06 10:00:00,LINKUSDT,BUY,10,1LINK,10USDT,0.0001BNB",
+      "2024-02-07 10:00:00,USDCUSDT,BUY,1,1USDC,1USDT,0USDT"
+    );
+    expect(source).toBe("Binance");
+    expect(trades).toEqual([
+      { kind: "BUY", day: "2024-01-05", symbol: "BTC", amount: 0.2997, usd: 12000 },
+      { kind: "SELL", day: "2024-02-05", symbol: "1INCH", amount: 100, usd: 49.95 },
+      { kind: "BUY", day: "2024-02-06", symbol: "LINK", amount: 1, usd: 10 },
+    ]);
+    expect(left).toEqual([{ reason: "dollar coins like USDC, which count as dollars", count: 1 }]);
+  });
+
+  it("makes two trades of one coin for another, and none of euros", () => {
+    expect(
+      file(
+        top,
+        "2024-01-05 10:00:00,ETHBTC,BUY,0.05,2ETH,0.1BTC,0ETH",
+        "2024-01-05 11:00:00,SOLEUR,SELL,100,1SOL,100EUR,0EUR"
+      ).trades
+    ).toEqual([
+      { kind: "SELL", day: "2024-01-05", symbol: "BTC", amount: 0.1, usd: null },
+      { kind: "BUY", day: "2024-01-05", symbol: "ETH", amount: 2, usd: null },
+      { kind: "SELL", day: "2024-01-05", symbol: "SOL", amount: 1, usd: null },
+    ]);
+  });
+
+  it("reads older files and conversions", () => {
+    expect(
+      file(
+        "Date(UTC),Market,Type,Price,Amount,Total,Fee,Fee Coin",
+        "2019-01-05 10:00:00,BNBUSDT,SELL,10,3,30,0.03,USDT"
+      ).trades
+    ).toEqual([{ kind: "SELL", day: "2019-01-05", symbol: "BNB", amount: 3, usd: 29.97 }]);
+    expect(
+      file(
+        "Date,Wallet,Pair,Type,Sell,Buy,Price,Inverse Price,Date Updated,Status",
+        "2024-01-05 10:00:00,Spot,SOLUSDT,Market,100 USDT,1 SOL,1,1,2024-01-05 10:00:00,Successful",
+        "2024-01-06 10:00:00,Spot,SOLUSDT,Market,100 USDT,1 SOL,1,1,2024-01-05 10:00:00,Expired"
+      )
+    ).toMatchObject({
+      trades: [{ kind: "BUY", day: "2024-01-05", symbol: "SOL", amount: 1, usd: 100 }],
+      left: [{ count: 1 }],
+    });
+  });
+
+  it("sends people to the right export", () => {
+    expect(() => file("User_ID,UTC_Time,Account,Operation,Coin,Change,Remark", "1")).toThrow(
+      /Trade History/
+    );
+  });
+});
+
+describe("a table made by hand", () => {
+  it("is read with commas or, as in much of Europe, semicolons", () => {
+    const trade = { kind: "SELL", day: "2024-01-05", symbol: "BTC", amount: 1000.5, usd: 2500.25 };
+    expect(
+      file("Date,Type,Coin,Amount,Total", '2024-01-05,Sell,btc,"1,000.5","$2,500.25"').trades
+    ).toEqual([trade]);
+    expect(
+      file("Date;Type;Coin;Amount;Total;Contract", "2024-01-05;Sold;BTC;1.000,5;2500,25;'native")
+        .trades
+    ).toEqual([{ ...trade, contract: "native" }]);
+  });
+
+  it("isn't mistaken for something else", () => {
+    expect(() => file("Place,Weather", "Rome,Sunny")).toThrow(FileProblem);
+    expect(() => readTradeFile("")).toThrow(FileProblem);
+    expect(() => readTradeFile("PK\u0003\u0004")).toThrow(/CSV/);
+    expect(
+      file("Date,Type,Coin,Amount", "2024-02-30,Buy,BTC,1", "2024-02-01,Gift,BTC,1").left
+    ).toHaveLength(2);
+  });
+});

@@ -1,9 +1,10 @@
 import { ApiError } from "@/lib/api";
-import type { Purchase } from "@/lib/position";
+import { nameCoins, type NamedCoin } from "@/lib/coin-names";
+import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
 import { withLock } from "@/lib/scope";
 
-export const MAX_PURCHASES = 1000;
+export const MAX_PURCHASES = 3000;
 const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -46,15 +47,21 @@ function parsePurchase(body: Record<string, unknown>) {
   return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd };
 }
 
-type Row = { id: string; kind: Purchase["kind"]; boughtOn: Date; amount: number; paidUsd: number };
-const toPurchase = ({ id, kind, boughtOn, amount, paidUsd }: Row): Purchase => ({
+export type Row = {
+  id: string;
+  kind: Purchase["kind"];
+  boughtOn: Date;
+  amount: number;
+  paidUsd: number;
+};
+export const toPurchase = ({ id, kind, boughtOn, amount, paidUsd }: Row): Purchase => ({
   id,
   kind,
   boughtOn: boughtOn.toISOString().slice(0, 10),
   amount,
   paidUsd,
 });
-const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
+export const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
 
 /** Someone's purchases and sales of one coin, the latest first. */
 export async function listPurchases(userId: string, contract: string): Promise<Purchase[]> {
@@ -99,4 +106,31 @@ export async function changePurchase(userId: string, id: string, body: Record<st
 export async function removePurchase(userId: string, id: string) {
   const { count } = await prisma.purchase.deleteMany({ where: { id, userId } });
   if (count === 0) throw new ApiError(404, "Purchase not found");
+}
+
+/** Take back several at once. Ones that aren't there, or aren't theirs, are passed over. */
+export async function removePurchases(userId: string, ids: string[]): Promise<number> {
+  const { count } = await prisma.purchase.deleteMany({
+    where: { userId, id: { in: ids.slice(0, MAX_PURCHASES) } },
+  });
+  return count;
+}
+
+/** A purchase or sale with its coin. */
+export interface Trade extends Purchase {
+  coin: NamedCoin;
+  /** What a sale brought in above what those coins cost. Null when nobody knows, or for a purchase. */
+  gainUsd: number | null;
+}
+
+/** Everything someone bought and sold, the latest first, also of coins they no longer have. */
+export async function listTrades(userId: string): Promise<Trade[]> {
+  const byContract = await groupPurchases(userId);
+  const names = await nameCoins(userId, [...byContract.keys()]);
+  const trades = [...byContract].flatMap(([contract, purchases]) => {
+    const coin = names.get(contract) ?? { contract, id: null, symbol: "", name: contract };
+    const sales = measurePosition(purchases, 0, null)?.sales;
+    return purchases.map((p) => ({ ...p, coin, gainUsd: sales?.get(p.id) ?? null }));
+  });
+  return trades.sort((a, b) => b.boughtOn.localeCompare(a.boughtOn));
 }
