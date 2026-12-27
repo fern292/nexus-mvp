@@ -2,6 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
+import { ImportTrades } from "@/components/ImportTrades";
 import { AddWalletForm } from "@/components/AddWallet";
 import { Select } from "@/components/PortfolioPicker";
 import { useSync } from "@/components/SyncButton";
@@ -101,7 +102,12 @@ function WalletCard({
               {wallet.tokenCount} {wallet.tokenCount === 1 ? "token" : "tokens"}
             </p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap justify-end gap-2">
+            {wallet.hasHistory && (
+              <ImportTrades
+                wallet={{ id: wallet.id, name: name ?? formatAddress(wallet.address) }}
+              />
+            )}
             {isSynced && (
               <button onClick={onSync} disabled={syncing} className={secondaryButton}>
                 {syncing ? "Syncing..." : "Sync"}

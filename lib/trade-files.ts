@@ -31,7 +31,19 @@ export interface TradeFile {
 /** A file that can't be used, with a message for the person who chose it. */
 export class FileProblem extends Error {}
 
-const DOLLARS = ["USD", "USDT", "USDC", "BUSD", "FDUSD", "TUSD", "DAI", "USDP", "PAX", "USD1"];
+export const DOLLARS = [
+  "USD",
+  "USDT",
+  "USDC",
+  "BUSD",
+  "FDUSD",
+  "TUSD",
+  "DAI",
+  "USDP",
+  "PAX",
+  "USD1",
+  "PYUSD",
+];
 const OTHER_MONEY =
   "AED ARS AUD BRL CAD CHF COP CZK EUR EURI AEUR GBP IDR IDRT JPY KZT MXN NGN PLN RON RUB THB TRY UAH ZAR".split(
     " "

@@ -157,6 +157,8 @@ export function createFakeEthereum() {
      * @type {Record<string, { symbol: string, name: string, decimals: number }>}
      */
     tokenInfo: {},
+    /** What moved, the way Alchemy lists it, the latest first. */
+    transfers: /** @type {any[]} */ ([]),
     rpcDown: false,
     pricesDown: false,
     marketDown: false,
@@ -226,6 +228,16 @@ export function createFakeEthereum() {
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
     if (method === "eth_call") return reply(call(params[0]));
+    if (method === "alchemy_getAssetTransfers") {
+      const [{ fromAddress, toAddress, maxCount, pageKey }] = params;
+      const own = state.transfers.filter((t) =>
+        fromAddress ? t.from === fromAddress : t.to === toAddress
+      );
+      const start = Number(pageKey ?? 0);
+      const end = start + Number(maxCount);
+      const next = end < own.length ? { pageKey: String(end) } : {};
+      return reply({ transfers: own.slice(start, end), ...next });
+    }
     return { jsonrpc: "2.0", id, error: { code: -32601, message: `No ${method} here` } };
   }
 

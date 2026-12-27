@@ -532,6 +532,50 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await shot(page, "bitcoin", project.name);
 });
 
+test("a visitor fills in what a wallet bought in the past", async ({ page }, { project }) => {
+  // The demo's wallet is made up, so this one and its past are too.
+  const wallet = {
+    id: "w",
+    address: "0x00000000000000000000000000000000000000aa",
+    label: "Ledger",
+    isPrimary: false,
+    portfolios: [{ id: "p", name: "Mine", isSynced: true }],
+    hasHistory: true,
+    tokenCount: 1,
+    valueUsd: 80,
+  };
+  await page.route("**/api/wallets", (route) => route.fulfill({ json: { data: [wallet] } }));
+  const link = "0x514910771af9ca656af840dff83e8264ecf986ca";
+  const buy = { kind: "BUY", day: "2025-03-14", symbol: "LINK", contract: link };
+  await page.route("**/api/wallets/*/history", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          trades: [{ ...buy, amount: 10, usd: 130 }],
+          received: [{ ...buy, symbol: "ETH", contract: "native", amount: 3, usd: null }],
+          left: [{ reason: "coins moved between your own wallets", count: 2 }],
+          since: null,
+        },
+      },
+    })
+  );
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  await page.getByRole("button", { name: "Find purchases" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: "Read its history" }).click();
+  await expect(form.getByRole("button", { name: "Add 1 purchase" })).toBeEnabled();
+  await form.getByRole("checkbox", { name: /Also count coins that were sent here/ }).check();
+  await expect(form.getByRole("button", { name: "Add 2 purchases" })).toBeEnabled();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "wallet-history", project.name);
+  await form.getByRole("button", { name: "Add 2 purchases" }).click();
+  await expect(form).toHaveCount(0);
+  await page.getByRole("button", { name: "Undo adding 2" }).click();
+  await expect(page.getByRole("button", { name: "Undo adding 2" })).toHaveCount(0);
+});
+
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");

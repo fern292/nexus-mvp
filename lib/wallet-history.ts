@@ -1,0 +1,180 @@
+import { alchemyUrl } from "@/lib/chain";
+import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
+import { DOLLARS, type FoundTrade } from "@/lib/trade-files";
+
+/** One movement of ETH or a token, the way Alchemy lists it. */
+export interface Transfer {
+  blockNum: string;
+  hash: string;
+  from: string;
+  to: string | null;
+  category: "external" | "internal" | "erc20";
+  asset: string | null;
+  rawContract: { value: string | null; address: string | null; decimal: string | null };
+  metadata: { blockTimestamp: string };
+}
+
+export interface WalletHistory {
+  /** Coins that were swapped for others or for dollars. */
+  trades: FoundTrade[];
+  /** Coins that only came in. They can be bought elsewhere, a gift, or their own from another place. */
+  received: FoundTrade[];
+  left: Array<{ reason: string; count: number }>;
+  /** The first day it goes back to, when there is more than Nexus reads. */
+  since: string | null;
+}
+
+const PAGE = 1000;
+const MAX_PAGES = 5;
+const WETH = KNOWN_TOKENS.find((t) => t.symbol === "WETH")!.contract;
+// By contract, as anyone can call a token USDC.
+const DOLLAR_COINS = new Set(
+  KNOWN_TOKENS.filter((t) => DOLLARS.includes(t.symbol)).map((t) => t.contract)
+);
+
+/** The movements into or out of a wallet, the latest first, and whether there are more. */
+async function listTransfers(url: string, side: "fromAddress" | "toAddress", address: string) {
+  const found: Transfer[] = [];
+  let pageKey: string | undefined;
+  for (let page = 0; page < MAX_PAGES; page++) {
+    const query = {
+      [side]: address,
+      category: ["external", "internal", "erc20"],
+      withMetadata: true,
+      excludeZeroValue: true,
+      order: "desc",
+      maxCount: `0x${PAGE.toString(16)}`,
+      ...(pageKey && { pageKey }),
+    };
+    const res = await fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 1,
+        method: "alchemy_getAssetTransfers",
+        params: [query],
+      }),
+      cache: "no-store",
+      signal: AbortSignal.timeout(15_000),
+    });
+    // Its address has the key in it, so that stays out of what is said here.
+    if (!res.ok) throw new Error(`Alchemy answered HTTP ${res.status}`);
+    const { result, error } = (await res.json()) as {
+      result?: { transfers: Transfer[]; pageKey?: string };
+      error?: { message: string };
+    };
+    if (!result) throw new Error(error?.message ?? "Alchemy returned no result");
+    found.push(...result.transfers);
+    pageKey = result.pageKey || undefined;
+    if (!pageKey) break;
+  }
+  return { found, hasMore: pageKey !== undefined };
+}
+
+/** What a transaction did to a wallet, coin by coin. Wrapped ETH is ETH. */
+function netOf(address: string, transfers: Transfer[]) {
+  const net = new Map<string, number>();
+  for (const { from, to, category, rawContract } of transfers) {
+    const [source, target] = [from.toLowerCase(), to?.toLowerCase()];
+    const token = category === "erc20" ? rawContract.address?.toLowerCase() : NATIVE;
+    if (!token || !rawContract.value || source === target) continue;
+    // Wrapping and unwrapping, where only the ETH side is listed.
+    if (token === NATIVE && (source === WETH || target === WETH)) continue;
+    const decimals = category === "erc20" ? Number(rawContract.decimal ?? NaN) : 18;
+    const amount = Number(BigInt(rawContract.value)) / 10 ** decimals;
+    if (!Number.isFinite(amount)) continue;
+    const contract = token === WETH ? NATIVE : token;
+    net.set(contract, (net.get(contract) ?? 0) + (source === address ? -amount : amount));
+  }
+  return net;
+}
+
+/**
+ * Work out from a wallet's movements what was bought and sold. In one transaction something has
+ * to go out and something else come in. `names` has the symbols of the coins Nexus knows, and
+ * `own` the addresses of this person's wallets, between which coins are only moved.
+ */
+export function findTrades(
+  address: string,
+  transfers: Transfer[],
+  names: Map<string, string>,
+  own: Set<string>
+): Pick<WalletHistory, "trades" | "received" | "left"> {
+  const byHash = new Map<string, Transfer[]>();
+  for (const transfer of transfers) {
+    const same = byHash.get(transfer.hash);
+    if (same) same.push(transfer);
+    else byHash.set(transfer.hash, [transfer]);
+  }
+
+  const trades: FoundTrade[] = [];
+  const received: FoundTrade[] = [];
+  const counts = { sent: 0, own: 0, unknown: 0 };
+  for (const list of byHash.values()) {
+    const day = list[0].metadata.blockTimestamp.slice(0, 10);
+    const net = netOf(address, list);
+    let dollars = 0;
+    const [ins, outs]: Array<Array<[string, number]>> = [[], []];
+    let hasUnknown = false;
+    for (const [contract, amount] of net) {
+      if (Math.abs(amount) < 1e-12) continue;
+      if (DOLLAR_COINS.has(contract)) dollars += amount;
+      else if (!names.has(contract)) hasUnknown = true;
+      else (amount > 0 ? ins : outs).push([contract, Math.abs(amount)]);
+    }
+    if (hasUnknown) {
+      // Without knowing one side, a deposit or a share in a pool would look like a sale.
+      counts.unknown++;
+      continue;
+    }
+    if (ins.length + outs.length === 0) continue;
+    const trade = (kind: "BUY" | "SELL", usd: number | null) => {
+      return ([contract, amount]: [string, number]): FoundTrade => ({
+        kind,
+        day,
+        symbol: names.get(contract)!,
+        contract,
+        amount,
+        usd,
+      });
+    };
+    const isIn = outs.length === 0 && dollars >= 0;
+    const isOut = ins.length === 0 && dollars <= 0;
+    if (isIn || isOut) {
+      const others = list.map((t) => (isIn ? t.from : (t.to ?? "")).toLowerCase());
+      if (others.every((other) => own.has(other))) counts.own++;
+      else if (isIn) received.push(...ins.map(trade("BUY", null)));
+      else counts.sent++;
+      continue;
+    }
+    // Dollars say what it was worth when there is one coin on the other side of them.
+    const usd = ins.length + outs.length === 1 ? Math.abs(dollars) : null;
+    trades.push(...outs.map(trade("SELL", usd)), ...ins.map(trade("BUY", usd)));
+  }
+  const left = [
+    { reason: "coins sent away, which can be a payment or a move", count: counts.sent },
+    { reason: "coins moved between your own wallets", count: counts.own },
+    { reason: "transactions with a token Nexus doesn't know", count: counts.unknown },
+  ].filter((l) => l.count > 0);
+  return { trades, received, left };
+}
+
+/** Everything that went in and out of a wallet. Throws when Alchemy can't be reached. */
+export async function readMovements(address: string) {
+  const url = alchemyUrl();
+  if (!url) throw new Error("There is no Alchemy key");
+  const sides = await Promise.all([
+    listTransfers(url, "fromAddress", address),
+    listTransfers(url, "toAddress", address),
+  ]);
+  // Both sides are needed to tell a purchase, so it goes back as far as the shorter list does.
+  const block = (t: Transfer) => Number(t.blockNum);
+  const cut = Math.max(
+    0,
+    ...sides.map((s) => (s.hasMore ? block(s.found[s.found.length - 1]) : 0))
+  );
+  const transfers = sides.flatMap((s) => s.found).filter((t) => block(t) > cut);
+  const days = transfers.map((t) => t.metadata.blockTimestamp.slice(0, 10)).sort();
+  return { transfers, since: cut > 0 ? (days[0] ?? null) : null };
+}

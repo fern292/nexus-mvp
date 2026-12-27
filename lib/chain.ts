@@ -39,9 +39,10 @@ function rpcUrls(): string[] {
   return PUBLIC_RPCS;
 }
 
-function alchemyUrl(): string | null {
+export function alchemyUrl(): string | null {
   const key = process.env.ALCHEMY_API_KEY;
-  return key ? `https://eth-mainnet.g.alchemy.com/v2/${key}` : null;
+  const base = process.env.ALCHEMY_API_URL || "https://eth-mainnet.g.alchemy.com/v2";
+  return key ? `${base}/${key}` : null;
 }
 
 function client() {

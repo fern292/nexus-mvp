@@ -6,7 +6,14 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { PlaceField } from "@/components/PlaceField";
 import { Notice, primaryButton, secondaryButton } from "@/components/ui";
-import { api, errorMessage, type ImportAnswer, refreshHoldings } from "@/lib/client-api";
+import {
+  api,
+  errorMessage,
+  type ImportAnswer,
+  refreshHoldings,
+  type WalletHistory,
+} from "@/lib/client-api";
+import { formatDay } from "@/lib/format";
 import { usePortfolio } from "@/lib/use-portfolio";
 import { FileProblem, readTradeFile, type TradeFile } from "@/lib/trade-files";
 
@@ -35,10 +42,25 @@ const send = (file: TradeFile, leaveOut: string[], target?: Target & { place: st
     ...target,
   }).then(({ data }) => data);
 
+const readPast = (id: string) =>
+  api<{ data: WalletHistory }>(`/api/wallets/${id}/history`).then(({ data }) => data);
+const NOTHING: ImportAnswer = {
+  coins: [],
+  known: 0,
+  unreadable: 0,
+  unknownSymbols: [],
+  unpriced: [],
+  oversold: [],
+  saved: null,
+};
+
 function ImportForm({
+  wallet,
   onSaved,
   onClose,
 }: {
+  /** Read this wallet's past in place of a file. */
+  wallet?: { id: string; name: string };
   onSaved: (ids: string[], oversold: string[]) => void;
   onClose: () => void;
 }) {
@@ -47,11 +69,27 @@ function ImportForm({
   const typed = (portfolios ?? []).filter((p) => !p.isSynced);
   const [leaveOut, setLeaveOut] = useState<string[]>([]);
   // Not chosen for anyone, as the wrong one counts every coin twice.
-  const [target, setTarget] = useState<Target>();
+  const [target, setTarget] = useState<Target | undefined>(wallet && { portfolioId: null });
+  const [withReceived, setWithReceived] = useState(false);
+  /** Kept, so that a change of mind doesn't read it all again. */
+  const [past, setPast] = useState<WalletHistory>();
   const [place, setPlace] = useState("");
 
   const read = useMutation({
-    mutationFn: async (chosen: File) => {
+    mutationFn: async (chosen: File | { withReceived: boolean }) => {
+      if (!(chosen instanceof File)) {
+        const known = past ?? (await readPast(wallet!.id));
+        setPast(known);
+        const { trades, received, left } = known;
+        const file: TradeFile = {
+          source: wallet!.name,
+          isExchange: true,
+          trades: chosen.withReceived ? [...trades, ...received] : trades,
+          left,
+        };
+        const answer = file.trades.length > 0 ? await send(file, []) : NOTHING;
+        return { file, answer };
+      }
       if (chosen.size > MAX_BYTES) throw new FileProblem("That file is too large");
       const file = readTradeFile(await chosen.text());
       if (file.trades.length === 0) {
@@ -62,7 +100,7 @@ function ImportForm({
     onSuccess: ({ file }) => setPlace(file.isExchange ? file.source : ""),
     onMutate: () => {
       setLeaveOut([]);
-      setTarget(undefined);
+      if (!wallet) setTarget(undefined);
     },
   });
   const save = useMutation({
@@ -93,7 +131,51 @@ function ImportForm({
 
   return (
     <div className="space-y-5 text-[15px]">
-      {!found && (
+      {wallet && (
+        <>
+          <p className="text-soft">
+            Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The
+            price is what they cost that day, unless dollars were part of it.
+          </p>
+          {!past && (
+            <button
+              onClick={() => read.mutate({ withReceived })}
+              disabled={read.isPending}
+              className={primaryButton}
+            >
+              {read.isPending ? "Reading..." : "Read its history"}
+            </button>
+          )}
+          {past && past.received.length > 0 && (
+            <label className="flex cursor-pointer items-start gap-3">
+              <input
+                type="checkbox"
+                checked={withReceived}
+                disabled={read.isPending || save.isPending}
+                onChange={(e) => {
+                  setWithReceived(e.target.checked);
+                  read.mutate({ withReceived: e.target.checked });
+                }}
+                className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+              />
+              <span>
+                Also count coins that were sent here as bought that day (
+                {count(past.received.length, "time")})
+                <span className="block text-sm text-mute">
+                  Leave this off for coins you bought on an exchange and import from there, or they
+                  count twice.
+                </span>
+              </span>
+            </label>
+          )}
+          {past?.since && (
+            <p className="text-sm text-mute">
+              This wallet has done a lot, so Nexus only looked back to {formatDay(past.since)}.
+            </p>
+          )}
+        </>
+      )}
+      {!found && !wallet && (
         <div className="space-y-3 text-soft">
           <p>Choose a CSV file from:</p>
           <ul className="list-disc space-y-2 pl-5">
@@ -118,24 +200,26 @@ function ImportForm({
         </div>
       )}
 
-      <label
-        className={`${found ? secondaryButton : primaryButton} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}
-      >
-        {read.isPending ? "Reading..." : found ? "Choose another file" : "Choose a file"}
-        <input
-          type="file"
-          accept=".csv,.tsv,.txt,text/csv,text/plain"
-          disabled={read.isPending || save.isPending}
-          onChange={(e) => {
-            const file = e.target.files?.[0];
-            // Lets the same file be chosen again after it was changed.
-            e.target.value = "";
-            save.reset();
-            if (file) read.mutate(file);
-          }}
-          className="sr-only"
-        />
-      </label>
+      {!wallet && (
+        <label
+          className={`${found ? secondaryButton : primaryButton} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}
+        >
+          {read.isPending ? "Reading..." : found ? "Choose another file" : "Choose a file"}
+          <input
+            type="file"
+            accept=".csv,.tsv,.txt,text/csv,text/plain"
+            disabled={read.isPending || save.isPending}
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              // Lets the same file be chosen again after it was changed.
+              e.target.value = "";
+              save.reset();
+              if (file) read.mutate(file);
+            }}
+            className="sr-only"
+          />
+        </label>
+      )}
 
       {found && coins.length > 0 && (
         <fieldset disabled={save.isPending}>
@@ -174,8 +258,10 @@ function ImportForm({
       {found && coins.length === 0 && (
         <Notice tone="info">
           {found.answer.known > 0
-            ? "Everything in this file is already here."
-            : "Nothing in this file can be added."}
+            ? "Everything found is already here."
+            : wallet
+              ? "No swaps found."
+              : "Nothing in this file can be added."}
         </Notice>
       )}
 
@@ -186,8 +272,8 @@ function ImportForm({
           )}
           {sum("estimated") > 0 && (
             <p>
-              The file doesn&apos;t give dollars for {count(sum("estimated"), "trade")}. Nexus uses
-              what the coin cost that day, so check those if you need them to the cent.
+              There are no dollar amounts for {count(sum("estimated"), "trade")}. Nexus uses what
+              the coin cost that day, so check those if you need them to the cent.
             </p>
           )}
           {left.length > 0 && (
@@ -205,7 +291,7 @@ function ImportForm({
         </div>
       )}
 
-      {coins.length > 0 && (
+      {!wallet && coins.length > 0 && (
         <fieldset disabled={save.isPending}>
           <legend className="mb-1 font-medium text-ink">
             Does Nexus already count these coins in what you have?
@@ -233,7 +319,7 @@ function ImportForm({
         </fieldset>
       )}
 
-      {coins.length > 0 && (
+      {!wallet && coins.length > 0 && (
         <PlaceField
           label="Which wallet or exchange is the file from?"
           usual={typed.find((p) => p.id === target?.portfolioId)?.name}
@@ -263,8 +349,11 @@ function ImportForm({
   );
 }
 
-/** A button that brings in purchases and sales from an exchange's file, and can take them back. */
-export function ImportTrades() {
+/**
+ * A button that brings in purchases and sales from an exchange's file, or from what a wallet did,
+ * and can take them back.
+ */
+export function ImportTrades({ wallet }: { wallet?: { id: string; name: string } }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [saved, setSaved] = useState<string[]>([]);
@@ -279,9 +368,9 @@ export function ImportTrades() {
   });
   return (
     <>
-      <button onClick={() => setOpen(true)} className={primaryButton}>
-        <Icon name="plus" />
-        Import from a file
+      <button onClick={() => setOpen(true)} className={wallet ? secondaryButton : primaryButton}>
+        {!wallet && <Icon name="plus" />}
+        {wallet ? "Find purchases" : "Import from a file"}
       </button>
       {saved.length > 0 && (
         <button onClick={() => undo.mutate()} disabled={undo.isPending} className={secondaryButton}>
@@ -296,8 +385,12 @@ export function ImportTrades() {
       )}
       {undo.error && <Notice tone="error">{errorMessage(undo.error)}</Notice>}
       {open && (
-        <Dialog title="Import purchases and sales" onClose={() => setOpen(false)}>
+        <Dialog
+          title={wallet ? `Purchases in ${wallet.name}` : "Import purchases and sales"}
+          onClose={() => setOpen(false)}
+        >
           <ImportForm
+            wallet={wallet}
             onSaved={(ids, sold) => {
               setSaved(ids);
               setOversold(sold);

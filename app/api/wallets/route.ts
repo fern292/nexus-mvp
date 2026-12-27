@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
-import { resolveAddress } from "@/lib/chain";
+import { findsEveryToken, resolveAddress } from "@/lib/chain";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { syncWallet, takeSnapshot, type SyncResult } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +16,7 @@ export const GET = withUser(async (user) => {
     where: { userId: user.id },
     orderBy: [{ isPrimary: "desc" }, { createdAt: "asc" }],
     include: {
+      sample: { select: { walletId: true } },
       assets: { where: { balance: { not: "0" } }, select: { valueUsd: true } },
       portfolios: {
         orderBy: { createdAt: "asc" },
@@ -24,7 +25,7 @@ export const GET = withUser(async (user) => {
     },
   });
   return NextResponse.json({
-    data: wallets.map(({ assets, ...w }) => ({
+    data: wallets.map(({ assets, sample, ...w }) => ({
       id: w.id,
       address: w.address,
       ensName: w.ensName,
@@ -33,6 +34,8 @@ export const GET = withUser(async (user) => {
       portfolios: w.portfolios,
       lastSyncedAt: w.lastSyncedAt,
       syncError: w.syncError,
+      // A made-up wallet has no past.
+      hasHistory: findsEveryToken() && !sample,
       tokenCount: assets.length,
       valueUsd: assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0),
     })),

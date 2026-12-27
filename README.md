@@ -49,7 +49,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   out when the two don't match. Purchases and sales can also be brought in from the files Coinbase
   and Binance let you download, or from a simple table. Your browser reads the file, and only the
   trades in it are sent to Nexus. Rewards and staking come along, counted at
-  what they were worth that day. Everything can be downloaded as an Excel file, with holdings,
+  what they were worth that day. With an Alchemy key Nexus also
+  reads what a wallet swapped in the past, and fills in those purchases and sales. Everything can be
+  downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year. A page of its own compares it all with the
   same dollars in Bitcoin. For taxes in the United States there is a
   report of each year's sales in which the coins bought first are sold first, in each wallet or
