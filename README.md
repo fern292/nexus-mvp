@@ -58,6 +58,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
   the columns of Form 8949.
+- **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or
+  sell to get there. Coins that drifted five points or more stand out.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and

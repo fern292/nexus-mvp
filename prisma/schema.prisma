@@ -36,6 +36,7 @@ model User {
   marketPicks   MarketPick[]
   purchases     Purchase[]
   pushDevices   PushDevice[]
+  targets       Target[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -299,22 +300,22 @@ model Notification {
 
 // One time someone bought or sold a coin, as they wrote it down. A wallet only shows what is in it now.
 model Purchase {
-  id        String    @id @default(cuid())
-  userId    String
-  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Written the way Asset.contract is.
-  contract  String
-  kind      TradeKind @default(BUY)
+  contract    String
+  kind        TradeKind  @default(BUY)
   // The day of the sale, for a sale.
-  boughtOn  DateTime  @db.Date
-  amount    Float
+  boughtOn    DateTime   @db.Date
+  amount      Float
   // For all of it together: paid, or received for a sale.
-  paidUsd   Float
+  paidUsd     Float
   // Coins that came in as a reward, for example from staking. They cost what they were worth that day.
-  isReward  Boolean   @default(false)
+  isReward    Boolean    @default(false)
   // The wallet or exchange it happened in, in their own words. US taxes are worked out for each.
-  place     String?
-  createdAt DateTime  @default(now())
+  place       String?
+  createdAt   DateTime   @default(now())
   // The portfolio kept by hand whose amount this changed. Without one it only says what coins
   // cost that are counted already, or are in a wallet.
   portfolioId String?
@@ -378,4 +379,14 @@ model MarketPick {
 
   @@unique([userId, contract])
   @@index([coinId])
+}
+
+// The share someone wants a coin to have of everything they own, in percent.
+model Target {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract String
+  percent  Float
+
+  @@id([userId, contract])
 }

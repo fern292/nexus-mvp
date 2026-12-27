@@ -594,6 +594,29 @@ test("a visitor gets a summary of their week", async ({ page }, { project }) => 
   await expect(toggle).not.toBeChecked();
 });
 
+test("a visitor says how much of each coin they want", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Target mix" }).click();
+  await page.getByRole("button", { name: "Start from what I have now" }).click();
+  await expect(page.getByText("Together 100%.")).toBeVisible();
+  const ether = page.getByLabel("Wanted share of Ethereum in percent");
+  await ether.fill("150");
+  await expect(page.getByText("Enter percentages from 0 to 100.")).toBeVisible();
+  await ether.fill("0");
+  await expect(page.getByText(/^Together [\d.]+%\. The other [\d.]+% is free\.$/)).toBeVisible();
+  const row = page.getByRole("listitem").filter({ has: ether });
+  await expect(row).toContainText(/Sell \$[\d,.]+ to get there/);
+  await page.getByRole("button", { name: "Save target mix" }).click();
+  await expect(page.getByText("Saved", { exact: true })).toBeVisible();
+  await expect(page.getByText(/Ethereum.* points or more away/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "targets", project.name);
+  await page.reload();
+  await expect(ether).toHaveValue("0");
+});
+
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");

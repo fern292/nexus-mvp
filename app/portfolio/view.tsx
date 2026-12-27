@@ -149,9 +149,14 @@ export function PortfolioView() {
       <section className={`${cardClass} space-y-4 p-4 sm:p-5`}>
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-semibold">Holdings</h2>
-          <Link href="/portfolio/history" className={`${linkClass} -my-2 py-2`}>
-            Purchases and sales
-          </Link>
+          <div className="flex flex-wrap gap-x-5">
+            <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
+              Target mix
+            </Link>
+            <Link href="/portfolio/history" className={`${linkClass} -my-2 py-2`}>
+              Purchases and sales
+            </Link>
+          </div>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row">
           <input
