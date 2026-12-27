@@ -66,8 +66,8 @@ async function openDemo(page: Page) {
   await expect(page.getByText("You're using a demo wallet")).toBeVisible();
 }
 
-/** A finger that moves sideways over something, and lets go unless told to hold. */
-async function swipe(page: Page, on: Locator, by: number, { hold = false } = {}) {
+/** A finger that moves sideways over something, at the pace of a hand, and lets go. */
+async function swipe(page: Page, on: Locator, by: number) {
   const box = (await on.boundingBox())!;
   const touch = await page.context().newCDPSession(page);
   const y = box.y + box.height / 2;
@@ -79,8 +79,12 @@ async function swipe(page: Page, on: Locator, by: number, { hold = false } = {})
       type: "touchMove",
       ...at(from + (by * step) / 10),
     });
+    await page.waitForTimeout(20);
   }
-  if (!hold) await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  // At rest before it lets go. The browser takes a tap right after a flick for "stop scrolling".
+  await page.waitForTimeout(150);
+  await touch.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  await touch.detach();
 }
 
 /** The layout must fit: nothing may make the page scroll sideways. */
