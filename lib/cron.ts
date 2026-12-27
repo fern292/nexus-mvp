@@ -10,12 +10,15 @@ const HOUR_MS = 60 * 60 * 1000;
 const MAX_WALLETS_PER_RUN = 25;
 const SYNC_BUDGET_MS = 35_000;
 
+/** An outside scheduler has a password of its own, which can be changed without the other. */
 export function isCronRequest(authorization: string | null): boolean {
-  const secret = process.env.CRON_SECRET;
-  if (!secret || !authorization) return false;
-  const expected = Buffer.from(`Bearer ${secret}`);
+  if (!authorization) return false;
   const actual = Buffer.from(authorization);
-  return expected.length === actual.length && timingSafeEqual(expected, actual);
+  return [process.env.CRON_SECRET, process.env.SCHEDULER_SECRET].some((secret) => {
+    if (!secret) return false;
+    const expected = Buffer.from(`Bearer ${secret}`);
+    return expected.length === actual.length && timingSafeEqual(expected, actual);
+  });
 }
 
 export interface CronResult {

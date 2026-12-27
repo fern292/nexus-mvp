@@ -184,9 +184,11 @@ It runs anywhere Next.js does. On Vercel:
 3. Run `npm run db:migrate` against that database, then deploy.
 
 `vercel.json` checks alerts once a day, which is all Vercel's free plan allows. To check every
-15 minutes instead, set the two values described in
-[`check-alerts.yml`](.github/workflows/check-alerts.yml), or point any scheduler at
-`/api/cron/alerts`.
+15 minutes instead, let a scheduler such as [cron-job.org](https://cron-job.org) call
+`/api/cron/alerts` with the header `Authorization: Bearer <SCHEDULER_SECRET>`, after setting
+`SCHEDULER_SECRET` on Vercel. A run that takes longer than 20 seconds answers 202 and finishes by
+itself. GitHub can do it too, with the two values described in
+[`check-alerts.yml`](.github/workflows/check-alerts.yml), but it often runs hours late.
 
 Write the encryption into `DATABASE_URL` (`?sslmode=verify-full`). Nexus won't connect to a
 database on another machine without `sslmode`, because the driver would quietly skip encryption.
