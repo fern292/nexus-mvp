@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AddToPortfolio } from "@/components/AddToPortfolio";
 import { AlertForm } from "@/components/AlertForm";
-import { ValueChart } from "@/components/charts";
+import { MarkLegend, ValueChart } from "@/components/charts";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { PositionPanel } from "@/components/PositionPanel";
@@ -30,7 +30,9 @@ import {
   type MarketCoin,
 } from "@/lib/client-api";
 import { formatAmount, formatUsd, formatUsdShort } from "@/lib/format";
+import { placeMarks } from "@/lib/chart-marks";
 import type { Range } from "@/lib/history";
+import type { Purchase } from "@/lib/position";
 import { useMarketPicks } from "@/lib/use-market";
 
 const RANGE_WORDS: Record<Range, string> = {
@@ -40,7 +42,17 @@ const RANGE_WORDS: Record<Range, string> = {
   "1Y": "in a year",
 };
 
-function PriceChart({ path, coin }: { path: string; coin: MarketCoin }) {
+const YEAR_MS = 365 * 24 * 60 * 60 * 1000;
+
+function PriceChart({
+  path,
+  coin,
+  purchases,
+}: {
+  path: string;
+  coin: MarketCoin;
+  purchases: Purchase[];
+}) {
   const [range, setRange] = useState<Range>("1W");
   const { data, error } = useQuery({
     queryKey: [path, "history", range],
@@ -54,6 +66,14 @@ function PriceChart({ path, coin }: { path: string; coin: MarketCoin }) {
   const points = data?.points.map((p) => ({ at: p.at, totalUsd: p.usd })) ?? [];
   const change =
     points.length > 1 ? (points[points.length - 1].totalUsd / points[0].totalUsd - 1) * 100 : null;
+
+  // Only the day of a purchase is known, which says nothing on a line of one day.
+  const marks = data && data.range !== "1D" ? placeMarks(points, purchases) : [];
+  const [openedAt] = useState(() => Date.now());
+  const hasLater =
+    marks.length === 0 &&
+    range !== "1Y" &&
+    purchases.some((p) => new Date(p.boughtOn).getTime() > openedAt - YEAR_MS);
 
   return (
     <section className={`${cardClass} pb-4 lg:col-span-2`} aria-label="Price">
@@ -81,9 +101,21 @@ function PriceChart({ path, coin }: { path: string; coin: MarketCoin }) {
             Nobody recorded prices for this coin in that time.
           </p>
         ) : (
-          <ValueChart points={points} range={data.range} isPrice />
+          <ValueChart points={points} range={data.range} isPrice marks={marks} />
         )}
       </div>
+      {marks.length > 0 && (
+        <div className="px-5 pt-3 sm:px-6">
+          <MarkLegend marks={marks} />
+        </div>
+      )}
+      {data && hasLater && (
+        <div className="px-5 pt-3 text-sm sm:px-6">
+          <button onClick={() => setRange("1Y")} className={linkClass}>
+            Show when you bought or sold
+          </button>
+        </div>
+      )}
     </section>
   );
 }
@@ -310,7 +342,7 @@ export function CoinView({
       )}
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">
-        <PriceChart path={path} coin={coin} />
+        <PriceChart path={path} coin={coin} purchases={purchases} />
         <KeyNumbers coin={coin} details={details.data?.data} />
       </div>
 

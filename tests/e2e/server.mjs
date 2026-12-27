@@ -22,7 +22,7 @@ fake.state.tokenInfo["0x9999999999999999999999999999999999999999"] = {
   decimals: 18,
 };
 fake.state.prices = {
-  native: { usd: 1600, change24h: 2.5 },
+  native: { usd: 1600, change24h: 2.5, days: 400 },
   "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c": { usd: 0.015, change24h: 5 },
   "0x514910771af9ca656af840dff83e8264ecf986ca": { usd: 8, change24h: -4 },
   "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { usd: 1, change24h: 0.01 },

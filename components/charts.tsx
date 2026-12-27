@@ -11,6 +11,7 @@ import {
   YAxis,
 } from "recharts";
 import { Change } from "@/components/ui";
+import type { Mark } from "@/lib/chart-marks";
 import type { Mover, Slice } from "@/lib/client-api";
 import { formatGain, formatUsd } from "@/lib/format";
 import type { Range } from "@/lib/history";
@@ -26,12 +27,35 @@ const day = (at: number) =>
 const hour = (at: number) =>
   new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
 
+const MARKS = {
+  BUY: { color: theme.gain, path: "M0-8 8 6H-8Z", word: "Bought" },
+  SELL: { color: theme.loss, path: "M0 8-8-6H8Z", word: "Sold" },
+};
+
+/** What the triangles on a line mean. Up is bought and down is sold, also without the colors. */
+export function MarkLegend({ marks }: { marks: Mark[] }) {
+  const kinds = (["BUY", "SELL"] as const).filter((kind) => marks.some((m) => m.kind === kind));
+  return (
+    <ul className="flex gap-5 text-sm text-mute">
+      {kinds.map((kind) => (
+        <li key={kind} className="flex items-center gap-2">
+          <svg viewBox="-9 -9 18 18" aria-hidden className="h-3.5 w-3.5">
+            <path d={MARKS[kind].path} fill={MARKS[kind].color} />
+          </svg>
+          You {MARKS[kind].word.toLowerCase()}
+        </li>
+      ))}
+    </ul>
+  );
+}
+
 /** The value over time, drawn only from points that were recorded. */
 export function ValueChart({
   points,
   range,
   compact = false,
   isPrice = false,
+  marks = [],
 }: {
   points: Point[];
   range: Range;
@@ -39,6 +63,8 @@ export function ValueChart({
   compact?: boolean;
   /** Of one coin, which can cost a tiny part of a cent. */
   isPrice?: boolean;
+  /** Purchases and sales to point out on the line. */
+  marks?: Mark[];
 }) {
   const data = points.map((p) => ({ at: new Date(p.at).getTime(), totalUsd: p.totalUsd }));
   const first = data[0];
@@ -50,7 +76,9 @@ export function ValueChart({
   const when = range === "1D" ? hour : day;
   const summary = `${isPrice ? "Price" : "Value"} from ${formatUsd(first.totalUsd)} on ${day(first.at)} to ${formatUsd(
     last.totalUsd
-  )} now. Lowest ${formatUsd(Math.min(...values))}, highest ${formatUsd(Math.max(...values))}.`;
+  )} now. Lowest ${formatUsd(Math.min(...values))}, highest ${formatUsd(Math.max(...values))}.${marks
+    .map((m) => ` ${MARKS[m.kind].word} on ${day(m.at)}.`)
+    .join("")}`;
 
   return (
     <figure className={compact ? "h-28" : "h-60 xl:h-[17.5rem]"}>
@@ -122,6 +150,24 @@ export function ValueChart({
           {!compact && (
             <ReferenceDot x={last.at} y={last.totalUsd} r={5} fill={theme.accent} stroke="none" />
           )}
+          {marks.map((mark) => (
+            <ReferenceDot
+              key={mark.id}
+              x={mark.at}
+              y={mark.usd}
+              shape={({ cx, cy }: { cx?: number; cy?: number }) => (
+                <path
+                  d={MARKS[mark.kind].path}
+                  transform={`translate(${cx} ${cy})`}
+                  fill={MARKS[mark.kind].color}
+                  stroke={theme.rail}
+                  strokeWidth={2}
+                  paintOrder="stroke"
+                  data-mark={mark.kind}
+                />
+              )}
+            />
+          ))}
         </AreaChart>
       </ResponsiveContainer>
     </figure>

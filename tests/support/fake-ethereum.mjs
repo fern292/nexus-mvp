@@ -271,13 +271,14 @@ export function createFakeEthereum() {
       });
     }
     if (pathname.startsWith("/chart/")) {
+      const start = Number(url.searchParams.get("start")) || timestamp - 7 * 24 * 60 * 60;
       const points = (coin) => {
         const { usd, days = 7 } = lookup(coin);
         const count = days * 6;
         return Array.from({ length: count }, (_, i) => ({
           timestamp: timestamp - (count - 1 - i) * 4 * 60 * 60,
           price: usd * (0.9 + (0.1 * (i + 1)) / count),
-        }));
+        })).filter((p) => p.timestamp >= start);
       };
       return send(200, {
         coins: Object.fromEntries(known.map((coin) => [coin, { prices: points(coin) }])),

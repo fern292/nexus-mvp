@@ -390,6 +390,10 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   const eth = page.getByRole("region", { name: "Your Ethereum" });
   await expect(eth.getByText("Gain or loss")).toBeVisible();
   await expect(eth.getByRole("listitem")).toHaveCount(2);
+  const price = page.getByRole("region", { name: "Price" });
+  await price.getByRole("button", { name: "Show when you bought or sold" }).click();
+  await expect(price.locator("[data-mark=BUY]")).toHaveCount(2);
+  await expect(price.getByText("You bought", { exact: true })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "holding", project.name);
   await page.getByRole("main").getByRole("link", { name: "Portfolio" }).click();
