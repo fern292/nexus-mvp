@@ -86,6 +86,7 @@ jobs:
           cp desktop-{landing,dashboard,portfolio,by-hand,add-token,alerts,wallets,settings}.png \
             phone-{home,by-hand,alerts}.png \
             "$GITHUB_WORKSPACE/docs/screenshots/"
+          cp phone-swipe.png "$GITHUB_WORKSPACE/docs/screenshots/"
           cd "$GITHUB_WORKSPACE"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
