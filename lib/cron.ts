@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
+import { sendDriftAlerts } from "@/lib/drift";
 import { getMarket } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -27,6 +28,7 @@ export interface CronResult {
   walletsFailed: number;
   alerts: CheckResult;
   summariesSent: number;
+  driftAlertsSent: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -98,10 +100,14 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent] = await Promise.all([
+  const [alerts, summariesSent, driftAlertsSent] = await Promise.all([
     checkAlerts(),
     sendDueSummaries().catch((err) => {
       console.error("[cron] Summaries failed:", err);
+      return 0;
+    }),
+    sendDriftAlerts().catch((err) => {
+      console.error("[cron] Drift alerts failed:", err);
       return 0;
     }),
     // So that whoever opens the market page next finds a recent list waiting.
@@ -111,5 +117,5 @@ export async function runScheduledCheck(): Promise<CronResult> {
       .then(getMarket)
       .catch((err) => console.error("[cron] Market failed:", err)),
   ]);
-  return { walletsSynced, walletsFailed, alerts, summariesSent };
+  return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent };
 }

@@ -622,10 +622,16 @@ test("a visitor says how much of each coin they want", async ({ page }, { projec
   await page.getByRole("button", { name: "Save target mix" }).click();
   await expect(page.getByText("Saved", { exact: true })).toBeVisible();
   await expect(page.getByText(/Ethereum.* points or more away/)).toBeVisible();
+  const tell = page.getByRole("switch", { name: "Tell me when a coin drifts" });
+  await expect(tell).toBeEnabled();
+  await expect(tell).not.toBeChecked();
+  await tell.click();
+  await expect(tell).toBeChecked();
   await expectNoSidewaysScroll(page);
   await shot(page, "targets", project.name);
   await page.reload();
   await expect(ether).toHaveValue("0");
+  await expect(tell).toBeChecked();
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

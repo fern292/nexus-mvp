@@ -3,6 +3,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
+import { DriftSwitch } from "@/components/DriftSwitch";
 import { Icon, TokenMark } from "@/components/icons";
 import {
   cardClass,
@@ -182,6 +183,7 @@ function MixForm({ mix }: { mix: Mix }) {
           </div>
         )}
       </form>
+      {coins.some((c) => c.target !== null) && <DriftSwitch />}
     </>
   );
 }

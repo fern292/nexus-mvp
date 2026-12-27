@@ -23,6 +23,8 @@ model User {
   // The time zone someone wants a summary of their week in, on Mondays. Empty is off.
   summaryZone       String?
   summarySentAt     DateTime?
+  // When the wanted mix was last checked for coins that drifted. Empty is off.
+  driftCheckedAt    DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -384,9 +386,11 @@ model MarketPick {
 // The share someone wants a coin to have of everything they own, in percent.
 model Target {
   userId   String
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   contract String
   percent  Float
+  // Whether it is known to be far off, so that it is told once.
+  isFar    Boolean @default(false)
 
   @@id([userId, contract])
 }
