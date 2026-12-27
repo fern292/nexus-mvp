@@ -11,7 +11,7 @@ const WATCHED = [NATIVE, ...KNOWN_TOKENS.map((t) => t.contract)];
 
 /**
  * See whether any synced wallet holds something else than it did, and sync those that do. One
- * small request to Ethereum covers several wallets, so an open page can ask twice a minute.
+ * small request to Ethereum covers several wallets, so a page in use can ask once a minute.
  */
 export async function checkForArrivals(userId: string): Promise<void> {
   const claim = await prisma.user.updateMany({

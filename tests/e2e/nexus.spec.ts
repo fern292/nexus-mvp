@@ -751,6 +751,41 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   expect(await felt(page)).toEqual({ sounds: 0, vibrations: 0 });
 });
 
+test("a page that was left open hardly asks for anything", async ({ page }) => {
+  await page.clock.install();
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/dashboard");
+  await page.getByRole("heading", { level: 1 }).click();
+  await page.waitForLoadState("networkidle");
+  const asked: string[] = [];
+  page.on("request", (r) => {
+    const { pathname } = new URL(r.url());
+    if (pathname.startsWith("/api/")) asked.push(pathname);
+  });
+  const looks = () => asked.filter((path) => path === "/api/arrivals").length;
+  const pass = async (minutes: number) => {
+    for (let i = 0; i < minutes; i++) {
+      await page.clock.runFor(60_000);
+      await page.waitForTimeout(100);
+    }
+  };
+  await pass(5);
+  expect(looks()).toBeGreaterThanOrEqual(4);
+  expect(looks()).toBeLessThanOrEqual(6);
+
+  await pass(8);
+  asked.length = 0;
+  await pass(40);
+  expect(looks()).toBeGreaterThanOrEqual(3);
+  expect(asked.length).toBeLessThanOrEqual(5);
+
+  asked.length = 0;
+  await page.mouse.move(200, 200);
+  await expect.poll(looks).toBe(1);
+  await expect.poll(() => new Set(asked).size).toBeGreaterThan(1);
+});
+
 test("coins that arrive are heard once, in whichever tab", async ({ page, context }, {
   project,
 }) => {

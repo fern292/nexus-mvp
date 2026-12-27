@@ -30,6 +30,7 @@ import {
   type MarketPick,
   type MarketTotals,
 } from "@/lib/client-api";
+import { every } from "@/lib/in-use";
 import { formatAmount, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
 import {
@@ -265,7 +266,7 @@ export function MarketView() {
       api<{ data: MarketCoin[]; totals: MarketTotals | null; fetchedAt: number }>("/api/market"),
     // The server has new prices every five minutes, and a thousand coins are a lot to send.
     staleTime: 2 * 60_000,
-    refetchInterval: 2 * 60_000,
+    refetchInterval: every(2 * 60_000),
   });
   const trends = useQuery({
     queryKey: ["/api/market/trends"],

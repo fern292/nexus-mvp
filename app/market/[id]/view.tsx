@@ -29,6 +29,7 @@ import {
   type CoinPage,
   type MarketCoin,
 } from "@/lib/client-api";
+import { every } from "@/lib/in-use";
 import { formatAmount, formatUsd, formatUsdShort } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
 import type { Range } from "@/lib/history";
@@ -264,7 +265,7 @@ export function CoinView({
   const page = useQuery({
     queryKey: ["/api/market/coins", id],
     queryFn: () => api<{ data: CoinPage }>(path),
-    refetchInterval: 2 * 60_000,
+    refetchInterval: every(2 * 60_000),
   });
   const details = useQuery({
     queryKey: [path, "details"],

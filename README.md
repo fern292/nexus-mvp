@@ -119,7 +119,8 @@ A few choices worth knowing about:
 - **Charts only show what was recorded.** Nexus saves the value about once an hour while it is
   used, and offers a longer range once there is enough history to fill it. A token's seven-day line
   comes from the price service, and is left out when the week isn't complete.
-- **One look covers every wallet.** An open page asks twice a minute whether anything arrived.
+- **One look covers every wallet.** A page in use asks once a minute whether anything arrived, and one that was left open
+  or is behind another tab every ten minutes, so that the server and the database can sleep.
   The server reads all synced wallets in one request to Ethereum, at most every 20 seconds per
   account, and only syncs a wallet whose balance changed. Several open tabs play one sound.
 - **The coin sounds are real coins.** Both start from public domain (CC0) recordings, and

@@ -2,6 +2,7 @@
 
 import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
+import { every } from "@/lib/in-use";
 
 /** Call our API. Throws an Error whose message can be shown as is. */
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -24,12 +25,12 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return json as T;
 }
 
-/** Load something and keep it fresh once a minute while the page is open. */
+/** Load something and keep it fresh once a minute while the page is in use. */
 export function useApi<T>(path: string) {
   return useQuery({
     queryKey: [path],
     queryFn: () => api<T>(path),
-    refetchInterval: 60_000,
+    refetchInterval: every(60_000),
     placeholderData: keepPreviousData,
   });
 }

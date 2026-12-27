@@ -9,9 +9,11 @@ import { api, type Arrival } from "@/lib/client-api";
 import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
 import { coinSize, type CoinSize } from "@/lib/coin-size";
 import { formatBalance, formatUsd } from "@/lib/format";
+import { every, watchUse } from "@/lib/in-use";
 import { ETH } from "@/lib/tokens";
 
-const LOOK_EVERY_MS = 30_000;
+const LOOK_EVERY_MS = 60_000;
+const LOOK_LEFT_OPEN_MS = 10 * 60_000;
 const SHOWN_FOR_MS = 15_000;
 const MAX_LINES = 3;
 
@@ -149,7 +151,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
       return answer.data.length;
     },
     enabled: Boolean(session),
-    refetchInterval: LOOK_EVERY_MS,
+    refetchInterval: every(LOOK_EVERY_MS, LOOK_LEFT_OPEN_MS),
     // Coins are worth hearing about while looking at another tab.
     refetchIntervalInBackground: true,
   });
@@ -159,6 +161,12 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
     events.forEach((name) => window.addEventListener(name, unlockSound));
     return () => events.forEach((name) => window.removeEventListener(name, unlockSound));
   }, []);
+
+  // Whoever comes back to a page that was left open sees what is new right away.
+  useEffect(
+    () => watchUse(() => void queryClient.refetchQueries({ type: "active", stale: true })),
+    [queryClient]
+  );
 
   useEffect(() => {
     if (typeof BroadcastChannel === "undefined") return;
