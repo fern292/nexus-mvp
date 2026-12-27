@@ -10,6 +10,7 @@ import {
 } from "@/lib/market-data";
 import { getMoves, getPrices } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
+import { allowAttempt } from "@/lib/rate-limit";
 import { withLock } from "@/lib/scope";
 import { lookUpToken } from "@/lib/token-search";
 
@@ -117,7 +118,7 @@ export const removeImported = (userId: string, contract: string) =>
   prisma.marketPick.deleteMany({ where: { userId, contract, isImported: true } });
 
 /** The coin behind a contract address on any network, or a token read from Ethereum itself. */
-async function findByAddress(address: string, isDemo: boolean) {
+async function findByAddress(address: string) {
   let id: string | undefined;
   try {
     const { ethereum, other } = await readAddresses();
@@ -131,10 +132,10 @@ async function findByAddress(address: string, isDemo: boolean) {
     throw new ApiError(502, "The market can't be read just now. Try again in a minute.");
   }
 
-  if (isAddress(address, { strict: false }) && !isDemo) {
+  if (isAddress(address, { strict: false })) {
     let token;
     try {
-      token = await lookUpToken(address, false);
+      token = await lookUpToken(address);
     } catch (err) {
       console.error("[market] Lookup failed:", err instanceof Error ? err.message : err);
       throw new ApiError(502, "Ethereum couldn't be reached to look that address up. Try again.");
@@ -143,9 +144,7 @@ async function findByAddress(address: string, isDemo: boolean) {
   }
   throw new ApiError(
     404,
-    isDemo
-      ? "CoinGecko doesn't know that address. Without the demo, Nexus also looks on Ethereum."
-      : "No coin found at that address. A token too new for CoinGecko has to be on Ethereum."
+    "No coin found at that address. A token too new for CoinGecko has to be on Ethereum."
   );
 }
 
@@ -155,10 +154,11 @@ export async function importCoin(user: { id: string; isDemo: boolean }, input: u
   if (address.length < 20 || address.length > 200 || /\s/.test(address)) {
     throw new ApiError(400, "Paste the coin's whole contract address");
   }
-  const { contract, coinId, symbol, name, isTop, ...rest } = await findByAddress(
-    address,
-    user.isDemo
-  );
+  // Each one is looked up at outside services, and a demo costs nothing to open.
+  if (user.isDemo && !(await allowAttempt("demo-import", user.id, { max: 10 }))) {
+    throw new ApiError(429, "That's a lot of coins. Wait a minute.");
+  }
+  const { contract, coinId, symbol, name, isTop, ...rest } = await findByAddress(address);
   const looksLike = "looksLike" in rest ? rest.looksLike : undefined;
   const isUnlisted = !coinId && !("listed" in rest && rest.listed);
   if (!isTop) {

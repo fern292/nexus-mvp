@@ -1,6 +1,5 @@
 import { isAddress } from "viem";
 import { readToken } from "@/lib/chain";
-import { DEMO_TOKENS } from "@/lib/demo";
 import { marketCoins, type MarketCoin } from "@/lib/market-data";
 import { COINS, ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
 
@@ -108,13 +107,13 @@ const fromMarket = ({ contract, symbol, name }: MarketCoin): Token => ({
  * One token by the key it is stored under: a contract address, "native" or a coin.
  * Null when there is none. Throws when Ethereum has to be asked and doesn't answer.
  */
-export async function lookUpToken(key: string, isDemo: boolean): Promise<FoundToken | null> {
+export async function lookUpToken(key: string): Promise<FoundToken | null> {
   const contract = key.trim().toLowerCase();
-  const list = isDemo ? DEMO_TOKENS : await listedTokens();
+  const list = await listedTokens();
   const token = list.find((t) => t.contract === contract);
   if (token) return { ...token, listed: true };
   const coin = (await marketCoins()).find((c) => c.contract.toLowerCase() === contract);
-  if (isDemo || !isAddress(contract, { strict: false })) {
+  if (!isAddress(contract, { strict: false })) {
     return coin ? { ...fromMarket(coin), listed: true } : null;
   }
 
@@ -127,16 +126,16 @@ export async function lookUpToken(key: string, isDemo: boolean): Promise<FoundTo
 }
 
 /** Find tokens by symbol, name or contract address. Only an address finds an unlisted one. */
-export async function searchTokens(query: string, isDemo: boolean): Promise<FoundToken[]> {
+export async function searchTokens(query: string): Promise<FoundToken[]> {
   const text = query.trim();
   if (/^0x/i.test(text)) {
-    const token = await lookUpToken(text, isDemo);
+    const token = await lookUpToken(text);
     return token ? [token] : [];
   }
-  const list = isDemo ? DEMO_TOKENS : await listedTokens();
+  const list = await listedTokens();
   const known = new Set(list.map((t) => t.contract));
-  // The largest coins of every network. In the demo they are added from the market page only.
-  const others = isDemo ? [] : (await marketCoins()).filter((c) => c.isTop);
+  // The largest coins of every network.
+  const others = (await marketCoins()).filter((c) => c.isTop);
   const all = [...list, ...others.filter((c) => !known.has(c.contract)).map(fromMarket)];
   const found = text ? rankTokens(all, text) : all;
   return found.slice(0, MAX_RESULTS).map((token) => ({ ...token, listed: true }));

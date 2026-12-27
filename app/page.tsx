@@ -41,7 +41,7 @@ function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
           </p>
           <button
             onClick={() => add.mutate({ address, portfolioId: portfolio.id })}
-            disabled={add.isPending || session?.user.isDemo}
+            disabled={add.isPending}
             className={primaryButton}
           >
             {add.isPending ? "Reading your wallet..." : "Sync my wallet"}

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
-import { fetchTrends } from "@/lib/prices";
+import { getTrends } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, readScope } from "@/lib/scope";
 
@@ -17,7 +17,7 @@ export const GET = withUser(async (user, request: NextRequest) => {
   const contracts = [...new Set(assets.map((a) => a.contract))].slice(0, MAX_TOKENS);
   try {
     return NextResponse.json({
-      data: Object.fromEntries(await fetchTrends(contracts, user.isDemo)),
+      data: Object.fromEntries(await getTrends(contracts)),
     });
   } catch (err) {
     // The lines are an extra. The table is just as right without them.

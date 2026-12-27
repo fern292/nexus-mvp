@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { BIG_ARRIVAL_USD, coinSize } from "@/lib/coin-feedback";
+import { BIG_ARRIVAL_USD, coinSize } from "@/lib/coin-size";
 
 describe("coinSize", () => {
   it("plays the longer sound from the limit up", () => {

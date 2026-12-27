@@ -1,7 +1,6 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useSession } from "next-auth/react";
 import { useEffect, useState } from "react";
 import { TokenMark } from "@/components/icons";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
@@ -66,7 +65,6 @@ export function TokenPicker({
   held?: FoundToken[];
   onPick: (token: FoundToken) => void;
 }) {
-  const { data: session } = useSession();
   const [query, setQuery] = useState("");
   const text = useSettled(query.trim());
   const isAddress = /^0x/i.test(text);
@@ -122,11 +120,9 @@ export function TokenPicker({
         <p className="text-[15px] text-mute">Searching...</p>
       ) : shown.length === 0 ? (
         <p className="text-[15px] text-mute">
-          {session?.user.isDemo
-            ? "The demo only has a few sample tokens. Try BTC, ETH or ENJ."
-            : isAddress
-              ? "There's no token at that address on Ethereum."
-              : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
+          {isAddress
+            ? "There's no token at that address on Ethereum."
+            : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
         </p>
       ) : null}
     </div>

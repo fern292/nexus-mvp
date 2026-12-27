@@ -155,9 +155,24 @@ export interface SyncResponse {
 
 /** Where alerts can go besides the app. */
 export interface DeliverySettings {
+  /** How much demo feedback is waiting. Null for everyone but the owner. */
+  feedback: { unread: number } | null;
   emailAvailable: boolean;
   email: string | null;
   hasDiscord: boolean;
+}
+
+export type Mood = "GOOD" | "OKAY" | "BAD";
+
+/** What someone wrote during the demo. */
+export interface Feedback {
+  id: string;
+  mood: Mood;
+  message: string;
+  page: string;
+  isPhone: boolean;
+  isRead: boolean;
+  createdAt: string;
 }
 
 export interface Arrival {

@@ -1,7 +1,10 @@
 // Starts the fake network, then the built app pointed at it. Used by Playwright.
 import { spawn } from "node:child_process";
 import { createServer } from "node:http";
+import { privateKeyToAccount } from "viem/accounts";
 import { createFakeEthereum } from "../support/fake-ethereum.mjs";
+
+import { OWNER_KEY } from "./owner.mjs";
 
 const units = (n) => BigInt(Math.round(n * 1e6)) * 10n ** 12n;
 const fake = createFakeEthereum();
@@ -22,6 +25,14 @@ fake.state.prices = {
   native: { usd: 1600, change24h: 2.5 },
   "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c": { usd: 0.015, change24h: 5 },
   "0x514910771af9ca656af840dff83e8264ecf986ca": { usd: 8, change24h: -4 },
+  "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48": { usd: 1, change24h: 0.01 },
+  "0x1f9840a85d5af5bf1d1762f925bdaddc4201f984": { usd: 4, change24h: 1.2 },
+  "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": { usd: 50000, change24h: 0.9 },
+  "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": { usd: 95, change24h: -12.6 },
+  "0x3845badade8e6dff049820680d1f14bd3903a5d0": { usd: 0.03, change24h: -1.7 },
+  "coingecko:bitcoin": { usd: 50100, change24h: 0.8 },
+  "coingecko:solana": { usd: 60, change24h: 3.6 },
+  "coingecko:kaspa": { usd: 0.0243, change24h: 9.4 },
 };
 const upstream = await fake.listen();
 
@@ -47,6 +58,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     NEXTAUTH_URL: `http://localhost:${port}`,
     NEXTAUTH_SECRET: "only-for-tests-only-for-tests-only",
     CRON_SECRET: "test-cron",
+    OWNER_ADDRESS: privateKeyToAccount(OWNER_KEY).address,
   },
 });
 const stop = () => app.kill();

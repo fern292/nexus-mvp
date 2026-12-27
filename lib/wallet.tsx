@@ -33,7 +33,8 @@ interface AuthContextValue {
   /** Stop waiting for a phone wallet. */
   cancelPairing: () => void;
   signInWithWallet: (connector: ConnectorId) => Promise<boolean>;
-  signInToDemo: () => Promise<boolean>;
+  /** Sign in with a wallet from `createDemoWallet`. */
+  signInToDemo: (wallet: Signer) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -45,10 +46,11 @@ export function useAuth() {
   return ctx;
 }
 
+export const SIGN_IN_STATEMENT = "Sign in to Nexus. This is free and moves no funds.";
 export const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
 export const isDemoAvailable = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 
-interface Signer {
+export interface Signer {
   address: string;
   sign: (message: string, address: string) => Promise<string>;
   disconnect?: () => Promise<void>;
@@ -68,6 +70,38 @@ async function connectBrowserWallet(): Promise<Signer> {
     sign: async (message, address) =>
       (await provider.request({ method: "personal_sign", params: [message, address] })) as string,
   };
+}
+
+/**
+ * A wallet for the demo, made up in this browser and forgotten when the page closes. Its key only
+ * ever signs the one message that opens the demo.
+ */
+export async function createDemoWallet(): Promise<Signer> {
+  const { generatePrivateKey, privateKeyToAccount } = await import("viem/accounts");
+  const account = privateKeyToAccount(generatePrivateKey());
+  return { address: account.address, sign: (message) => account.signMessage({ message }) };
+}
+
+/** Sign a one-time message with a wallet and trade it for a session. */
+async function signInAs(signer: Signer, provider: "ethereum" | "demo", refused: string) {
+  const address = getAddress(signer.address);
+  const nonceResponse = await fetch("/api/auth/nonce");
+  if (!nonceResponse.ok) throw new Error("Sign-in isn't available right now. Try again soon.");
+  const { nonce } = (await nonceResponse.json()) as { nonce: string };
+
+  const message = createSiweMessage({
+    domain: window.location.host,
+    address,
+    statement: SIGN_IN_STATEMENT,
+    uri: window.location.origin,
+    version: "1",
+    chainId: 1,
+    nonce,
+  });
+  const signature = await signer.sign(message, address);
+
+  const result = await signIn(provider, { message, signature, redirect: false });
+  if (!result?.ok) throw new Error(signInError(result, refused));
 }
 
 /** NextAuth answers "CredentialsSignin" for a plain no. Anything else was written for people. */
@@ -108,25 +142,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
               abort.signal
             );
       setPairingUri(null);
-      const address = getAddress(signer.address);
-
-      const nonceResponse = await fetch("/api/auth/nonce");
-      if (!nonceResponse.ok) throw new Error("Sign-in isn't available right now. Try again soon.");
-      const { nonce } = (await nonceResponse.json()) as { nonce: string };
-
-      const message = createSiweMessage({
-        domain: window.location.host,
-        address,
-        statement: "Sign in to Nexus. This is free and moves no funds.",
-        uri: window.location.origin,
-        version: "1",
-        chainId: 1,
-        nonce,
-      });
-      const signature = await signer.sign(message, address);
-
-      const result = await signIn("ethereum", { message, signature, redirect: false });
-      if (!result?.ok) throw new Error(signInError(result, "That signature wasn't accepted."));
+      await signInAs(signer, "ethereum", "That signature wasn't accepted.");
       return true;
     } catch (err) {
       if (!(err instanceof PairingCancelled)) {
@@ -141,12 +157,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const signInToDemo = useCallback(async () => {
+  const signInToDemo = useCallback(async (wallet: Signer) => {
     setBusy("demo");
     setError(null);
     try {
-      const result = await signIn("demo", { redirect: false });
-      if (!result?.ok) throw new Error(signInError(result, "The demo couldn't start."));
+      await signInAs(wallet, "demo", "The demo couldn't start.");
       return true;
     } catch (err) {
       setError({ from: "demo", message: readableError(err) });

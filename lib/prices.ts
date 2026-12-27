@@ -1,5 +1,3 @@
-import { demoPrices, demoTrends } from "@/lib/demo";
-import { marketCoins } from "@/lib/market-data";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -79,19 +77,6 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
   return prices;
 }
 
-/** Sample prices for demo accounts, live ones for everyone else. */
-export async function fetchPrices(contracts: string[], isDemo: boolean): Promise<PriceMap> {
-  if (!isDemo) return getPrices(contracts);
-  const prices = demoPrices(contracts);
-  const missing = new Set(contracts.filter((c) => !prices.has(c)));
-  if (missing.size === 0) return prices;
-  // A coin the visitor picked from the market page, which has real prices in the demo too.
-  for (const { contract, price, change24h } of await marketCoins()) {
-    if (price !== null && missing.has(contract)) prices.set(contract, { usd: price, change24h });
-  }
-  return prices;
-}
-
 /** How far prices moved in an hour and in a week, in percent. Unknown ones are left out. */
 export async function getMoves(contracts: string[]) {
   const coins = contracts.slice(0, BATCH_SIZE).map(toCoin).join(",");
@@ -143,8 +128,4 @@ export async function getTrends(contracts: string[]): Promise<Map<string, number
     })
   );
   return trends;
-}
-
-export function fetchTrends(contracts: string[], isDemo: boolean): Promise<Map<string, number[]>> {
-  return isDemo ? Promise.resolve(demoTrends(contracts)) : getTrends(contracts);
 }

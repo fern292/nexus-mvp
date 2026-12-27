@@ -1,7 +1,7 @@
 import { NextRequest } from "next/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
-import { createUser, fake, LINK, setUpTestWorld } from "../support/setup";
+import { createUser, DEMO_ADDRESS, fake, LINK, setUpTestWorld } from "../support/setup";
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
@@ -178,17 +178,19 @@ describe("from the market to the rest of Nexus", () => {
     expect(data[0]).toMatchObject({ contract: "coingecko:kaspa", listed: true });
   });
 
-  it("does so in the demo with the market's own prices", async () => {
-    const { id } = await createDemoUser();
+  it("does the same in the demo, with a limit on how much is looked up", async () => {
+    const { id } = await createDemoUser(DEMO_ADDRESS);
     session.user = { id, isDemo: true };
-    fake.state.pricesDown = true;
+    fake.state.prices = { "coingecko:kaspa": { usd: 0.02, change24h: 1 } };
     await answer(list());
     const { id: typed } = await prisma.portfolio.findFirstOrThrow({
       where: { userId: id, isSynced: false },
     });
     await add(typed, "coingecko:kaspa");
     const kaspa = await prisma.asset.findFirstOrThrow({ where: { symbol: "KAS" } });
-    expect(kaspa.priceUsd).toBe(0.0243);
-    await importIt(UNLISTED, 404);
+    expect(kaspa.priceUsd).toBe(0.02);
+    await importIt(BONK);
+    for (let i = 0; i < 9; i++) await importIt(FRIEND, 404);
+    await importIt(FRIEND, 429);
   });
 });

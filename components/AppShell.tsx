@@ -2,31 +2,58 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  QueryClient,
+  QueryClientProvider,
+  useMutation,
+  useQueryClient,
+} from "@tanstack/react-query";
 import { SessionProvider, useSession } from "next-auth/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
-import { Arrivals, useSampleArrival } from "@/components/Arrivals";
+import { Arrivals } from "@/components/Arrivals";
+import { FeedbackButton } from "@/components/FeedbackButton";
 import { Mark } from "@/components/icons";
 import { Nav, SettingsLink } from "@/components/Nav";
 import { AccountMenu } from "@/components/SignIn";
+import { api, errorMessage } from "@/lib/client-api";
+import type { CoinSize } from "@/lib/coin-size";
 import { AuthProvider } from "@/lib/wallet";
 
 function DemoBanner() {
   const { data: session } = useSession();
-  const showSample = useSampleArrival();
+  const queryClient = useQueryClient();
+  const receive = useMutation({
+    mutationFn: (size: CoinSize) => api("/api/demo/receive", "POST", { size }),
+    // The same look for new coins that every wallet gets, only without the wait.
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/arrivals"], exact: true }),
+  });
   if (!session?.user.isDemo) return null;
-  const link = "rounded font-medium text-ink underline underline-offset-4 hover:text-warn";
+  const link =
+    "rounded font-medium text-ink underline underline-offset-4 hover:text-warn disabled:opacity-60";
   return (
-    <p className="bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
-      You&apos;re in the demo. Wallets, balances and prices here are sample data. See coins arrive:{" "}
-      <button onClick={() => showSample("few")} className={link}>
-        a few
-      </button>{" "}
-      or{" "}
-      <button onClick={() => showSample("many")} className={link}>
-        a lot
-      </button>
-    </p>
+    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
+      <p>
+        You&apos;re using a demo wallet: made-up coins, real prices. Receive{" "}
+        <button onClick={() => receive.mutate("few")} disabled={receive.isPending} className={link}>
+          a few coins
+        </button>{" "}
+        or{" "}
+        <button
+          onClick={() => receive.mutate("many")}
+          disabled={receive.isPending}
+          className={link}
+        >
+          a lot
+        </button>
+        .
+      </p>
+      <FeedbackButton />
+      {receive.error && (
+        <p role="alert" className="w-full text-loss">
+          {errorMessage(receive.error)}
+        </p>
+      )}
+    </div>
   );
 }
 

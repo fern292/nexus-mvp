@@ -53,12 +53,10 @@ export async function notify(input: {
   if (channel !== "INAPP") {
     const user = await prisma.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { isDemo: true, email: true, emailVerified: true, discordWebhookUrl: true },
+      select: { email: true, emailVerified: true, discordWebhookUrl: true },
     });
     try {
-      if (user.isDemo) {
-        deliveryError = "Demo accounts only get in-app alerts.";
-      } else if (channel === "EMAIL") {
+      if (channel === "EMAIL") {
         if (!emailEnabled()) deliveryError = "Email isn't set up on this server.";
         else if (!user.email || !user.emailVerified) deliveryError = "No confirmed email address.";
         else await sendEmail(user.email, title, message);

@@ -1,5 +1,5 @@
 import { generateNonce, SiweMessage } from "siwe";
-import { getAddress, isHex } from "viem";
+import { getAddress, isHex, verifyMessage, type Address, type Hex } from "viem";
 import { mainnet } from "viem/chains";
 import { isSignedBy } from "@/lib/chain";
 import { prisma } from "@/lib/prisma";
@@ -43,6 +43,13 @@ function parse(message: string): SiweMessage | null {
 }
 
 /**
+ * For a demo wallet, which was made up in the visitor's browser a moment ago. Ethereum has nothing
+ * to say about it, so the demo also opens when Ethereum can't be reached.
+ */
+export const isSignedByKey = (address: Address, message: string, signature: Hex) =>
+  verifyMessage({ address, message, signature }).catch(() => false);
+
+/**
  * Check a signed "Sign in with Ethereum" message. Returns the lower-case address, or null when
  * the signature is wrong, the message was meant for another site, or the nonce was already used.
  *
@@ -52,7 +59,8 @@ function parse(message: string): SiweMessage | null {
 export async function verifySignIn(
   message: string,
   signature: string,
-  expectedHost: string
+  expectedHost: string,
+  check = isSignedBy
 ): Promise<string | null> {
   const siwe = parse(message);
   if (!siwe || !isHex(signature)) return null;
@@ -64,7 +72,7 @@ export async function verifySignIn(
   if (!(await consumeNonce(siwe.nonce))) return null;
 
   const address = getAddress(siwe.address);
-  const signed = await isSignedBy(address, message, signature).catch((err) => {
+  const signed = await check(address, message, signature).catch((err) => {
     console.error("[auth] Reading the account failed:", err instanceof Error ? err.name : "");
     throw new SignInUnavailable();
   });

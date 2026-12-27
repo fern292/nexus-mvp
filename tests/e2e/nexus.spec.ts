@@ -1,9 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { OWNER_KEY } from "./owner.mjs";
 
 /** Give the page a browser wallet that behaves like MetaMask, lower-case addresses included. */
-async function installWallet(page: Page, { declines = false } = {}) {
-  const account = privateKeyToAccount(generatePrivateKey());
+async function installWallet(page: Page, { declines = false, key = generatePrivateKey() } = {}) {
+  const account = privateKeyToAccount(key);
   await page.exposeFunction("signWithTestKey", (message: string) =>
     account.signMessage({ message })
   );
@@ -58,6 +59,13 @@ const lastSound = (page: Page) =>
     return sounds.length === 0 ? "none" : sounds[sounds.length - 1] > 1.4 ? "many" : "few";
   });
 
+/** Sign in to the demo from the front page, with the wallet it brings along. */
+async function openDemo(page: Page) {
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await page.getByRole("button", { name: "Sign and open the demo" }).click();
+  await expect(page.getByText("You're using a demo wallet")).toBeVisible();
+}
+
 /** The layout must fit: nothing may make the page scroll sideways. */
 async function expectNoSidewaysScroll(page: Page) {
   const extra = await page.evaluate(
@@ -108,7 +116,14 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   }
 
   await page.getByRole("button", { name: "Try the demo" }).click();
-  await expect(page.getByText("You're in the demo")).toBeVisible();
+  const signing = page.getByRole("dialog", { name: "Demo wallet" });
+  await expect(signing).toContainText("Sign in to Nexus. This is free and moves no funds.");
+  await expect(signing.getByText(/^0x[0-9a-fA-F]{4}/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "demo-wallet", project.name);
+  await signing.getByRole("button", { name: "Cancel" }).click();
+  await expect(signing).toHaveCount(0);
+  await openDemo(page);
   await expect(page.getByText("Total value")).toBeVisible();
   // Aave fell the most, so it is among what moved the total.
   await expect(page.getByRole("listitem").filter({ hasText: "Aave" })).toContainText("-12.60%");
@@ -175,7 +190,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   // Syncing swaps the typed amounts for the wallet's, and turning it off brings them back.
   await page.getByRole("button", { name: "Sync with a wallet" }).click();
   await expect(page.getByText("The 4 tokens you typed in are kept")).toBeVisible();
-  await page.getByRole("button", { name: "Savings", exact: true }).click();
+  await page.getByRole("button", { name: "Demo savings", exact: true }).click();
   await expect(page.getByRole("cell", { name: /Uniswap/ })).toBeVisible();
   await expect(page.getByText(/20,000 ENJ/)).toHaveCount(0);
   await shot(page, "synced", project.name);
@@ -188,15 +203,21 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await expect(page.getByText("Everything in your 2 portfolios")).toBeVisible();
 
   await page.goto("/wallets");
-  await expect(page.getByRole("listitem").filter({ hasText: "Main wallet" })).toBeVisible();
+  await expect(page.getByRole("listitem").filter({ hasText: "Demo wallet" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "wallets", project.name);
+  // A real wallet can be followed from the demo, read from Ethereum like for everyone.
+  const friend = "0x4444444444444444444444444444444444444444";
+  await page.getByLabel("Address or ENS name").fill(friend);
+  await page.getByRole("button", { name: "Add wallet" }).click();
+  const card = page.getByRole("listitem").filter({ hasText: friend });
+  await expect(card.getByText(/^\$3,2\d\d/)).toBeVisible();
 
   await page.goto("/alerts");
-  await expect(page.getByText("Aave drops 10% in 24 hours")).toBeVisible();
+  await expect(page.getByText("Chainlink goes above $7.40")).toBeVisible();
   await page.getByRole("button", { name: "Check now" }).click();
   await expect(page.getByText("Checked 3. 1 fired.")).toBeVisible();
-  await expect(page.getByText("Aave dropped 12.6%")).toBeVisible();
+  await expect(page.getByText("Chainlink is above $7.40")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "alerts", project.name);
 
@@ -207,7 +228,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Delete My wallets" }).click();
   await expect(page.getByRole("button", { name: "Delete My wallets" })).toHaveCount(0);
   await page.goto("/alerts");
-  await expect(page.getByText("Aave drops 10% in 24 hours")).toBeVisible();
+  await expect(page.getByText("Chainlink goes above $7.40")).toBeVisible();
   await page.getByRole("button", { name: "New alert" }).click();
   await expect(page.getByRole("button", { name: /^Bitcoin/ })).toBeVisible();
   await page.getByLabel("Find a token to watch").fill("uni");
@@ -225,8 +246,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
 
 test("a visitor watches the market", async ({ page }, { project }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Try the demo" }).click();
-  await expect(page.getByText("You're in the demo")).toBeVisible();
+  await openDemo(page);
   await page.getByRole("link", { name: "Market", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market Watch");
 
@@ -364,11 +384,12 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   const isPhone = project.name === "phone";
   await listenIn(page);
   await page.goto("/");
-  await page.getByRole("button", { name: "Try the demo" }).click();
+  await openDemo(page);
   await page.getByRole("button", { name: "a lot" }).click();
   const news = page.getByRole("status", { name: "Coins that arrived" });
   await expect(news).toContainText("+0.25 ETH");
-  await expect(news).toContainText("Sample");
+  await expect(news).toContainText("in Demo wallet");
+  await expect(news).not.toContainText("Sample");
   await expect.poll(() => felt(page)).toEqual({ sounds: 1, vibrations: isPhone ? 1 : 0 });
   expect(await lastSound(page)).toBe("many");
   await page.waitForTimeout(1500);
@@ -376,10 +397,13 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   await shot(page, "arrival", project.name);
   await news.getByRole("button", { name: "Close this message" }).click();
   await expect(news).toHaveText("");
-  await page.getByRole("button", { name: "a few" }).click();
-  await expect(news).toContainText("+0.025 ETH");
+  await page.getByRole("button", { name: "a few coins", exact: true }).click();
+  await expect(news).toContainText("+10 UNI");
   await expect.poll(() => felt(page)).toEqual({ sounds: 2, vibrations: isPhone ? 2 : 0 });
   expect(await lastSound(page)).toBe("few");
+  // They are really in the demo wallet now, next to the ones in the other wallet.
+  await page.getByRole("link", { name: "Portfolio", exact: true }).click();
+  await expect(page.getByRole("row", { name: /Uniswap/ })).toHaveCount(2);
 
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");
@@ -390,7 +414,7 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   await expect(vibration).toHaveCount(isPhone ? 1 : 0);
   await page.getByRole("switch", { name: "Coin sound" }).click();
   await page.getByRole("button", { name: "Try a lot" }).click();
-  await expect(news).toContainText("+0.25 ETH");
+  await expect(news).toContainText("Sample");
   await page.waitForTimeout(500);
   expect(await felt(page)).toEqual({ sounds: 2, vibrations: isPhone ? 3 : 0 });
   if (isPhone) await vibration.click();
@@ -444,8 +468,7 @@ test("trouble is said in words, with a way on", async ({ page }, { project }) =>
   await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
   await shot(page, "not-found", project.name);
   await page.getByRole("link", { name: "Go to Nexus" }).click();
-  await page.getByRole("button", { name: "Try the demo" }).click();
-  await expect(page.getByText("You're in the demo")).toBeVisible();
+  await openDemo(page);
 
   await page.route("**/api/dashboard/**", (route) =>
     route.fulfill({ status: 500, json: { error: "Prices can't be read right now" } })
@@ -483,7 +506,11 @@ test("everything can be reached from the keyboard", async ({ page }) => {
 
   await page.getByRole("button", { name: "Try the demo" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByText("You're in the demo")).toBeVisible();
+  const sign = page.getByRole("button", { name: "Sign and open the demo" });
+  await expect(sign).toBeEnabled();
+  await sign.focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByText("You're using a demo wallet")).toBeVisible();
   await page.getByRole("link", { name: "Dashboard", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
@@ -506,4 +533,62 @@ test("a script that isn't Nexus's own doesn't run", async ({ page }) => {
   });
   await page.waitForLoadState("networkidle");
   expect(await page.evaluate(() => "injected" in window)).toBe(false);
+});
+
+test("a visitor sends feedback, and only the owner reads it", async ({ page, browser }, {
+  project,
+}) => {
+  const words = `The chart is great. Could it show yearly totals? (${project.name})`;
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/dashboard");
+  await page.getByRole("button", { name: "Give feedback" }).click();
+  const form = page.getByRole("dialog", { name: "Your feedback" });
+  await form.getByText("Good", { exact: true }).click();
+  await expect(form.getByRole("radio", { name: "Good", exact: true })).toBeChecked();
+  await form.getByLabel("What should be better, or stay?").fill(words);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "feedback-form", project.name);
+  await form.getByRole("button", { name: "Send feedback" }).click();
+  await expect(form.getByText(/^Thank you/)).toBeVisible();
+  await form.getByRole("button", { name: "Back to the demo" }).click();
+  await expect(form).toHaveCount(0);
+
+  await page.goto("/feedback");
+  await expect(page.getByText("Only the owner of this Nexus can read feedback.")).toBeVisible({
+    timeout: 15_000,
+  });
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "When coins arrive" })).toBeVisible();
+  await expect(page.getByText("Feedback from the demo")).toHaveCount(0);
+
+  const { viewport, userAgent, isMobile, hasTouch, deviceScaleFactor, baseURL } = project.use;
+  const context = await browser.newContext({
+    viewport,
+    userAgent,
+    isMobile,
+    hasTouch,
+    deviceScaleFactor,
+    baseURL,
+  });
+  const owner = await context.newPage();
+  await installWallet(owner, { key: OWNER_KEY });
+  await owner.goto("/");
+  await owner.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await owner.getByRole("button", { name: /MetaMask/ }).click();
+  await expect(owner.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await owner.goto("/settings");
+  await expect(owner.getByText("Feedback from the demo")).toBeVisible();
+  await shot(owner, "settings-owner", project.name);
+  await owner.getByRole("link", { name: "Read", exact: true }).click();
+  const item = owner.getByRole("listitem").filter({ hasText: words });
+  await expect(item).toContainText(
+    `Dashboard, on a ${project.name === "phone" ? "phone" : "computer"}`
+  );
+  await expectNoSidewaysScroll(owner);
+  await shot(owner, "feedback", project.name);
+  owner.on("dialog", (dialog) => dialog.accept());
+  await item.getByRole("button", { name: "Delete" }).click();
+  await expect(item).toHaveCount(0);
+  await context.close();
 });

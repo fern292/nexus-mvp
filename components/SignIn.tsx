@@ -1,16 +1,20 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSession } from "next-auth/react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatAddress } from "@/lib/format";
 import {
+  createDemoWallet,
   isDemoAvailable,
+  SIGN_IN_STATEMENT,
   useAuth,
   useEnsName,
   walletConnectProjectId,
   type ConnectorId,
+  type Signer,
 } from "@/lib/wallet";
+import { Dialog } from "@/components/Dialog";
 import { Icon, type IconName } from "@/components/icons";
 import {
   cardClass,
@@ -39,6 +43,9 @@ const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon:
       ]
     : []),
 ];
+
+const walletButton =
+  "flex w-full items-center gap-4 rounded-2xl border border-edge bg-ground p-4 text-left transition-colors hover:bg-raised disabled:opacity-60";
 
 /** Shown while a phone wallet is being paired: scan it, open it on this phone, or copy it. */
 function PairingCode({ uri }: { uri: string }) {
@@ -69,79 +76,139 @@ function PairingCode({ uri }: { uri: string }) {
   );
 }
 
-function WalletModal({ onClose }: { onClose: () => void }) {
+/** The demo wallet asks what MetaMask would, so a visitor sees how signing in works. */
+function DemoWallet({ onClose }: { onClose: () => void }) {
+  const { busy, error, signInToDemo } = useAuth();
+  const [wallet, setWallet] = useState<Signer | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let isOpen = true;
+    createDemoWallet().then(
+      (made) => isOpen && setWallet(made),
+      () => isOpen && setFailed(true)
+    );
+    return () => {
+      isOpen = false;
+    };
+  }, []);
+
+  return (
+    <div className="space-y-4">
+      <p className="text-[15px] text-soft">
+        This stands in for MetaMask. It holds made-up coins at real prices, and you use Nexus with
+        it like with your own wallet.
+      </p>
+      <div className="space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[15px]">
+        <div className="flex items-center gap-3">
+          <Icon name="wallet" className="h-7 w-7 text-accent" />
+          <div className="min-w-0">
+            <p className="font-medium">Demo wallet</p>
+            <p className="font-mono text-sm text-mute">
+              {wallet ? formatAddress(wallet.address) : "0x..."}
+            </p>
+          </div>
+        </div>
+        <div className="border-t border-line pt-3">
+          <p className="text-mute">Nexus asks you to sign:</p>
+          <p className="mt-1">{SIGN_IN_STATEMENT}</p>
+        </div>
+      </div>
+      {(failed || error?.from === "demo") && (
+        <Notice tone="error">
+          {error?.message ?? "The demo wallet couldn't be made. Reload the page and try again."}
+        </Notice>
+      )}
+      <div className="flex flex-wrap gap-2">
+        <button
+          onClick={async () => {
+            if (await signInToDemo(wallet!)) onClose();
+          }}
+          disabled={!wallet || busy !== null}
+          className={primaryButton}
+        >
+          {busy === "demo" && <Spinner />}
+          Sign and open the demo
+        </button>
+        <button onClick={onClose} className={secondaryButton}>
+          Cancel
+        </button>
+      </div>
+      <p className="text-sm text-mute">
+        You get an account of your own for a day. After that it&apos;s deleted.
+      </p>
+    </div>
+  );
+}
+
+function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: () => void }) {
   const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet } = useAuth();
 
-  const dialog = useRef<HTMLDialogElement>(null);
-  const titleId = useId();
+  const [showsDemo, setShowsDemo] = useState(isDemo);
   const close = () => {
     cancelPairing();
-    // Closing it before it is taken away is what gives focus back.
-    dialog.current?.close();
     onClose();
   };
 
   useEffect(() => {
     clearError();
-    // A real dialog keeps the keyboard inside it, and gives focus back when it closes.
-    dialog.current?.showModal();
     // Only when the dialog opens.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby={titleId}
-      onCancel={(e) => {
-        e.preventDefault();
-        close();
-      }}
-      onClick={(e) => e.target === dialog.current && close()}
-      className="w-[calc(100%-2rem)] max-w-md rounded-3xl bg-panel p-0 text-left text-ink backdrop:bg-rail/80 backdrop:backdrop-blur-sm"
-    >
-      <div className="p-6">
-        <div className="mb-5 flex items-center justify-between">
-          <h2 id={titleId} className="text-xl font-semibold">
-            Connect wallet
-          </h2>
-          <button onClick={close} aria-label="Close" className="rounded-xl p-2 hover:bg-raised">
-            <Icon name="close" />
-          </button>
-        </div>
-        {pairingUri && <PairingCode uri={pairingUri} />}
-        <div className={pairingUri ? "hidden" : "space-y-3"}>
-          {WALLETS.map((wallet) => (
-            <button
-              key={wallet.id}
-              onClick={async () => {
-                if (await signInWithWallet(wallet.id)) onClose();
-              }}
-              disabled={busy !== null}
-              className="flex w-full items-center gap-4 rounded-2xl border border-edge bg-ground p-4 text-left transition-colors hover:bg-raised disabled:opacity-60"
-            >
-              <Icon name={wallet.icon} className="h-7 w-7 text-accent" />
-              <span className="flex-1">
-                <span className="block font-medium text-ink">{wallet.name}</span>
-                <span className="block text-[15px] text-mute">
-                  {busy === wallet.id ? "Continue in your wallet..." : wallet.description}
+    <Dialog title={showsDemo ? "Demo wallet" : "Connect wallet"} onClose={close}>
+      {showsDemo ? (
+        <DemoWallet onClose={close} />
+      ) : (
+        <>
+          {pairingUri && <PairingCode uri={pairingUri} />}
+          <div className={pairingUri ? "hidden" : "space-y-3"}>
+            {WALLETS.map((wallet) => (
+              <button
+                key={wallet.id}
+                onClick={async () => {
+                  if (await signInWithWallet(wallet.id)) onClose();
+                }}
+                disabled={busy !== null}
+                className={walletButton}
+              >
+                <Icon name={wallet.icon} className="h-7 w-7 text-accent" />
+                <span className="flex-1">
+                  <span className="block font-medium text-ink">{wallet.name}</span>
+                  <span className="block text-[15px] text-mute">
+                    {busy === wallet.id ? "Continue in your wallet..." : wallet.description}
+                  </span>
                 </span>
-              </span>
-              {busy === wallet.id && <Spinner />}
-            </button>
-          ))}
-        </div>
-        {error?.from === "wallet" && (
-          <div className="mt-4">
-            <Notice tone="error">{error.message}</Notice>
+                {busy === wallet.id && <Spinner />}
+              </button>
+            ))}
+            {isDemoAvailable && (
+              <button
+                onClick={() => setShowsDemo(true)}
+                disabled={busy !== null}
+                className={walletButton}
+              >
+                <Icon name="eye" className="h-7 w-7 text-accent" />
+                <span className="flex-1">
+                  <span className="block font-medium text-ink">Demo wallet</span>
+                  <span className="block text-[15px] text-mute">Try Nexus without a wallet</span>
+                </span>
+              </button>
+            )}
           </div>
-        )}
-        <p className="mt-4 text-center text-[15px] text-mute">
-          You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
-          funds.
-        </p>
-      </div>
-    </dialog>
+          {error?.from === "wallet" && (
+            <div className="mt-4">
+              <Notice tone="error">{error.message}</Notice>
+            </div>
+          )}
+          <p className="mt-4 text-center text-[15px] text-mute">
+            You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
+            funds.
+          </p>
+        </>
+      )}
+    </Dialog>
   );
 }
 
@@ -161,24 +228,15 @@ export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
 }
 
 export function DemoButton() {
-  const { busy, error, signInToDemo } = useAuth();
+  const [open, setOpen] = useState(false);
   if (!isDemoAvailable) return null;
   return (
-    <div>
-      <button
-        onClick={signInToDemo}
-        disabled={busy !== null}
-        className={`${secondaryButton} px-6 py-3 text-base`}
-      >
-        {busy === "demo" && <Spinner />}
+    <>
+      <button onClick={() => setOpen(true)} className={`${secondaryButton} px-6 py-3 text-base`}>
         Try the demo
       </button>
-      {error?.from === "demo" && (
-        <p role="alert" className="mt-2 text-[15px] text-loss">
-          {error.message}
-        </p>
-      )}
-    </div>
+      {open && <WalletModal isDemo onClose={() => setOpen(false)} />}
+    </>
   );
 }
 
@@ -196,8 +254,8 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   if (stacked) {
     return (
       <div className="flex w-full flex-col items-center gap-1 px-1 text-sm">
-        <span className="max-w-full truncate text-soft" title={isDemo ? undefined : address}>
-          {isDemo ? "Demo" : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
+        <span className="max-w-full truncate text-soft" title={address}>
+          {isDemo ? "Demo wallet" : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
         </span>
         <button
           onClick={signOut}
@@ -212,7 +270,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-4">
       <span className="hidden truncate text-[15px] text-soft sm:inline">
-        {isDemo ? "Demo" : (ensName ?? formatAddress(address))}
+        {isDemo ? "Demo wallet" : (ensName ?? formatAddress(address))}
       </span>
       <button onClick={signOut} className={quietButton}>
         <Icon name="exit" />
@@ -238,7 +296,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
         <h1 className="text-xl font-semibold text-ink">Connect your wallet to see this page</h1>
         <p className="mt-2 text-mute">
           {isDemoAvailable
-            ? "Or look around first with sample data."
+            ? "Or try everything first with a demo wallet."
             : "Nexus reads your balances. It can never move your funds."}
         </p>
         <div className="mt-6 flex flex-wrap items-start justify-center gap-3">

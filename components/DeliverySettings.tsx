@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { useState } from "react";
 import {
   cardClass,
@@ -14,6 +15,7 @@ import { api, errorMessage, useApi, type DeliverySettings as Settings } from "@/
 
 export function DeliverySettings() {
   const queryClient = useQueryClient();
+  const { data: session } = useSession();
   const { data, error } = useApi<Settings>("/api/settings");
   const [email, setEmail] = useState("");
   const [webhook, setWebhook] = useState("");
@@ -65,7 +67,11 @@ export function DeliverySettings() {
             </button>
           </form>
         ) : (
-          <p className="mt-1 text-[15px] text-mute">Email isn&apos;t set up on this server.</p>
+          <p className="mt-1 text-[15px] text-mute">
+            {session?.user.isDemo
+              ? "Not in the demo, so nobody can use it to send mail to someone else."
+              : "Email isn't set up on this server."}
+          </p>
         )}
       </div>
 

@@ -2,7 +2,6 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useSession } from "next-auth/react";
 import { useState } from "react";
 import {
   cardClass,
@@ -91,7 +90,6 @@ function describe(alert: Alert): string {
 
 function NewAlertForm({ onClose }: { onClose: () => void }) {
   const queryClient = useQueryClient();
-  const { data: session } = useSession();
   const { data: held } = useApi<{ data: HeldToken[] }>("/api/alerts/tokens");
   const { data: settings } = useApi<DeliverySettings>("/api/settings");
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
@@ -228,17 +226,11 @@ function NewAlertForm({ onClose }: { onClose: () => void }) {
         </div>
         {(!available.EMAIL || !available.DISCORD) && (
           <p className="mt-2 text-sm text-mute">
-            {session?.user.isDemo ? (
-              "The demo only sends alerts in the app."
-            ) : (
-              <>
-                Set up email or Discord in{" "}
-                <Link href="/settings" className={linkClass}>
-                  Settings
-                </Link>{" "}
-                to use them here. Every alert also shows in the app.
-              </>
-            )}
+            Set up email or Discord in{" "}
+            <Link href="/settings" className={linkClass}>
+              Settings
+            </Link>{" "}
+            to use them here. Every alert also shows in the app.
           </p>
         )}
       </fieldset>

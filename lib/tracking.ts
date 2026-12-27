@@ -104,7 +104,8 @@ export function deletePortfolio(userId: string, id: string) {
 export function addWallet(
   userId: string,
   portfolioId: string,
-  wallet: { address: string; ensName: string | null; label: string | null }
+  wallet: { address: string; ensName: string | null; label: string | null },
+  ownAddress: string
 ) {
   return withLock(userId, async (tx) => {
     await tx.portfolio.update({ where: { id: portfolioId }, data: { isSynced: true } });
@@ -129,12 +130,11 @@ export function addWallet(
     if ((await tx.wallet.count({ where: { userId } })) >= MAX_WALLETS) {
       throw new ApiError(400, `You can follow up to ${MAX_WALLETS} wallets`);
     }
-    const user = await tx.user.findUniqueOrThrow({ where: { id: userId } });
     const { id } = await tx.wallet.create({
       data: {
         ...wallet,
         userId,
-        isPrimary: wallet.address === user.signInAddress,
+        isPrimary: wallet.address === ownAddress,
         portfolios: { connect: { id: portfolioId } },
       },
     });

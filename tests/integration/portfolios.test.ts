@@ -26,7 +26,6 @@ import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { POST as addWallet } from "@/app/api/wallets/route";
 import { findOrCreateUser } from "@/lib/auth";
 import { runScheduledCheck } from "@/lib/cron";
-import { createDemoUser } from "@/lib/demo-user";
 
 setUpTestWorld();
 
@@ -302,19 +301,6 @@ describe("token search", () => {
     fake.state.rpcDown = true;
     await answer(search(request(`/?q=${FAKE_LINK}`)), 502);
   });
-});
-
-it("gives the demo one synced portfolio and one kept by hand", async () => {
-  const { id } = await createDemoUser();
-  session.user = { id, isDemo: true };
-  const { data } = await answer(list());
-  expect(data).toMatchObject([
-    { name: "My wallets", isSynced: true, tokenCount: 8 },
-    { name: "Long term", isSynced: false, tokenCount: 3 },
-  ]);
-  expect(await total()).toBeCloseTo(data[0].totalUsd + data[1].totalUsd, 2);
-  await type(data[1].id, FAKE_LINK, "1", 400);
-  await answer(addWallet(request("/", { address: FRIEND, portfolioId: data[1].id })), 403);
 });
 
 describe("what the dashboard draws", () => {

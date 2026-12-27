@@ -2,6 +2,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { appUrl, emailEnabled } from "@/lib/config";
+import { feedbackFor } from "@/lib/feedback";
 import { isDiscordWebhook, sendEmail } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 
@@ -18,6 +19,7 @@ export const GET = withUser(async (user) => {
     emailAvailable: emailEnabled() && !user.isDemo,
     email: row?.emailVerified ? row.email : null,
     hasDiscord: Boolean(row?.discordWebhookUrl),
+    feedback: await feedbackFor(user),
   });
 });
 
@@ -26,7 +28,6 @@ export const GET = withUser(async (user) => {
  * A new email address is only used after its owner opens the link we send there.
  */
 export const PUT = withUser(async (user, request: NextRequest) => {
-  if (user.isDemo) throw new ApiError(403, "Demo accounts only get in-app alerts");
   const body = await readJson(request);
 
   if (typeof body.discordWebhookUrl === "string") {
@@ -50,6 +51,8 @@ export const PUT = withUser(async (user, request: NextRequest) => {
     });
     return NextResponse.json({ status: "saved" });
   }
+  // Anyone can open a demo, and it mustn't be a way to send mail to somebody else.
+  if (user.isDemo) throw new ApiError(403, "The demo doesn't send email");
   if (!emailEnabled()) throw new ApiError(400, "Email isn't set up on this server");
   if (email.length > 254 || !/^[^\s@,;<>]+@[^\s@,;<>]+\.[^\s@,;<>]+$/.test(email)) {
     throw new ApiError(400, "Enter an email address");

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { parseChannel, parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { findToken } from "@/lib/find-token";
-import { fetchPrices, type PriceMap } from "@/lib/prices";
+import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 
 const MAX_ALERTS = 50;
@@ -30,7 +30,7 @@ export const GET = withUser(async (user) => {
   const contracts = alerts.flatMap((a) => a.contract ?? []);
   let prices: PriceMap = new Map();
   try {
-    if (contracts.length > 0) prices = await fetchPrices(contracts, user.isDemo);
+    if (contracts.length > 0) prices = await getPrices(contracts);
   } catch (err) {
     console.error("[alerts] Prices failed:", err instanceof Error ? err.message : err);
   }
@@ -53,7 +53,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
   if (type !== "NEW_ASSET") {
     if (typeof body.contract !== "string" || !body.contract)
       throw new ApiError(400, "Pick a token");
-    const { contract, name, symbol } = await findToken(body.contract, user.isDemo);
+    const { contract, name, symbol } = await findToken(body.contract);
     token = { contract, name, symbol };
   }
 
