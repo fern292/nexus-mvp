@@ -12,6 +12,10 @@ export interface SoldLot<Coin> {
   gainUsd: number | null;
   /** Kept for more than a year. Null when nobody knows. */
   isLong: boolean | null;
+  /** The wallet or exchange they were sold in, when that is known. */
+  place?: string;
+  /** Where they were bought, when that was somewhere else. They must have been moved. */
+  movedFrom?: string;
 }
 
 /**
@@ -27,21 +31,35 @@ export function isLongTerm(boughtOn: string, soldOn: string): boolean {
 
 const cents = (usd: number) => Math.round(usd * 100) / 100;
 
-/** What was sold of one coin, where the coins that were bought first are sold first. */
+/** From this day on the IRS looks at each wallet or account on its own. Before, at all together. */
+const PLACES_APART_SINCE = "2025-01-01";
+const samePlace = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+
+/**
+ * What was sold of one coin, where the coins that were bought first are sold first. That goes for
+ * each wallet or exchange on its own. When one sells more than was bought there, the rest must
+ * have come from elsewhere: first from purchases without a place, then from other places.
+ */
 export function matchSales<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[] {
-  const lots: Array<{ boughtOn: string; left: number; each: number }> = [];
+  const lots: Array<{ boughtOn: string; left: number; each: number; place?: string }> = [];
   const sold: SoldLot<Coin>[] = [];
   for (const trade of inOrder(trades)) {
     const each = trade.paidUsd / trade.amount;
+    const place = trade.place ?? undefined;
     if (trade.kind === "BUY") {
-      lots.push({ boughtOn: trade.boughtOn, left: trade.amount, each });
+      lots.push({ boughtOn: trade.boughtOn, left: trade.amount, each, place });
       continue;
     }
     const soldOn = trade.boughtOn;
     const parts: SoldLot<Coin>[] = [];
     let rest = trade.amount;
+    const isApart = place !== undefined && soldOn >= PLACES_APART_SINCE;
+    const nextLot = () =>
+      (isApart &&
+        (lots.find((l) => l.place && samePlace(l.place, place)) ?? lots.find((l) => !l.place))) ||
+      lots[0];
     while (rest > 0 && lots.length > 0) {
-      const [lot] = lots;
+      const lot = nextLot();
       const amount = isSpeck(Math.abs(rest - lot.left), rest) ? rest : Math.min(rest, lot.left);
       parts.push({
         coin,
@@ -52,15 +70,17 @@ export function matchSales<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[
         costUsd: cents(amount * lot.each),
         gainUsd: null,
         isLong: isLongTerm(lot.boughtOn, soldOn),
+        ...(place && { place }),
+        ...(place && lot.place && !samePlace(lot.place, place) && { movedFrom: lot.place }),
       });
       rest -= amount;
       lot.left -= amount;
-      if (lot.left <= 0 || isSpeck(lot.left, amount)) lots.shift();
+      if (lot.left <= 0 || isSpeck(lot.left, amount)) lots.splice(lots.indexOf(lot), 1);
     }
     if (rest > 0 && !isSpeck(rest, trade.amount)) {
       const receivedUsd = cents(rest * each);
       const unknown = { boughtOn: null, costUsd: null, gainUsd: null, isLong: null };
-      parts.push({ coin, amount: rest, soldOn, receivedUsd, ...unknown });
+      parts.push({ coin, amount: rest, soldOn, receivedUsd, ...unknown, ...(place && { place }) });
     }
     // The lines of a sale have to add up to what it brought in, to the cent.
     const last = parts[parts.length - 1];
@@ -149,7 +169,8 @@ export function reportYear<Coin>(
 
 export const TAX_NOTES = [
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.",
-  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus takes all your purchases of a coin together, so check it if you keep the same coin in several places.",
+  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.",
+  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",

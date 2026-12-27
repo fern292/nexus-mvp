@@ -63,6 +63,36 @@ it("sells the coins that were bought first", () => {
   expect(addUpLots(lots)).toEqual({ receivedUsd: 300, costUsd: 125, gainUsd: 175 });
 });
 
+it("looks at each wallet or exchange on its own since 2025", () => {
+  const at = (place: string | null, t: Purchase) => ({ ...t, place });
+  const trades = [
+    at("Ledger", buy("2023-01-01", 2, 20)),
+    at("Coinbase", buy("2024-01-01", 2, 200)),
+    at(null, buy("2024-02-01", 1, 150)),
+    at("Ledger", sell("2024-06-01", 1, 300)), // before 2025: whatever was bought first
+    at("coinbase", sell("2025-06-01", 4, 1200)),
+    at("Ledger", sell("2025-07-01", 1, 300)),
+  ];
+  expect(matchSales("ETH", trades)).toMatchObject([
+    { soldOn: "2024-06-01", boughtOn: "2023-01-01", costUsd: 10 },
+    { amount: 2, costUsd: 200, place: "coinbase" },
+    { amount: 1, costUsd: 150 },
+    { amount: 1, costUsd: 10, movedFrom: "Ledger" },
+    { amount: 1, costUsd: null, place: "Ledger" },
+  ]);
+  const own = matchSales("ETH", trades)[1];
+  expect(own.movedFrom).toBeUndefined();
+});
+
+it("takes everything together when a sale has no place", () => {
+  const trades = [
+    { ...buy("2024-01-01", 1, 10), place: "Ledger" },
+    buy("2025-01-01", 1, 50),
+    sell("2025-06-01", 1, 100),
+  ];
+  expect(matchSales("ETH", trades)).toMatchObject([{ costUsd: 10 }]);
+});
+
 it("goes on with what an earlier sale left", () => {
   const lots = matchSales("ETH", [
     buy("2025-01-01", 0.3, 30),

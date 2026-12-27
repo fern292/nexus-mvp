@@ -682,6 +682,58 @@ describe("purchases", () => {
     expect(await read()).toMatchObject({ years: [], lots: [] });
   });
 
+  it("happened somewhere, which the tax report goes by", async () => {
+    const portfolio = await prisma.portfolio.create({
+      data: { userId: session.user!.id, name: "Ledger" },
+    });
+    const add = async (body: object, status = 201) =>
+      (await answer(buy(request("/", { ...first, ...body })), status)).data;
+    await add({ boughtOn: "2023-01-10", amount: "1", paidUsd: "5", portfolioId: portfolio.id });
+    const { id } = await add({
+      boughtOn: "2024-01-10",
+      amount: "1",
+      paidUsd: "10",
+      place: " Kraken ",
+    });
+    await add({
+      kind: "SELL",
+      boughtOn: "2025-02-01",
+      amount: "1",
+      paidUsd: "30",
+      place: "Kraken",
+    });
+    await add({ place: "x".repeat(61) }, 400);
+    const lots = async () => (await answer(readTaxes(request("/")))).data.lots;
+    expect(await lots()).toMatchObject([{ costUsd: 10, place: "Kraken" }]);
+    await answer(
+      change(
+        request("/", {
+          ...first,
+          boughtOn: "2024-01-10",
+          amount: "1",
+          paidUsd: "10",
+          place: "Coinbase",
+        }),
+        own(id)
+      )
+    );
+    expect(await lots()).toMatchObject([{ costUsd: 5, movedFrom: "Ledger" }]);
+
+    // It is in the file to download, and comes back with it. A file can also have one for all.
+    const { trades } = readTradeFile(await (await download(request("/?as=csv"))).text());
+    expect(trades.map((t) => t.place)).toEqual(["Kraken", "Coinbase", "Ledger"]);
+    const more = [
+      { kind: "BUY", day: "2025-03-08", symbol: "LINK", amount: 1, usd: 12, place: "Ledger" },
+      { kind: "BUY", day: "2025-03-09", symbol: "LINK", amount: 1, usd: 12 },
+    ];
+    await answer(bringTrades(request("/", { trades: more, place: "Binance", save: true })));
+    const rows = await prisma.purchase.findMany({
+      where: { paidUsd: 12 },
+      orderBy: { boughtOn: "asc" },
+    });
+    expect(rows.map((r) => r.place)).toEqual(["Ledger", "Binance"]);
+  });
+
   it("come with what the coin cost that day, when someone knows", async () => {
     fake.state.prices = { "coingecko:chainlink": { usd: 8, change24h: 1 } };
     const on = async (day: string, status = 200) =>

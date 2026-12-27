@@ -1,7 +1,18 @@
 import type { Trade } from "@/lib/purchases";
 
 /** The heads of the table of purchases and sales. An import reads the same ones. */
-const HEADS = ["Date", "Type", "Coin", "Amount", "Total", "Name", "Price each", "Gain", "Contract"];
+const HEADS = [
+  "Date",
+  "Type",
+  "Coin",
+  "Amount",
+  "Total",
+  "Name",
+  "Price each",
+  "Gain",
+  "Contract",
+  "Place",
+];
 
 /** A spreadsheet runs text that starts like this as a formula, and anyone can name a coin. */
 const isFormula = (text: string) => /^[=+\-@\t\r]/.test(text);
@@ -20,7 +31,7 @@ function cell(value: string | number | null): string {
 
 /** Purchases and sales as a plain file, which can be imported again. */
 export function writeCsv(trades: Trade[]): string {
-  const rows = trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd }) => [
+  const rows = trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place }) => [
     boughtOn,
     kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy",
     coin.symbol || coin.name,
@@ -30,6 +41,7 @@ export function writeCsv(trades: Trade[]): string {
     paidUsd / amount,
     gainUsd,
     coin.contract,
+    place ?? null,
   ]);
   // The mark in front tells Excel that names can have any letter in them.
   return `\uFEFF${[HEADS, ...rows].map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;

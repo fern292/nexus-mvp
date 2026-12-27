@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
+import { PlaceField } from "@/components/PlaceField";
 import { Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type ImportAnswer, refreshHoldings } from "@/lib/client-api";
 import { usePortfolio } from "@/lib/use-portfolio";
@@ -26,7 +27,7 @@ const describe = (of: { purchases: number; sales: number; rewards: number }) =>
 /** What the trades of a file do to the amounts: nothing, or count in a portfolio kept by hand. */
 type Target = { portfolioId: string | null };
 
-const send = (file: TradeFile, leaveOut: string[], target?: Target) =>
+const send = (file: TradeFile, leaveOut: string[], target?: Target & { place: string }) =>
   api<{ data: ImportAnswer }>("/api/purchases/import", "POST", {
     trades: file.trades,
     leaveOut,
@@ -47,6 +48,7 @@ function ImportForm({
   const [leaveOut, setLeaveOut] = useState<string[]>([]);
   // Not chosen for anyone, as the wrong one counts every coin twice.
   const [target, setTarget] = useState<Target>();
+  const [place, setPlace] = useState("");
 
   const read = useMutation({
     mutationFn: async (chosen: File) => {
@@ -57,13 +59,14 @@ function ImportForm({
       }
       return { file, answer: await send(file, []) };
     },
+    onSuccess: ({ file }) => setPlace(file.isExchange ? file.source : ""),
     onMutate: () => {
       setLeaveOut([]);
       setTarget(undefined);
     },
   });
   const save = useMutation({
-    mutationFn: () => send(read.data!.file, leaveOut, target!),
+    mutationFn: () => send(read.data!.file, leaveOut, { ...target!, place }),
     onSuccess: async ({ saved, oversold }) => {
       await refreshHoldings(queryClient);
       onSaved(saved ?? [], oversold);
@@ -228,6 +231,15 @@ function ImportForm({
             </p>
           )}
         </fieldset>
+      )}
+
+      {coins.length > 0 && (
+        <PlaceField
+          label="Which wallet or exchange is the file from?"
+          usual={typed.find((p) => p.id === target?.portfolioId)?.name}
+          value={place}
+          onChange={setPlace}
+        />
       )}
 
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}

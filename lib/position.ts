@@ -9,6 +9,8 @@ export interface Purchase {
   paidUsd: number;
   /** Came in as a reward, for example from staking. What was paid is what it was worth then. */
   isReward?: boolean;
+  /** The wallet or exchange it happened in, when that is known. */
+  place?: string | null;
   /** The portfolio kept by hand whose amount it changed, if any. */
   portfolioId?: string | null;
 }

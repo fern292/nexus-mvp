@@ -37,6 +37,7 @@ describe("Coinbase", () => {
       )
     ).toEqual({
       source: "Coinbase",
+      isExchange: true,
       trades: [
         { kind: "BUY", day: "2025-03-04", symbol: "BTC", amount: 0.004, usd: 251.72 },
         { kind: "SELL", day: "2025-05-20", symbol: "ETH", amount: 1.5, usd: 2990 },

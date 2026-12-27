@@ -21,7 +21,7 @@ const STEP = 50;
 type Lot = TaxReport["lots"][number];
 
 function LotRow({ lot }: { lot: Lot }) {
-  const { coin, amount, boughtOn, soldOn, receivedUsd, costUsd, gainUsd } = lot;
+  const { coin, amount, boughtOn, soldOn, receivedUsd, costUsd, gainUsd, place, movedFrom } = lot;
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
       <TokenMark contract={coin.contract} />
@@ -35,7 +35,9 @@ function LotRow({ lot }: { lot: Lot }) {
         <p className="text-sm text-mute">
           {boughtOn && <>Bought {formatDay(boughtOn)}, </>}
           {boughtOn ? "sold" : "Sold"} {formatDay(soldOn)}
+          {place && <> in {place}</>}
         </p>
+        {movedFrom && <p className="text-sm text-mute">Bought in {movedFrom} and moved</p>}
       </div>
       <div className="shrink-0 text-right tabular-nums">
         <p className="font-medium">

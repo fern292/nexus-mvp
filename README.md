@@ -52,7 +52,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   what they were worth that day. Everything can be downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year. A page of its own compares it all with the
   same dollars in Bitcoin. For taxes in the United States there is a
-  report of each year's sales in which the coins bought first are sold first, split into coins kept
+  report of each year's sales in which the coins bought first are sold first, in each wallet or
+  exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
   the columns of Form 8949.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it

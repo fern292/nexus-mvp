@@ -309,6 +309,8 @@ model Purchase {
   paidUsd   Float
   // Coins that came in as a reward, for example from staking. They cost what they were worth that day.
   isReward  Boolean   @default(false)
+  // The wallet or exchange it happened in, in their own words. US taxes are worked out for each.
+  place     String?
   createdAt DateTime  @default(now())
   // The portfolio kept by hand whose amount this changed. Without one it only says what coins
   // cost that are counted already, or are in a wallet.

@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { Icon } from "@/components/icons";
+import { PlaceField } from "@/components/PlaceField";
 import { PurchaseFields } from "@/components/PurchaseFields";
 import {
   Change,
@@ -115,6 +116,7 @@ function PurchaseForm({
   unexplained,
   purchase,
   suggested,
+  places,
   onClose,
 }: {
   coin: MarketCoin;
@@ -126,6 +128,8 @@ function PurchaseForm({
   purchase?: Purchase;
   /** How many coins to start with. */
   suggested: number;
+  /** Wallets and exchanges written with other purchases of the coin. */
+  places: string[];
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -136,6 +140,7 @@ function PurchaseForm({
   const [amount, setAmount] = useState(String(purchase?.amount ?? (suggested || "")));
   const [paid, setPaid] = useState(purchase ? String(purchase.paidUsd) : "");
   const [isReward, setIsReward] = useState(purchase?.isReward ?? false);
+  const [place, setPlace] = useState(purchase?.place ?? "");
   const [choice, setChoice] = useState<string | null>(null);
 
   const count = Number(amount.replace(/,/g, "")) || 0;
@@ -163,7 +168,15 @@ function PurchaseForm({
     await refreshHoldings(queryClient);
     onClose();
   };
-  const body = { kind, contract: coin.contract, boughtOn: day, amount, paidUsd: paid, isReward };
+  const body = {
+    kind,
+    contract: coin.contract,
+    boughtOn: day,
+    amount,
+    paidUsd: paid,
+    isReward,
+    place,
+  };
   const save = useMutation({
     mutationFn: () =>
       purchase
@@ -177,7 +190,8 @@ function PurchaseForm({
   });
   const busy = save.isPending || remove.isPending;
   const error = save.error ?? remove.error;
-  const countedIn = portfolios?.find((p) => p.id === purchase?.portfolioId)?.name;
+  const nameOf = (id?: string | null) => portfolios?.find((p) => p.id === id)?.name;
+  const countedIn = nameOf(purchase?.portfolioId);
 
   return (
     <form
@@ -212,6 +226,12 @@ function PurchaseForm({
         onPaid={setPaid}
         isSale={isSale}
         isReward={isReward}
+      />
+      <PlaceField
+        usual={purchase ? countedIn : nameOf(target)}
+        known={[...places, ...(held?.places ?? [])]}
+        value={place}
+        onChange={setPlace}
       />
       {!isSale && (
         <label className="flex cursor-pointer items-start gap-3 text-[15px]">
@@ -447,7 +467,10 @@ export function PositionPanel({
                   className="flex items-center justify-between gap-3 border-t border-line py-3 text-[15px]"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium">{formatDay(p.boughtOn)}</p>
+                    <p className="font-medium">
+                      {formatDay(p.boughtOn)}
+                      {p.place && <span className="font-normal text-mute"> in {p.place}</span>}
+                    </p>
                     <p className="text-sm tabular-nums text-mute">
                       {isSale ? "Sold" : "Bought"} {formatAmount(p.amount)} {coin.symbol} for{" "}
                       {formatUsd(p.paidUsd)}
@@ -568,6 +591,7 @@ export function PositionPanel({
                   ? Number(position.unexplained.toPrecision(12))
                   : Number(amount.toPrecision(15))
             }
+            places={purchases.flatMap((p) => p.place ?? [])}
             onClose={() => setOpen(null)}
           />
         </Dialog>

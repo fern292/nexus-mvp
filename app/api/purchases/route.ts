@@ -15,7 +15,7 @@ export const DELETE = withUser(async (user, request: NextRequest) => {
 
 /**
  * POST /api/purchases: write down that you bought or sold a coin.
- * Body: { contract, boughtOn: "2026-03-14", amount, paidUsd, kind? },
+ * Body: { contract, boughtOn: "2026-03-14", amount, paidUsd, kind?, place? },
  * with paidUsd for all of it, and kind "SELL" for a sale. With the portfolioId of one kept by
  * hand it also changes how much there is in it.
  */

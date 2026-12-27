@@ -100,7 +100,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
     {
       sheet: "Purchases and sales",
       stickyRowsCount: 1,
-      columns: widths(13, 8, 10, 26, 18, 16, 16, 16, 48),
+      columns: widths(13, 8, 10, 26, 18, 16, 16, 16, 22, 48),
       data: [
         head(
           "Date",
@@ -111,9 +111,10 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
           "Total (USD)",
           "Price each (USD)",
           "Gain (USD)",
+          "Where",
           "Contract"
         ),
-        ...trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd }) => [
+        ...trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place }) => [
           date(boughtOn, "yyyy-mm-dd"),
           text(kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy"),
           text(coin.symbol),
@@ -122,6 +123,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
           number(paidUsd, DOLLARS),
           number(paidUsd / amount, PRICE),
           number(gainUsd, DOLLARS),
+          text(place ?? ""),
           text(coin.contract),
         ]),
       ],
@@ -155,7 +157,7 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
     return {
       sheet,
       stickyRowsCount: 1,
-      columns: widths(34, 16, 16, 18, 18, 10, 14, 18),
+      columns: widths(34, 16, 16, 18, 18, 10, 14, 18, 22, 22),
       data: [
         head(
           "(a) Description",
@@ -165,7 +167,9 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
           "(e) Cost",
           "(f) Code",
           "(g) Adjustment",
-          "(h) Gain or loss"
+          "(h) Gain or loss",
+          "Sold in",
+          "Moved there from"
         ),
         ...own.map((lot) => [
           text(`${plain(lot.amount)} ${lot.coin.symbol || lot.coin.name}`),
@@ -176,6 +180,8 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
           null,
           null,
           number(lot.gainUsd, DOLLARS),
+          text(lot.place ?? ""),
+          text(lot.movedFrom ?? ""),
         ]),
         [
           { value: "Total", fontWeight: "bold" as const },

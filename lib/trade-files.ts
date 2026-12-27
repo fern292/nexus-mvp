@@ -12,6 +12,8 @@ export interface FoundTrade {
   symbol: string;
   /** Only files that Nexus made say which coin it is beyond doubt. */
   contract?: string;
+  /** The wallet or exchange it happened in. */
+  place?: string;
   amount: number;
   /** Paid or received for all of it. Null when the file doesn't say it in dollars. */
   usd: number | null;
@@ -19,6 +21,8 @@ export interface FoundTrade {
 
 export interface TradeFile {
   source: string;
+  /** Whether the source is an exchange, so that everything in it happened there. */
+  isExchange: boolean;
   trades: FoundTrade[];
   /** Lines that were left out, by why. */
   left: Array<{ reason: string; count: number }>;
@@ -343,6 +347,7 @@ const plain: Format = {
         continue;
       }
       const contract = cell("contract")?.trim();
+      const place = cell("place", "where", "exchange", "wallet")?.trim().slice(0, 60);
       const usd = size(cell("total", "total usd", "total (usd)"), decimalComma);
       const kind = isSale ? "SELL" : "BUY";
       notes.add({
@@ -353,6 +358,7 @@ const plain: Format = {
         amount,
         usd,
         ...(contract ? { contract } : {}),
+        ...(place ? { place } : {}),
       });
     }
   },
@@ -400,6 +406,7 @@ export function readTradeFile(text: string): TradeFile {
     }
     return {
       source: format.source,
+      isExchange: format !== plain,
       trades,
       left: [...counts].map(([reason, count]) => ({ reason: REASONS[reason], count })),
     };

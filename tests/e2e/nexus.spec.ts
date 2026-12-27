@@ -487,6 +487,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await form.getByRole("checkbox", { name: /Bitcoin/ }).uncheck();
   await form.getByText("What is left out").click();
   await expect(form.getByText(/1 × coins moved in or out/)).toBeVisible();
+  await expect(form.getByLabel(/Which wallet or exchange/)).toHaveValue("Coinbase");
   await shot(page, "import-found", project.name);
   const save = form.getByRole("button", { name: "Add 1 purchase, 1 sale and 1 reward" });
   await expect(save).toBeDisabled();
@@ -494,7 +495,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await save.click();
   await expect(form).toHaveCount(0);
   await expect(list.getByRole("listitem")).toHaveCount(before + 3);
-  await expect(list).toContainText("Sold 4 LINK on May 20, 2025");
+  await expect(list).toContainText("Sold 4 LINK on May 20, 2025 in Coinbase");
   await expectNoSidewaysScroll(page);
   await shot(page, "history", project.name);
 

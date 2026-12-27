@@ -4,7 +4,7 @@ import { priceKey } from "@/lib/market";
 import { getMarket } from "@/lib/market-data";
 import { getPricesOn } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import { MAX_PURCHASES, parseDay, readTarget } from "@/lib/purchases";
+import { MAX_PURCHASES, parseDay, parsePlace, readTarget } from "@/lib/purchases";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades } from "@/lib/typed-amounts";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -18,6 +18,8 @@ interface Trade {
   contract: string | null;
   amount: number;
   usd: number | null;
+  /** Where it happened, if the file says so. */
+  place: string | null;
 }
 
 export interface ImportedCoin extends NamedCoin {
@@ -45,7 +47,7 @@ export interface ImportAnswer {
 
 /** A trade as the browser read it. Null when it makes no sense. */
 function parseTrade(input: unknown): Trade | null {
-  const { kind, isReward, day, symbol, contract, amount, usd } = (input ?? {}) as Record<
+  const { kind, isReward, day, symbol, contract, amount, usd, place } = (input ?? {}) as Record<
     string,
     unknown
   >;
@@ -63,6 +65,7 @@ function parseTrade(input: unknown): Trade | null {
       contract: key,
       amount,
       usd,
+      place: parsePlace(place) ?? null,
     };
   } catch {
     return null;
@@ -105,7 +108,7 @@ async function readPrices(wanted: Array<{ coin: NamedCoin; day: Date }>) {
 /**
  * Bring in trades from a file: say what would be added, or add it when `save` is set. `leaveOut`
  * has the contracts of coins that weren't wanted. With the `portfolioId` of one kept by hand, the
- * trades also change how much there is in it.
+ * trades also change how much there is in it. `place` is the exchange or wallet the file is from.
  */
 export async function importTrades(
   user: { id: string },
@@ -122,6 +125,7 @@ export async function importTrades(
   if (!(await allowAttempt("import-trades", user.id))) {
     throw new ApiError(429, "That's a lot of files. Wait a minute.");
   }
+  const place = parsePlace(body.place) ?? null;
   const leaveOut = new Set(Array.isArray(body.leaveOut) ? body.leaveOut : []);
 
   // Without the list only a few hundred coins are known by their symbol.
@@ -162,7 +166,7 @@ export async function importTrades(
   const prices = await readPrices(fresh.filter((t) => t.usd === null));
   const coins = new Map<string, ImportedCoin>();
   const unpriced = new Set<string>();
-  const data = fresh.flatMap(({ coin, kind, isReward, day, amount, usd }) => {
+  const data = fresh.flatMap(({ coin, kind, isReward, day, amount, usd, place: own }) => {
     const price = prices.get(`${day.getTime()}|${coin.contract}`);
     const paidUsd = usd ?? (price === undefined ? null : price * amount);
     if (paidUsd === null) {
@@ -182,7 +186,8 @@ export async function importTrades(
     else sum.sales++;
     if (usd === null) sum.estimated++;
     coins.set(contract, sum);
-    return [{ userId: user.id, contract, kind, isReward, boughtOn: day, amount, paidUsd }];
+    const trade = { kind, isReward, boughtOn: day, amount, paidUsd, place: own ?? place };
+    return [{ userId: user.id, contract, ...trade }];
   });
   if (existing.length + data.length > MAX_PURCHASES) {
     throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);

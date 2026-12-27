@@ -36,6 +36,18 @@ function parseNumber(value: unknown): number {
   return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
 }
 
+const MAX_PLACE = 60;
+
+/** The name of a wallet or exchange. Undefined when nothing was said, null when it is empty. */
+export function parsePlace(value: unknown): string | null | undefined {
+  if (value === undefined) return undefined;
+  const text = typeof value === "string" ? value.trim().replace(/\s+/g, " ") : "";
+  if (text.length > MAX_PLACE) {
+    throw new ApiError(400, `Use up to ${MAX_PLACE} characters for the wallet or exchange`);
+  }
+  return text || null;
+}
+
 export function parsePurchase(body: Record<string, unknown>) {
   const kind: Purchase["kind"] = body.kind === "SELL" ? "SELL" : "BUY";
   const amount = parseNumber(body.amount);
@@ -50,7 +62,8 @@ export function parsePurchase(body: Record<string, unknown>) {
     );
   }
   const isReward = kind === "BUY" && body.isReward === true;
-  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd, isReward };
+  const place = parsePlace(body.place);
+  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd, isReward, place };
 }
 
 export type Row = {
@@ -60,6 +73,7 @@ export type Row = {
   amount: number;
   paidUsd: number;
   isReward: boolean;
+  place: string | null;
   portfolioId: string | null;
 };
 export const toPurchase = ({
@@ -69,6 +83,7 @@ export const toPurchase = ({
   amount,
   paidUsd,
   isReward,
+  place,
   portfolioId,
 }: Row): Purchase => ({
   id,
@@ -77,6 +92,7 @@ export const toPurchase = ({
   amount,
   paidUsd,
   isReward,
+  place,
   portfolioId,
 });
 export const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
@@ -90,17 +106,22 @@ export async function listPurchases(userId: string, contract: string): Promise<P
   return rows.map(toPurchase);
 }
 
-/** All of someone's purchases and sales by coin, the latest first. */
+/**
+ * All of someone's purchases and sales by coin, the latest first. One that counts in a portfolio
+ * kept by hand happened there, unless something else was written with it.
+ */
 export async function groupPurchases(userId: string): Promise<Map<string, Purchase[]>> {
   const rows = await prisma.purchase.findMany({
     where: { userId },
     orderBy: [...LATEST_FIRST],
+    include: { portfolio: { select: { name: true } } },
   });
   const byContract = new Map<string, Purchase[]>();
   for (const row of rows) {
     const own = byContract.get(row.contract);
-    if (own) own.push(toPurchase(row));
-    else byContract.set(row.contract, [toPurchase(row)]);
+    const purchase = { ...toPurchase(row), place: row.place ?? row.portfolio?.name ?? null };
+    if (own) own.push(purchase);
+    else byContract.set(row.contract, [purchase]);
   }
   return byContract;
 }
