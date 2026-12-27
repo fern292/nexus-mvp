@@ -6,6 +6,8 @@ import { createUser, DEMO_ADDRESS, fake, LINK, setUpTestWorld } from "../support
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
+import { GET as listAssets } from "@/app/api/assets/route";
+import { GET as readSummary } from "@/app/api/dashboard/summary/route";
 import { POST as watchPrice } from "@/app/api/alerts/route";
 import { POST as bringIn } from "@/app/api/market/import/route";
 import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/market/picks/route";
@@ -298,6 +300,36 @@ describe("purchases", () => {
     expect((await coin()).purchases[1]).toMatchObject({ id, amount: 7 });
     await answer(forget(request("/"), own(id)));
     expect((await coin()).purchases).toHaveLength(1);
+  });
+
+  it("add up for a portfolio, each place with its part of the coins", async () => {
+    const typed = await prisma.portfolio.create({ data: { userId: user.id, name: "By hand" } });
+    const chainlink = { contract: LINK, symbol: "LINK", name: "Chainlink", decimals: 0 };
+    const price = { priceUsd: 8, priceUpdatedAt: new Date() };
+    await prisma.asset.createMany({
+      data: [
+        { ...chainlink, ...price, walletId: user.walletId, balance: "30" },
+        { ...chainlink, ...price, portfolioId: typed.id, balance: "10" },
+        { ...price, contract: UNLISTED, name: "New", walletId: user.walletId, balance: "5" },
+      ],
+    });
+    const summary = async (query = "") => (await answer(readSummary(request(`/${query}`)))).gain;
+    expect(await summary()).toBeNull();
+    // Twenty of the forty were bought for $5 each, and nobody knows about the others.
+    await answer(buy(request("/", { ...first, amount: "20", paidUsd: "100" })), 201);
+    const gain = { gainPercent: 60, coins: 1 };
+    expect(await summary()).toEqual({ costUsd: 100, gainUsd: 60, ...gain });
+    expect(await summary(`?portfolioId=${typed.id}`)).toEqual({
+      costUsd: 25,
+      gainUsd: 15,
+      ...gain,
+    });
+    const { data } = await answer(listAssets(request("/?sort=name&order=asc")));
+    expect(data.map((a: { gain: { gainUsd: number } | null }) => a.gain?.gainUsd).sort()).toEqual([
+      15,
+      45,
+      undefined,
+    ]);
   });
 
   it("have to make sense", async () => {

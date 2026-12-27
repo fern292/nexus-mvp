@@ -46,6 +46,8 @@ export interface Summary {
   activeAlerts: number;
   unreadNotifications: number;
   lastSyncAt: string | null;
+  /** Since the coins were bought. Null when no purchase was written down. */
+  gain: TotalGain | null;
 }
 
 export interface Asset {
@@ -62,6 +64,8 @@ export interface Asset {
   /** Where it was read from. Null for a token typed in by hand, which has a portfolio instead. */
   wallet: { id: string; address: string; label: string | null; ensName: string | null } | null;
   portfolio: { id: string; name: string } | null;
+  /** Since it was bought. Null when no purchase says what it cost. */
+  gain: Gain | null;
 }
 
 export interface AssetPage {
@@ -128,6 +132,7 @@ export interface MarketCoin {
 }
 
 export type { CoinDetails } from "@/lib/coin-details";
+import type { Gain, TotalGain } from "@/lib/gains";
 import type { Purchase } from "@/lib/position";
 
 /** One coin's page: its numbers, and what the visitor has of it. */

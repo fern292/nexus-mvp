@@ -19,6 +19,7 @@ import {
   Total,
 } from "@/components/ui";
 import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
+import { formatGain, formatPercent } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 const SORTS = [
@@ -85,12 +86,30 @@ export function PortfolioView() {
       {notice}
 
       {summary ? (
-        <div className="flex flex-wrap items-baseline gap-x-4">
+        <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
           <Total value={summary.totalUsd} className="text-5xl" />
           <p className="text-lg font-medium">
             <Change percent={summary.change24hPercent} />
             <span className="text-[15px] font-normal text-mute"> in 24 hours</span>
           </p>
+          {summary.gain && (
+            <p className="text-lg font-medium">
+              <Change
+                percent={summary.gain.gainPercent ?? summary.gain.gainUsd}
+                text={`${formatGain(summary.gain.gainUsd)}${
+                  summary.gain.gainPercent === null
+                    ? ""
+                    : ` (${formatPercent(summary.gain.gainPercent)})`
+                }`}
+              />
+              <span className="text-[15px] font-normal text-mute">
+                {" "}
+                since you bought
+                {summary.gain.coins < summary.tokenCount &&
+                  `, for ${summary.gain.coins} of ${summary.tokenCount} coins`}
+              </span>
+            </p>
+          )}
         </div>
       ) : summaryError ? (
         <Notice tone="error">{summaryError.message}</Notice>

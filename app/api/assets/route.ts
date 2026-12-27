@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { clampInt, withUser } from "@/lib/api";
+import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, readScope } from "@/lib/scope";
@@ -41,7 +42,7 @@ export const GET = withUser(async (user, request: NextRequest) => {
   const page = clampInt(params.get("page"), 1, 1, 10_000);
   const limit = clampInt(params.get("limit"), 50, 1, 100);
 
-  const [data, total] = await Promise.all([
+  const [assets, total, gainOf] = await Promise.all([
     prisma.asset.findMany({
       where,
       orderBy: [{ [sort]: nullable ? { sort: order, nulls: "last" } : order }, { id: "asc" }],
@@ -53,10 +54,11 @@ export const GET = withUser(async (user, request: NextRequest) => {
       },
     }),
     prisma.asset.count({ where }),
+    readGains(user.id),
   ]);
 
   return NextResponse.json({
-    data,
+    data: assets.map((asset) => ({ ...asset, gain: gainOf(asset) })),
     pagination: { page, limit, total, totalPages: Math.ceil(total / limit) },
   });
 });

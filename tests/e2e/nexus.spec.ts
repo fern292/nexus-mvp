@@ -381,6 +381,9 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
+  await expect(page.getByText(/since you bought, for 4 of \d+ coins/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "portfolio-gain", project.name);
   await page.getByRole("link", { name: "Ethereum", exact: true }).first().click();
   await expect(page).toHaveURL(/\/portfolio\/native$/);
   const eth = page.getByRole("region", { name: "Your Ethereum" });

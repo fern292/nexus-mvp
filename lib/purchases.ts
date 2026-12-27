@@ -40,18 +40,35 @@ function parsePurchase(body: Record<string, unknown>) {
   return { boughtOn: parseDay(body.boughtOn), amount, paidUsd };
 }
 
+type Row = { id: string; boughtOn: Date; amount: number; paidUsd: number };
+const toPurchase = ({ id, boughtOn, amount, paidUsd }: Row): Purchase => ({
+  id,
+  boughtOn: boughtOn.toISOString().slice(0, 10),
+  amount,
+  paidUsd,
+});
+const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
+
 /** Someone's purchases of one coin, the latest first. */
 export async function listPurchases(userId: string, contract: string): Promise<Purchase[]> {
   const rows = await prisma.purchase.findMany({
     where: { userId, contract },
-    orderBy: [{ boughtOn: "desc" }, { createdAt: "desc" }],
+    orderBy: [...LATEST_FIRST],
   });
-  return rows.map(({ id, boughtOn, amount, paidUsd }) => ({
-    id,
-    boughtOn: boughtOn.toISOString().slice(0, 10),
-    amount,
-    paidUsd,
-  }));
+  return rows.map(toPurchase);
+}
+
+/** All of someone's purchases by coin, the latest first. */
+export async function groupPurchases(userId: string): Promise<Map<string, Purchase[]>> {
+  const rows = await prisma.purchase.findMany({
+    where: { userId },
+    orderBy: [...LATEST_FIRST],
+  });
+  const byContract = new Map<string, Purchase[]>();
+  for (const row of rows) {
+    byContract.set(row.contract, [...(byContract.get(row.contract) ?? []), toPurchase(row)]);
+  }
+  return byContract;
 }
 
 export function addPurchase(userId: string, contract: string, body: Record<string, unknown>) {

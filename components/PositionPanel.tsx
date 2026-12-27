@@ -67,7 +67,8 @@ function PurchaseForm({
   const total = usd !== null && count > 0 ? usd * count : null;
 
   const done = async () => {
-    await queryClient.invalidateQueries({ queryKey: ["/api/market/coins"] });
+    // The totals of the portfolio count it too.
+    await queryClient.invalidateQueries();
     onClose();
   };
   const body = { contract: coin.contract, boughtOn: day, amount, paidUsd: paid };

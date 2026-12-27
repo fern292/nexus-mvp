@@ -3,6 +3,7 @@ import { getHoldings, type Holding, type HoldingsResult } from "@/lib/chain";
 import { fallbackPrices } from "@/lib/demo";
 import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
+import { addUpGains, readGains, type TotalGain } from "@/lib/gains";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
@@ -317,18 +318,28 @@ export interface PortfolioSummary extends Totals {
   activeAlerts: number;
   unreadNotifications: number;
   lastSyncAt: Date | null;
+  /** Since the coins were bought. Null when no purchase was written down. */
+  gain: TotalGain | null;
 }
 
 export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
   const { userId } = scope;
-  const [assets, wallets, activeAlerts, unreadNotifications] = await Promise.all([
+  const [assets, wallets, activeAlerts, unreadNotifications, gainOf] = await Promise.all([
     prisma.asset.findMany({
       where: { AND: [assetsIn(scope)], balance: { not: "0" } },
-      select: { contract: true, valueUsd: true, change24h: true },
+      select: {
+        contract: true,
+        balance: true,
+        decimals: true,
+        priceUsd: true,
+        valueUsd: true,
+        change24h: true,
+      },
     }),
     prisma.wallet.findMany({ where: walletsIn(scope), select: { lastSyncedAt: true } }),
     prisma.alert.count({ where: { userId, isActive: true } }),
     prisma.notification.count({ where: { userId, read: false } }),
+    readGains(userId),
   ]);
 
   const synced = wallets
@@ -341,5 +352,6 @@ export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
     activeAlerts,
     unreadNotifications,
     lastSyncAt: synced.length > 0 ? new Date(Math.max(...synced)) : null,
+    gain: addUpGains(assets, gainOf),
   };
 }

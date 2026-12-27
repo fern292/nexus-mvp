@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { api, errorMessage, useApi, type Asset } from "@/lib/client-api";
-import { formatAddress, formatBalance, formatUsd } from "@/lib/format";
+import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 export const walletName = (w: { label: string | null; ensName: string | null; address: string }) =>
@@ -114,6 +114,7 @@ export function HoldingsTable({
           <th className={`${head} hidden md:table-cell`}>7 days</th>
           <th className={`${head} hidden sm:table-cell`}>24 hours</th>
           <th className={head}>Value</th>
+          <th className={`${head} hidden md:table-cell`}>Since bought</th>
           <th className={`${head} hidden lg:table-cell`}>Share</th>
           {editable && (
             <th>
@@ -170,6 +171,23 @@ export function HoldingsTable({
                   <Change percent={asset.change24h} />
                 </span>
               </td>
+              <td className={`${right} hidden md:table-cell`}>
+                {asset.gain ? (
+                  <>
+                    <Change
+                      percent={asset.gain.gainPercent ?? asset.gain.gainUsd}
+                      text={formatGain(asset.gain.gainUsd)}
+                    />
+                    {asset.gain.gainPercent !== null && (
+                      <span className="block text-mute">
+                        {formatPercent(asset.gain.gainPercent)}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <span className="text-mute">—</span>
+                )}
+              </td>
               <td className={`${right} hidden text-mute lg:table-cell`}>
                 {asset.valueUsd !== null && totalUsd > 0
                   ? `${((asset.valueUsd / totalUsd) * 100).toFixed(1)}%`
@@ -190,7 +208,7 @@ export function HoldingsTable({
             </tr>
             {editable && editing === asset.id && (
               <tr>
-                <td colSpan={7} className="pb-4">
+                <td colSpan={8} className="pb-4">
                   <EditAmount asset={asset} onClose={() => setEditing(null)} />
                 </td>
               </tr>
