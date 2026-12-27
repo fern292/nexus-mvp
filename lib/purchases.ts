@@ -6,10 +6,10 @@ import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
-import { matchSales, reportYear, type TaxReport } from "@/lib/tax-report";
+import { listRewards, matchSales, reportYear, type TaxReport } from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
 
-export const MAX_PURCHASES = 3000;
+export const MAX_PURCHASES = 6000;
 const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -49,7 +49,8 @@ export function parsePurchase(body: Record<string, unknown>) {
         : "Enter what you paid in dollars, like 250. Write 0 if it was free."
     );
   }
-  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd };
+  const isReward = kind === "BUY" && body.isReward === true;
+  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd, isReward };
 }
 
 export type Row = {
@@ -58,6 +59,7 @@ export type Row = {
   boughtOn: Date;
   amount: number;
   paidUsd: number;
+  isReward: boolean;
   portfolioId: string | null;
 };
 export const toPurchase = ({
@@ -66,6 +68,7 @@ export const toPurchase = ({
   boughtOn,
   amount,
   paidUsd,
+  isReward,
   portfolioId,
 }: Row): Purchase => ({
   id,
@@ -73,6 +76,7 @@ export const toPurchase = ({
   boughtOn: boughtOn.toISOString().slice(0, 10),
   amount,
   paidUsd,
+  isReward,
   portfolioId,
 });
 export const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
@@ -94,7 +98,9 @@ export async function groupPurchases(userId: string): Promise<Map<string, Purcha
   });
   const byContract = new Map<string, Purchase[]>();
   for (const row of rows) {
-    byContract.set(row.contract, [...(byContract.get(row.contract) ?? []), toPurchase(row)]);
+    const own = byContract.get(row.contract);
+    if (own) own.push(toPurchase(row));
+    else byContract.set(row.contract, [toPurchase(row)]);
   }
   return byContract;
 }
@@ -223,19 +229,26 @@ export async function listTrades(userId: string): Promise<Trade[]> {
   return trades.sort((a, b) => b.boughtOn.localeCompare(a.boughtOn));
 }
 
-/** What someone sold in a year, matched with what those coins had cost. */
+/** What someone sold in a year, matched with what those coins had cost, and the rewards they got. */
 export async function readTaxReport(
   userId: string,
   year: number | null
 ): Promise<TaxReport<NamedCoin>> {
   const byContract = await groupPurchases(userId);
-  const sold = [...byContract].filter(([, trades]) => trades.some((t) => t.kind === "SELL"));
+  const taxed = [...byContract].filter(([, trades]) =>
+    trades.some((t) => t.kind === "SELL" || t.isReward)
+  );
   const names = await nameCoins(
     userId,
-    sold.map(([contract]) => contract)
+    taxed.map(([contract]) => contract)
   );
-  const lots = sold.flatMap(([contract, trades]) =>
-    matchSales(names.get(contract) ?? { contract, id: null, symbol: "", name: contract }, trades)
+  const coins = taxed.map(([contract, trades]) => ({
+    coin: names.get(contract) ?? { contract, id: null, symbol: "", name: contract },
+    trades,
+  }));
+  return reportYear(
+    coins.flatMap(({ coin, trades }) => matchSales(coin, trades)),
+    coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
+    year
   );
-  return reportYear(lots, year);
 }

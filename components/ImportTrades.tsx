@@ -12,11 +12,16 @@ import { FileProblem, readTradeFile, type TradeFile } from "@/lib/trade-files";
 const MAX_BYTES = 10_000_000;
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
-/** "3 purchases and 1 sale", without the part there is none of. */
-const describe = (purchases: number, sales: number) =>
-  [purchases && count(purchases, "purchase"), sales && count(sales, "sale")]
+/** "3 purchases, 1 sale and 12 rewards", without the parts there are none of. */
+const describe = (of: { purchases: number; sales: number; rewards: number }) =>
+  [
+    of.purchases && count(of.purchases, "purchase"),
+    of.sales && count(of.sales, "sale"),
+    of.rewards && count(of.rewards, "reward"),
+  ]
     .filter(Boolean)
-    .join(" and ");
+    .join(", ")
+    .replace(/, (?=[^,]*$)/, " and ");
 
 /** What the trades of a file do to the amounts: nothing, or count in a portfolio kept by hand. */
 type Target = { portfolioId: string | null };
@@ -48,7 +53,7 @@ function ImportForm({
       if (chosen.size > MAX_BYTES) throw new FileProblem("That file is too large");
       const file = readTradeFile(await chosen.text());
       if (file.trades.length === 0) {
-        throw new FileProblem("There are no purchases or sales of coins in that file");
+        throw new FileProblem("There are no purchases, sales or rewards of coins in that file");
       }
       return { file, answer: await send(file, []) };
     },
@@ -68,7 +73,7 @@ function ImportForm({
   const found = read.data;
   const coins = found?.answer.coins ?? [];
   const chosen = coins.filter((c) => !leaveOut.includes(c.contract));
-  const sum = (of: "purchases" | "sales" | "estimated") =>
+  const sum = (of: "purchases" | "sales" | "rewards" | "estimated") =>
     chosen.reduce((total, coin) => total + coin[of], 0);
   const left = found
     ? [
@@ -95,15 +100,17 @@ function ImportForm({
             </li>
             <li>
               <b className="font-semibold text-ink">Binance:</b> Trade History, under Spot Order.
-              Convert history works too.
+              Convert history works too. For rewards, also choose the Transaction History.
             </li>
             <li>
               <b className="font-semibold text-ink">Anywhere else:</b> a table with the columns Date
-              (like 2026-03-14), Type (Buy or Sell), Coin (like BTC), Amount and Total in dollars.
+              (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in
+              dollars.
             </li>
           </ul>
           <p className="text-mute">
-            The file stays on your device. Only the purchases and sales in it are sent to Nexus.
+            The file stays on your device. Only the purchases, sales and rewards in it are sent to
+            Nexus.
           </p>
         </div>
       )}
@@ -141,9 +148,7 @@ function ImportForm({
                     <span className="block truncate font-medium">
                       {coin.name} <span className="text-mute">{coin.symbol}</span>
                     </span>
-                    <span className="block text-sm text-mute">
-                      {describe(coin.purchases, coin.sales)}
-                    </span>
+                    <span className="block text-sm text-mute">{describe(coin)}</span>
                   </span>
                   <input
                     type="checkbox"
@@ -235,7 +240,7 @@ function ImportForm({
           >
             {save.isPending
               ? "Adding..."
-              : `Add ${describe(sum("purchases"), sum("sales")) || "nothing"}`}
+              : `Add ${describe({ purchases: sum("purchases"), sales: sum("sales"), rewards: sum("rewards") }) || "nothing"}`}
           </button>
         )}
         <button onClick={onClose} className={secondaryButton}>

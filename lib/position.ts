@@ -7,6 +7,8 @@ export interface Purchase {
   amount: number;
   /** Paid or received for all of it together. Zero for coins that were a gift. */
   paidUsd: number;
+  /** Came in as a reward, for example from staking. What was paid is what it was worth then. */
+  isReward?: boolean;
   /** The portfolio kept by hand whose amount it changed, if any. */
   portfolioId?: string | null;
 }

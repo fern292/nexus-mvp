@@ -30,6 +30,8 @@ describe("Coinbase", () => {
         "5,2025-05-23 16:45:10 UTC,Advanced Trade Buy,SOL,10,USD,$150,$1500,$1505,$5,Bought 10 SOL for 0.6 ETH on SOL-ETH at 0.06 ETH/SOL",
         "6,2025-06-01 08:00:00 UTC,Send,BTC,-0.001,USD,$64000,-$64.00,-$64.00,$0.00,Sent",
         "7,2025-06-01 08:00:00 UTC,Staking Income,ETH,0.003,USD,$1500,$4.50,$4.50,$0.00,",
+        "7b,2025-06-02 08:00:00 UTC,Inflation Reward,ATOM,0.5,USD,$0,$0.00,$0.00,$0.00,",
+        "7c,2025-06-02 08:00:00 UTC,Rewards Income,USDC,0.5,USD,$1,$0.50,$0.50,$0.00,",
         "8,2025-06-01 08:00:00 UTC,Buy,USDC,100,USD,$1,$100,$100,$0.00,Bought 100 USDC for $100 USD",
         "9,someday,Buy,BTC,1,USD,$1,$100,$100,$0.00,"
       )
@@ -43,10 +45,12 @@ describe("Coinbase", () => {
         { kind: "SELL", day: "2025-05-22", symbol: "ETH", amount: 1, usd: 2010 },
         { kind: "SELL", day: "2025-05-23", symbol: "ETH", amount: 0.6, usd: 1505 },
         { kind: "BUY", day: "2025-05-23", symbol: "SOL", amount: 10, usd: 1505 },
+        { kind: "BUY", isReward: true, day: "2025-06-01", symbol: "ETH", amount: 0.003, usd: 4.5 },
+        { kind: "BUY", isReward: true, day: "2025-06-02", symbol: "ATOM", amount: 0.5, usd: null },
       ],
       left: [
         { reason: "coins moved in or out, or money paid in or out", count: 1 },
-        { reason: "rewards and staking", count: 1 },
+        { reason: "rewards in dollar coins like USDC, which can count as income too", count: 1 },
         { reason: "dollar coins like USDC, which count as dollars", count: 1 },
         { reason: "lines that couldn't be read", count: 1 },
       ],
@@ -122,6 +126,28 @@ describe("Binance", () => {
       trades: [{ kind: "BUY", day: "2024-01-05", symbol: "SOL", amount: 1, usd: 100 }],
       left: [{ count: 1 }],
     });
+  });
+
+  it("takes the rewards from the list of every movement, and nothing else", () => {
+    const line = (operation: string, coin: string, change: string) =>
+      `1,2025-06-01 08:00:00,Spot,${operation},${coin},${change},`;
+    const { trades, left } = file(
+      "User_ID,UTC_Time,Account,Operation,Coin,Change,Remark",
+      line("Simple Earn Flexible Interest", "BNB", "0.00012"),
+      line("Staking Rewards", "SOL", "0.01"),
+      line("Airdrop Assets", "NEW", "5"),
+      line("Simple Earn Flexible Interest", "USDT", "0.3"),
+      line("Simple Earn Flexible Subscription", "BNB", "-3"),
+      line("Transaction Buy", "BTC", "0.1"),
+      line("Fee", "BNB", "-0.001")
+    );
+    const reward = { kind: "BUY", isReward: true, day: "2025-06-01", usd: null };
+    expect(trades).toEqual([
+      { ...reward, symbol: "BNB", amount: 0.00012 },
+      { ...reward, symbol: "SOL", amount: 0.01 },
+      { ...reward, symbol: "NEW", amount: 5 },
+    ]);
+    expect(left.map((l) => l.count)).toEqual([1, 1, 2]);
   });
 
   it("sends people to the right export", () => {

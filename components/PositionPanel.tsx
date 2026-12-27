@@ -135,6 +135,7 @@ function PurchaseForm({
   const [day, setDay] = useState(purchase?.boughtOn ?? "");
   const [amount, setAmount] = useState(String(purchase?.amount ?? (suggested || "")));
   const [paid, setPaid] = useState(purchase ? String(purchase.paidUsd) : "");
+  const [isReward, setIsReward] = useState(purchase?.isReward ?? false);
   const [choice, setChoice] = useState<string | null>(null);
 
   const count = Number(amount.replace(/,/g, "")) || 0;
@@ -162,7 +163,7 @@ function PurchaseForm({
     await refreshHoldings(queryClient);
     onClose();
   };
-  const body = { kind, contract: coin.contract, boughtOn: day, amount, paidUsd: paid };
+  const body = { kind, contract: coin.contract, boughtOn: day, amount, paidUsd: paid, isReward };
   const save = useMutation({
     mutationFn: () =>
       purchase
@@ -188,7 +189,7 @@ function PurchaseForm({
     >
       <div>
         <label htmlFor={`${id}-amount`} className="mb-2 block text-[15px] font-medium text-soft">
-          How much {coin.symbol} did you {isSale ? "sell" : "buy"}?
+          How much {coin.symbol} did you {isSale ? "sell" : isReward ? "get" : "buy"}?
         </label>
         <input
           id={`${id}-amount`}
@@ -210,7 +211,19 @@ function PurchaseForm({
         onDay={setDay}
         onPaid={setPaid}
         isSale={isSale}
+        isReward={isReward}
       />
+      {!isSale && (
+        <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+          <input
+            type="checkbox"
+            checked={isReward}
+            onChange={(e) => setIsReward(e.target.checked)}
+            className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
+          />
+          These were a reward, for example from staking
+        </label>
+      )}
       {!purchase && options.length > 0 && (
         <CountChoice
           coin={coin}
@@ -323,6 +336,8 @@ export function PositionPanel({
   const [sold, setSold] = useState(0);
   const amount = held?.amount ?? 0;
   const position = measurePosition(purchases, amount, coin.price);
+  const rewards = purchases.filter((p) => p.isReward);
+  const traded = purchases.filter((p) => !p.isReward);
   const first = purchases.findLast((p) => p.kind === "BUY");
   const hasSales = purchases.some((p) => p.kind === "SELL");
 
@@ -337,9 +352,11 @@ export function PositionPanel({
   if (position && position.averageUsd !== null && held) {
     facts.push(
       [
-        "You paid",
+        rewards.length > 0 ? "What they cost" : "You paid",
         formatUsd(position.costUsd),
-        `${formatUsd(position.averageUsd)} each on average`,
+        `${formatUsd(position.averageUsd)} each on average${
+          rewards.length > 0 ? ", with rewards for what they were worth" : ""
+        }`,
       ],
       [
         "Gain or loss",
@@ -414,13 +431,13 @@ export function PositionPanel({
         </p>
       )}
 
-      {purchases.length > 0 && (
+      {traded.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-1 text-[15px] font-medium text-soft">
             {hasSales ? "Purchases and sales" : "Purchases"}
           </h3>
           <ul>
-            {purchases.map((p) => {
+            {traded.map((p) => {
               const isSale = p.kind === "SELL";
               const worth = coin.price === null ? null : p.amount * coin.price;
               const made = position?.sales.get(p.id) ?? null;
@@ -471,6 +488,42 @@ export function PositionPanel({
           </ul>
         </div>
       )}
+      {rewards.length > 0 && (
+        <details className="mt-4 border-t border-line pt-3 text-[15px]">
+          <summary className="cursor-pointer rounded">
+            <span className="font-medium">
+              {rewards.length === 1 ? "1 reward" : `${rewards.length} rewards`}:{" "}
+              {formatAmount(rewards.reduce((sum, r) => sum + r.amount, 0))} {coin.symbol}
+            </span>{" "}
+            <span className="text-mute">
+              worth {formatUsd(rewards.reduce((sum, r) => sum + r.paidUsd, 0))} when{" "}
+              {rewards.length === 1 ? "it" : "they"} came in
+            </span>
+          </summary>
+          <ul className="mt-2 max-h-80 overflow-y-auto pr-1">
+            {rewards.map((r) => (
+              <li
+                key={r.id}
+                className="flex items-center justify-between gap-3 border-t border-line py-2.5"
+              >
+                <span className="tabular-nums">
+                  {formatDay(r.boughtOn)}
+                  <span className="block text-sm text-mute">
+                    {formatAmount(r.amount)} {coin.symbol}, {formatUsd(r.paidUsd)}
+                  </span>
+                </span>
+                <button
+                  onClick={() => setOpen(r)}
+                  aria-label={`Edit the reward of ${formatDay(r.boughtOn)}`}
+                  className={`${linkClass} -my-2 py-2`}
+                >
+                  Edit
+                </button>
+              </li>
+            ))}
+          </ul>
+        </details>
+      )}
       <div className="mt-4 flex flex-wrap gap-2.5">
         <button
           onClick={() => setOpen("BUY")}
@@ -498,7 +551,7 @@ export function PositionPanel({
               ? `When you bought ${coin.name}`
               : open === "SELL"
                 ? `When you sold ${coin.name}`
-                : `Change this ${open.kind === "SELL" ? "sale" : "purchase"}`
+                : `Change this ${open.kind === "SELL" ? "sale" : open.isReward ? "reward" : "purchase"}`
           }
           onClose={() => setOpen(null)}
         >

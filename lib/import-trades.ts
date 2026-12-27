@@ -12,6 +12,7 @@ import { withLock } from "@/lib/scope";
 
 interface Trade {
   kind: "BUY" | "SELL";
+  isReward: boolean;
   day: Date;
   symbol: string;
   contract: string | null;
@@ -22,6 +23,7 @@ interface Trade {
 export interface ImportedCoin extends NamedCoin {
   purchases: number;
   sales: number;
+  rewards: number;
   /** For how many the dollars come from that day's price, because the file didn't have them. */
   estimated: number;
 }
@@ -43,14 +45,25 @@ export interface ImportAnswer {
 
 /** A trade as the browser read it. Null when it makes no sense. */
 function parseTrade(input: unknown): Trade | null {
-  const { kind, day, symbol, contract, amount, usd } = (input ?? {}) as Record<string, unknown>;
+  const { kind, isReward, day, symbol, contract, amount, usd } = (input ?? {}) as Record<
+    string,
+    unknown
+  >;
   if (kind !== "BUY" && kind !== "SELL") return null;
   if (typeof symbol !== "string" || symbol === "" || symbol.length > 40) return null;
   if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) return null;
   if (usd !== null && (typeof usd !== "number" || !(usd >= 0 && usd < 1e12))) return null;
   try {
     const key = typeof contract === "string" && contract.length <= 200 ? contract : null;
-    return { kind, day: parseDay(day), symbol, contract: key, amount, usd };
+    return {
+      kind,
+      isReward: kind === "BUY" && isReward === true,
+      day: parseDay(day),
+      symbol,
+      contract: key,
+      amount,
+      usd,
+    };
   } catch {
     return null;
   }
@@ -149,7 +162,7 @@ export async function importTrades(
   const prices = await readPrices(fresh.filter((t) => t.usd === null));
   const coins = new Map<string, ImportedCoin>();
   const unpriced = new Set<string>();
-  const data = fresh.flatMap(({ coin, kind, day, amount, usd }) => {
+  const data = fresh.flatMap(({ coin, kind, isReward, day, amount, usd }) => {
     const price = prices.get(`${day.getTime()}|${coin.contract}`);
     const paidUsd = usd ?? (price === undefined ? null : price * amount);
     if (paidUsd === null) {
@@ -157,12 +170,19 @@ export async function importTrades(
       return [];
     }
     const { contract } = coin;
-    const sum = coins.get(contract) ?? { ...coin, purchases: 0, sales: 0, estimated: 0 };
-    if (kind === "BUY") sum.purchases++;
+    const sum = coins.get(contract) ?? {
+      ...coin,
+      purchases: 0,
+      sales: 0,
+      rewards: 0,
+      estimated: 0,
+    };
+    if (isReward) sum.rewards++;
+    else if (kind === "BUY") sum.purchases++;
     else sum.sales++;
     if (usd === null) sum.estimated++;
     coins.set(contract, sum);
-    return [{ userId: user.id, contract, kind, boughtOn: day, amount, paidUsd }];
+    return [{ userId: user.id, contract, kind, isReward, boughtOn: day, amount, paidUsd }];
   });
   if (existing.length + data.length > MAX_PURCHASES) {
     throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
@@ -187,7 +207,7 @@ export async function importTrades(
       await takeSnapshot(user.id);
     }
   }
-  const count = (c: ImportedCoin) => c.purchases + c.sales;
+  const count = (c: ImportedCoin) => c.purchases + c.sales + c.rewards;
   return {
     coins: [...coins.values()].sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name)),
     known: matched.length - fresh.length,

@@ -108,6 +108,14 @@ export const DEMO_TYPED_PURCHASES: Record<string, Times> = {
     [45, 0.5],
   ],
 };
+/** Staking rewards, which came out of what is there: how many days ago, and how many coins. */
+export const DEMO_REWARDS: Record<string, Array<[daysAgo: number, amount: number]>> = {
+  SOL: [
+    [100, 0.21],
+    [70, 0.22],
+    [45, 0.23],
+  ],
+};
 /**
  * Coins that were sold again, on top of what is there. Prices are real, so which coin was up or
  * down on that day isn't known beforehand: the first of these that was is taken.

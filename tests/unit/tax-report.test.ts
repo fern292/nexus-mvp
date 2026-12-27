@@ -1,6 +1,13 @@
 import { expect, it } from "vitest";
 import type { Purchase } from "@/lib/position";
-import { addUpLots, isLongTerm, matchSales, reportYear } from "@/lib/tax-report";
+import {
+  addUpLots,
+  addUpRewards,
+  isLongTerm,
+  listRewards,
+  matchSales,
+  reportYear,
+} from "@/lib/tax-report";
 
 const trade = (kind: Purchase["kind"], boughtOn: string, amount: number, paidUsd: number) => ({
   id: `${kind} ${boughtOn} ${amount}`,
@@ -97,12 +104,26 @@ it("reports one year, and the latest without a choice", () => {
     sell("2024-05-01", 1, 2),
     sell("2025-03-01", 1, 2),
   ]);
-  expect(reportYear(lots, null)).toMatchObject({
+  expect(reportYear(lots, [], null)).toMatchObject({
     years: [2025, 2024],
     year: 2025,
     lots: [{ soldOn: "2025-03-01" }, { soldOn: "2025-05-01" }],
   });
-  expect(reportYear(lots, 2024).lots).toHaveLength(1);
-  expect(reportYear(lots, 1999).year).toBe(2025);
-  expect(reportYear([], null)).toMatchObject({ years: [], lots: [] });
+  expect(reportYear(lots, [], 2024).lots).toHaveLength(1);
+  expect(reportYear(lots, [], 1999).year).toBe(2025);
+  expect(reportYear([], [], null)).toMatchObject({ years: [], lots: [] });
+});
+
+it("counts rewards as income, and as what those coins cost", () => {
+  const coin = { contract: "SOL" };
+  const trades = [
+    { ...buy("2025-01-01", 1, 100), isReward: true },
+    { ...buy("2025-01-08", 2, 300), isReward: true },
+    sell("2026-01-05", 3, 700),
+  ];
+  const [lots, rewards] = [matchSales(coin, trades), listRewards(coin, trades)];
+  const report = reportYear(lots, rewards, 2025);
+  expect(report).toMatchObject({ years: [2026, 2025], lots: [], rewards: [{ usd: 100 }, {}] });
+  expect(addUpRewards(report.rewards)).toEqual([{ coin, amount: 3, usd: 400, times: 2 }]);
+  expect(addUpLots(lots).gainUsd).toBe(300);
 });

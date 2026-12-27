@@ -2,6 +2,7 @@ import type { Holding } from "@/lib/chain";
 import {
   DEMO_LONG_TERM,
   DEMO_FACTORS,
+  DEMO_REWARDS,
   DEMO_SALES,
   DEMO_SAVINGS,
   DEMO_TYPED_PURCHASES,
@@ -125,8 +126,9 @@ async function samplePurchases(prices: PriceMap, now: Date, typedId: string) {
   const round = (value: number, digits: number) => Number(value.toFixed(digits));
   return coins.flatMap((coin) => {
     const { contract, portfolioId, bought, held } = coin;
-    const trade = (kind: "BUY" | "SELL", daysAgo: number, amount: number) => ({
+    const trade = (kind: "BUY" | "SELL", daysAgo: number, amount: number, isReward = false) => ({
       kind,
+      isReward,
       contract,
       portfolioId,
       boughtOn: dayBefore(now, daysAgo),
@@ -136,7 +138,8 @@ async function samplePurchases(prices: PriceMap, now: Date, typedId: string) {
     const sold = sales
       .filter((s) => s.coin === coin)
       .map((s) => trade("SELL", s.daysAgo, round(held * s.part, 6)));
-    let rest = held;
+    const rewards = (portfolioId && DEMO_REWARDS[coin.symbol]) || [];
+    let rest = rewards.reduce((left, [, amount]) => left - amount, held);
     const purchases = bought.map(([daysAgo, part], i) => {
       // The last one is what is left, so that rounding can't make a difference.
       const amount = i === bought.length - 1 ? round(rest, 6) : round(held * part, 6);
@@ -145,7 +148,11 @@ async function samplePurchases(prices: PriceMap, now: Date, typedId: string) {
       const extra = i === 0 ? sold.reduce((sum, s) => sum + s.amount, 0) : 0;
       return trade("BUY", daysAgo, round(amount + extra, 6));
     });
-    return [...purchases, ...sold];
+    return [
+      ...purchases,
+      ...rewards.map(([days, amount]) => trade("BUY", days, amount, true)),
+      ...sold,
+    ];
   });
 }
 

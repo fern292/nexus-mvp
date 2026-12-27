@@ -15,7 +15,7 @@ import {
 } from "@/components/ui";
 import { type TaxReport, useApi } from "@/lib/client-api";
 import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
-import { addUpLots, TAX_NOTES } from "@/lib/tax-report";
+import { addUpLots, addUpRewards, TAX_NOTES } from "@/lib/tax-report";
 
 const STEP = 50;
 type Lot = TaxReport["lots"][number];
@@ -72,6 +72,8 @@ function Lots({ title, note, lots }: { title: string; note: string; lots: Lot[] 
 
 function Report({ report }: { report: TaxReport }) {
   const { year, lots } = report;
+  const rewards = addUpRewards(report.rewards);
+  const income = rewards.reduce((sum, r) => sum + r.usd, 0);
   const short = lots.filter((l) => l.isLong === false);
   const long = lots.filter((l) => l.isLong === true);
   const unknown = lots.filter((l) => l.isLong === null);
@@ -124,6 +126,36 @@ function Report({ report }: { report: TaxReport }) {
         note="Coins you kept for more than a year. The US usually taxes these less."
         lots={long}
       />
+      {rewards.length > 0 && (
+        <Panel title="Rewards and staking">
+          <p className="mb-2 max-w-prose text-[15px] text-mute">
+            {formatUsd(income)} came in as rewards in {year}, counted at what they were worth on the
+            day. The US usually taxes that as income.
+          </p>
+          <ul>
+            {rewards.map(({ coin, amount, usd, times }) => (
+              <li
+                key={coin.contract}
+                className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0"
+              >
+                <TokenMark contract={coin.contract} />
+                <div className="min-w-0 flex-1">
+                  <Link
+                    href={`/portfolio/${encodeURIComponent(coin.contract)}`}
+                    className="block rounded font-semibold hover:underline"
+                  >
+                    {formatAmount(amount)} {coin.symbol || coin.name}
+                  </Link>
+                  <p className="text-sm text-mute">
+                    {times === 1 ? "Once" : `${times.toLocaleString("en-US")} times`}
+                  </p>
+                </div>
+                <p className="shrink-0 font-medium tabular-nums">{formatUsd(usd)}</p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
     </>
   );
 }
@@ -143,9 +175,9 @@ export function TaxView() {
       </Link>
       <PageHeader
         title="US tax report"
-        subtitle="What you made by selling, where the coins you bought first are sold first."
+        subtitle="What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
       >
-        {report && report.lots.length > 0 && (
+        {report && report.years.length > 0 && (
           <a href={`/api/export?as=tax&year=${report.year}`} download className={secondaryButton}>
             Download {report.year} for Excel
           </a>
@@ -169,10 +201,10 @@ export function TaxView() {
         <Notice tone="error">{error.message}</Notice>
       ) : !report ? (
         <Skeleton className="h-96" />
-      ) : report.lots.length === 0 ? (
+      ) : report.years.length === 0 ? (
         <p className={`${cardClass} p-6 text-[15px] text-mute`}>
-          You haven&apos;t written down any sales, so there is nothing to report. Buying coins and
-          keeping them isn&apos;t taxed.
+          You haven&apos;t written down any sales or rewards, so there is nothing to report. Buying
+          coins and keeping them isn&apos;t taxed.
         </p>
       ) : (
         <Report report={report} />

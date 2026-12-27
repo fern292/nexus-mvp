@@ -27,6 +27,7 @@ export function PurchaseFields({
   onDay,
   onPaid,
   isSale = false,
+  isReward = false,
   isOptional = false,
 }: {
   symbol: string;
@@ -38,6 +39,8 @@ export function PurchaseFields({
   onDay: (day: string) => void;
   onPaid: (paid: string) => void;
   isSale?: boolean;
+  /** Nothing was paid, but what they were worth counts. */
+  isReward?: boolean;
   /** Both can be left out, but not one of them. */
   isOptional?: boolean;
 }) {
@@ -60,7 +63,7 @@ export function PurchaseFields({
     <>
       <div>
         <label htmlFor={`${id}-day`} className={label}>
-          When did you {isSale ? "sell" : "buy"} it?{note}
+          When did you {isSale ? "sell" : isReward ? "get" : "buy"} it?{note}
         </label>
         <input
           id={`${id}-day`}
@@ -75,11 +78,14 @@ export function PurchaseFields({
       </div>
       <div>
         <label htmlFor={`${id}-paid`} className={label}>
-          What did you {isSale ? "get for it" : "pay"} in total, in dollars?{note}
+          {isReward
+            ? "What was it worth that day, in dollars?"
+            : `What did you ${isSale ? "get for it" : "pay"} in total, in dollars?`}
+          {note}
         </label>
         <input
           id={`${id}-paid`}
-          placeholder={isSale ? "Like 250" : "Like 250, or 0 if it was free"}
+          placeholder={isSale || isReward ? "Like 250" : "Like 250, or 0 if it was free"}
           inputMode="decimal"
           autoComplete="off"
           required={isNeeded}

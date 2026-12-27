@@ -68,12 +68,14 @@ function PriceChart({
     points.length > 1 ? (points[points.length - 1].totalUsd / points[0].totalUsd - 1) * 100 : null;
 
   // Only the day of a purchase is known, which says nothing on a line of one day.
-  const marks = data && data.range !== "1D" ? placeMarks(points, purchases) : [];
+  // Rewards come in every few days, and would cover the line.
+  const traded = purchases.filter((p) => !p.isReward);
+  const marks = data && data.range !== "1D" ? placeMarks(points, traded) : [];
   const [openedAt] = useState(() => Date.now());
   const hasLater =
     marks.length === 0 &&
     range !== "1Y" &&
-    purchases.some((p) => new Date(p.boughtOn).getTime() > openedAt - YEAR_MS);
+    traded.some((p) => new Date(p.boughtOn).getTime() > openedAt - YEAR_MS);
 
   return (
     <section className={`${cardClass} pb-4 lg:col-span-2`} aria-label="Price">

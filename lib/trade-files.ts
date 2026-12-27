@@ -5,6 +5,8 @@
  */
 export interface FoundTrade {
   kind: "BUY" | "SELL";
+  /** Came in as a reward, for example from staking. */
+  isReward?: true;
   /** A day, as 2026-03-14. */
   day: string;
   symbol: string;
@@ -41,7 +43,8 @@ const isMoney = (symbol: string) => isDollar(symbol) || OTHER_MONEY.includes(sym
 
 const REASONS = {
   moved: "coins moved in or out, or money paid in or out",
-  reward: "rewards and staking",
+  reward: "rewards in dollar coins like USDC, which can count as income too",
+  elsewhere: "trades, which are in Binance's Trade History instead",
   dollar: "dollar coins like USDC, which count as dollars",
   unfinished: "trades that weren't completed",
   other: "neither a purchase nor a sale",
@@ -130,6 +133,28 @@ function addSwap(
   if (!isMoney(to.symbol)) add({ kind: "BUY", day, ...to, usd: worth });
 }
 
+/** A reward costs what it was worth. Zero is a gap in the file, so that day's price has to do. */
+function addReward(
+  { add, leave }: Notes,
+  day: string | null,
+  symbol: string,
+  amount: number | null,
+  usd: number | null
+) {
+  if (isMoney(symbol)) leave("reward");
+  else if (!day || !symbol || !amount) leave("unreadable");
+  else add({ kind: "BUY", isReward: true, day, symbol, amount, usd: usd || null });
+}
+
+const totalOf = (cell: Cells) =>
+  size(
+    cell(
+      "total (inclusive of fees and/or spread)",
+      "total (inclusive of fees)",
+      "usd total (inclusive of fees)"
+    )
+  );
+
 const coinbase: Format = {
   source: "Coinbase",
   fits: (has) => has("transaction type") && has("quantity transacted") && has("asset"),
@@ -144,12 +169,17 @@ const coinbase: Format = {
       const isSale = /^(advanced? trade )?sell$|^retail simple dust$/.test(type);
       const isSwap = type === "convert";
       if (!isBuy && !isSale && !isSwap) {
+        if (/reward|staking income|earn|interest|rebate/.test(type)) {
+          const isTaken = (cell("quantity transacted") ?? "").trim().startsWith("-");
+          if (isTaken) notes.leave("other");
+          else {
+            const isUsd = isDollar(clean(cell("price currency", "spot price currency") ?? "USD"));
+            addReward(notes, day, symbol, amount, isUsd ? totalOf(cell) : null);
+          }
+          continue;
+        }
         notes.leave(
-          /reward|staking income|earn|interest|rebate/.test(type)
-            ? "reward"
-            : /send|receive|deposit|withdrawal|transfer|savings/.test(type)
-              ? "moved"
-              : "other"
+          /send|receive|deposit|withdrawal|transfer|savings/.test(type) ? "moved" : "other"
         );
         continue;
       }
@@ -159,14 +189,7 @@ const coinbase: Format = {
       }
       // The oldest files have the currency in front of each heading instead.
       const currency = clean(cell("price currency", "spot price currency") ?? "USD");
-      const total = size(
-        cell(
-          "total (inclusive of fees and/or spread)",
-          "total (inclusive of fees)",
-          "usd total (inclusive of fees)"
-        )
-      );
-      const usd = isDollar(currency) ? total : null;
+      const usd = isDollar(currency) ? totalOf(cell) : null;
       const own = { symbol, amount };
       if (isSwap) {
         const [, count, other] = /\bto ([\d.,]+) ([A-Za-z0-9]+)\s*$/.exec(text.trim()) ?? [];
@@ -274,6 +297,27 @@ const binanceConverts: Format = {
   },
 };
 
+/** Binance's list of every movement. It doesn't say what was paid, so only the rewards are of use. */
+const binanceStatement: Format = {
+  source: "Binance",
+  fits: (has) => has("operation") && has("coin") && has("change"),
+  read(rows, notes) {
+    for (const cell of rows) {
+      const operation = (cell("operation") ?? "").trim().toLowerCase();
+      const change = (cell("change") ?? "").trim();
+      if (/reward|interest|airdrop|^distribution$/.test(operation) && !change.startsWith("-")) {
+        const day = dayOf(cell("utc_time", "time", "date(utc)"));
+        addReward(notes, day, clean(cell("coin")), size(change), null);
+      } else if (/buy|sell|sold|trade|transaction|fee|convert|dust|small assets/.test(operation)) {
+        notes.leave("elsewhere");
+      } else {
+        const isMoved = /deposit|withdraw|transfer|subscription|redemption|purchase/;
+        notes.leave(isMoved.test(operation) ? "moved" : "other");
+      }
+    }
+  },
+};
+
 /** What Nexus writes, and simple enough to make by hand in any spreadsheet. */
 const plain: Format = {
   source: "your file",
@@ -286,7 +330,8 @@ const plain: Format = {
     for (const cell of rows) {
       const type = cell("type", "side", "kind") ?? "";
       const isSale = /\b(sell|sold|sale)\b/i.test(type);
-      if (!isSale && !/\b(buy|bought|purchase)\b/i.test(type)) {
+      const isReward = !isSale && /\b(rewards?|staking|interest|airdrop)\b/i.test(type);
+      if (!isSale && !isReward && !/\b(buy|bought|purchase)\b/i.test(type)) {
         notes.leave("other");
         continue;
       }
@@ -300,12 +345,20 @@ const plain: Format = {
       const contract = cell("contract")?.trim();
       const usd = size(cell("total", "total usd", "total (usd)"), decimalComma);
       const kind = isSale ? "SELL" : "BUY";
-      notes.add({ kind, day, symbol, amount, usd, ...(contract ? { contract } : {}) });
+      notes.add({
+        kind,
+        ...(isReward ? { isReward } : {}),
+        day,
+        symbol,
+        amount,
+        usd,
+        ...(contract ? { contract } : {}),
+      });
     }
   },
 };
 
-const FORMATS = [coinbase, binanceTrades, binanceConverts, plain];
+const FORMATS = [coinbase, binanceTrades, binanceConverts, binanceStatement, plain];
 
 /** Read a file, whatever it turns out to be. Throws a FileProblem when it is of no use. */
 export function readTradeFile(text: string): TradeFile {
@@ -324,11 +377,6 @@ export function readTradeFile(text: string): TradeFile {
   for (const [at, row] of table.slice(0, 20).entries()) {
     const heads = row.map((c) => c.trim().toLowerCase());
     const has = (...names: string[]) => names.some((name) => heads.includes(name));
-    if (has("operation") && has("coin") && has("change")) {
-      throw new FileProblem(
-        "That's Binance's list of every movement, which doesn't say what was paid. Under Orders, open Trade History and export that instead."
-      );
-    }
     const format = FORMATS.find((f) => f.fits(has));
     if (!format) continue;
 
@@ -345,6 +393,11 @@ export function readTradeFile(text: string): TradeFile {
     const add = (trade: FoundTrade) =>
       trade.amount > 0 ? trades.push(trade) : leave("unreadable");
     format.read(lines, { add, leave }, separator === ";");
+    if (format === binanceStatement && trades.length === 0) {
+      throw new FileProblem(
+        "That's Binance's list of every movement. It has no rewards in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead."
+      );
+    }
     return {
       source: format.source,
       trades,

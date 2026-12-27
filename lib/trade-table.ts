@@ -20,9 +20,9 @@ function cell(value: string | number | null): string {
 
 /** Purchases and sales as a plain file, which can be imported again. */
 export function writeCsv(trades: Trade[]): string {
-  const rows = trades.map(({ coin, kind, boughtOn, amount, paidUsd, gainUsd }) => [
+  const rows = trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd }) => [
     boughtOn,
-    kind === "SELL" ? "Sell" : "Buy",
+    kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy",
     coin.symbol || coin.name,
     amount,
     paidUsd,

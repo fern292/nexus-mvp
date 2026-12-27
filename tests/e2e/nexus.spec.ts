@@ -505,6 +505,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
     "2,2025-05-20 16:45:10 UTC,Sell,LINK,-4,USD,$20.00,-$80.00,-$79.00,$1.00,Sold 4 LINK for $79.00 USD",
     "3,2025-05-21 16:45:10 UTC,Buy,BTC,0.01,USD,$90000,$900.00,$905.00,$5.00,Bought 0.01 BTC for $905.00 USD",
     "4,2025-06-01 08:00:00 UTC,Send,BTC,-0.001,USD,$90000,-$90.00,-$90.00,$0.00,Sent 0.001 BTC",
+    "5,2025-06-02 08:00:00 UTC,Staking Income,SOL,0.02,USD,$150,$3.00,$3.00,$0.00,",
   ].join("\n");
   const sent = page.waitForRequest("**/api/purchases/import");
   await choose("coinbase.csv", file);
@@ -512,16 +513,17 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expect(form.getByRole("listitem").filter({ hasText: "Chainlink" })).toContainText(
     "1 purchase and 1 sale"
   );
+  await expect(form.getByRole("listitem").filter({ hasText: "Solana" })).toContainText("1 reward");
   await form.getByRole("checkbox", { name: /Bitcoin/ }).uncheck();
   await form.getByText("What is left out").click();
   await expect(form.getByText(/1 × coins moved in or out/)).toBeVisible();
   await shot(page, "import-found", project.name);
-  const save = form.getByRole("button", { name: "Add 1 purchase and 1 sale" });
+  const save = form.getByRole("button", { name: "Add 1 purchase, 1 sale and 1 reward" });
   await expect(save).toBeDisabled();
   await form.getByRole("radio", { name: /Only add the history/ }).check();
   await save.click();
   await expect(form).toHaveCount(0);
-  await expect(list.getByRole("listitem")).toHaveCount(before + 2);
+  await expect(list.getByRole("listitem")).toHaveCount(before + 3);
   await expect(list).toContainText("Sold 4 LINK on May 20, 2025");
   await expectNoSidewaysScroll(page);
   await shot(page, "history", project.name);
@@ -535,13 +537,13 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
     expect((await download).suggestedFilename()).toMatch(ending);
   }
 
-  await page.getByRole("button", { name: "Undo adding 2" }).click();
+  await page.getByRole("button", { name: "Undo adding 3" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(before);
 
   await page.getByRole("link", { name: "tax report" }).click();
   await expect(page.getByRole("heading", { name: "US tax report", level: 1 })).toBeVisible();
   // The demo sold two coins, of which it kept one for over a year.
-  for (const name of ["Short-term", "Long-term"]) {
+  for (const name of ["Short-term", "Long-term", "Rewards and staking"]) {
     await expect(page.getByRole("region", { name }).getByRole("listitem")).not.toHaveCount(0);
   }
   await expectNoSidewaysScroll(page);

@@ -74,6 +74,32 @@ export function matchSales<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[
   return sold;
 }
 
+/** Coins that came in as a reward, with what they were worth that day. */
+export interface Reward<Coin> {
+  coin: Coin;
+  day: string;
+  amount: number;
+  usd: number;
+}
+
+export const listRewards = <Coin>(coin: Coin, trades: Purchase[]): Reward<Coin>[] =>
+  trades
+    .filter((t) => t.isReward)
+    .map(({ boughtOn, amount, paidUsd }) => ({ coin, day: boughtOn, amount, usd: cents(paidUsd) }));
+
+/** The rewards of each coin together, the most valuable first. */
+export function addUpRewards<Coin extends { contract: string }>(rewards: Reward<Coin>[]) {
+  const coins = new Map<string, { coin: Coin; amount: number; usd: number; times: number }>();
+  for (const { coin, amount, usd } of rewards) {
+    const sum = coins.get(coin.contract) ?? { coin, amount: 0, usd: 0, times: 0 };
+    sum.amount += amount;
+    sum.usd = cents(sum.usd + usd);
+    sum.times++;
+    coins.set(coin.contract, sum);
+  }
+  return [...coins.values()].sort((a, b) => b.usd - a.usd);
+}
+
 export interface TaxTotal {
   receivedUsd: number;
   costUsd: number;
@@ -92,29 +118,40 @@ export function addUpLots(lots: SoldLot<unknown>[]): TaxTotal {
 }
 
 export interface TaxReport<Coin> {
-  /** The years something was sold in, the latest first. */
+  /** The years something was sold in or rewards came in, the latest first. */
   years: number[];
   year: number;
   /** What was sold that year, the earliest first. */
   lots: SoldLot<Coin>[];
+  /** What came in as a reward that year, the earliest first. */
+  rewards: Reward<Coin>[];
 }
 
-/** The sales of one year. Without a year, or with one nothing was sold in, the latest. */
-export function reportYear<Coin>(all: SoldLot<Coin>[], wanted: number | null): TaxReport<Coin> {
-  const yearOf = (lot: SoldLot<Coin>) => Number(lot.soldOn.slice(0, 4));
-  const years = [...new Set(all.map(yearOf))].sort((a, b) => b - a);
+/** The sales and rewards of one year. Without a year, or with one that had neither, the latest. */
+export function reportYear<Coin>(
+  allLots: SoldLot<Coin>[],
+  allRewards: Reward<Coin>[],
+  wanted: number | null
+): TaxReport<Coin> {
+  const yearOf = (day: string) => Number(day.slice(0, 4));
+  const days = [...allLots.map((l) => l.soldOn), ...allRewards.map((r) => r.day)];
+  const years = [...new Set(days.map(yearOf))].sort((a, b) => b - a);
   const year =
     wanted !== null && years.includes(wanted) ? wanted : (years[0] ?? new Date().getUTCFullYear());
-  const lots = all
-    .filter((lot) => yearOf(lot) === year)
+  const lots = allLots
+    .filter((lot) => yearOf(lot.soldOn) === year)
     .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
-  return { years, year, lots };
+  const rewards = allRewards
+    .filter((reward) => yearOf(reward.day) === year)
+    .sort((a, b) => a.day.localeCompare(b.day));
+  return { years, year, lots, rewards };
 }
 
 export const TAX_NOTES = [
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.",
   "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus takes all your purchases of a coin together, so check it if you keep the same coin in several places.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",
   "This is a record to help you, not tax advice.",
 ];

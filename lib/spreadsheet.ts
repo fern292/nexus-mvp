@@ -113,9 +113,9 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
           "Gain (USD)",
           "Contract"
         ),
-        ...trades.map(({ coin, kind, boughtOn, amount, paidUsd, gainUsd }) => [
+        ...trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd }) => [
           date(boughtOn, "yyyy-mm-dd"),
-          text(kind === "SELL" ? "Sell" : "Buy"),
+          text(kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy"),
           text(coin.symbol),
           text(coin.name),
           number(amount, COINS),
@@ -147,7 +147,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
 
 /** What was sold in a year, in the columns of the US Form 8949. */
 export async function writeTaxReport(userId: string, wanted: number | null) {
-  const { year, lots } = await readTaxReport(userId, wanted);
+  const { year, lots, rewards } = await readTaxReport(userId, wanted);
   const part = (sheet: string, isLong: boolean | null) => {
     const own = lots.filter((lot) => lot.isLong === isLong);
     const total = addUpLots(own);
@@ -195,6 +195,35 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
     part("Short-term", false),
     part("Long-term", true),
     ...(hasUnknown ? [part("Cost unknown", null)] : []),
+    ...(rewards.length > 0
+      ? [
+          {
+            sheet: "Rewards",
+            stickyRowsCount: 1,
+            columns: widths(16, 10, 26, 18, 22),
+            data: [
+              head("Received", "Coin", "Name", "Amount", "Worth that day (USD)"),
+              ...rewards.map(({ coin, day, amount, usd }) => [
+                date(day, "mm/dd/yyyy"),
+                text(coin.symbol),
+                text(coin.name),
+                number(amount, COINS),
+                number(usd, DOLLARS),
+              ]),
+              [
+                { value: "Total", fontWeight: "bold" as const },
+                null,
+                null,
+                null,
+                number(
+                  rewards.reduce((sum, r) => sum + r.usd, 0),
+                  DOLLARS
+                ),
+              ],
+            ],
+          },
+        ]
+      : []),
     {
       sheet: "About",
       columns: widths(120),

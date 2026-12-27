@@ -48,10 +48,12 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Nexus points
   out when the two don't match. Purchases and sales can also be brought in from the files Coinbase
   and Binance let you download, or from a simple table. Your browser reads the file, and only the
-  trades in it are sent to Nexus. Everything can be downloaded as an Excel file, with holdings,
+  trades in it are sent to Nexus. Rewards and staking come along, counted at
+  what they were worth that day. Everything can be downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year. For taxes in the United States there is a
   report of each year's sales in which the coins bought first are sold first, split into coins kept
-  for up to a year and for longer, with an Excel file in the columns of Form 8949.
+  for up to a year and for longer, and what came in as rewards, with an Excel file in
+  the columns of Form 8949.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and

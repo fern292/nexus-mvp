@@ -561,7 +561,7 @@ describe("purchases", () => {
     expect(await prisma.purchase.count()).toBe(3);
 
     await bring({ trades: [] }, 400);
-    await bring({ trades: Array(3001).fill(trades[0]) }, 400);
+    await bring({ trades: Array(6001).fill(trades[0]) }, 400);
     fake.state.pricesDown = true;
     await bring({ trades: [{ ...trades[3], day: "2024-04-02" }] }, 502);
   });
@@ -592,6 +592,28 @@ describe("purchases", () => {
 
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
+  });
+
+  it("can be rewards, by hand and from a file, there and back", async () => {
+    const reward = { ...first, boughtOn: "2025-03-01", amount: "2", paidUsd: "20", isReward: true };
+    await answer(buy(request("/", reward)), 201);
+    const trades = [
+      { kind: "BUY", isReward: true, day: "2025-03-08", symbol: "LINK", amount: 1, usd: 12 },
+      // Nobody can sell a reward away.
+      { kind: "SELL", isReward: true, day: "2025-04-01", symbol: "LINK", amount: 1, usd: 15 },
+    ];
+    const { data } = await answer(bringTrades(request("/", { trades, save: true })));
+    expect(data.coins).toMatchObject([{ purchases: 0, sales: 1, rewards: 1 }]);
+    const report = (await answer(readTaxes(request("/")))).data;
+    expect(report).toMatchObject({ lots: [{ costUsd: 10 }], rewards: [{ usd: 20 }, { usd: 12 }] });
+
+    const again = readTradeFile(await (await download(request("/?as=csv"))).text()).trades;
+    expect(again.map((t) => [t.kind, t.isReward])).toEqual([
+      ["SELL", undefined],
+      ["BUY", true],
+      ["BUY", true],
+    ]);
+    expect((await download(request("/?as=tax"))).status).toBe(200);
   });
 
   it("make a tax report for a year, only of what is theirs", async () => {

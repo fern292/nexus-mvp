@@ -20,7 +20,7 @@ import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
 const STEP = 50;
 
 function TradeRow({ trade }: { trade: Trade }) {
-  const { coin, kind, boughtOn, amount, paidUsd, gainUsd } = trade;
+  const { coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd } = trade;
   const isSale = kind === "SELL";
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
@@ -33,11 +33,13 @@ function TradeRow({ trade }: { trade: Trade }) {
           {coin.name}
         </Link>
         <p className="text-sm tabular-nums text-mute">
-          {isSale ? "Sold" : "Bought"} {formatAmount(amount)} {coin.symbol} on {formatDay(boughtOn)}
+          {isSale ? "Sold" : isReward ? "Received" : "Bought"} {formatAmount(amount)} {coin.symbol}{" "}
+          on {formatDay(boughtOn)}
         </p>
       </div>
       <div className="shrink-0 text-right">
         <p className="font-medium tabular-nums">{formatUsd(paidUsd)}</p>
+        {isReward && <p className="text-sm text-mute">reward</p>}
         {isSale && (
           <p className="text-sm">
             {gainUsd === null ? (
