@@ -83,6 +83,10 @@ export function HistoryView() {
         <a href="/api/export?as=csv" download className={linkClass}>
           only this list as CSV
         </a>
+        . For taxes in the United States, see the{" "}
+        <Link href="/portfolio/taxes" className={linkClass}>
+          tax report
+        </Link>
         .
       </p>
       {error && !trades ? (

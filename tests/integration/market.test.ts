@@ -28,6 +28,7 @@ import {
   PUT as setAmount,
 } from "@/app/api/portfolios/[id]/tokens/[tokenId]/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
+import { GET as readTaxes } from "@/app/api/tax-report/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { createDemoUser } from "@/lib/demo-user";
@@ -591,6 +592,35 @@ describe("purchases", () => {
 
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
+  });
+
+  it("make a tax report for a year, only of what is theirs", async () => {
+    const add = (body: object) => answer(buy(request("/", { ...first, ...body })), 201);
+    await add({ boughtOn: "2023-01-10", amount: "10", paidUsd: "50" });
+    await add({ boughtOn: "2024-12-01", amount: "10", paidUsd: "100" });
+    await add({ kind: "SELL", boughtOn: "2025-01-15", amount: "15", paidUsd: "300" });
+    await add({ kind: "SELL", boughtOn: "2024-02-01", amount: "1", paidUsd: "9" });
+    const read = async (query = "") => (await answer(readTaxes(request(`/${query}`)))).data;
+    expect(await read()).toMatchObject({
+      years: [2025, 2024],
+      year: 2025,
+      lots: [
+        { coin: { symbol: "LINK" }, amount: 9, costUsd: 45, gainUsd: 135, isLong: true },
+        { coin: { symbol: "LINK" }, amount: 6, costUsd: 60, gainUsd: 60, isLong: false },
+      ],
+    });
+    expect(await read("?year=2024")).toMatchObject({ year: 2024, lots: [{ gainUsd: 4 }] });
+
+    const file = await download(request("/?as=tax&year=2024"));
+    expect(file.headers.get("content-disposition")).toContain("nexus-us-taxes-2024.xlsx");
+    expect(
+      Buffer.from(await file.arrayBuffer())
+        .subarray(0, 2)
+        .toString()
+    ).toBe("PK");
+
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    expect(await read()).toMatchObject({ years: [], lots: [] });
   });
 
   it("come with what the coin cost that day, when someone knows", async () => {

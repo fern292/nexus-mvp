@@ -6,6 +6,7 @@ import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
+import { matchSales, reportYear, type TaxReport } from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
 
 export const MAX_PURCHASES = 3000;
@@ -220,4 +221,21 @@ export async function listTrades(userId: string): Promise<Trade[]> {
     return purchases.map((p) => ({ ...p, coin, gainUsd: sales?.get(p.id) ?? null }));
   });
   return trades.sort((a, b) => b.boughtOn.localeCompare(a.boughtOn));
+}
+
+/** What someone sold in a year, matched with what those coins had cost. */
+export async function readTaxReport(
+  userId: string,
+  year: number | null
+): Promise<TaxReport<NamedCoin>> {
+  const byContract = await groupPurchases(userId);
+  const sold = [...byContract].filter(([, trades]) => trades.some((t) => t.kind === "SELL"));
+  const names = await nameCoins(
+    userId,
+    sold.map(([contract]) => contract)
+  );
+  const lots = sold.flatMap(([contract, trades]) =>
+    matchSales(names.get(contract) ?? { contract, id: null, symbol: "", name: contract }, trades)
+  );
+  return reportYear(lots, year);
 }

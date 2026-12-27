@@ -36,10 +36,10 @@ export const gainPercent = (worth: number | null, cost: number) =>
   worth === null || cost <= 0 ? null : (worth / cost - 1) * 100;
 
 /** Adding up typed numbers can leave a speck of difference. */
-const isSpeck = (rest: number, of: number) => rest <= of * 1e-6;
+export const isSpeck = (rest: number, of: number) => rest <= of * 1e-6;
 
 /** Oldest first. Within a day buying comes first, as nobody can sell what they don't have. */
-const inOrder = (trades: Purchase[]) =>
+export const inOrder = (trades: Purchase[]) =>
   [...trades].sort((a, b) => a.boughtOn.localeCompare(b.boughtOn) || a.kind.localeCompare(b.kind));
 
 /**

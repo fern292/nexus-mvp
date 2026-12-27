@@ -536,6 +536,18 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
 
   await page.getByRole("button", { name: "Undo adding 2" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(before);
+
+  await page.getByRole("link", { name: "tax report" }).click();
+  await expect(page.getByRole("heading", { name: "US tax report", level: 1 })).toBeVisible();
+  // The demo sold two coins, of which it kept one for over a year.
+  for (const name of ["Short-term", "Long-term"]) {
+    await expect(page.getByRole("region", { name }).getByRole("listitem")).not.toHaveCount(0);
+  }
+  await expectNoSidewaysScroll(page);
+  await shot(page, "taxes", project.name);
+  const report = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
+  expect((await report).suggestedFilename()).toMatch(/^nexus-us-taxes-\d+\.xlsx$/);
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

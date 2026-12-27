@@ -57,3 +57,9 @@ export function clampInt(value: string | null, fallback: number, min: number, ma
   const parsed = Number.parseInt(value ?? "", 10);
   return Number.isNaN(parsed) ? fallback : Math.min(max, Math.max(min, parsed));
 }
+
+/** The year in ?year=2026, if there is one. */
+export function readYear(params: URLSearchParams): number | null {
+  const year = params.get("year") ?? "";
+  return /^\d{4}$/.test(year) ? Number(year) : null;
+}

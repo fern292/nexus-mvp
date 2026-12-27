@@ -62,6 +62,8 @@ export const DEMO_LONG_TERM = [hold("BTC", 0.12), hold("SOL", 45), hold("LINK", 
  */
 type Times = Array<[daysAgo: number, part: number]>;
 export const DEMO_FACTORS: Record<number, number> = {
+  // Only for a coin that went down, so that one sale is of coins kept for over a year.
+  480: 1.4,
   300: 0.82,
   160: 1.15,
   100: 1.1,
@@ -84,7 +86,7 @@ export const DEMO_WALLET_PURCHASES: Record<string, Times> = {
     [160, 0.6],
     [45, 0.4],
   ],
-  SAND: [[300, 1]],
+  SAND: [[480, 1]],
   WBTC: [[160, 1]],
   UNI: [
     [300, 0.5],
@@ -112,7 +114,7 @@ export const DEMO_TYPED_PURCHASES: Record<string, Times> = {
  */
 export const DEMO_SALES = [
   { isGain: true, daysAgo: 100, part: 0.2, symbols: ["SOL", "BTC"] },
-  { isGain: false, daysAgo: 70, part: 0.25, symbols: ["UNI", "SAND", "ENJ", "AAVE"] },
+  { isGain: false, daysAgo: 70, part: 0.25, symbols: ["SAND", "UNI", "ENJ", "AAVE"] },
 ];
 
 export const fallbackPrices = (): PriceMap =>

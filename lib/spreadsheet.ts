@@ -3,8 +3,9 @@ import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
-import { listTrades } from "@/lib/purchases";
+import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
+import { addUpLots, TAX_NOTES } from "@/lib/tax-report";
 import { salesByYear } from "@/lib/trade-table";
 
 const DOLLARS = "#,##0.00";
@@ -16,6 +17,13 @@ const head = (...names: string[]) =>
 const text = (value: string) => ({ value, type: String });
 const number = (value: number | null, format: string) =>
   value === null || !Number.isFinite(value) ? null : { value, type: Number, format };
+const date = (day: string, format: string) => ({
+  value: new Date(`${day}T00:00:00Z`),
+  type: Date,
+  format,
+});
+const plain = (amount: number) =>
+  amount.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 15 });
 const widths = (...sizes: number[]) => sizes.map((width) => ({ width }));
 
 async function listHoldings(userId: string) {
@@ -53,7 +61,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
   const [holdings, trades] = await Promise.all([listHoldings(userId), listTrades(userId)]);
   const notes = [
     "Gains use the average price of all the coins you had of that kind when you sold.",
-    "Some countries, such as the United States, want another method for taxes. The purchases and sales in this file are what a tax adviser or tax program needs to work that out.",
+    "Some countries want another method for taxes. For the United States, Nexus has a tax report of its own.",
     "A sale only counts towards the gain as far as the purchases before it are written down.",
     "This is a record to help you, not tax advice.",
   ];
@@ -106,7 +114,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
           "Contract"
         ),
         ...trades.map(({ coin, kind, boughtOn, amount, paidUsd, gainUsd }) => [
-          { value: new Date(`${boughtOn}T00:00:00Z`), type: Date, format: "yyyy-mm-dd" },
+          date(boughtOn, "yyyy-mm-dd"),
           text(kind === "SELL" ? "Sell" : "Buy"),
           text(coin.symbol),
           text(coin.name),
@@ -135,4 +143,66 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
       ],
     },
   ]).toBuffer();
+}
+
+/** What was sold in a year, in the columns of the US Form 8949. */
+export async function writeTaxReport(userId: string, wanted: number | null) {
+  const { year, lots } = await readTaxReport(userId, wanted);
+  const part = (sheet: string, isLong: boolean | null) => {
+    const own = lots.filter((lot) => lot.isLong === isLong);
+    const total = addUpLots(own);
+    const isKnown = isLong !== null;
+    return {
+      sheet,
+      stickyRowsCount: 1,
+      columns: widths(34, 16, 16, 18, 18, 10, 14, 18),
+      data: [
+        head(
+          "(a) Description",
+          "(b) Acquired",
+          "(c) Sold",
+          "(d) Proceeds",
+          "(e) Cost",
+          "(f) Code",
+          "(g) Adjustment",
+          "(h) Gain or loss"
+        ),
+        ...own.map((lot) => [
+          text(`${plain(lot.amount)} ${lot.coin.symbol || lot.coin.name}`),
+          lot.boughtOn ? date(lot.boughtOn, "mm/dd/yyyy") : text("Unknown"),
+          date(lot.soldOn, "mm/dd/yyyy"),
+          number(lot.receivedUsd, DOLLARS),
+          number(lot.costUsd, DOLLARS),
+          null,
+          null,
+          number(lot.gainUsd, DOLLARS),
+        ]),
+        [
+          { value: "Total", fontWeight: "bold" as const },
+          null,
+          null,
+          number(total.receivedUsd, DOLLARS),
+          isKnown ? number(total.costUsd, DOLLARS) : null,
+          null,
+          null,
+          isKnown ? number(total.gainUsd, DOLLARS) : null,
+        ],
+      ],
+    };
+  };
+  const hasUnknown = lots.some((lot) => lot.isLong === null);
+  const file = await writeExcelFile([
+    part("Short-term", false),
+    part("Long-term", true),
+    ...(hasUnknown ? [part("Cost unknown", null)] : []),
+    {
+      sheet: "About",
+      columns: widths(120),
+      data: [
+        `Sales in ${year}, in the columns of IRS Form 8949. All amounts are in US dollars.`,
+        ...TAX_NOTES,
+      ].map((note) => [text(note)]),
+    },
+  ]).toBuffer();
+  return { year, file };
 }

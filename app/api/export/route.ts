@@ -1,8 +1,8 @@
 import { NextRequest } from "next/server";
-import { ApiError, withUser } from "@/lib/api";
+import { ApiError, readYear, withUser } from "@/lib/api";
 import { listTrades } from "@/lib/purchases";
 import { allowAttempt } from "@/lib/rate-limit";
-import { writeSpreadsheet } from "@/lib/spreadsheet";
+import { writeSpreadsheet, writeTaxReport } from "@/lib/spreadsheet";
 import { writeCsv } from "@/lib/trade-table";
 
 const TYPES = {
@@ -13,23 +13,29 @@ const TYPES = {
 /**
  * GET /api/export: a file to keep. ?as=xlsx has everything, on a sheet each for holdings,
  * purchases and sales, and sales by year. ?as=csv has only the purchases and sales, and can be
- * imported again.
+ * imported again. ?as=tax&year=2026 has what was sold that year, for US taxes.
  */
 export const GET = withUser(async (user, request: NextRequest) => {
   if (!(await allowAttempt("export", user.id))) {
     throw new ApiError(429, "That's a lot of downloads. Wait a minute.");
   }
-  const as = request.nextUrl.searchParams.get("as") === "csv" ? "csv" : "xlsx";
-  const body =
-    as === "csv"
-      ? writeCsv(await listTrades(user.id))
-      : new Uint8Array(await writeSpreadsheet(user.id));
-  const name = `nexus-${new Date().toISOString().slice(0, 10)}.${as}`;
+  const params = request.nextUrl.searchParams;
+  const as = params.get("as");
+  const today = new Date().toISOString().slice(0, 10);
+  if (as === "csv") return send(writeCsv(await listTrades(user.id)), `nexus-${today}.csv`);
+  if (as === "tax") {
+    const { year, file } = await writeTaxReport(user.id, readYear(params));
+    return send(new Uint8Array(file), `nexus-us-taxes-${year}.xlsx`);
+  }
+  return send(new Uint8Array(await writeSpreadsheet(user.id)), `nexus-${today}.xlsx`);
+});
+
+function send(body: string | Uint8Array<ArrayBuffer>, name: string) {
   return new Response(body, {
     headers: {
-      "Content-Type": TYPES[as],
+      "Content-Type": name.endsWith(".csv") ? TYPES.csv : TYPES.xlsx,
       "Content-Disposition": `attachment; filename="${name}"`,
       "Cache-Control": "no-store",
     },
   });
-});
+}

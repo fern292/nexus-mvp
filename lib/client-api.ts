@@ -147,6 +147,7 @@ export type { CoinDetails } from "@/lib/coin-details";
 import type { Gain, TotalGain } from "@/lib/gains";
 import type { Purchase } from "@/lib/position";
 export type { Trade } from "@/lib/purchases";
+export type TaxReport = import("@/lib/tax-report").TaxReport<import("@/lib/coin-names").NamedCoin>;
 export type { ImportAnswer } from "@/lib/import-trades";
 
 /** One coin's page: its numbers, and what the visitor has of it. */
