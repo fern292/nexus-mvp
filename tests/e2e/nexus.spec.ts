@@ -381,6 +381,7 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
+  await expect(page.getByText("from coins you sold")).toBeVisible();
   await expect(page.getByText(/since you bought, for 4 of \d+ coins/)).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "portfolio-gain", project.name);
@@ -418,9 +419,23 @@ test("a visitor sees how a coin did since they bought it", async ({ page }, { pr
   await edit.getByLabel(/How much AAVE/).fill("6.75");
   await edit.getByRole("button", { name: "Save purchase" }).click();
   await expect(aave).not.toContainText("of these cost");
+  await aave.getByRole("button", { name: "Add a sale" }).click();
+  const sale = page.getByRole("dialog", { name: "When you sold Aave" });
+  await sale.getByLabel(/When did you sell/).fill("2025-04-01");
+  await sale.getByLabel(/How much AAVE/).fill("1.35");
+  await sale.getByLabel(/What did you get/).fill("50");
+  await sale.getByRole("button", { name: "Save sale" }).click();
+  await expect(sale).toHaveCount(0);
+  // A fifth of what was bought for $100.
+  await expect(aave).toContainText("+$30.00");
+  await expect(aave.getByText("from this sale")).toBeVisible();
+  await expect(aave.getByRole("listitem")).toHaveCount(2);
   await expectNoSidewaysScroll(page);
   await aave.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
   await edit.getByRole("button", { name: "Delete" }).click();
+  await expect(aave).toContainText("You sold 1.35 AAVE more than");
+  await aave.getByRole("button", { name: "Edit the sale of Apr 1, 2025" }).click();
+  await page.getByRole("button", { name: "Delete" }).click();
   await expect(aave).toContainText("not when you bought it");
 });
 

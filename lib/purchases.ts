@@ -13,7 +13,7 @@ export function parseDay(value: unknown): Date {
   const day = new Date(/^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T00:00:00Z` : NaN);
   // The second check is for days like February 30, which would become March 2.
   if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== text) {
-    throw new ApiError(400, "Choose the day you bought it");
+    throw new ApiError(400, "Choose the day it was");
   }
   // It can already be tomorrow where the visitor is.
   if (day.getTime() > Date.now() + DAY_MS / 1.7) {
@@ -31,25 +31,32 @@ function parseNumber(value: unknown): number {
 }
 
 function parsePurchase(body: Record<string, unknown>) {
+  const kind: Purchase["kind"] = body.kind === "SELL" ? "SELL" : "BUY";
   const amount = parseNumber(body.amount);
   if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
   const paidUsd = parseNumber(body.paidUsd);
   if (!(paidUsd >= 0 && paidUsd < 1e12)) {
-    throw new ApiError(400, "Enter what you paid in dollars, like 250. Write 0 if it was free.");
+    throw new ApiError(
+      400,
+      kind === "SELL"
+        ? "Enter what you got for it in dollars, like 250"
+        : "Enter what you paid in dollars, like 250. Write 0 if it was free."
+    );
   }
-  return { boughtOn: parseDay(body.boughtOn), amount, paidUsd };
+  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd };
 }
 
-type Row = { id: string; boughtOn: Date; amount: number; paidUsd: number };
-const toPurchase = ({ id, boughtOn, amount, paidUsd }: Row): Purchase => ({
+type Row = { id: string; kind: Purchase["kind"]; boughtOn: Date; amount: number; paidUsd: number };
+const toPurchase = ({ id, kind, boughtOn, amount, paidUsd }: Row): Purchase => ({
   id,
+  kind,
   boughtOn: boughtOn.toISOString().slice(0, 10),
   amount,
   paidUsd,
 });
 const LATEST_FIRST = [{ boughtOn: "desc" }, { createdAt: "desc" }] as const;
 
-/** Someone's purchases of one coin, the latest first. */
+/** Someone's purchases and sales of one coin, the latest first. */
 export async function listPurchases(userId: string, contract: string): Promise<Purchase[]> {
   const rows = await prisma.purchase.findMany({
     where: { userId, contract },
@@ -58,7 +65,7 @@ export async function listPurchases(userId: string, contract: string): Promise<P
   return rows.map(toPurchase);
 }
 
-/** All of someone's purchases by coin, the latest first. */
+/** All of someone's purchases and sales by coin, the latest first. */
 export async function groupPurchases(userId: string): Promise<Map<string, Purchase[]>> {
   const rows = await prisma.purchase.findMany({
     where: { userId },
@@ -75,7 +82,7 @@ export function addPurchase(userId: string, contract: string, body: Record<strin
   const purchase = parsePurchase(body);
   return withLock(userId, async (tx) => {
     if ((await tx.purchase.count({ where: { userId } })) >= MAX_PURCHASES) {
-      throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases`);
+      throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
     }
     return tx.purchase.create({ data: { userId, contract, ...purchase }, select: { id: true } });
   });

@@ -48,6 +48,8 @@ export interface Summary {
   lastSyncAt: string | null;
   /** Since the coins were bought. Null when no purchase was written down. */
   gain: TotalGain | null;
+  /** What sales made. Null when nothing was sold, and for a single portfolio. */
+  takenUsd: number | null;
 }
 
 export interface Asset {

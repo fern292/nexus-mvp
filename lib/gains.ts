@@ -23,7 +23,11 @@ export interface Gain {
  * How each holding did since it was bought. Purchases are about a coin, wherever it is kept, so
  * a holding gets the part of the gain that matches its part of the coins.
  */
-export async function readGains(userId: string): Promise<(asset: Held) => Gain | null> {
+export async function readGains(userId: string): Promise<{
+  gainOf: (asset: Held) => Gain | null;
+  /** What all sales together made, also of coins that are gone. Null when nothing was sold. */
+  takenUsd: number | null;
+}> {
   const [purchases, assets] = await Promise.all([
     groupPurchases(userId),
     prisma.asset.findMany({
@@ -35,7 +39,8 @@ export async function readGains(userId: string): Promise<(asset: Held) => Gain |
   for (const { contract, balance, decimals } of assets) {
     held.set(contract, (held.get(contract) ?? 0) + toAmount(balance, decimals));
   }
-  return ({ contract, balance, decimals, priceUsd }) => {
+  const taken = [...purchases.values()].flatMap((p) => measurePosition(p, 0, null)?.takenUsd ?? []);
+  const gainOf = ({ contract, balance, decimals, priceUsd }: Held): Gain | null => {
     const total = held.get(contract) ?? 0;
     const position = measurePosition(purchases.get(contract) ?? NONE, total, priceUsd);
     if (!position || position.gainUsd === null || total === 0) return null;
@@ -46,6 +51,7 @@ export async function readGains(userId: string): Promise<(asset: Held) => Gain |
       gainPercent: position.gainPercent,
     };
   };
+  return { gainOf, takenUsd: taken.length > 0 ? taken.reduce((a, b) => a + b, 0) : null };
 }
 const NONE: Purchase[] = [];
 

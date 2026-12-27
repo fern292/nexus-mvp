@@ -110,6 +110,12 @@ export function PortfolioView() {
               </span>
             </p>
           )}
+          {summary.takenUsd !== null && (
+            <p className="text-lg font-medium">
+              <Change percent={summary.takenUsd} text={formatGain(summary.takenUsd)} />
+              <span className="text-[15px] font-normal text-mute"> from coins you sold</span>
+            </p>
+          )}
         </div>
       ) : summaryError ? (
         <Notice tone="error">{summaryError.message}</Notice>

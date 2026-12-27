@@ -320,11 +320,13 @@ export interface PortfolioSummary extends Totals {
   lastSyncAt: Date | null;
   /** Since the coins were bought. Null when no purchase was written down. */
   gain: TotalGain | null;
+  /** What sales made. Null when nothing was sold, and for a single portfolio. */
+  takenUsd: number | null;
 }
 
 export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
   const { userId } = scope;
-  const [assets, wallets, activeAlerts, unreadNotifications, gainOf] = await Promise.all([
+  const [assets, wallets, activeAlerts, unreadNotifications, gains] = await Promise.all([
     prisma.asset.findMany({
       where: { AND: [assetsIn(scope)], balance: { not: "0" } },
       select: {
@@ -352,6 +354,8 @@ export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
     activeAlerts,
     unreadNotifications,
     lastSyncAt: synced.length > 0 ? new Date(Math.max(...synced)) : null,
-    gain: addUpGains(assets, gainOf),
+    gain: addUpGains(assets, gains.gainOf),
+    // Sales are of a coin and not of a portfolio, so they only count for everything together.
+    takenUsd: scope.portfolioId ? null : gains.takenUsd,
   };
 }

@@ -66,6 +66,8 @@ export const DEMO_PURCHASES = {
     { daysAgo: 300, part: 0.6, factor: 0.82 },
     { daysAgo: 45, part: 0.4, factor: 1.06 },
   ],
+  /** Sold again in between, on top of what is still there. */
+  sale: { symbol: "SOL", daysAgo: 100, part: 0.2, factor: 1.1 },
 };
 
 export const fallbackPrices = (): PriceMap =>

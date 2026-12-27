@@ -1,16 +1,17 @@
-/** One time someone bought a coin. */
+/** One time someone bought or sold a coin. */
 export interface Purchase {
   id: string;
+  kind: "BUY" | "SELL";
   /** A day, as 2026-03-14. */
   boughtOn: string;
   amount: number;
-  /** For all of it together. Zero for coins that were a gift. */
+  /** Paid or received for all of it together. Zero for coins that were a gift. */
   paidUsd: number;
 }
 
 export interface Position {
-  /** What one coin cost on average. */
-  averageUsd: number;
+  /** What one of the coins that are left cost on average. Null when none with a known cost are. */
+  averageUsd: number | null;
   /** What the coins still there cost. */
   costUsd: number;
   /** How much of the coin has no purchase behind it, so that nobody knows what it cost. */
@@ -18,34 +19,72 @@ export interface Position {
   gainUsd: number | null;
   /** Null without a price, and for coins that cost nothing. */
   gainPercent: number | null;
+  /** What sales brought in above what those coins cost. Null when nothing was sold. */
+  takenUsd: number | null;
+  /** The same for each sale, by its id. Null when nobody knows what the coins had cost. */
+  sales: Map<string, number | null>;
+  /** How much was sold without a purchase before it. */
+  unexplainedSales: number;
 }
 
 /** Up or down since it was bought, in percent. */
 export const gainPercent = (worth: number | null, cost: number) =>
   worth === null || cost <= 0 ? null : (worth / cost - 1) * 100;
 
+/** Adding up typed numbers can leave a speck of difference. */
+const isSpeck = (rest: number, of: number) => rest <= of * 1e-6;
+
+/** Oldest first. Within a day buying comes first, as nobody can sell what they don't have. */
+const inOrder = (trades: Purchase[]) =>
+  [...trades].sort((a, b) => a.boughtOn.localeCompare(b.boughtOn) || a.kind.localeCompare(b.kind));
+
 /**
- * How the coins someone has did since they bought them. With fewer coins than they bought, the
- * rest was sold or moved, and what is left counts at the average price. With more, only the ones
- * whose cost is known count.
+ * How the coins someone has did since they bought them, and what they made by selling. Every coin
+ * counts at the average price of those that were there. With fewer coins than purchases and sales
+ * leave, the rest was moved or sold without a note. With more, only the ones whose cost is known
+ * count.
  */
 export function measurePosition(
-  purchases: Purchase[],
+  trades: Purchase[],
   held: number,
   price: number | null
 ): Position | null {
-  const bought = purchases.reduce((sum, p) => sum + p.amount, 0);
-  if (bought <= 0) return null;
-  const averageUsd = purchases.reduce((sum, p) => sum + p.paidUsd, 0) / bought;
-  const counted = Math.min(held, bought);
-  const costUsd = averageUsd * counted;
-  const worth = price === null ? null : counted * price;
+  if (trades.length === 0) return null;
+  let amount = 0;
+  let cost = 0;
+  let unexplainedSales = 0;
+  const sales = new Map<string, number | null>();
+  for (const trade of inOrder(trades)) {
+    if (trade.kind === "BUY") {
+      amount += trade.amount;
+      cost += trade.paidUsd;
+      continue;
+    }
+    const known = Math.min(trade.amount, amount);
+    const costOfThese = known > 0 ? (cost * known) / amount : 0;
+    const received = (trade.paidUsd * known) / trade.amount;
+    sales.set(trade.id, known > 0 ? received - costOfThese : null);
+    if (!isSpeck(trade.amount - known, trade.amount)) unexplainedSales += trade.amount - known;
+    if (isSpeck(amount - known, amount)) amount = cost = 0;
+    else {
+      amount -= known;
+      cost -= costOfThese;
+    }
+  }
+
+  const taken = [...sales.values()].filter((gain) => gain !== null);
+  const averageUsd = amount > 0 ? cost / amount : null;
+  const counted = Math.min(held, amount);
+  const costUsd = (averageUsd ?? 0) * counted;
+  const worth = price === null || averageUsd === null ? null : counted * price;
   return {
     averageUsd,
     costUsd,
-    // Adding up typed numbers can leave a speck of difference.
-    unexplained: held - bought > held * 1e-6 ? held - bought : 0,
+    unexplained: isSpeck(held - amount, held) ? 0 : held - amount,
     gainUsd: worth === null ? null : worth - costUsd,
     gainPercent: gainPercent(worth, costUsd),
+    takenUsd: taken.length > 0 ? taken.reduce((sum, gain) => sum + gain, 0) : null,
+    sales,
+    unexplainedSales,
   };
 }

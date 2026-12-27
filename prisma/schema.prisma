@@ -130,15 +130,15 @@ model SampleWallet {
 
 // What visitors wrote during the demo. It outlives their throwaway account, and names nobody.
 model Feedback {
-  id        String   @id @default(cuid())
+  id        String       @id @default(cuid())
   // The demo account it came from, to limit how much one can send. Means nothing once that is gone.
   visitorId String
   mood      FeedbackMood
   message   String
   page      String
   isPhone   Boolean
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
+  isRead    Boolean      @default(false)
+  createdAt DateTime     @default(now())
 
   @@index([createdAt])
   @@index([visitorId])
@@ -292,20 +292,27 @@ model Notification {
   @@index([createdAt])
 }
 
-// One time someone bought a coin, as they wrote it down. A wallet only shows what is in it now.
+// One time someone bought or sold a coin, as they wrote it down. A wallet only shows what is in it now.
 model Purchase {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   // Written the way Asset.contract is.
   contract  String
-  boughtOn  DateTime @db.Date
+  kind      TradeKind @default(BUY)
+  // The day of the sale, for a sale.
+  boughtOn  DateTime  @db.Date
   amount    Float
-  // For all of it together.
+  // For all of it together: paid, or received for a sale.
   paidUsd   Float
-  createdAt DateTime @default(now())
+  createdAt DateTime  @default(now())
 
   @@index([userId, contract])
+}
+
+enum TradeKind {
+  BUY
+  SELL
 }
 
 // How often one visitor tried something lately, such as signing in. Holds no IP addresses.

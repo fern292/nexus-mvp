@@ -38,11 +38,13 @@ const roundDollars = (usd: number) =>
 
 function PurchaseForm({
   coin,
+  kind,
   purchase,
   suggested,
   onClose,
 }: {
   coin: MarketCoin;
+  kind: Purchase["kind"];
   /** The one to change. Without it, a new one. */
   purchase?: Purchase;
   /** How many coins to start with. */
@@ -50,6 +52,7 @@ function PurchaseForm({
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
+  const isSale = kind === "SELL";
   const id = useId();
   const [day, setDay] = useState(purchase?.boughtOn ?? "");
   const [amount, setAmount] = useState(String(purchase?.amount ?? (suggested || "")));
@@ -71,7 +74,7 @@ function PurchaseForm({
     await queryClient.invalidateQueries();
     onClose();
   };
-  const body = { contract: coin.contract, boughtOn: day, amount, paidUsd: paid };
+  const body = { kind, contract: coin.contract, boughtOn: day, amount, paidUsd: paid };
   const save = useMutation({
     mutationFn: () =>
       purchase
@@ -97,7 +100,7 @@ function PurchaseForm({
     >
       <div>
         <label htmlFor={`${id}-day`} className={label}>
-          When did you buy it?
+          When did you {isSale ? "sell" : "buy"} it?
         </label>
         <input
           id={`${id}-day`}
@@ -112,7 +115,7 @@ function PurchaseForm({
       </div>
       <div>
         <label htmlFor={`${id}-amount`} className={label}>
-          How much {coin.symbol} did you buy?
+          How much {coin.symbol} did you {isSale ? "sell" : "buy"}?
         </label>
         <input
           id={`${id}-amount`}
@@ -127,11 +130,11 @@ function PurchaseForm({
       </div>
       <div>
         <label htmlFor={`${id}-paid`} className={label}>
-          What did you pay in total, in dollars?
+          What did you {isSale ? "get for it" : "pay"} in total, in dollars?
         </label>
         <input
           id={`${id}-paid`}
-          placeholder="Like 250, or 0 if it was free"
+          placeholder={isSale ? "Like 250" : "Like 250, or 0 if it was free"}
           inputMode="decimal"
           autoComplete="off"
           required
@@ -158,7 +161,7 @@ function PurchaseForm({
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy} className={primaryButton}>
-          {save.isPending ? "Saving..." : "Save purchase"}
+          {save.isPending ? "Saving..." : isSale ? "Save sale" : "Save purchase"}
         </button>
         {purchase && (
           <button
@@ -178,16 +181,17 @@ function PurchaseForm({
   );
 }
 
-/** What someone has of a coin, when they bought it, and how it did since. */
+/** What someone has of a coin, when they bought and sold it, and how it did since. */
 export function PositionPanel({
   coin,
   held,
   purchases,
 }: Pick<CoinPage, "coin" | "held" | "purchases">) {
-  const [open, setOpen] = useState<Purchase | "new" | null>(null);
+  const [open, setOpen] = useState<Purchase | "BUY" | "SELL" | null>(null);
   const amount = held?.amount ?? 0;
   const position = measurePosition(purchases, amount, coin.price);
-  const first = purchases[purchases.length - 1];
+  const first = purchases.findLast((p) => p.kind === "BUY");
+  const hasSales = purchases.some((p) => p.kind === "SELL");
 
   const facts: Array<[string, React.ReactNode, React.ReactNode?]> = [
     [
@@ -197,7 +201,7 @@ export function PositionPanel({
     ],
     ["Worth now", formatUsd(held ? held.valueUsd : 0)],
   ];
-  if (position && held) {
+  if (position && position.averageUsd !== null && held) {
     facts.push(
       [
         "You paid",
@@ -217,16 +221,24 @@ export function PositionPanel({
         ),
         position.gainPercent !== null && (
           <>
-            <Change percent={position.gainPercent} /> since {formatDay(first.boughtOn)}
+            <Change percent={position.gainPercent} /> since {first && formatDay(first.boughtOn)}
           </>
         ),
       ]
     );
   }
 
+  if (position && position.takenUsd !== null) {
+    facts.push([
+      "From sales",
+      <Change key="taken" percent={position.takenUsd} text={formatGain(position.takenUsd)} />,
+      "Above or below what those coins cost",
+    ]);
+  }
+
   return (
     <Panel title={`Your ${coin.name}`}>
-      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {facts.map(([label, value, note]) => (
           <div key={label} className="min-w-0">
             <dt className="text-[15px] text-mute">{label}</dt>
@@ -244,6 +256,13 @@ export function PositionPanel({
           cost, so the gain or loss leaves them out.
         </p>
       )}
+      {position && position.unexplainedSales > 0 && (
+        <p className="mt-4 text-[15px] text-mute">
+          You sold {formatAmount(position.unexplainedSales)} {coin.symbol} more than the purchases
+          before it add up to. What those made can&apos;t be known until you add when you bought
+          them.
+        </p>
+      )}
       {purchases.length === 0 && (
         <p className="mt-4 max-w-prose text-[15px] text-mute">
           Nexus can see how much you have, but not when you bought it or what you paid. Add that to
@@ -253,10 +272,14 @@ export function PositionPanel({
 
       {purchases.length > 0 && (
         <div className="mt-6">
-          <h3 className="mb-1 text-[15px] font-medium text-soft">Purchases</h3>
+          <h3 className="mb-1 text-[15px] font-medium text-soft">
+            {hasSales ? "Purchases and sales" : "Purchases"}
+          </h3>
           <ul>
             {purchases.map((p) => {
+              const isSale = p.kind === "SELL";
               const worth = coin.price === null ? null : p.amount * coin.price;
+              const made = position?.sales.get(p.id) ?? null;
               return (
                 <li
                   key={p.id}
@@ -265,7 +288,8 @@ export function PositionPanel({
                   <div className="min-w-0">
                     <p className="font-medium">{formatDay(p.boughtOn)}</p>
                     <p className="text-sm tabular-nums text-mute">
-                      {formatAmount(p.amount)} {coin.symbol} for {formatUsd(p.paidUsd)}
+                      {isSale ? "Sold" : "Bought"} {formatAmount(p.amount)} {coin.symbol} for{" "}
+                      {formatUsd(p.paidUsd)}
                       <span className="hidden sm:inline">
                         , {formatUsd(p.paidUsd / p.amount)} each
                       </span>
@@ -273,14 +297,25 @@ export function PositionPanel({
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
                     <div className="text-right">
-                      <p className="font-medium tabular-nums">{formatUsd(worth)}</p>
-                      <p className="text-sm">
-                        <Change percent={gainPercent(worth, p.paidUsd)} />
-                      </p>
+                      {isSale ? (
+                        <>
+                          <p className="font-medium">
+                            <Change percent={made} text={made === null ? "—" : formatGain(made)} />
+                          </p>
+                          <p className="text-sm text-mute">from this sale</p>
+                        </>
+                      ) : (
+                        <>
+                          <p className="font-medium tabular-nums">{formatUsd(worth)}</p>
+                          <p className="text-sm">
+                            <Change percent={gainPercent(worth, p.paidUsd)} />
+                          </p>
+                        </>
+                      )}
                     </div>
                     <button
                       onClick={() => setOpen(p)}
-                      aria-label={`Edit the purchase of ${formatDay(p.boughtOn)}`}
+                      aria-label={`Edit the ${isSale ? "sale" : "purchase"} of ${formatDay(p.boughtOn)}`}
                       className={`${linkClass} -my-2 py-2`}
                     >
                       Edit
@@ -292,26 +327,41 @@ export function PositionPanel({
           </ul>
         </div>
       )}
-      <button
-        onClick={() => setOpen("new")}
-        className={`${purchases.length ? secondaryButton : primaryButton} mt-4`}
-      >
-        <Icon name="plus" className="h-5 w-5" />
-        Add a purchase
-      </button>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        <button
+          onClick={() => setOpen("BUY")}
+          className={purchases.length ? secondaryButton : primaryButton}
+        >
+          <Icon name="plus" className="h-5 w-5" />
+          Add a purchase
+        </button>
+        <button onClick={() => setOpen("SELL")} className={secondaryButton}>
+          <Icon name="plus" className="h-5 w-5" />
+          Add a sale
+        </button>
+      </div>
 
       {open && (
         <Dialog
-          title={open === "new" ? `When you bought ${coin.name}` : "Change this purchase"}
+          title={
+            open === "BUY"
+              ? `When you bought ${coin.name}`
+              : open === "SELL"
+                ? `When you sold ${coin.name}`
+                : `Change this ${open.kind === "SELL" ? "sale" : "purchase"}`
+          }
           onClose={() => setOpen(null)}
         >
           <PurchaseForm
             coin={coin}
-            purchase={open === "new" ? undefined : open}
+            kind={typeof open === "string" ? open : open.kind}
+            purchase={typeof open === "string" ? undefined : open}
             suggested={
-              position
-                ? Number(position.unexplained.toPrecision(12))
-                : Number(amount.toPrecision(15))
+              open === "SELL"
+                ? 0
+                : position
+                  ? Number(position.unexplained.toPrecision(12))
+                  : Number(amount.toPrecision(15))
             }
             onClose={() => setOpen(null)}
           />

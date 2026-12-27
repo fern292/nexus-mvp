@@ -324,6 +324,13 @@ describe("purchases", () => {
       gainUsd: 15,
       ...gain,
     });
+    // Ten were sold for $9 each, which leaves ten that cost $5.
+    const sale = { ...first, kind: "SELL", boughtOn: "2025-01-01", amount: "10", paidUsd: "90" };
+    await answer(buy(request("/", sale)), 201);
+    const after = await answer(readSummary(request("/")));
+    expect(after).toMatchObject({ takenUsd: 40, gain: { costUsd: 50, gainUsd: 30 } });
+    expect((await answer(readSummary(request(`/?portfolioId=${typed.id}`)))).takenUsd).toBeNull();
+    await prisma.purchase.deleteMany({ where: { kind: "SELL" } });
     const { data } = await answer(listAssets(request("/?sort=name&order=asc")));
     expect(data.map((a: { gain: { gainUsd: number } | null }) => a.gain?.gainUsd).sort()).toEqual([
       15,

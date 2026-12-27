@@ -4,7 +4,7 @@ import { changePurchase, removePurchase } from "@/lib/purchases";
 
 type Context = { params: Promise<{ id: string }> };
 
-/** PUT /api/purchases/[id]: Body: { boughtOn, amount, paidUsd } */
+/** PUT /api/purchases/[id]: Body: { boughtOn, amount, paidUsd, kind? } */
 export const PUT = withUser(async (user, request: NextRequest, { params }: Context) => {
   await changePurchase(user.id, (await params).id, await readJson(request));
   return NextResponse.json({ success: true });

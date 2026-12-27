@@ -61,24 +61,36 @@ async function currentPrices(now: Date): Promise<{ prices: PriceMap; pricedAt: D
   }
 }
 
-/** Made-up purchases of the demo's coins, at what they really cost on those days. */
+/** Made-up purchases and a sale of the demo's coins, at what they really cost on those days. */
 async function samplePurchases(prices: PriceMap, now: Date) {
-  const { symbols, times } = DEMO_PURCHASES;
+  const { symbols, times, sale } = DEMO_PURCHASES;
   const holdings = [...DEMO_WALLET.holdings, ...DEMO_SAVINGS.holdings, ...DEMO_LONG_TERM];
   const contracts = symbols.map((symbol) => demoToken(symbol).contract);
   const bought = await Promise.all(
-    times.map(async ({ daysAgo, part, factor }) => {
+    [...times, sale].map(async (time, i) => {
+      const { daysAgo, factor } = time;
+      const isSale = time === sale;
       const day = new Date(now.getTime() - daysAgo * DAY_MS);
       day.setUTCHours(0, 0, 0, 0);
       const then = await getPricesOn(contracts, day).catch(() => new Map<string, number>());
-      return contracts.map((contract) => {
+      return contracts.flatMap((contract) => {
+        const isSold = contract === demoToken(sale.symbol).contract;
+        if (isSale && !isSold) return [];
+        // The first time also brought in what was sold later.
+        const part = time.part + (i === 0 && isSold ? sale.part : 0);
         const held = holdings
           .filter((h) => h.contract === contract)
           .reduce((sum, h) => sum + toAmount(h.balance, h.decimals), 0);
         const amount = Number((held * part).toFixed(6));
         const today = (prices.get(contract) ?? fallbackPrices().get(contract)!).usd;
         const paidUsd = Number((amount * (then.get(contract) ?? today * factor)).toFixed(2));
-        return { contract, boughtOn: day, amount, paidUsd };
+        return {
+          kind: isSale ? ("SELL" as const) : ("BUY" as const),
+          contract,
+          boughtOn: day,
+          amount,
+          paidUsd,
+        };
       });
     })
   );
