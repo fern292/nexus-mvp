@@ -53,7 +53,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   reads what a wallet swapped in the past, and fills in those purchases and sales. Everything can be
   downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year. A page of its own compares it all with the
-  same dollars in Bitcoin, Ethereum or the S&P 500 (from the St. Louis Fed). For taxes in the United States there is a
+  same dollars in Bitcoin or Ethereum, and with a free FRED key in the S&P 500. For taxes in the United States there is a
   report of each year's sales in which the coins bought first are sold first, in each wallet or
   exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in

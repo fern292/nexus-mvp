@@ -118,7 +118,8 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
             <li>
               The S&amp;P 500 follows 500 large American companies. The numbers are from the end of
               each trading day, from S&amp;P Dow Jones Indices through the Federal Reserve Bank of
-              St. Louis, and leave out dividends. They go back ten years.
+              St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API
+              but is not endorsed or certified by that bank.
             </li>
           )}
           <li>Taxes and what buying {name} would have cost in fees are left out.</li>
@@ -129,11 +130,12 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
 }
 
 /** Whether someone would have done better by just buying something else. */
-export function CompareView() {
+export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
   const [rival, setRival] = useState<Rival>("bitcoin");
   const { data, error, isPlaceholderData } = useApi<{ data: ComparisonReport | null }>(
     `/api/compare?with=${rival}`
   );
+  const rivals = (Object.keys(RIVALS) as Rival[]).filter((r) => r !== "sp500" || hasSp500);
   return (
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
@@ -145,7 +147,7 @@ export function CompareView() {
         subtitle={`What if you had bought ${RIVALS[rival]} each time instead?`}
       />
       <div role="group" aria-label="Compare with" className="flex flex-wrap gap-2">
-        {(Object.keys(RIVALS) as Rival[]).map((r) => (
+        {rivals.map((r) => (
           <button
             key={r}
             onClick={() => setRival(r)}

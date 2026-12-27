@@ -72,9 +72,11 @@ it("only counts what purchases explain", () => {
 });
 
 it("reads an index, with the last close for days without trading", () => {
-  const index = readIndex(
-    "observation_date,SP500\r\n2026-11-25,7000\r\n2026-11-26,\r\n2026-11-27,7100\r\n"
-  )!;
+  const index = readIndex([
+    { date: "2026-11-25", value: "7000" },
+    { date: "2026-11-26", value: "." },
+    { date: "2026-11-27", value: "7100" },
+  ])!;
   expect(index.now).toBe(7100);
   expect(["2026-11-25", "2026-11-26", "2026-11-29", "2026-11-24"].map(index.on)).toEqual([
     7000,
@@ -82,5 +84,5 @@ it("reads an index, with the last close for days without trading", () => {
     7100,
     null,
   ]);
-  expect(readIndex("<html>Busy</html>")).toBeNull();
+  expect(readIndex([])).toBeNull();
 });

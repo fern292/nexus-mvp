@@ -120,7 +120,7 @@ export function PortfolioView() {
           )}
           {(summary.gain || summary.takenUsd !== null) && (
             <Link href="/portfolio/compare" className={linkClass}>
-              Compare with Bitcoin and stocks
+              Compare with Bitcoin
             </Link>
           )}
         </div>

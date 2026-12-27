@@ -524,7 +524,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   expect((await report).suggestedFilename()).toMatch(/^nexus-us-taxes-\d+\.xlsx$/);
 
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Compare with Bitcoin and stocks" }).click();
+  await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
   await expect(page.getByText(/You did \$[\d,.]+ (better|worse) than Bitcoin/)).toBeVisible();
   // While the new numbers are on their way, the old ones mustn't stand under the new name.
   let answerNow = () => {};

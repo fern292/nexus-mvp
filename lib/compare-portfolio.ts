@@ -41,7 +41,11 @@ export async function comparePortfolio(
     }),
     readRival(rival, days),
   ]).catch((err) => {
-    console.error("[compare] Failed:", err instanceof Error ? err.message : err);
+    console.error(
+      "[compare] Failed:",
+      err instanceof Error ? err.message : err,
+      err?.cause?.code ?? ""
+    );
     throw new ApiError(
       502,
       `What ${RIVALS[rival]} did can't be read just now. Try again in a minute.`

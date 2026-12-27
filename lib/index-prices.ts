@@ -1,4 +1,4 @@
-const baseUrl = () => process.env.INDEX_API_URL || "https://fred.stlouisfed.org";
+const baseUrl = () => process.env.INDEX_API_URL || "https://api.stlouisfed.org";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Shares aren't traded in weekends and on holidays. Longer than this without a price is a gap. */
 const MAX_CLOSED_DAYS = 7;
@@ -9,14 +9,17 @@ export interface IndexPrices {
   on: (day: string) => number | null;
 }
 
-/** Read the table of the Federal Reserve Bank of St. Louis: a day and a number on each line. */
-export function readIndex(csv: string): IndexPrices | null {
+interface Observation {
+  date: string;
+  value: string;
+}
+
+/** Read what the Federal Reserve Bank of St. Louis says an index was at the end of each day. */
+export function readIndex(observations: Observation[]): IndexPrices | null {
   const closes = new Map<string, number>();
-  for (const line of csv.split(/\r?\n/)) {
-    const [day, text] = line.split(",");
-    const close = Number(text);
-    // Holidays are in there without a number.
-    if (/^\d{4}-\d{2}-\d{2}$/.test(day) && text && close > 0) closes.set(day, close);
+  for (const { date, value } of observations) {
+    // Holidays are in there with a dot for a number.
+    if (Number(value) > 0) closes.set(date, Number(value));
   }
   const last = [...closes.keys()].sort().at(-1);
   if (!last) return null;
@@ -35,14 +38,19 @@ export function readIndex(csv: string): IndexPrices | null {
   };
 }
 
-/** The S&P 500 at the end of each day, for the last ten years. */
+/** The S&P 500 at the end of each day, for the last ten years. Needs a key, see `sp500Enabled`. */
 export async function getSp500(): Promise<IndexPrices> {
-  const res = await fetch(`${baseUrl()}/graph/fredgraph.csv?id=SP500`, {
+  const params = new URLSearchParams({
+    series_id: "SP500",
+    file_type: "json",
+    api_key: process.env.FRED_API_KEY ?? "",
+  });
+  const res = await fetch(`${baseUrl()}/fred/series/observations?${params}`, {
     next: { revalidate: 6 * 60 * 60 },
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`The index service answered HTTP ${res.status}`);
-  const index = readIndex(await res.text());
+  const index = readIndex((await res.json()).observations ?? []);
   if (!index) throw new Error("The index service sent no numbers");
   return index;
 }
