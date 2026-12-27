@@ -56,5 +56,17 @@ export const DEMO_SAVINGS = {
 /** A portfolio typed in by hand, with no wallet behind it. */
 export const DEMO_LONG_TERM = [hold("BTC", 0.12), hold("SOL", 45), hold("LINK", 300)];
 
+/**
+ * When the demo's coins were bought, and what part of them each time. The others are left for the
+ * visitor to fill in.
+ */
+export const DEMO_PURCHASES = {
+  symbols: ["ETH", "BTC", "SOL", "LINK"],
+  times: [
+    { daysAgo: 300, part: 0.6, factor: 0.82 },
+    { daysAgo: 45, part: 0.4, factor: 1.06 },
+  ],
+};
+
 export const fallbackPrices = (): PriceMap =>
   new Map(TOKENS.map((t) => [t.contract, FALLBACK_PRICES[t.symbol]]));

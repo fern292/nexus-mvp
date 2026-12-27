@@ -357,7 +357,9 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await page.getByRole("row").getByRole("link", { name: "Kaspa" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa");
   await expect(page).toHaveTitle(/Kaspa/);
-  await expect(page.getByText("You have 1,000 KAS, worth $24.30")).toBeVisible();
+  const mine = page.getByRole("region", { name: "Your Kaspa" });
+  await expect(mine).toContainText("1,000 KAS");
+  await expect(mine).toContainText("$24.30");
   await expect(page.getByText("Kaspa is money & more.")).toBeVisible();
   await expect(page.getByText("A second paragraph.")).toHaveCount(0);
   await page.getByRole("button", { name: "Read more" }).click();
@@ -373,6 +375,50 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await page.getByRole("link", { name: "Market Watch" }).click();
   await expect(page.getByLabel("Search coins")).toHaveValue("kaspa");
   await expect(page.getByRole("row")).toHaveCount(2);
+});
+
+test("a visitor sees how a coin did since they bought it", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Ethereum", exact: true }).first().click();
+  await expect(page).toHaveURL(/\/portfolio\/native$/);
+  const eth = page.getByRole("region", { name: "Your Ethereum" });
+  await expect(eth.getByText("Gain or loss")).toBeVisible();
+  await expect(eth.getByRole("listitem")).toHaveCount(2);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "holding", project.name);
+  await page.getByRole("main").getByRole("link", { name: "Portfolio" }).click();
+
+  // Anywhere on the row will do. Nothing is known about this one yet.
+  await page.getByRole("row", { name: /Aave/ }).getByRole("cell").last().click();
+  const aave = page.getByRole("region", { name: "Your Aave" });
+  await expect(aave).toContainText("6.75 AAVE");
+  await expect(aave).toContainText("not when you bought it");
+  await aave.getByRole("button", { name: "Add a purchase" }).click();
+  const form = page.getByRole("dialog", { name: "When you bought Aave" });
+  await expect(form.getByLabel(/How much AAVE/)).toHaveValue("6.75");
+  await form.getByLabel(/When did you buy/).fill("2025-03-14");
+  await form.getByLabel(/How much AAVE/).fill("5");
+  await form.getByRole("button", { name: /^Use \$/ }).click();
+  await expect(form.getByLabel(/What did you pay/)).not.toHaveValue("");
+  await form.getByLabel(/What did you pay/).fill("100");
+  await shot(page, "purchase", project.name);
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(aave).toContainText("$20.00 each on average");
+  await expect(aave).toContainText("since Mar 14, 2025");
+  await expect(aave).toContainText("what 1.75 AAVE of these cost");
+
+  await aave.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
+  const edit = page.getByRole("dialog", { name: "Change this purchase" });
+  await edit.getByLabel(/How much AAVE/).fill("6.75");
+  await edit.getByRole("button", { name: "Save purchase" }).click();
+  await expect(aave).not.toContainText("of these cost");
+  await expectNoSidewaysScroll(page);
+  await aave.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
+  await edit.getByRole("button", { name: "Delete" }).click();
+  await expect(aave).toContainText("not when you bought it");
 });
 
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {

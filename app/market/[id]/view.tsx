@@ -8,6 +8,7 @@ import { AlertForm } from "@/components/AlertForm";
 import { ValueChart } from "@/components/charts";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
+import { PositionPanel } from "@/components/PositionPanel";
 import { RangePicker } from "@/components/RangePicker";
 import {
   cardClass,
@@ -217,10 +218,17 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
   );
 }
 
-export function CoinView({ id }: { id: string }) {
+export function CoinView({
+  id,
+  from = "market",
+}: {
+  id: string;
+  /** The page to lead back to. */
+  from?: "market" | "portfolio";
+}) {
   const path = `/api/market/coins/${encodeURIComponent(id)}`;
   const page = useQuery({
-    queryKey: [path],
+    queryKey: ["/api/market/coins", id],
     queryFn: () => api<{ data: CoinPage }>(path),
     refetchInterval: 2 * 60_000,
   });
@@ -237,9 +245,9 @@ export function CoinView({ id }: { id: string }) {
   const [message, setMessage] = useState("");
 
   const back = (
-    <Link href="/market" className={`${linkClass} inline-flex items-center gap-1`}>
+    <Link href={`/${from}`} className={`${linkClass} inline-flex items-center gap-1`}>
       <Icon name="down" className="h-4 w-4 rotate-90" />
-      Market Watch
+      {from === "portfolio" ? "Portfolio" : "Market Watch"}
     </Link>
   );
   if (!page.data) {
@@ -255,7 +263,7 @@ export function CoinView({ id }: { id: string }) {
     );
   }
 
-  const { coin, held } = page.data.data;
+  const { coin, held, purchases } = page.data.data;
   const isWatched = Boolean(byContract.get(coin.contract)?.isWatched);
   const alerts = alertCounts.get(coin.contract) ?? 0;
   return (
@@ -297,19 +305,8 @@ export function CoinView({ id }: { id: string }) {
 
       {message && <Notice tone="info">{message}</Notice>}
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
-      {held && (
-        <p className={`${cardClass} px-5 py-4`}>
-          You have{" "}
-          <span className="font-semibold tabular-nums">
-            {formatAmount(held.amount)} {coin.symbol}
-          </span>
-          {held.valueUsd !== null && (
-            <>
-              , worth <span className="font-semibold tabular-nums">{formatUsd(held.valueUsd)}</span>
-            </>
-          )}{" "}
-          in your portfolios.
-        </p>
+      {(held || purchases.length > 0) && (
+        <PositionPanel coin={coin} held={held} purchases={purchases} />
       )}
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">

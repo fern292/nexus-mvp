@@ -31,6 +31,7 @@ model User {
   snapshots     PortfolioSnapshot[]
   arrivals      Arrival[]
   marketPicks   MarketPick[]
+  purchases     Purchase[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -289,6 +290,22 @@ model Notification {
   @@index([userId])
   @@index([read])
   @@index([createdAt])
+}
+
+// One time someone bought a coin, as they wrote it down. A wallet only shows what is in it now.
+model Purchase {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Written the way Asset.contract is.
+  contract  String
+  boughtOn  DateTime @db.Date
+  amount    Float
+  // For all of it together.
+  paidUsd   Float
+  createdAt DateTime @default(now())
+
+  @@index([userId, contract])
 }
 
 // How often one visitor tried something lately, such as signing in. Holds no IP addresses.

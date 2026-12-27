@@ -8,12 +8,13 @@ import {
   readAddresses,
   type MarketCoin,
 } from "@/lib/market-data";
-import { toAmount } from "@/lib/format";
+import { formatAddress, toAmount } from "@/lib/format";
 import { getMoves, getPrices } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { assetsIn, withLock } from "@/lib/scope";
 import { lookUpToken } from "@/lib/token-search";
+import { COIN_PREFIX } from "@/lib/tokens";
 
 const MAX_WATCHED = 200;
 const MAX_IMPORTED = 50;
@@ -91,25 +92,84 @@ export async function listPicks(userId: string): Promise<Pick[]> {
   });
 }
 
-/** One coin of the list, or one this person added, by CoinGecko's name for it or by contract. */
+/** What the price service knows a coin by. */
+export const priceKey = ({ id, contract }: { id: string | null; contract: string }) =>
+  id ? `${COIN_PREFIX}${id}` : contract;
+
+/** A coin someone has in a portfolio though it isn't on the list, with whatever is known of it. */
+async function findHeldCoin(userId: string, contract: string): Promise<ListedCoin | null> {
+  const asset = await prisma.asset.findFirst({
+    where: { AND: [assetsIn({ userId }), { contract }] },
+  });
+  if (!asset) return null;
+  try {
+    const id = contract.startsWith(COIN_PREFIX)
+      ? contract.slice(COIN_PREFIX.length)
+      : (await readAddresses()).ethereum[contract];
+    const coin = id && (await fetchCoin(id));
+    // Under the key it is held by, as one coin can have had several contracts.
+    if (coin) return { ...listed(coin), contract };
+  } catch (err) {
+    console.error("[market] Held coin failed:", err instanceof Error ? err.message : err);
+  }
+  return {
+    id: null,
+    contract,
+    symbol: asset.symbol ?? "",
+    name: asset.name || asset.symbol || contract,
+    isTop: false,
+    rank: null,
+    price: asset.priceUsd,
+    marketCap: null,
+    volume24h: null,
+    supply: null,
+    change1h: null,
+    change24h: asset.change24h,
+    change7d: null,
+  };
+}
+
+/**
+ * One coin of the list, or one this person added or has, by CoinGecko's name for it or by
+ * contract.
+ */
 export async function findCoin(userId: string, key: string): Promise<ListedCoin> {
-  const { coins } = await getMarket();
+  let failure: unknown;
+  const { coins } = await getMarket().catch((err) => {
+    failure = err;
+    return { coins: [] };
+  });
   const coin = coins.find((c) => c.id === key) ?? coins.find((c) => c.contract === key);
   if (coin) return listed(coin);
   const pick = (await listPicks(userId)).find((p) => p.contract === key);
   if (pick?.coin) return pick.coin;
+  const held = await findHeldCoin(userId, key);
+  if (held) return held;
+  if (failure) throw failure;
   throw new ApiError(404, "That coin isn't on the list. You can add it by its contract address.");
 }
 
-/** How much of a token someone has in all their portfolios. Null when they have none. */
+/** How much of a token someone has in all their portfolios, and where. Null when they have none. */
 export async function readHeld(userId: string, contract: string, price: number | null) {
   const assets = await prisma.asset.findMany({
     where: { AND: [assetsIn({ userId }), { contract }], balance: { not: "0" } },
-    select: { balance: true, decimals: true },
+    select: {
+      balance: true,
+      decimals: true,
+      wallet: { select: { address: true, label: true, ensName: true } },
+      portfolio: { select: { name: true } },
+    },
   });
   if (assets.length === 0) return null;
   const amount = assets.reduce((sum, a) => sum + toAmount(a.balance, a.decimals), 0);
-  return { amount, valueUsd: price === null ? null : amount * price };
+  const places = assets.map(({ wallet, portfolio }) =>
+    wallet ? wallet.label || wallet.ensName || formatAddress(wallet.address) : portfolio!.name
+  );
+  return {
+    amount,
+    valueUsd: price === null ? null : amount * price,
+    places: [...new Set(places)],
+  };
 }
 
 /** Put a coin on the watch list, or take it off. */

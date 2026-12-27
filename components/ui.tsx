@@ -58,7 +58,7 @@ export function Panel({
   children: React.ReactNode;
 }) {
   return (
-    <section className={`${cardClass} p-5 ${className}`}>
+    <section aria-label={title} className={`${cardClass} p-5 ${className}`}>
       <div className="mb-4 flex items-baseline justify-between gap-3">
         <h2 className="font-semibold text-ink">{title}</h2>
         {aside && <div className="text-sm text-mute">{aside}</div>}

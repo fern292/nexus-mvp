@@ -120,6 +120,23 @@ export async function getHistory(contract: string, range: Range) {
   return points.map((p) => ({ at: new Date(p.timestamp * 1000), usd: p.price }));
 }
 
+/** What tokens cost around noon on one day, or by now when that is today. */
+export async function getPricesOn(contracts: string[], day: Date): Promise<Map<string, number>> {
+  const noon = day.getTime() / 1000 + DAY / 2;
+  // To the ten minutes, so that those who ask about today share an answer too.
+  const at = Math.min(noon, Math.floor(Date.now() / 600_000) * 600);
+  const { coins } = await getJson<CurrentResponse>(
+    `/prices/historical/${at}/${contracts.map(toCoin).join(",")}?searchWidth=12h`,
+    DAY
+  );
+  const prices = new Map<string, number>();
+  for (const contract of contracts) {
+    const price = coins[toCoin(contract)]?.price;
+    if (Number.isFinite(price) && price > 0) prices.set(contract, price);
+  }
+  return prices;
+}
+
 const TREND_COINS = 10;
 const TREND_POINTS = 42; // every four hours for a week
 

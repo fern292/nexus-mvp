@@ -41,7 +41,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   type in how much you have, or sync the portfolio with one or more wallets. Typed amounts never
   change because of a wallet. Turning sync on hides them, and turning it off brings them back.
 - **Holdings:** price, the last seven days, 24-hour change, value and share of the total. Search,
-  sort, or look at one wallet.
+  sort, or look at one wallet. Press a coin for its own page, where you can write down when you
+  bought it and what you paid. Nexus suggests what it cost that day, and shows your average price
+  and what you gained or lost since.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and

@@ -261,6 +261,15 @@ export function createFakeEthereum() {
       });
     }
     const timestamp = Math.floor(Date.now() / 1000);
+    if (pathname.startsWith("/prices/historical/")) {
+      // Half of today's price on any day more than two days ago.
+      const isOld = Number(pathname.split("/")[3]) < timestamp - 2 * 24 * 60 * 60;
+      return send(200, {
+        coins: Object.fromEntries(
+          known.map((coin) => [coin, { price: lookup(coin).usd * (isOld ? 0.5 : 1) }])
+        ),
+      });
+    }
     if (pathname.startsWith("/chart/")) {
       const points = (coin) => {
         const { usd, days = 7 } = lookup(coin);

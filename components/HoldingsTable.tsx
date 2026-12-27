@@ -1,6 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
 import { formatUnits } from "viem";
 import {
@@ -22,6 +24,9 @@ export const walletName = (w: { label: string | null; ensName: string | null; ad
 /** Where a holding comes from: a wallet's name, or the portfolio it was typed into. */
 const sourceName = ({ wallet, portfolio }: Asset) =>
   wallet ? walletName(wallet) : `${portfolio?.name}, by hand`;
+
+/** A coin's own page, with when it was bought and how it did since. */
+const coinHref = (asset: Asset) => `/portfolio/${encodeURIComponent(asset.contract)}`;
 
 /** Change how much of a typed-in token there is, or take it out. */
 function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
@@ -95,6 +100,7 @@ export function HoldingsTable({
   /** Lets the amounts of typed-in tokens be changed. */
   editable?: boolean;
 }) {
+  const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
   const trends = useTrends();
   const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
@@ -119,14 +125,23 @@ export function HoldingsTable({
       <tbody>
         {assets.map((asset) => (
           <Fragment key={asset.id}>
-            <tr className="border-t border-line">
+            <tr
+              // The name is a link for everyone. The rest of the row is there to make it easy to hit.
+              onClick={(e) => {
+                if (!(e.target as Element).closest("a, button")) router.push(coinHref(asset));
+              }}
+              className="cursor-pointer border-t border-line hover:bg-raised/40"
+            >
               <td className="w-full max-w-0 py-3">
                 <div className="flex items-center gap-3">
                   <TokenMark contract={asset.contract} />
                   <div className="min-w-0">
-                    <p className="truncate font-semibold">
+                    <Link
+                      href={coinHref(asset)}
+                      className="block truncate rounded font-semibold hover:underline"
+                    >
                       {asset.name || asset.symbol || formatAddress(asset.contract)}
-                    </p>
+                    </Link>
                     <p className="truncate text-sm text-mute">
                       <span className="tabular-nums">
                         {formatBalance(asset.balance, asset.decimals)} {asset.symbol}

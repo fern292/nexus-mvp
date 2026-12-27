@@ -12,9 +12,12 @@ import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/mar
 import { GET as readMembers } from "@/app/api/market/categories/[id]/route";
 import { GET as readDetails } from "@/app/api/market/coins/[id]/details/route";
 import { GET as readHistory } from "@/app/api/market/coins/[id]/history/route";
+import { GET as readPrice } from "@/app/api/market/coins/[id]/price/route";
 import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
 import { GET as list } from "@/app/api/market/route";
 import { GET as listTrends } from "@/app/api/market/trends/route";
+import { DELETE as forget, PUT as change } from "@/app/api/purchases/[id]/route";
+import { POST as buy } from "@/app/api/purchases/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
@@ -215,7 +218,11 @@ describe("a coin's own page", () => {
       }),
       201
     );
-    expect((await read(readCoin, "chainlink")).data.held).toEqual({ amount: 2.5, valueUsd: 20 });
+    expect((await read(readCoin, "chainlink")).data.held).toEqual({
+      amount: 2.5,
+      valueUsd: 20,
+      places: ["My portfolio"],
+    });
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect((await read(readCoin, "chainlink")).data.held).toBeNull();
     expect((await read(readCoin, "nothing", 404)).error).toContain("isn't on the list");
@@ -265,6 +272,88 @@ describe("a coin's own page", () => {
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     await read(readCoin, UNLISTED, 404);
   });
+});
+
+describe("purchases", () => {
+  const own = (id: string) => ({ params: Promise.resolve({ id }) });
+  const coin = async (id = "chainlink", status = 200) =>
+    (await answer(readCoin(request("/"), own(id)), status)).data;
+  const first = { contract: LINK, boughtOn: "2024-02-29", amount: "1,000.5", paidUsd: "$2,001" };
+
+  it("are kept for whoever wrote them down, and can be changed and deleted", async () => {
+    const { id } = (await answer(buy(request("/", first)), 201)).data;
+    await answer(buy(request("/", { ...first, boughtOn: "2025-01-01", paidUsd: "0" })), 201);
+    expect((await coin()).purchases).toMatchObject([
+      { boughtOn: "2025-01-01", paidUsd: 0 },
+      { id, boughtOn: "2024-02-29", amount: 1000.5, paidUsd: 2001 },
+    ]);
+
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    expect((await coin()).purchases).toEqual([]);
+    await answer(change(request("/", first), own(id)), 404);
+    await answer(forget(request("/"), own(id)), 404);
+
+    session.user = { id: user.id, isDemo: false };
+    await answer(change(request("/", { ...first, amount: 7 }), own(id)));
+    expect((await coin()).purchases[1]).toMatchObject({ id, amount: 7 });
+    await answer(forget(request("/"), own(id)));
+    expect((await coin()).purchases).toHaveLength(1);
+  });
+
+  it("have to make sense", async () => {
+    const wrong = [
+      { boughtOn: "2023-02-29" },
+      { boughtOn: "2999-01-01" },
+      { boughtOn: "1999-01-01" },
+      { boughtOn: undefined },
+      { amount: "0" },
+      { amount: "a lot" },
+      { amount: "1e5" },
+      { paidUsd: "-5" },
+      { paidUsd: "" },
+    ];
+    for (const part of wrong) await answer(buy(request("/", { ...first, ...part })), 400);
+    await answer(buy(request("/", { ...first, contract: "coingecko:nothing" })), 404);
+    expect(await prisma.purchase.count()).toBe(0);
+  });
+
+  it("come with what the coin cost that day, when someone knows", async () => {
+    fake.state.prices = { "coingecko:chainlink": { usd: 8, change24h: 1 } };
+    const on = async (day: string, status = 200) =>
+      (await answer(readPrice(request(`/?day=${day}`), own("chainlink")), status)).data;
+    expect(await on("2024-02-29")).toEqual({ usd: 4 });
+    expect(await on(new Date().toISOString().slice(0, 10))).toEqual({ usd: 8 });
+    await on("yesterday", 400);
+    fake.state.pricesDown = true;
+    expect(await on("2024-03-01")).toEqual({ usd: null });
+  });
+
+  it("work for a coin in a portfolio that isn't on the list, also while the market is down", async () => {
+    const asset = { walletId: user.walletId, balance: "5", decimals: 0, priceUsd: 2 };
+    await prisma.asset.createMany({
+      data: [
+        { ...asset, contract: MASK, symbol: "MASK", name: "Mask Network" },
+        { ...asset, contract: UNLISTED, symbol: "NEW", name: "New Token" },
+      ],
+    });
+    expect((await coin(MASK)).coin).toMatchObject({ id: "mask-network", marketCap: 1e6 });
+    expect(await coin(UNLISTED)).toMatchObject({
+      coin: { id: null, name: "New Token", price: 2 },
+      held: { amount: 5, valueUsd: 10 },
+    });
+    await answer(buy(request("/", { ...first, contract: UNLISTED })), 201);
+    expect((await coin(UNLISTED)).purchases).toHaveLength(1);
+
+    session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
+    await coin(UNLISTED, 404);
+
+    // The first list is asked for a few times before giving up, which takes a while.
+    session.user = { id: user.id, isDemo: false };
+    await prisma.marketData.deleteMany();
+    forgetMarket();
+    fake.state.marketDown = true;
+    expect((await coin(UNLISTED)).coin.name).toBe("New Token");
+  }, 15_000);
 });
 
 describe("categories", () => {

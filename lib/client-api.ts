@@ -128,11 +128,13 @@ export interface MarketCoin {
 }
 
 export type { CoinDetails } from "@/lib/coin-details";
+import type { Purchase } from "@/lib/position";
 
 /** One coin's page: its numbers, and what the visitor has of it. */
 export interface CoinPage {
   coin: MarketCoin;
-  held: { amount: number; valueUsd: number | null } | null;
+  held: { amount: number; valueUsd: number | null; places: string[] } | null;
+  purchases: Purchase[];
 }
 
 /** Every coin there is, taken together. */

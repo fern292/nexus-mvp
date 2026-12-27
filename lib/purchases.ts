@@ -1,0 +1,78 @@
+import { ApiError } from "@/lib/api";
+import type { Purchase } from "@/lib/position";
+import { prisma } from "@/lib/prisma";
+import { withLock } from "@/lib/scope";
+
+export const MAX_PURCHASES = 1000;
+const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** A day written as 2026-03-14, as midnight UTC. */
+export function parseDay(value: unknown): Date {
+  const text = typeof value === "string" ? value.trim() : "";
+  const day = new Date(/^\d{4}-\d{2}-\d{2}$/.test(text) ? `${text}T00:00:00Z` : NaN);
+  // The second check is for days like February 30, which would become March 2.
+  if (Number.isNaN(day.getTime()) || day.toISOString().slice(0, 10) !== text) {
+    throw new ApiError(400, "Choose the day you bought it");
+  }
+  // It can already be tomorrow where the visitor is.
+  if (day.getTime() > Date.now() + DAY_MS / 1.7) {
+    throw new ApiError(400, "That day is still to come");
+  }
+  if (text < FIRST_DAY) throw new ApiError(400, "There were no coins to buy that long ago");
+  return day;
+}
+
+function parseNumber(value: unknown): number {
+  let text = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+  text = text.replace(/^\$\s*/, "");
+  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, "");
+  return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
+}
+
+function parsePurchase(body: Record<string, unknown>) {
+  const amount = parseNumber(body.amount);
+  if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
+  const paidUsd = parseNumber(body.paidUsd);
+  if (!(paidUsd >= 0 && paidUsd < 1e12)) {
+    throw new ApiError(400, "Enter what you paid in dollars, like 250. Write 0 if it was free.");
+  }
+  return { boughtOn: parseDay(body.boughtOn), amount, paidUsd };
+}
+
+/** Someone's purchases of one coin, the latest first. */
+export async function listPurchases(userId: string, contract: string): Promise<Purchase[]> {
+  const rows = await prisma.purchase.findMany({
+    where: { userId, contract },
+    orderBy: [{ boughtOn: "desc" }, { createdAt: "desc" }],
+  });
+  return rows.map(({ id, boughtOn, amount, paidUsd }) => ({
+    id,
+    boughtOn: boughtOn.toISOString().slice(0, 10),
+    amount,
+    paidUsd,
+  }));
+}
+
+export function addPurchase(userId: string, contract: string, body: Record<string, unknown>) {
+  const purchase = parsePurchase(body);
+  return withLock(userId, async (tx) => {
+    if ((await tx.purchase.count({ where: { userId } })) >= MAX_PURCHASES) {
+      throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases`);
+    }
+    return tx.purchase.create({ data: { userId, contract, ...purchase }, select: { id: true } });
+  });
+}
+
+export async function changePurchase(userId: string, id: string, body: Record<string, unknown>) {
+  const { count } = await prisma.purchase.updateMany({
+    where: { id, userId },
+    data: parsePurchase(body),
+  });
+  if (count === 0) throw new ApiError(404, "Purchase not found");
+}
+
+export async function removePurchase(userId: string, id: string) {
+  const { count } = await prisma.purchase.deleteMany({ where: { id, userId } });
+  if (count === 0) throw new ApiError(404, "Purchase not found");
+}

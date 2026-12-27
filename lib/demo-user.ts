@@ -1,7 +1,14 @@
 import type { Holding } from "@/lib/chain";
-import { DEMO_LONG_TERM, DEMO_SAVINGS, DEMO_WALLET, demoToken, fallbackPrices } from "@/lib/demo";
+import {
+  DEMO_LONG_TERM,
+  DEMO_PURCHASES,
+  DEMO_SAVINGS,
+  DEMO_WALLET,
+  demoToken,
+  fallbackPrices,
+} from "@/lib/demo";
 import { formatUsd, toAmount } from "@/lib/format";
-import { getPrices, type PriceMap } from "@/lib/prices";
+import { getPrices, getPricesOn, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 
 const DEMO_TTL_MS = 24 * 60 * 60 * 1000;
@@ -54,6 +61,30 @@ async function currentPrices(now: Date): Promise<{ prices: PriceMap; pricedAt: D
   }
 }
 
+/** Made-up purchases of the demo's coins, at what they really cost on those days. */
+async function samplePurchases(prices: PriceMap, now: Date) {
+  const { symbols, times } = DEMO_PURCHASES;
+  const holdings = [...DEMO_WALLET.holdings, ...DEMO_SAVINGS.holdings, ...DEMO_LONG_TERM];
+  const contracts = symbols.map((symbol) => demoToken(symbol).contract);
+  const bought = await Promise.all(
+    times.map(async ({ daysAgo, part, factor }) => {
+      const day = new Date(now.getTime() - daysAgo * DAY_MS);
+      day.setUTCHours(0, 0, 0, 0);
+      const then = await getPricesOn(contracts, day).catch(() => new Map<string, number>());
+      return contracts.map((contract) => {
+        const held = holdings
+          .filter((h) => h.contract === contract)
+          .reduce((sum, h) => sum + toAmount(h.balance, h.decimals), 0);
+        const amount = Number((held * part).toFixed(6));
+        const today = (prices.get(contract) ?? fallbackPrices().get(contract)!).usd;
+        const paidUsd = Number((amount * (then.get(contract) ?? today * factor)).toFixed(2));
+        return { contract, boughtOn: day, amount, paidUsd };
+      });
+    })
+  );
+  return bought.flat();
+}
+
 /**
  * Give a visitor their own throwaway account, filled with sample portfolios, alerts and history.
  * Everyone gets a separate one, so visitors can't see or undo each other's changes.
@@ -65,9 +96,11 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
   const { prices, pricedAt } = await currentPrices(now);
   const samples = (holdings: Holding[], seed: number) =>
     sampleAssets(holdings, prices, pricedAt, now, seed);
+  const purchases = await samplePurchases(prices, now);
   const user = await prisma.user.create({
     data: {
       isDemo: true,
+      purchases: { create: purchases },
       wallets: {
         create: [{ ...DEMO_WALLET, address }, DEMO_SAVINGS].map((wallet, i) => ({
           address: wallet.address,
