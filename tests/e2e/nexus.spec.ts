@@ -1,6 +1,6 @@
-import { createHash } from "node:crypto";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
+import { expectNoSidewaysScroll, openDemo, shot } from "./helpers";
 import { OWNER_KEY } from "./owner.mjs";
 
 /** Give the page a browser wallet that behaves like MetaMask, lower-case addresses included. */
@@ -60,13 +60,6 @@ const lastSound = (page: Page) =>
     return sounds.length === 0 ? "none" : sounds[sounds.length - 1] > 1.4 ? "many" : "few";
   });
 
-/** Sign in to the demo from the front page, with the wallet it brings along. */
-async function openDemo(page: Page) {
-  await page.getByRole("button", { name: "Try the demo" }).click();
-  await page.getByRole("button", { name: "Sign and open the demo" }).click();
-  await expect(page.getByText("You're using a demo wallet")).toBeVisible();
-}
-
 /** A finger that moves sideways over something, at the pace of a hand, and lets go. */
 async function swipe(page: Page, on: Locator, by: number) {
   const box = (await on.boundingBox())!;
@@ -88,14 +81,6 @@ async function swipe(page: Page, on: Locator, by: number) {
   await touch.detach();
 }
 
-/** The layout must fit: nothing may make the page scroll sideways. */
-async function expectNoSidewaysScroll(page: Page) {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-  );
-  expect(extra).toBeLessThanOrEqual(0);
-}
-
 /** Buttons on a wide screen, a list on a phone. */
 async function choosePortfolio(page: Page, name: string) {
   const tabs = page.getByRole("group", { name: "Choose a portfolio" });
@@ -103,21 +88,6 @@ async function choosePortfolio(page: Page, name: string) {
   await expect(tabs.or(list).filter({ visible: true })).toBeVisible();
   if (await tabs.isVisible()) await tabs.getByRole("button", { name, exact: true }).click();
   else await list.selectOption({ label: name });
-}
-
-async function shot(page: Page, name: string, project: string) {
-  // Wait for the font, for colors that were still fading, and for whatever was still loading.
-  await page.evaluate(() => document.fonts.ready);
-  await page.waitForTimeout(250);
-  await expect(page.locator(".animate-pulse")).toHaveCount(0);
-  const window = page.viewportSize()!;
-  // A phone picture shows the whole page. Making the window that tall keeps the bar at the bottom.
-  if (project === "phone") {
-    const height = await page.evaluate(() => document.documentElement.scrollHeight);
-    await page.setViewportSize({ width: window.width, height });
-  }
-  await page.screenshot({ path: `test-results/screenshots/${project}-${name}.png` });
-  await page.setViewportSize(window);
 }
 
 test("a visitor can look around the demo", async ({ page }, { project }) => {
@@ -712,67 +682,6 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   expect(here.vibrations + there.vibrations).toBe(project.name === "phone" ? 1 : 0);
   // The totals on the page follow by themselves.
   await expect(page.getByText("$3,300.00")).toBeVisible();
-});
-
-test("alerts can come to this device", async ({ page, context, baseURL }, { project }) => {
-  await context.grantPermissions(["notifications"], { origin: baseURL });
-  // The browser here has no push service, so its side of it is made up.
-  const endpoint = "https://fcm.googleapis.com/fcm/send/test";
-  await page.addInitScript((address) => {
-    const subscription = {
-      endpoint: address,
-      toJSON: () => ({ endpoint: address, keys: {} }),
-      unsubscribe: async () => sessionStorage.removeItem("subscribed") === undefined,
-    };
-    PushManager.prototype.subscribe = async () => {
-      sessionStorage.setItem("subscribed", "yes");
-      return subscription as unknown as PushSubscription;
-    };
-    PushManager.prototype.getSubscription = async () =>
-      sessionStorage.getItem("subscribed") ? (subscription as unknown as PushSubscription) : null;
-  }, endpoint);
-  let devices: string[] = [];
-  await page.route("**/api/push", async (route) => {
-    const method = route.request().method();
-    if (method === "POST") devices = [createHash("sha256").update(endpoint).digest("hex")];
-    if (method === "DELETE") devices = [];
-    await route.fulfill({ json: { data: { publicKey: "key", devices } } });
-  });
-
-  await page.goto("/");
-  await openDemo(page);
-  await page.goto("/alerts");
-  const toggle = page.getByRole("switch", { name: "Alerts on this device" });
-  await expect(toggle).not.toBeChecked();
-  await toggle.click();
-  await expect(toggle).toBeChecked();
-  await expect(page.getByText("Alerts show up on this device")).toBeVisible();
-  await expectNoSidewaysScroll(page);
-  await shot(page, "alerts-on-device", project.name);
-
-  // What arrives is shown by the worker, which is also there without a page.
-  const browser = await context.newCDPSession(page);
-  const found = new Promise<string>((resolve) =>
-    browser.on("ServiceWorker.workerRegistrationUpdated", ({ registrations }) => {
-      if (registrations[0]) resolve(registrations[0].registrationId);
-    })
-  );
-  await browser.send("ServiceWorker.enable");
-  await browser.send("ServiceWorker.deliverPushMessage", {
-    origin: new URL(baseURL!).origin,
-    registrationId: await found,
-    data: JSON.stringify({ title: "ETH is above $1.00", message: "It is.", path: "/alerts" }),
-  });
-  const shown = () =>
-    page.evaluate(async () => {
-      const registration = await navigator.serviceWorker.ready;
-      return (await registration.getNotifications()).map((n) => `${n.title} ${n.body}`);
-    });
-  await expect.poll(shown).toEqual(["ETH is above $1.00 It is."]);
-
-  // Whoever signs in here next doesn't get them.
-  await page.getByRole("button", { name: "Leave demo" }).click();
-  await expect.poll(() => devices).toEqual([]);
 });
 
 test("trouble is said in words, with a way on", async ({ page }, { project }) => {

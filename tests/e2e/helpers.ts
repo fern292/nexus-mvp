@@ -1,0 +1,31 @@
+import { expect, type Page } from "@playwright/test";
+
+/** Sign in to the demo from the front page, with the wallet it brings along. */
+export async function openDemo(page: Page) {
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await page.getByRole("button", { name: "Sign and open the demo" }).click();
+  await expect(page.getByText("You're using a demo wallet")).toBeVisible();
+}
+
+export async function shot(page: Page, name: string, project: string) {
+  // Wait for the font, for colors that were still fading, and for whatever was still loading.
+  await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(250);
+  await expect(page.locator(".animate-pulse")).toHaveCount(0);
+  const window = page.viewportSize()!;
+  // A phone picture shows the whole page. Making the window that tall keeps the bar at the bottom.
+  if (project === "phone") {
+    const height = await page.evaluate(() => document.documentElement.scrollHeight);
+    await page.setViewportSize({ width: window.width, height });
+  }
+  await page.screenshot({ path: `test-results/screenshots/${project}-${name}.png` });
+  await page.setViewportSize(window);
+}
+
+/** The layout must fit: nothing may make the page scroll sideways. */
+export async function expectNoSidewaysScroll(page: Page) {
+  const extra = await page.evaluate(
+    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
+  );
+  expect(extra).toBeLessThanOrEqual(0);
+}
