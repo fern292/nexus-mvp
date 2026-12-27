@@ -46,7 +46,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
   a week, market cap, volume and circulating supply. Above them are the size of the whole market
-  and the day's top gainers and losers. Search and sort them, star the ones to watch,
+  and the day's top gainers and losers. Search and sort them, look at one
+  category such as stablecoins, AI or gaming, star the ones to watch,
   set an alert, put one in a portfolio, or add a coin that isn't there by its contract address on
   any network. Each coin has its own page, with its price over a day, a week, a month or a year,
   its key numbers, what it is, its links and contract addresses, and how much of it you have.

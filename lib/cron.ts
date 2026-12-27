@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
 import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
+import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { getMarket } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
@@ -95,7 +96,11 @@ export async function runScheduledCheck(): Promise<CronResult> {
   const [alerts] = await Promise.all([
     checkAlerts(),
     // So that whoever opens the market page next finds a recent list waiting.
-    getMarket().catch((err) => console.error("[cron] Market failed:", err)),
+    // One category first, as the list uses up what the service answers in a minute.
+    refreshOneCategory()
+      .catch((err) => console.error("[cron] Category failed:", err))
+      .then(getMarket)
+      .catch((err) => console.error("[cron] Market failed:", err)),
   ]);
   return { walletsSynced, walletsFailed, alerts };
 }

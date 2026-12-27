@@ -294,6 +294,15 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   else await page.getByRole("button", { name: "24h %" }).click();
   await expect(rows.nth(1)).toContainText("Chainlink");
 
+  // One category, and back to all of them.
+  await page.getByLabel("Category").selectOption({ label: "Layer 1 networks" });
+  await expect(rows).toHaveCount(4);
+  await expect(today).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "market-category", project.name);
+  await page.getByLabel("Category").selectOption({ label: "All categories" });
+  await expect(rows).toHaveCount(101);
+
   await page.getByLabel("Search coins").fill("kas");
   await expect(rows).toHaveCount(2);
   await page.getByRole("button", { name: "Watch Kaspa" }).click();

@@ -66,6 +66,8 @@ const SMALL = [
   }),
 ];
 
+const CATEGORY = { "layer-1": ["bitcoin", "ethereum", "kaspa"], "meme-token": ["bonk"] };
+
 function market(url) {
   const quote = ({ id, symbol, name, quote }) => ({
     id,
@@ -129,6 +131,8 @@ function market(url) {
   }
   const ids = url.searchParams.get("ids")?.split(",");
   if (ids) return all.filter((c) => ids.includes(c.id)).map(quote);
+  const category = url.searchParams.get("category");
+  if (category) return CATEGORY[category]?.map((id) => quote(all.find((c) => c.id === id))) ?? [];
   const size = Number(url.searchParams.get("per_page"));
   const start = (Number(url.searchParams.get("page")) - 1) * size;
   return LARGEST.slice(start, start + size).map(quote);

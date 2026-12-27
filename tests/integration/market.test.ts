@@ -9,6 +9,7 @@ vi.mock("next-auth", () => ({ getServerSession: async () => session.user && sess
 import { POST as watchPrice } from "@/app/api/alerts/route";
 import { POST as bringIn } from "@/app/api/market/import/route";
 import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/market/picks/route";
+import { GET as readMembers } from "@/app/api/market/categories/[id]/route";
 import { GET as readDetails } from "@/app/api/market/coins/[id]/details/route";
 import { GET as readHistory } from "@/app/api/market/coins/[id]/history/route";
 import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
@@ -16,7 +17,9 @@ import { GET as list } from "@/app/api/market/route";
 import { GET as listTrends } from "@/app/api/market/trends/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as search } from "@/app/api/tokens/route";
+import { refreshOneCategory } from "@/lib/category-coins";
 import { createDemoUser } from "@/lib/demo-user";
+import { CATEGORIES } from "@/lib/market-categories";
 import { forgetMarket } from "@/lib/market-data";
 
 setUpTestWorld();
@@ -261,6 +264,50 @@ describe("a coin's own page", () => {
     expect((await read(readDetails, UNLISTED)).data).toBeNull();
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     await read(readCoin, UNLISTED, 404);
+  });
+});
+
+describe("categories", () => {
+  const members = (id: string, status = 200) =>
+    answer(readMembers(request("/"), { params: Promise.resolve({ id }) }), status);
+
+  it("knows which coins are in one, and asks once a day", async () => {
+    const [first, second] = await Promise.all([members("layer-1"), members("layer-1")]);
+    expect(first.data).toEqual(["bitcoin", "ethereum", "kaspa"]);
+    expect(second.data).toEqual(first.data);
+    expect(fake.state.marketCalls).toBe(1);
+
+    // Two days later the service is down, and the old one stays.
+    const then = new Date(Date.now() - 48 * 60 * 60_000);
+    await prisma.marketData.update({
+      where: { key: "category:layer-1" },
+      data: { fetchedAt: then, startedAt: then },
+    });
+    fake.state.marketDown = true;
+    expect((await members("layer-1")).data).toHaveLength(3);
+    expect(fake.state.marketCalls).toBeGreaterThan(1);
+  });
+
+  it("only looks up the ones on offer, and says when one can't be read", async () => {
+    await members("anything", 404);
+    expect(fake.state.marketCalls).toBe(0);
+    fake.state.marketDown = true;
+    expect((await members("gaming", 502)).error).toContain("Try again");
+  });
+
+  it("has one more ready after each scheduled check, until none is old", async () => {
+    await prisma.marketData.createMany({
+      data: CATEGORIES.filter((c) => !["layer-1", "meme-token"].includes(c.id)).map((c) => ({
+        key: `category:${c.id}`,
+        data: ["bitcoin"],
+        fetchedAt: new Date(),
+        startedAt: new Date(),
+      })),
+    });
+    for (let i = 0; i < 3; i++) await refreshOneCategory();
+    expect(fake.state.marketCalls).toBe(2);
+    expect((await members("meme-token")).data).toEqual(["bonk"]);
+    expect(fake.state.marketCalls).toBe(2);
   });
 });
 

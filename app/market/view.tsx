@@ -31,6 +31,7 @@ import {
   type MarketTotals,
 } from "@/lib/client-api";
 import { formatAmount, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
+import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
 import {
   COLUMNS,
   nextSort,
@@ -222,16 +223,23 @@ function CoinRow({
   );
 }
 
-function Empty({ view, query }: { view: View; query: string }) {
+function Empty({ view, query, category }: { view: View; query: string; category: string }) {
   const [title, text] = query
-    ? ["No coins match", "Try another name, or add the coin by its contract address."]
-    : view === "watched"
-      ? ["Nothing on your watch list yet", "Press the star next to a coin to keep an eye on it."]
-      : ["You haven't added a coin yet", "Press Add a coin and paste its contract address."];
+    ? [
+        "No coins match",
+        category
+          ? "Try another name, or look in all categories."
+          : "Try another name, or add the coin by its contract address.",
+      ]
+    : category
+      ? [`No ${categoryLabel(category)} here`, "Choose another category, or all of them."]
+      : view === "watched"
+        ? ["Nothing on your watch list yet", "Press the star next to a coin to keep an eye on it."]
+        : ["You haven't added a coin yet", "Press Add a coin and paste its contract address."];
   return (
     <div className="px-4 py-12 text-center">
       <Icon
-        name={query ? "search" : view === "watched" ? "star" : "plus"}
+        name={query || category ? "search" : view === "watched" ? "star" : "plus"}
         className="mx-auto h-9 w-9 text-accent"
       />
       <p className="mt-3 font-semibold">{title}</p>
@@ -241,9 +249,10 @@ function Empty({ view, query }: { view: View; query: string }) {
 }
 
 /** Where the list was left, for whoever comes back to it from a coin's page. */
-let last: { view: View; query: string; sort: Sort; page: number } = {
+let last: { view: View; query: string; category: string; sort: Sort; page: number } = {
   view: "all",
   query: "",
+  category: "",
   sort: { key: "marketCap", descending: true },
   page: 1,
 };
@@ -268,11 +277,18 @@ export function MarketView() {
   const { isReady, byContract, alertCounts, watch, remove, error } = useMarketPicks();
   const [view, setView] = useState<View>(last.view);
   const [query, setQuery] = useState(last.query);
+  const [category, setCategory] = useState(last.category);
   const [sort, setSort] = useState<Sort>(last.sort);
   const [page, setPage] = useState(last.page);
   useEffect(() => {
-    last = { view, query, sort, page };
-  }, [view, query, sort, page]);
+    last = { view, query, category, sort, page };
+  }, [view, query, category, sort, page]);
+  const inCategory = useQuery({
+    queryKey: ["/api/market/categories", category],
+    queryFn: () => api<{ data: string[] }>(`/api/market/categories/${category}`),
+    enabled: category !== "",
+    staleTime: 60 * 60_000,
+  });
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState<MarketCoin | null>(null);
   const [alerting, setAlerting] = useState<MarketCoin | null>(null);
@@ -287,12 +303,14 @@ export function MarketView() {
   const shown = useMemo(() => {
     const top = market.data?.data ?? [];
     const others = [...byContract.values()].flatMap((p) => p.coin ?? []);
+    const members = category ? new Set(inCategory.data?.data) : null;
     const coins = [...top, ...others].filter((c) => {
+      if (members && !(c.id && members.has(c.id))) return false;
       const pick = byContract.get(c.contract);
       return view === "all" || (view === "watched" ? pick?.isWatched : pick?.isImported);
     });
     return searchCoins(sortCoins(coins, sort), query);
-  }, [market.data, byContract, view, sort, query]);
+  }, [market.data, byContract, view, category, inCategory.data, sort, query]);
 
   const pages = Math.max(1, Math.ceil(shown.length / PER_PAGE));
   const current = Math.min(page, pages);
@@ -320,6 +338,7 @@ export function MarketView() {
           onDone={({ name, symbol, wasThere, isUnlisted, looksLike }) => {
             setImporting(false);
             setView(wasThere ? "all" : "added");
+            setCategory("");
             setQuery(wasThere ? name : "");
             setPage(1);
             if (wasThere) setMessage({ tone: "info", text: `${name} was already on the list.` });
@@ -344,7 +363,7 @@ export function MarketView() {
       )}
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
 
-      {market.data && view === "all" && (
+      {market.data && view === "all" && !category && (
         <MarketSummary coins={market.data.data} totals={market.data.totals} />
       )}
 
@@ -384,6 +403,22 @@ export function MarketView() {
             }}
             className={`${inputClass} lg:flex-1`}
           />
+          <Select
+            aria-label="Category"
+            value={category}
+            onChange={(e) => {
+              setCategory(e.target.value);
+              setPage(1);
+            }}
+            className="lg:w-52"
+          >
+            <option value="">All categories</option>
+            {CATEGORIES.map(({ id, label }) => (
+              <option key={id} value={id}>
+                {label}
+              </option>
+            ))}
+          </Select>
           {/* On a phone most column heads are off to the side. */}
           <div className="flex gap-2 lg:hidden">
             <Select
@@ -418,13 +453,22 @@ export function MarketView() {
 
         {market.error && !market.data ? (
           <Notice tone="error">{market.error.message}</Notice>
+        ) : category && inCategory.error && !inCategory.data ? (
+          <Notice tone="error">{errorMessage(inCategory.error)}</Notice>
+        ) : category && market.data && !inCategory.data ? (
+          <div role="status">
+            <p className="mb-3 text-mute">
+              Getting this category. The first time can take up to a minute.
+            </p>
+            <Skeleton className="h-96" />
+          </div>
         ) : !market.data || !isReady ? (
           <Skeleton className="h-96" />
         ) : (
           // One plain color, as the names stay in place while the numbers slide under them.
           <div className="overflow-hidden rounded-3xl bg-panel">
             {shown.length === 0 ? (
-              <Empty view={view} query={query.trim()} />
+              <Empty view={view} query={query.trim()} category={category} />
             ) : (
               <div
                 className="relative overflow-x-auto"

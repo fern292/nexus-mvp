@@ -69,7 +69,7 @@ const baseUrl = () => process.env.MARKET_API_URL || "https://api.coingecko.com/a
 
 /**
  * Without a key the service answers about five times a minute, and then says how long to wait.
- * Only a visitor with nothing to look at yet is worth that wait.
+ * That can be a whole minute, which only a visitor with nothing to look at yet is worth.
  */
 export async function getJson<T>(
   path: string,
@@ -83,8 +83,9 @@ export async function getJson<T>(
       signal: AbortSignal.timeout(timeout),
     });
   let res = await ask();
-  if (res.status >= 500 || (res.status === 429 && isPatient)) {
-    const seconds = Number(res.headers.get("retry-after")) || 1.5;
+  for (let left = isPatient ? 3 : 1; left > 0; left--) {
+    if (res.status < 500 && !(res.status === 429 && isPatient)) break;
+    const seconds = Number(res.headers.get("retry-after")) || 1;
     await new Promise((resolve) => setTimeout(resolve, Math.min(seconds, 20) * 1000));
     res = await ask();
   }
@@ -369,7 +370,7 @@ export async function getMarket(): Promise<Market> {
     }
   } else if (!stored) {
     // Someone else is fetching it for the first time.
-    for (let i = 0; i < 80; i++) {
+    for (let i = 0; i < 140; i++) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       const market = await readStored();
       if (market) return market;
