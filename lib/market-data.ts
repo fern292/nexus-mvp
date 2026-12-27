@@ -23,8 +23,26 @@ export interface MarketCoin {
   change7d: number | null;
 }
 
+/** Every coin there is, taken together. */
+export interface MarketTotals {
+  marketCap: number;
+  marketCapChange24h: number | null;
+  volume24h: number | null;
+  volumeChange24h: number | null;
+  /** How much of the market cap is Bitcoin's and Ethereum's, in percent. */
+  bitcoin: number | null;
+  ethereum: number | null;
+  /** From 0, extreme fear, to 100, extreme greed. */
+  mood: number | null;
+}
+
+/** Each coin's price over the last seven days, by its id, oldest first. */
+export type MarketTrends = Record<string, number[]>;
+
 export interface Market {
   coins: MarketCoin[];
+  /** Null when they couldn't be read. */
+  totals: MarketTotals | null;
   fetchedAt: number;
 }
 
@@ -37,6 +55,10 @@ interface Addresses {
 const PAGES = 4;
 const PER_PAGE = 250; // the most CoinGecko gives at once
 const FRESH_MS = 5 * 60 * 1000;
+/** The small lines hardly change in an hour, and make each page ten times as large. */
+const TRENDS_FRESH_MS = 60 * 60 * 1000;
+const TREND_HOURS = 168;
+const TREND_POINTS = 28;
 const ADDRESSES_FRESH_MS = 24 * 60 * 60 * 1000;
 /** How long to leave the price service alone after an attempt, whether it worked or not. */
 const RETRY_MS = 60 * 1000;
@@ -45,7 +67,11 @@ const MEMORY_MS = 30 * 1000;
 
 const baseUrl = () => process.env.MARKET_API_URL || "https://api.coingecko.com/api/v3";
 
-async function getJson<T>(path: string, timeout = 10_000): Promise<T> {
+/**
+ * Without a key the service answers about five times a minute, and then says how long to wait.
+ * Only a visitor with nothing to look at yet is worth that wait.
+ */
+async function getJson<T>(path: string, { timeout = 10_000, isPatient = false } = {}): Promise<T> {
   const key = process.env.COINGECKO_API_KEY;
   const ask = () =>
     fetch(`${baseUrl()}${path}`, {
@@ -54,8 +80,9 @@ async function getJson<T>(path: string, timeout = 10_000): Promise<T> {
       signal: AbortSignal.timeout(timeout),
     });
   let res = await ask();
-  if (res.status === 429 || res.status >= 500) {
-    await new Promise((resolve) => setTimeout(resolve, 1_500));
+  if (res.status >= 500 || (res.status === 429 && isPatient)) {
+    const seconds = Number(res.headers.get("retry-after")) || 1.5;
+    await new Promise((resolve) => setTimeout(resolve, Math.min(seconds, 20) * 1000));
     res = await ask();
   }
   if (!res.ok) throw new Error(`Market service answered HTTP ${res.status}`);
@@ -75,6 +102,7 @@ interface Quote {
   price_change_percentage_1h_in_currency: number | null;
   price_change_percentage_24h_in_currency: number | null;
   price_change_percentage_7d_in_currency: number | null;
+  sparkline_in_7d?: { price?: Array<number | null> } | null;
 }
 
 const COLUMNS = "vs_currency=usd&price_change_percentage=1h,24h,7d";
@@ -127,7 +155,7 @@ const save = (key: string, value: unknown) => {
 };
 
 /** Every contract address the service knows, on any network. Read again once a day. */
-export async function readAddresses(): Promise<Addresses> {
+export async function readAddresses(isPatient = false): Promise<Addresses> {
   const { fetchedAt } =
     (await prisma.marketData.findUnique({
       where: { key: "addresses" },
@@ -137,7 +165,7 @@ export async function readAddresses(): Promise<Addresses> {
     try {
       const list = await getJson<
         Array<{ id: string; platforms?: Record<string, string | null> | null }>
-      >("/coins/list?include_platform=true", 20_000);
+      >("/coins/list?include_platform=true", { timeout: 20_000, isPatient });
       const found: Addresses = { ethereum: {}, other: {} };
       for (const { id, platforms } of list) {
         for (const [platform, address] of Object.entries(platforms ?? {})) {
@@ -163,9 +191,10 @@ export const normalAddress = (address: string) =>
 
 /** Give each quote the key Nexus stores that coin under. */
 async function withKeys(quotes: Quote[], known: MarketCoin[], isTop: boolean) {
+  const isPatient = known.length === 0;
   const keys = new Map([...known.map((c) => [c.id, c.contract] as const), ...OWN_KEYS]);
   if (quotes.some((q) => !keys.has(q.id))) {
-    const { ethereum } = await readAddresses();
+    const { ethereum } = await readAddresses(isPatient);
     const byId = new Map(Object.entries(ethereum).map(([address, id]) => [id, address]));
     for (const { id } of quotes) {
       if (!keys.has(id)) keys.set(id, byId.get(id) ?? `${COIN_PREFIX}${id}`);
@@ -174,11 +203,80 @@ async function withKeys(quotes: Quote[], known: MarketCoin[], isTop: boolean) {
   return quotes.map((q) => toCoin(q, keys.get(q.id)!, isTop));
 }
 
+/** One price in six is plenty for a line this small. Null without a whole week of them. */
+function toTrend(quote: Quote): number[] | null {
+  const prices = (quote.sparkline_in_7d?.price ?? []).filter(
+    (p): p is number => typeof p === "number" && Number.isFinite(p) && p > 0
+  );
+  if (prices.length < TREND_HOURS * 0.9) return null;
+  return Array.from({ length: TREND_POINTS }, (_, i) =>
+    Number(prices[Math.round((i / (TREND_POINTS - 1)) * (prices.length - 1))].toPrecision(4))
+  );
+}
+
+/** Keep the lines that came along with the prices. */
+async function saveTrends(quotes: Quote[]) {
+  const trends: MarketTrends = {};
+  for (const quote of quotes) {
+    const trend = toTrend(quote);
+    if (trend) trends[quote.id] = trend;
+  }
+  if (Object.keys(trends).length > 0) await save("trends", trends);
+}
+
+export async function readTrends(): Promise<MarketTrends> {
+  const row = await prisma.marketData.findUnique({ where: { key: "trends" } });
+  return (row?.data ?? {}) as unknown as MarketTrends;
+}
+
+async function fetchTotals(): Promise<MarketTotals | null> {
+  const { data } = await getJson<{
+    data: {
+      total_market_cap?: Record<string, number>;
+      total_volume?: Record<string, number>;
+      market_cap_percentage?: Record<string, number>;
+      market_cap_change_percentage_24h_usd?: number;
+      volume_change_percentage_24h_usd?: number;
+      fear_and_greed_index?: { value?: number } | null;
+    };
+  }>("/global");
+  const marketCap = amount(data.total_market_cap?.usd);
+  if (!marketCap) return null;
+  return {
+    marketCap,
+    marketCapChange24h: number(data.market_cap_change_percentage_24h_usd),
+    volume24h: amount(data.total_volume?.usd),
+    volumeChange24h: number(data.volume_change_percentage_24h_usd),
+    bitcoin: number(data.market_cap_percentage?.btc),
+    ethereum: number(data.market_cap_percentage?.eth),
+    mood: number(data.fear_and_greed_index?.value),
+  };
+}
+
+/** Fetch the totals and keep them. Null when that fails, as the page can do without. */
+async function readTotals(): Promise<MarketTotals | null> {
+  try {
+    const totals = await fetchTotals();
+    if (totals) await save("totals", totals);
+    return totals;
+  } catch (err) {
+    console.error("[market] Totals failed:", err instanceof Error ? err.message : err);
+    return null;
+  }
+}
+
 async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
+  const { fetchedAt: trendsAt } =
+    (await prisma.marketData.findUnique({
+      where: { key: "trends" },
+      select: { fetchedAt: true },
+    })) ?? {};
+  const withTrends = !trendsAt || trendsAt.getTime() < Date.now() - TRENDS_FRESH_MS;
   const pages = await Promise.all(
     Array.from({ length: PAGES }, (_, i) =>
       getJson<Quote[]>(
-        `/coins/markets?${COLUMNS}&order=market_cap_desc&per_page=${PER_PAGE}&page=${i + 1}`
+        `/coins/markets?${COLUMNS}&order=market_cap_desc&per_page=${PER_PAGE}&page=${i + 1}&sparkline=${withTrends}`,
+        { timeout: withTrends ? 20_000 : 10_000, isPatient: known.length === 0 }
       )
     )
   );
@@ -195,20 +293,23 @@ async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
   });
   const extra = picks.map((p) => p.coinId!);
   let others: MarketCoin[] = [];
+  let extraQuotes: Quote[] = [];
   if (extra.length > 0) {
     try {
-      others = await withKeys(await fetchQuotes(extra), known, false);
+      extraQuotes = await fetchQuotes(extra, withTrends);
+      others = await withKeys(extraQuotes, known, false);
     } catch (err) {
       console.error("[market] Added coins failed:", err instanceof Error ? err.message : err);
       others = known.filter((c) => extra.includes(c.id)).map((c) => ({ ...c, isTop: false }));
     }
   }
+  if (withTrends) await saveTrends([...top, ...extraQuotes]);
   return [...(await withKeys(top, known, true)), ...others];
 }
 
-const fetchQuotes = (ids: string[]) =>
+const fetchQuotes = (ids: string[], withTrends = false) =>
   getJson<Quote[]>(
-    `/coins/markets?${COLUMNS}&per_page=${PER_PAGE}&ids=${ids.map(encodeURIComponent).join(",")}`
+    `/coins/markets?${COLUMNS}&per_page=${PER_PAGE}&sparkline=${withTrends}&ids=${ids.map(encodeURIComponent).join(",")}`
   );
 
 let memory: { market: Market | null; readAt: number } | undefined;
@@ -218,10 +319,16 @@ export const forgetMarket = () => void (memory = undefined);
 
 async function readStored(): Promise<Market | null> {
   if (memory && Date.now() - memory.readAt < MEMORY_MS) return memory.market;
-  const row = await prisma.marketData.findUnique({ where: { key: "coins" } });
+  const rows = await prisma.marketData.findMany({ where: { key: { in: ["coins", "totals"] } } });
+  const row = rows.find((r) => r.key === "coins");
+  const totals = rows.find((r) => r.key === "totals")?.data ?? null;
   const market =
     row?.data && row.fetchedAt
-      ? { coins: row.data as unknown as MarketCoin[], fetchedAt: row.fetchedAt.getTime() }
+      ? {
+          coins: row.data as unknown as MarketCoin[],
+          totals: totals as unknown as MarketTotals | null,
+          fetchedAt: row.fetchedAt.getTime(),
+        }
       : null;
   if (market) memory = { market, readAt: Date.now() };
   return market;
@@ -236,12 +343,22 @@ export const marketCoins = async (): Promise<MarketCoin[]> => (await readStored(
  */
 export async function getMarket(): Promise<Market> {
   const stored = await readStored();
-  if (stored && Date.now() - stored.fetchedAt < FRESH_MS) return stored;
+  if (stored && Date.now() - stored.fetchedAt < FRESH_MS) {
+    // The totals can be missing after the first time. Then only they are asked for again.
+    if (stored.totals || !(await claim("totals"))) return stored;
+    const totals = await readTotals();
+    if (totals) memory = undefined;
+    return { ...stored, totals };
+  }
 
   if (await claim("coins")) {
     try {
-      const market = { coins: await fetchMarket(stored?.coins ?? []), fetchedAt: Date.now() };
-      await save("coins", market.coins);
+      const coins = await fetchMarket(stored?.coins ?? []);
+      await save("coins", coins);
+      // Last, so that it is what goes missing when the service has had enough.
+      await claim("totals");
+      const totals = (await readTotals()) ?? stored?.totals ?? null;
+      const market = { coins, totals, fetchedAt: Date.now() };
       memory = { market, readAt: Date.now() };
       return market;
     } catch (err) {
@@ -249,7 +366,7 @@ export async function getMarket(): Promise<Market> {
     }
   } else if (!stored) {
     // Someone else is fetching it for the first time.
-    for (let i = 0; i < 20; i++) {
+    for (let i = 0; i < 80; i++) {
       await new Promise((resolve) => setTimeout(resolve, 500));
       const market = await readStored();
       if (market) return market;

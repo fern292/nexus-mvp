@@ -34,6 +34,7 @@ export function setUpTestWorld() {
       rpcDown: false,
       pricesDown: false,
       marketDown: false,
+      totalsDown: false,
       marketCalls: 0,
     });
     fake.state.broken.clear();

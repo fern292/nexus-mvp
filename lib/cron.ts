@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
+import { getMarket } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 
@@ -91,5 +92,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  return { walletsSynced, walletsFailed, alerts: await checkAlerts() };
+  const [alerts] = await Promise.all([
+    checkAlerts(),
+    // So that whoever opens the market page next finds a recent list waiting.
+    getMarket().catch((err) => console.error("[cron] Market failed:", err)),
+  ]);
+  return { walletsSynced, walletsFailed, alerts };
 }

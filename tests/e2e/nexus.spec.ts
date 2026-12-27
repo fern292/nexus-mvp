@@ -276,6 +276,11 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await expect(rows).toHaveCount(101);
   await expect(rows.nth(1)).toContainText("Bitcoin");
   await expect(rows.nth(1)).toContainText("$992B");
+  await expect(rows.nth(1).getByRole("img", { name: /in 7 days/ })).toBeVisible();
+  const today = page.getByRole("region", { name: "The market today" });
+  await expect(today).toContainText("$1.8T");
+  await expect(today).toContainText("18 of 100, extreme fear");
+  await expect(today.getByRole("listitem").first()).toContainText("+9.40%");
   await expectNoSidewaysScroll(page);
   await shot(page, "market", project.name);
   await page.getByRole("button", { name: "Next" }).click();

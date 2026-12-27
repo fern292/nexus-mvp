@@ -45,7 +45,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
-  a week, market cap, volume and circulating supply. Search and sort them, star the ones to watch,
+  a week, market cap, volume and circulating supply. Above them are the size of the whole market
+  and the day's top gainers and losers. Search and sort them, star the ones to watch,
   set an alert, put one in a portfolio, or add a coin that isn't there by its contract address on
   any network.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
@@ -114,7 +115,8 @@ A few choices worth knowing about:
   total for all of them doesn't count it twice.
 - **One market for everyone.** The server fetches the market page's list once, keeps it in the
   database and hands it to every visitor. If CoinGecko doesn't answer, the last list stays, with
-  its age. `COINGECKO_API_KEY` raises CoinGecko's limits. The demo shows the real market too.
+  its age. The scheduled check refreshes it too, so visitors rarely wait for it. `COINGECKO_API_KEY`
+  raises CoinGecko's limits. The demo shows the real market too.
 - **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
   when the portfolio or wallet that held the token goes.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.

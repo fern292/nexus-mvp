@@ -6,7 +6,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { AddToPortfolio } from "@/components/AddToPortfolio";
 import { AlertForm } from "@/components/AlertForm";
 import { Dialog } from "@/components/Dialog";
-import { Icon, TokenMark } from "@/components/icons";
+import { Icon, TokenMark, Trend } from "@/components/icons";
+import { MarketSummary } from "@/components/MarketSummary";
 import { Select } from "@/components/PortfolioPicker";
 import {
   cardClass,
@@ -21,7 +22,14 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { describe, type Alert } from "@/lib/alert-text";
-import { api, errorMessage, useApi, type MarketCoin, type MarketPick } from "@/lib/client-api";
+import {
+  api,
+  errorMessage,
+  useApi,
+  type MarketCoin,
+  type MarketPick,
+  type MarketTotals,
+} from "@/lib/client-api";
 import { formatAmount, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
 import {
   COLUMNS,
@@ -110,6 +118,7 @@ function ImportCoin({
 function CoinRow({
   coin,
   pick,
+  trend,
   alerts,
   onWatch,
   onAdd,
@@ -118,6 +127,7 @@ function CoinRow({
 }: {
   coin: MarketCoin;
   pick?: MarketPick;
+  trend?: number[];
   /** How many alerts this person has on it. */
   alerts: number;
   onWatch: () => void;
@@ -186,6 +196,7 @@ function CoinRow({
       </td>
       <td className={cell}>
         <Change percent={coin.change7d} />
+        {trend && <Trend prices={trend} className="ml-auto mt-0.5 h-[22px] w-[72px]" />}
       </td>
       <td className={cell}>{formatUsdShort(coin.marketCap)}</td>
       <td className={cell}>{formatUsdShort(coin.volume24h)}</td>
@@ -229,10 +240,18 @@ export function MarketView() {
   const { data: session } = useSession();
   const market = useQuery({
     queryKey: ["/api/market"],
-    queryFn: () => api<{ data: MarketCoin[]; fetchedAt: number }>("/api/market"),
+    queryFn: () =>
+      api<{ data: MarketCoin[]; totals: MarketTotals | null; fetchedAt: number }>("/api/market"),
     // The server has new prices every five minutes, and a thousand coins are a lot to send.
     staleTime: 2 * 60_000,
     refetchInterval: 2 * 60_000,
+  });
+  const trends = useQuery({
+    queryKey: ["/api/market/trends"],
+    queryFn: () => api<{ data: Record<string, number[]> }>("/api/market/trends"),
+    // They are saved along with the first list, and then once an hour.
+    enabled: market.isSuccess,
+    staleTime: 30 * 60_000,
   });
   const picks = useApi<{ data: MarketPick[] }>(PICKS);
   const alerts = useApi<{ data: Alert[] }>("/api/alerts");
@@ -333,6 +352,10 @@ export function MarketView() {
         </div>
       )}
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+
+      {market.data && view === "all" && (
+        <MarketSummary coins={market.data.data} totals={market.data.totals} />
+      )}
 
       <div ref={table} className="scroll-mt-4 space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
@@ -464,6 +487,7 @@ export function MarketView() {
                           key={coin.contract}
                           coin={coin}
                           pick={pick}
+                          trend={coin.id ? trends.data?.data[coin.id] : undefined}
                           alerts={alertCounts.get(coin.contract) ?? 0}
                           onAdd={() => setAdding(coin)}
                           onAlert={() => setAlerting(coin)}

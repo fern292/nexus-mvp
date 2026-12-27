@@ -10,6 +10,7 @@ import { POST as watchPrice } from "@/app/api/alerts/route";
 import { POST as bringIn } from "@/app/api/market/import/route";
 import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/market/picks/route";
 import { GET as list } from "@/app/api/market/route";
+import { GET as listTrends } from "@/app/api/market/trends/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { createDemoUser } from "@/lib/demo-user";
@@ -69,12 +70,12 @@ describe("the list", () => {
 
   it("is fetched once for everyone, and again after five minutes", async () => {
     await Promise.all([answer(list()), answer(list()), answer(list())]);
-    expect(fake.state.marketCalls).toBe(5); // four pages and the addresses
+    expect(fake.state.marketCalls).toBe(6); // four pages, the totals and the addresses
     await answer(list());
-    expect(fake.state.marketCalls).toBe(5);
+    expect(fake.state.marketCalls).toBe(6);
     await age(6);
     await answer(list());
-    expect(fake.state.marketCalls).toBe(9);
+    expect(fake.state.marketCalls).toBe(11);
   });
 
   it("stays when the service is down, and says how old it is", async () => {
@@ -88,6 +89,44 @@ describe("the list", () => {
     const calls = fake.state.marketCalls;
     await answer(list());
     expect(fake.state.marketCalls).toBe(calls);
+  });
+
+  it("comes with the whole market's size, which stays when only that fails", async () => {
+    const totals = { marketCap: 1.8e12, marketCapChange24h: -1.9, bitcoin: 55.5, mood: 18 };
+    expect((await answer(list())).totals).toMatchObject(totals);
+    await age(6);
+    fake.state.totalsDown = true;
+    const later = await answer(list());
+    expect(later.fetchedAt).toBeGreaterThan(Date.now() - 60_000);
+    expect(later.totals).toMatchObject(totals);
+  });
+
+  it("asks for a missing size again by itself, a minute later", async () => {
+    fake.state.totalsDown = true;
+    expect((await answer(list())).totals).toBeNull();
+    fake.state.totalsDown = false;
+    const calls = fake.state.marketCalls;
+    expect((await answer(list())).totals).toBeNull();
+    expect(fake.state.marketCalls).toBe(calls);
+    await prisma.marketData.update({
+      where: { key: "totals" },
+      data: { startedAt: new Date(Date.now() - 61_000) },
+    });
+    expect((await answer(list())).totals).toMatchObject({ marketCap: 1.8e12 });
+    expect(fake.state.marketCalls).toBe(calls + 1);
+    expect((await answer(list())).totals).toMatchObject({ marketCap: 1.8e12 });
+    expect(fake.state.marketCalls).toBe(calls + 1);
+  });
+
+  it("has a small line for each coin with a whole week behind it", async () => {
+    expect((await answer(listTrends())).data).toEqual({});
+    await answer(list());
+    const { data } = await answer(listTrends());
+    expect(data.bitcoin).toHaveLength(28);
+    expect(data.bitcoin[0]).toBe(44370);
+    expect(data.bitcoin[27]).toBeGreaterThan(49000);
+    expect(data["filler-2"]).toBeUndefined();
+    expect(Object.keys(data)).toHaveLength(999);
   });
 
   it("asks people to wait when there never was one", async () => {

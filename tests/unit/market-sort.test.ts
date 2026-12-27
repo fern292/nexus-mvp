@@ -1,6 +1,7 @@
 import { expect, it } from "vitest";
 import type { MarketCoin } from "@/lib/client-api";
 import { formatUsdShort } from "@/lib/format";
+import { describeMood, findMovers } from "@/lib/market-movers";
 import { nextSort, searchCoins, sortCoins } from "@/lib/market-sort";
 
 const coin = (name: string, symbol: string, price: number | null): MarketCoin => ({
@@ -45,4 +46,36 @@ it("shortens large amounts only", () => {
   expect(formatUsdShort(992_821_543_011)).toBe("$992.82B");
   expect(formatUsdShort(950.5)).toBe("$950.50");
   expect(formatUsdShort(null)).toBe("—");
+});
+
+it("finds what moved the most, leaving out coins that hardly trade", () => {
+  const moved = (name: string, change24h: number | null, volume24h: number) => ({
+    ...coin(name, name, 1),
+    change24h,
+    volume24h,
+  });
+  const { gainers, losers } = findMovers(
+    [
+      moved("Up", 5, 2e6),
+      moved("Tiny", 9000, 10),
+      moved("Down", -8, 2e6),
+      moved("Higher", 12, 2e6),
+      moved("Lower", -20, 2e6),
+      moved("Still", 0, 2e6),
+      moved("Unknown", null, 2e6),
+    ],
+    5
+  );
+  expect(names(gainers)).toEqual(["Higher", "Up"]);
+  expect(names(losers)).toEqual(["Lower", "Down"]);
+});
+
+it("puts the market's mood in words", () => {
+  expect([18, 40, 50, 70, 90].map(describeMood)).toEqual([
+    "Extreme fear",
+    "Fear",
+    "Neutral",
+    "Greed",
+    "Extreme greed",
+  ]);
 });

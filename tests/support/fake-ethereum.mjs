@@ -74,8 +74,29 @@ function market(url) {
     image: `https://coin-images.coingecko.com/coins/images/1/large/${id}.png`,
     market_cap_rank: LARGEST.findIndex((c) => c.id === id) + 1 || null,
     ...quote,
+    ...(url.searchParams.get("sparkline") === "true" && {
+      sparkline_in_7d: {
+        // Rising evenly to today's price. One coin is too new to have a week.
+        price: Array.from(
+          { length: id === "filler-2" ? 50 : 168 },
+          (_, i) => quote.current_price * (0.9 + i / 1670)
+        ),
+      },
+    }),
   });
   const all = [...LARGEST, ...SMALL];
+  if (url.pathname === "/global") {
+    return {
+      data: {
+        total_market_cap: { usd: 1.8e12 },
+        total_volume: { usd: 4e10 },
+        market_cap_percentage: { btc: 55.5, eth: 10.8 },
+        market_cap_change_percentage_24h_usd: -1.9,
+        volume_change_percentage_24h_usd: 3.2,
+        fear_and_greed_index: { value: 18 },
+      },
+    };
+  }
   if (url.pathname === "/coins/list") {
     return all.map(({ id, symbol, name, platforms }) => ({ id, symbol, name, platforms }));
   }
@@ -108,6 +129,7 @@ export function createFakeEthereum() {
     rpcDown: false,
     pricesDown: false,
     marketDown: false,
+    totalsDown: false,
     /** How often the market was asked for anything. */
     marketCalls: 0,
     /** Contracts whose balanceOf reverts. */
@@ -191,9 +213,10 @@ export function createFakeEthereum() {
 
     const url = new URL(req.url, "http://localhost");
     const { pathname } = url;
-    if (pathname.startsWith("/coins/")) {
+    if (pathname.startsWith("/coins/") || pathname === "/global") {
       state.marketCalls++;
-      return state.marketDown ? send(429, {}) : send(200, market(url));
+      const isDown = state.marketDown || (state.totalsDown && pathname === "/global");
+      return isDown ? send(429, {}) : send(200, market(url));
     }
     if (pathname === "/token-list") return send(200, { tokens: TOKEN_LIST });
     if (state.pricesDown) return send(503, {});

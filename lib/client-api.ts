@@ -127,6 +127,17 @@ export interface MarketCoin {
   change7d: number | null;
 }
 
+/** Every coin there is, taken together. */
+export interface MarketTotals {
+  marketCap: number;
+  marketCapChange24h: number | null;
+  volume24h: number | null;
+  volumeChange24h: number | null;
+  bitcoin: number | null;
+  ethereum: number | null;
+  mood: number | null;
+}
+
 /** A coin someone watches, or added. `coin` is there when it isn't among the largest. */
 export interface MarketPick {
   contract: string;

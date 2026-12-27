@@ -37,8 +37,8 @@ function listed(coin: MarketCoin): ListedCoin {
 }
 
 export async function listMarket() {
-  const { coins, fetchedAt } = await getMarket();
-  return { data: coins.filter((c) => c.isTop).map(listed), fetchedAt };
+  const { coins, totals, fetchedAt } = await getMarket();
+  return { data: coins.filter((c) => c.isTop).map(listed), totals, fetchedAt };
 }
 
 export async function listPicks(userId: string): Promise<Pick[]> {
