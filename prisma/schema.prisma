@@ -30,6 +30,7 @@ model User {
   notifications Notification[]
   snapshots     PortfolioSnapshot[]
   arrivals      Arrival[]
+  marketPicks   MarketPick[]
   accounts      Account[]
   sessions      Session[]
 }
@@ -266,4 +267,32 @@ model Attempt {
   resetAt DateTime
 
   @@index([resetAt])
+}
+
+// What the market page shows, fetched once for everyone. See lib/market-data.ts.
+model MarketData {
+  key       String    @id
+  data      Json?
+  fetchedAt DateTime?
+  // Claimed by whoever fetches it, so several visitors ask the price service once.
+  startedAt DateTime
+}
+
+// A coin someone watches, or added to the market page by its contract address.
+model MarketPick {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Written the way Asset.contract is.
+  contract   String
+  // CoinGecko's name for it. Null for a token only Ethereum itself knows.
+  coinId     String?
+  symbol     String
+  name       String
+  isWatched  Boolean  @default(false)
+  isImported Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  @@unique([userId, contract])
+  @@index([coinId])
 }

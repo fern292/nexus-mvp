@@ -4,6 +4,9 @@ import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { findLogo } from "@/lib/logos";
 import { COINS, ETH, KNOWN_TOKENS, logoPath } from "@/lib/tokens";
 
+// What the market page last fetched is in the database, which unit tests don't have.
+vi.mock("@/lib/market-data", () => ({ marketCoins: async () => [] }));
+
 const MASK = "0x69af81e73a73b40adf4f3d4223cd9b1ece623074";
 const EVIL = "0x9999999999999999999999999999999999999999";
 const LISTED = "https://assets.coingecko.com/coins/images/1/thumb/mask.png";

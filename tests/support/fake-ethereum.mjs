@@ -31,6 +31,61 @@ const TOKEN_LIST = [
   },
 ];
 
+// Shaped like CoinGecko. The first ones are real, and the rest only fill the list.
+const MASK = "0x69af81e73a73b40adf4f3d4223cd9b1ece623074";
+const coin = (id, symbol, name, price, cap, moves, platforms = {}) => ({
+  id,
+  symbol,
+  name,
+  platforms,
+  quote: {
+    current_price: price,
+    market_cap: cap,
+    total_volume: cap / 20,
+    circulating_supply: cap / price,
+    price_change_percentage_1h_in_currency: moves[0],
+    price_change_percentage_24h_in_currency: moves[1],
+    price_change_percentage_7d_in_currency: moves[2],
+  },
+});
+const LARGEST = [
+  coin("bitcoin", "btc", "Bitcoin", 49300, 992e9, [0.1, -1.1, 4.5]),
+  coin("ethereum", "eth", "Ethereum", 1600, 193e9, [-0.2, 2.5, 6.1]),
+  coin("kaspa", "kas", "Kaspa", 0.0243, 660e6, [null, 9.4, -8.2]),
+  coin("chainlink", "link", "Chainlink", 8, 5.6e9, [0.4, -4, 1.3], {
+    ethereum: "0x514910771af9ca656af840dff83e8264ecf986ca",
+  }),
+  ...Array.from({ length: 996 }, (_, i) =>
+    coin(`filler-${i + 1}`, `f${i + 1}`, `Filler ${i + 1}`, 1 + i / 100, 5e8 - i * 1e5, [0, 1, 2])
+  ),
+].sort((a, b) => b.quote.market_cap - a.quote.market_cap);
+const SMALL = [
+  coin("mask-network", "mask", "Mask Network", 2, 1e6, [1, 2, 3], { ethereum: MASK }),
+  coin("bonk", "bonk", "Bonk", 0.00001, 2e6, [1, 2, 3], {
+    solana: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
+  }),
+];
+
+function market(url) {
+  const quote = ({ id, symbol, name, quote }) => ({
+    id,
+    symbol,
+    name,
+    image: `https://coin-images.coingecko.com/coins/images/1/large/${id}.png`,
+    market_cap_rank: LARGEST.findIndex((c) => c.id === id) + 1 || null,
+    ...quote,
+  });
+  const all = [...LARGEST, ...SMALL];
+  if (url.pathname === "/coins/list") {
+    return all.map(({ id, symbol, name, platforms }) => ({ id, symbol, name, platforms }));
+  }
+  const ids = url.searchParams.get("ids")?.split(",");
+  if (ids) return all.filter((c) => ids.includes(c.id)).map(quote);
+  const size = Number(url.searchParams.get("per_page"));
+  const start = (Number(url.searchParams.get("page")) - 1) * size;
+  return LARGEST.slice(start, start + size).map(quote);
+}
+
 export function createFakeEthereum() {
   const state = {
     /** @type {Record<string, { eth: bigint, tokens: Record<string, bigint> }>} by address */
@@ -52,6 +107,9 @@ export function createFakeEthereum() {
     tokenInfo: {},
     rpcDown: false,
     pricesDown: false,
+    marketDown: false,
+    /** How often the market was asked for anything. */
+    marketCalls: 0,
     /** Contracts whose balanceOf reverts. */
     broken: /** @type {Set<string>} */ (new Set()),
   };
@@ -131,7 +189,12 @@ export function createFakeEthereum() {
       return send(200, Array.isArray(body) ? body.map(rpc) : rpc(body));
     }
 
-    const { pathname } = new URL(req.url, "http://localhost");
+    const url = new URL(req.url, "http://localhost");
+    const { pathname } = url;
+    if (pathname.startsWith("/coins/")) {
+      state.marketCalls++;
+      return state.marketDown ? send(429, {}) : send(200, market(url));
+    }
     if (pathname === "/token-list") return send(200, { tokens: TOKEN_LIST });
     if (state.pricesDown) return send(503, {});
     const coins = decodeURIComponent(pathname.split("/").pop()).split(",");

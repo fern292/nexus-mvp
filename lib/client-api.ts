@@ -111,6 +111,30 @@ export interface FoundToken {
   priceUsd: number | null;
 }
 
+/** A coin on the market page. Null is what nobody knows about it. */
+export interface MarketCoin {
+  id: string | null;
+  contract: string;
+  symbol: string;
+  name: string;
+  rank: number | null;
+  price: number | null;
+  marketCap: number | null;
+  volume24h: number | null;
+  supply: number | null;
+  change1h: number | null;
+  change24h: number | null;
+  change7d: number | null;
+}
+
+/** A coin someone watches, or added. `coin` is there when it isn't among the largest. */
+export interface MarketPick {
+  contract: string;
+  isWatched: boolean;
+  isImported: boolean;
+  coin: MarketCoin | null;
+}
+
 export interface Mover {
   contract: string;
   symbol: string;

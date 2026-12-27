@@ -10,6 +10,7 @@ const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/", label: "Home", icon: "home" },
   { href: "/dashboard", label: "Dashboard", icon: "chart" },
   { href: "/portfolio", label: "Portfolio", icon: "stack" },
+  { href: "/market", label: "Market", icon: "market" },
   { href: "/alerts", label: "Alerts", icon: "bell" },
   { href: "/wallets", label: "Wallets", icon: "wallet" },
 ];
@@ -57,7 +58,7 @@ export function Nav() {
                 <Link
                   href={href}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium transition-colors lg:h-16 lg:w-[76px] ${
+                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors sm:text-xs lg:h-16 lg:w-[76px] ${
                     isCurrent
                       ? "text-ink lg:bg-raised"
                       : "text-mute hover:text-ink lg:hover:bg-panel"

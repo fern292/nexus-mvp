@@ -1,0 +1,277 @@
+import { Prisma } from "@prisma/client";
+import { ApiError } from "@/lib/api";
+import { prisma } from "@/lib/prisma";
+import { COIN_PREFIX, COINS, NATIVE } from "@/lib/tokens";
+
+export interface MarketCoin {
+  /** CoinGecko's name for it. */
+  id: string;
+  /** The key the rest of Nexus stores it under: an Ethereum address, "native" or a coin's id. */
+  contract: string;
+  symbol: string;
+  name: string;
+  image: string;
+  /** Among the largest. The others are there because someone added or watches them. */
+  isTop: boolean;
+  rank: number | null;
+  price: number | null;
+  marketCap: number | null;
+  volume24h: number | null;
+  supply: number | null;
+  change1h: number | null;
+  change24h: number | null;
+  change7d: number | null;
+}
+
+export interface Market {
+  coins: MarketCoin[];
+  fetchedAt: number;
+}
+
+/** Which coin an address belongs to. Ethereum's apart, as Nexus stores those by address. */
+interface Addresses {
+  ethereum: Record<string, string>;
+  other: Record<string, string>;
+}
+
+const PAGES = 4;
+const PER_PAGE = 250; // the most CoinGecko gives at once
+const FRESH_MS = 5 * 60 * 1000;
+const ADDRESSES_FRESH_MS = 24 * 60 * 60 * 1000;
+/** How long to leave the price service alone after an attempt, whether it worked or not. */
+const RETRY_MS = 60 * 1000;
+/** How long one server keeps what it read from the database. */
+const MEMORY_MS = 30 * 1000;
+
+const baseUrl = () => process.env.MARKET_API_URL || "https://api.coingecko.com/api/v3";
+
+async function getJson<T>(path: string, timeout = 10_000): Promise<T> {
+  const key = process.env.COINGECKO_API_KEY;
+  const ask = () =>
+    fetch(`${baseUrl()}${path}`, {
+      headers: { Accept: "application/json", ...(key ? { "x-cg-demo-api-key": key } : {}) },
+      cache: "no-store",
+      signal: AbortSignal.timeout(timeout),
+    });
+  let res = await ask();
+  if (res.status === 429 || res.status >= 500) {
+    await new Promise((resolve) => setTimeout(resolve, 1_500));
+    res = await ask();
+  }
+  if (!res.ok) throw new Error(`Market service answered HTTP ${res.status}`);
+  return (await res.json()) as T;
+}
+
+interface Quote {
+  id: string;
+  symbol: string;
+  name: string;
+  image: string | null;
+  current_price: number | null;
+  market_cap: number | null;
+  market_cap_rank: number | null;
+  total_volume: number | null;
+  circulating_supply: number | null;
+  price_change_percentage_1h_in_currency: number | null;
+  price_change_percentage_24h_in_currency: number | null;
+  price_change_percentage_7d_in_currency: number | null;
+}
+
+const COLUMNS = "vs_currency=usd&price_change_percentage=1h,24h,7d";
+const number = (value: unknown) =>
+  typeof value === "number" && Number.isFinite(value) ? value : null;
+/** The service writes 0 for what it doesn't know. */
+const amount = (value: unknown) => number(value) || null;
+
+const toCoin = (q: Quote, contract: string, isTop: boolean): MarketCoin => ({
+  id: q.id,
+  contract,
+  symbol: String(q.symbol).toUpperCase().slice(0, 40),
+  name: String(q.name).slice(0, 60),
+  image: q.image ?? "",
+  isTop,
+  rank: number(q.market_cap_rank),
+  price: amount(q.current_price),
+  marketCap: amount(q.market_cap),
+  volume24h: amount(q.total_volume),
+  supply: amount(q.circulating_supply),
+  change1h: number(q.price_change_percentage_1h_in_currency),
+  change24h: number(q.price_change_percentage_24h_in_currency),
+  change7d: number(q.price_change_percentage_7d_in_currency),
+});
+
+const OWN_KEYS = new Map([
+  ["ethereum", NATIVE],
+  ...COINS.map((c) => [c.contract.slice(COIN_PREFIX.length), c.contract] as const),
+]);
+
+/** Only one visitor at a time fetches something, and not more often than once a minute. */
+async function claim(key: string): Promise<boolean> {
+  const now = new Date();
+  const before = new Date(now.getTime() - RETRY_MS);
+  const rows = await prisma.$queryRaw<unknown[]>`
+    INSERT INTO "MarketData" ("key", "startedAt") VALUES (${key}, ${now})
+    ON CONFLICT ("key") DO UPDATE SET "startedAt" = ${now} WHERE "MarketData"."startedAt" < ${before}
+    RETURNING "key"`;
+  return rows.length > 0;
+}
+
+const save = (key: string, value: unknown) => {
+  const data = value as Prisma.InputJsonValue;
+  const now = new Date();
+  return prisma.marketData.upsert({
+    where: { key },
+    create: { key, data, fetchedAt: now, startedAt: now },
+    update: { data, fetchedAt: now },
+  });
+};
+
+/** Every contract address the service knows, on any network. Read again once a day. */
+export async function readAddresses(): Promise<Addresses> {
+  const { fetchedAt } =
+    (await prisma.marketData.findUnique({
+      where: { key: "addresses" },
+      select: { fetchedAt: true },
+    })) ?? {};
+  if (!fetchedAt || fetchedAt.getTime() < Date.now() - ADDRESSES_FRESH_MS) {
+    try {
+      const list = await getJson<
+        Array<{ id: string; platforms?: Record<string, string | null> | null }>
+      >("/coins/list?include_platform=true", 20_000);
+      const found: Addresses = { ethereum: {}, other: {} };
+      for (const { id, platforms } of list) {
+        for (const [platform, address] of Object.entries(platforms ?? {})) {
+          if (!address) continue;
+          const side = platform === "ethereum" ? found.ethereum : found.other;
+          side[normalAddress(address)] ??= id;
+        }
+      }
+      await save("addresses", found);
+      return found;
+    } catch (err) {
+      if (!fetchedAt) throw err;
+      console.error("[market] Addresses failed:", err instanceof Error ? err.message : err);
+    }
+  }
+  const row = await prisma.marketData.findUniqueOrThrow({ where: { key: "addresses" } });
+  return row.data as unknown as Addresses;
+}
+
+/** Case only carries meaning on networks that don't write addresses in hexadecimal. */
+export const normalAddress = (address: string) =>
+  /^0x/i.test(address) ? address.toLowerCase() : address;
+
+/** Give each quote the key Nexus stores that coin under. */
+async function withKeys(quotes: Quote[], known: MarketCoin[], isTop: boolean) {
+  const keys = new Map([...known.map((c) => [c.id, c.contract] as const), ...OWN_KEYS]);
+  if (quotes.some((q) => !keys.has(q.id))) {
+    const { ethereum } = await readAddresses();
+    const byId = new Map(Object.entries(ethereum).map(([address, id]) => [id, address]));
+    for (const { id } of quotes) {
+      if (!keys.has(id)) keys.set(id, byId.get(id) ?? `${COIN_PREFIX}${id}`);
+    }
+  }
+  return quotes.map((q) => toCoin(q, keys.get(q.id)!, isTop));
+}
+
+async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
+  const pages = await Promise.all(
+    Array.from({ length: PAGES }, (_, i) =>
+      getJson<Quote[]>(
+        `/coins/markets?${COLUMNS}&order=market_cap_desc&per_page=${PER_PAGE}&page=${i + 1}`
+      )
+    )
+  );
+  // A coin that changes places between two pages is on both.
+  const top = [...new Map(pages.flat().map((q) => [q.id, q])).values()];
+  const ids = new Set(top.map((q) => q.id));
+
+  const picks = await prisma.marketPick.findMany({
+    where: { coinId: { not: null, notIn: [...ids] } },
+    distinct: ["coinId"],
+    select: { coinId: true },
+    orderBy: [{ user: { isDemo: "asc" } }, { createdAt: "desc" }],
+    take: PER_PAGE,
+  });
+  const extra = picks.map((p) => p.coinId!);
+  let others: MarketCoin[] = [];
+  if (extra.length > 0) {
+    try {
+      others = await withKeys(await fetchQuotes(extra), known, false);
+    } catch (err) {
+      console.error("[market] Added coins failed:", err instanceof Error ? err.message : err);
+      others = known.filter((c) => extra.includes(c.id)).map((c) => ({ ...c, isTop: false }));
+    }
+  }
+  return [...(await withKeys(top, known, true)), ...others];
+}
+
+const fetchQuotes = (ids: string[]) =>
+  getJson<Quote[]>(
+    `/coins/markets?${COLUMNS}&per_page=${PER_PAGE}&ids=${ids.map(encodeURIComponent).join(",")}`
+  );
+
+let memory: { market: Market | null; readAt: number } | undefined;
+
+/** For tests, which empty the database between them. */
+export const forgetMarket = () => void (memory = undefined);
+
+async function readStored(): Promise<Market | null> {
+  if (memory && Date.now() - memory.readAt < MEMORY_MS) return memory.market;
+  const row = await prisma.marketData.findUnique({ where: { key: "coins" } });
+  const market =
+    row?.data && row.fetchedAt
+      ? { coins: row.data as unknown as MarketCoin[], fetchedAt: row.fetchedAt.getTime() }
+      : null;
+  if (market) memory = { market, readAt: Date.now() };
+  return market;
+}
+
+/** The coins as last fetched, without asking anyone. Empty when nobody opened the page yet. */
+export const marketCoins = async (): Promise<MarketCoin[]> => (await readStored())?.coins ?? [];
+
+/**
+ * The market, at most five minutes old while the service answers. When it doesn't, the last one
+ * stays, and says how old it is.
+ */
+export async function getMarket(): Promise<Market> {
+  const stored = await readStored();
+  if (stored && Date.now() - stored.fetchedAt < FRESH_MS) return stored;
+
+  if (await claim("coins")) {
+    try {
+      const market = { coins: await fetchMarket(stored?.coins ?? []), fetchedAt: Date.now() };
+      await save("coins", market.coins);
+      memory = { market, readAt: Date.now() };
+      return market;
+    } catch (err) {
+      console.error("[market] Refresh failed:", err instanceof Error ? err.message : err);
+    }
+  } else if (!stored) {
+    // Someone else is fetching it for the first time.
+    for (let i = 0; i < 20; i++) {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+      const market = await readStored();
+      if (market) return market;
+    }
+  }
+  if (stored) return stored;
+  throw new ApiError(502, "The market can't be read just now. Try again in a minute.");
+}
+
+/** One coin outside the top, right away. The next refresh finds it by itself. */
+export async function fetchCoin(id: string): Promise<MarketCoin | null> {
+  const known = await marketCoins();
+  const [coin] = await withKeys(await fetchQuotes([id]), known, false);
+  if (!coin) return null;
+  const row = await prisma.marketData.findUnique({ where: { key: "coins" } });
+  if (row?.data) {
+    const coins = (row.data as unknown as MarketCoin[]).filter((c) => c.id !== id);
+    await prisma.marketData.update({
+      where: { key: "coins" },
+      data: { data: [...coins, coin] as unknown as Prisma.InputJsonValue },
+    });
+    memory = undefined;
+  }
+  return coin;
+}

@@ -73,8 +73,11 @@ export const KNOWN_TOKENS: Token[] = [
   t("0x2b591e99afe9f32eaa6214f7b7629768c40eeb39", "HEX", "HEX", 8),
 ];
 
+/** Starts the key of a coin that is stored under its price id. */
+export const COIN_PREFIX = "coingecko:";
+
 const coin = (id: string, symbol: string, name: string, decimals: number): Token =>
-  t(`coingecko:${id}`, symbol, name, decimals);
+  t(`${COIN_PREFIX}${id}`, symbol, name, decimals);
 
 /** Well-known coins that don't live on Ethereum. Nexus can price them, but not read a balance. */
 export const COINS: Token[] = [
@@ -105,9 +108,12 @@ const BUILT_IN = new Set([ETH, ...KNOWN_TOKENS, ...COINS].map((token) => token.c
 
 /**
  * Where a token's logo is. The tokens above come with theirs, in public/tokens; add one there with
- * each new token. Any other is asked for by contract address, and may not have one.
+ * each new token. Any other is asked for by its coin id or contract address, and may not have one.
  */
-export const logoPath = (contract: string) =>
-  BUILT_IN.has(contract)
-    ? `/tokens/${contract.replace(":", "-")}.webp`
+export function logoPath(contract: string, coinId?: string | null): string {
+  if (BUILT_IN.has(contract)) return `/tokens/${contract.replace(":", "-")}.webp`;
+  const id = coinId ?? (contract.startsWith(COIN_PREFIX) ? contract.slice(COIN_PREFIX.length) : "");
+  return id
+    ? `/api/market/logos/${encodeURIComponent(id)}`
     : `/api/logos/${encodeURIComponent(contract)}`;
+}

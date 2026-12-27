@@ -1,4 +1,5 @@
 import { demoPrices, demoTrends } from "@/lib/demo";
+import { marketCoins } from "@/lib/market-data";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -79,8 +80,30 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
 }
 
 /** Sample prices for demo accounts, live ones for everyone else. */
-export function fetchPrices(contracts: string[], isDemo: boolean): Promise<PriceMap> {
-  return isDemo ? Promise.resolve(demoPrices(contracts)) : getPrices(contracts);
+export async function fetchPrices(contracts: string[], isDemo: boolean): Promise<PriceMap> {
+  if (!isDemo) return getPrices(contracts);
+  const prices = demoPrices(contracts);
+  const missing = new Set(contracts.filter((c) => !prices.has(c)));
+  if (missing.size === 0) return prices;
+  // A coin the visitor picked from the market page, which has real prices in the demo too.
+  for (const { contract, price, change24h } of await marketCoins()) {
+    if (price !== null && missing.has(contract)) prices.set(contract, { usd: price, change24h });
+  }
+  return prices;
+}
+
+/** How far prices moved in an hour and in a week, in percent. Unknown ones are left out. */
+export async function getMoves(contracts: string[]) {
+  const coins = contracts.slice(0, BATCH_SIZE).map(toCoin).join(",");
+  const read = (period: string) =>
+    getJson<{ coins: Record<string, number> }>(`/percentage/${coins}?period=${period}`)
+      .then((answer) => answer.coins)
+      .catch((): Record<string, number> => ({}));
+  const [hour, week] = await Promise.all([read("1h"), read("1w")]);
+  return (contract: string) => ({
+    change1h: hour[toCoin(contract)] ?? null,
+    change7d: week[toCoin(contract)] ?? null,
+  });
 }
 
 const DAY = 24 * 60 * 60; // in seconds, as the price service counts

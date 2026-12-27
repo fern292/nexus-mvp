@@ -40,6 +40,18 @@ export function formatUsd(value: number | null | undefined): string {
   });
 }
 
+/** Large amounts of dollars, short enough for a column: $992.8B. */
+export function formatUsdShort(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  if (Math.abs(value) < 10_000) return formatUsd(value);
+  return value.toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD",
+    notation: "compact",
+    maximumFractionDigits: 2,
+  });
+}
+
 export function formatPercent(value: number | null | undefined): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   const rounded = Math.round(value * 100) / 100;

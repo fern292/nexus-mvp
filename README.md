@@ -44,6 +44,9 @@ The screenshots show demo mode, which uses sample data. The fonts are IBM Plex S
   sort, or look at one wallet.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
+- **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
+  a week, market cap, volume and circulating supply. Search and sort them, star the ones to watch,
+  put one in a portfolio, or add a coin that isn't there by its contract address on any network.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
   ready again once the price has moved back.
@@ -65,6 +68,7 @@ Next.js API routes ◀───────────────────�
    ├─ balances   viem + Multicall3 on Ethereum mainnet (Alchemy finds the long tail, optional)
    ├─ prices     DefiLlama, looked up by contract address, no key
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
+   ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
    ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address
    ├─ storage    PostgreSQL through Prisma
    └─ schedule   GET /api/cron/alerts, protected by a secret
@@ -102,6 +106,9 @@ A few choices worth knowing about:
   whether to fill it from the wallet or by hand.
 - **A wallet counts once.** It is stored and read once however many portfolios it is in, so the
   total for all of them doesn't count it twice.
+- **One market for everyone.** The server fetches the market page's list once, keeps it in the
+  database and hands it to every visitor. If CoinGecko doesn't answer, the last list stays, with
+  its age. `COINGECKO_API_KEY` raises CoinGecko's limits. The demo shows the real market too.
 - **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
   when the portfolio or wallet that held the token goes.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.

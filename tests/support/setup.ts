@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, vi } from "vitest";
 import { createFakeEthereum } from "./fake-ethereum.mjs";
+import { forgetMarket } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 
 export const fake = createFakeEthereum();
@@ -15,12 +16,15 @@ export function setUpTestWorld() {
     const base = await fake.listen();
     process.env.ETHEREUM_RPC_URL = base;
     process.env.PRICE_API_URL = base;
+    process.env.MARKET_API_URL = base;
     process.env.TOKEN_LIST_URL = `${base}/token-list`;
   });
   beforeEach(async () => {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
     await prisma.attempt.deleteMany();
+    await prisma.marketData.deleteMany();
+    forgetMarket();
     Object.assign(fake.state, {
       wallets: {},
       accounts: {},
@@ -28,6 +32,8 @@ export function setUpTestWorld() {
       prices: {},
       rpcDown: false,
       pricesDown: false,
+      marketDown: false,
+      marketCalls: 0,
     });
     fake.state.broken.clear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);

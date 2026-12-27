@@ -223,6 +223,67 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   expect(problems).toEqual([]);
 });
 
+test("a visitor watches the market", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).click();
+  await expect(page.getByText("You're in the demo")).toBeVisible();
+  await page.getByRole("link", { name: "Market", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Market Watch");
+
+  // A hundred at a time, the largest first, and the header.
+  const rows = page.getByRole("row");
+  await expect(rows).toHaveCount(101);
+  await expect(rows.nth(1)).toContainText("Bitcoin");
+  await expect(rows.nth(1)).toContainText("$992B");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "market", project.name);
+  await page.getByRole("button", { name: "Next" }).click();
+  await expect(page.getByText("Page 2 of 10")).toBeVisible();
+
+  if (project.name === "phone") await page.getByLabel("Sort by").selectOption({ label: "24h %" });
+  else await page.getByRole("button", { name: "24h %" }).click();
+  await expect(rows.nth(1)).toContainText("Kaspa");
+  await expect(page.getByText("Page 1 of 10")).toBeVisible();
+  if (project.name === "phone") await page.getByRole("button", { name: "High to low" }).click();
+  else await page.getByRole("button", { name: "24h %" }).click();
+  await expect(rows.nth(1)).toContainText("Chainlink");
+
+  await page.getByLabel("Search coins").fill("kas");
+  await expect(rows).toHaveCount(2);
+  await page.getByRole("button", { name: "Watch Kaspa" }).click();
+  await expect(page.getByRole("button", { name: "Watch Kaspa" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+
+  // Into the portfolio that is kept by hand, as the other one shows what the wallets hold.
+  await page.getByRole("button", { name: "Add Kaspa to a portfolio" }).click();
+  await page.getByLabel(/How much KAS/).fill("1000");
+  await expect(page.getByText("Worth $24.30 now")).toBeVisible();
+  await shot(page, "market-add", project.name);
+  await page.getByRole("button", { name: "Add to portfolio", exact: true }).click();
+  await expect(page.getByText("Added Kaspa to Long term.")).toBeVisible();
+
+  await page.getByRole("button", { name: "Add a coin" }).click();
+  await page.getByLabel("Contract address").fill("DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263");
+  await shot(page, "market-import", project.name);
+  await page.getByRole("button", { name: "Add coin", exact: true }).click();
+  await expect(page.getByText("Added Bonk.")).toBeVisible();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1)).toContainText("BONK");
+  await page.getByRole("button", { name: "Remove Bonk" }).click();
+  await expect(page.getByText("You haven't added a coin yet")).toBeVisible();
+
+  await page.getByRole("button", { name: "Watch list" }).click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1)).toContainText("Kaspa");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "market-watched", project.name);
+
+  await page.goto("/portfolio");
+  await expect(page.getByRole("row", { name: /Kaspa/ })).toContainText("$24.30");
+});
+
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");

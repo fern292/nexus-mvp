@@ -1,4 +1,5 @@
 import { getAddress, isAddress } from "viem";
+import { marketCoins } from "@/lib/market-data";
 import { listedLogo } from "@/lib/token-search";
 
 const DAY_SECONDS = 24 * 60 * 60;
@@ -23,7 +24,9 @@ export interface Logo {
   bytes: ArrayBuffer;
 }
 
-async function readLogo(url: string): Promise<Logo | null> {
+/** A picture from one of the hosts above, or null. */
+export async function readLogo(url: string): Promise<Logo | null> {
+  if (!isAllowed(url)) return null;
   const res = await fetch(url, {
     next: { revalidate: DAY_SECONDS },
     redirect: "error",
@@ -45,9 +48,10 @@ export async function findLogo(contract: string): Promise<Logo | null> {
   const sources = [
     await listedLogo(contract.toLowerCase()),
     `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/${getAddress(contract)}/logo.png`,
+    (await marketCoins()).find((c) => c.contract === contract.toLowerCase())?.image,
   ];
   for (const url of sources) {
-    if (!url || !isAllowed(url)) continue;
+    if (!url) continue;
     const logo = await readLogo(url).catch(() => null);
     if (logo) return logo;
   }

@@ -1,0 +1,184 @@
+import { isAddress } from "viem";
+import { ApiError } from "@/lib/api";
+import {
+  fetchCoin,
+  getMarket,
+  marketCoins,
+  normalAddress,
+  readAddresses,
+  type MarketCoin,
+} from "@/lib/market-data";
+import { getMoves, getPrices } from "@/lib/prices";
+import { prisma } from "@/lib/prisma";
+import { withLock } from "@/lib/scope";
+import { lookUpToken } from "@/lib/token-search";
+
+const MAX_WATCHED = 200;
+const MAX_IMPORTED = 50;
+const MAX_IMPORTED_DEMO = 5;
+
+/** A coin as the page lists it. One only Ethereum knows has no id, and gaps where data is. */
+export type ListedCoin = Omit<MarketCoin, "id" | "image"> & { id: string | null };
+
+export interface Pick {
+  contract: string;
+  isWatched: boolean;
+  isImported: boolean;
+  /** What to show for it when it isn't among the largest. */
+  coin: ListedCoin | null;
+}
+
+/** Without the address of its picture, which only the server needs. */
+function listed(coin: MarketCoin): ListedCoin {
+  const { image, ...rest } = coin;
+  void image;
+  return rest;
+}
+
+export async function listMarket() {
+  const { coins, fetchedAt } = await getMarket();
+  return { data: coins.filter((c) => c.isTop).map(listed), fetchedAt };
+}
+
+export async function listPicks(userId: string): Promise<Pick[]> {
+  const picks = await prisma.marketPick.findMany({
+    where: { userId },
+    orderBy: { createdAt: "desc" },
+  });
+  if (picks.length === 0) return [];
+  const byId = new Map((await marketCoins()).map((c) => [c.id, c]));
+
+  // Tokens the market service doesn't have. They still have a price when someone trades them.
+  const unknown = picks.filter((p) => !p.coinId).map((p) => p.contract);
+  let prices: Awaited<ReturnType<typeof getPrices>> = new Map();
+  let moves: Awaited<ReturnType<typeof getMoves>> | undefined;
+  if (unknown.length > 0) {
+    try {
+      [prices, moves] = await Promise.all([getPrices(unknown), getMoves(unknown)]);
+    } catch (err) {
+      console.error("[market] Prices failed:", err instanceof Error ? err.message : err);
+    }
+  }
+
+  return picks.map(({ contract, coinId, symbol, name, isWatched, isImported }) => {
+    const known = coinId ? byId.get(coinId) : undefined;
+    const price = prices.get(contract);
+    return {
+      contract,
+      isWatched,
+      isImported,
+      coin: known
+        ? known.isTop
+          ? null
+          : listed(known)
+        : {
+            id: coinId,
+            contract,
+            symbol,
+            name,
+            isTop: false,
+            rank: null,
+            price: price?.usd ?? null,
+            marketCap: null,
+            volume24h: null,
+            supply: null,
+            change24h: price?.change24h ?? null,
+            ...(moves?.(contract) ?? { change1h: null, change7d: null }),
+          },
+    };
+  });
+}
+
+/** Put a coin on the watch list, or take it off. */
+export async function setWatched(userId: string, contract: string, isWatched: boolean) {
+  const coin = (await marketCoins()).find((c) => c.contract === contract);
+  await withLock(userId, async (tx) => {
+    const key = { userId_contract: { userId, contract } };
+    const existing = await tx.marketPick.findUnique({ where: key });
+    if (!isWatched) {
+      if (existing?.isImported) await tx.marketPick.update({ where: key, data: { isWatched } });
+      else if (existing) await tx.marketPick.delete({ where: key });
+      return;
+    }
+    if (!existing && !coin) throw new ApiError(404, "That coin isn't on the list");
+    if ((await tx.marketPick.count({ where: { userId, isWatched: true } })) >= MAX_WATCHED) {
+      throw new ApiError(400, `You can watch up to ${MAX_WATCHED} coins`);
+    }
+    if (existing) await tx.marketPick.update({ where: key, data: { isWatched } });
+    else {
+      const { id: coinId, symbol, name } = coin!;
+      await tx.marketPick.create({ data: { userId, contract, coinId, symbol, name, isWatched } });
+    }
+  });
+}
+
+/** Take out a coin someone added. One that is watched goes from the watch list too. */
+export const removeImported = (userId: string, contract: string) =>
+  prisma.marketPick.deleteMany({ where: { userId, contract, isImported: true } });
+
+/** The coin behind a contract address on any network, or a token read from Ethereum itself. */
+async function findByAddress(address: string, isDemo: boolean) {
+  let id: string | undefined;
+  try {
+    const { ethereum, other } = await readAddresses();
+    id = ethereum[address] ?? other[address];
+    if (id) {
+      const coin = (await marketCoins()).find((c) => c.id === id) ?? (await fetchCoin(id));
+      if (coin) return { ...coin, coinId: coin.id };
+    }
+  } catch (err) {
+    console.error("[market] Import failed:", err instanceof Error ? err.message : err);
+    throw new ApiError(502, "The market can't be read just now. Try again in a minute.");
+  }
+
+  if (isAddress(address, { strict: false }) && !isDemo) {
+    let token;
+    try {
+      token = await lookUpToken(address, false);
+    } catch (err) {
+      console.error("[market] Lookup failed:", err instanceof Error ? err.message : err);
+      throw new ApiError(502, "Ethereum couldn't be reached to look that address up. Try again.");
+    }
+    if (token) return { ...token, coinId: null, isTop: false };
+  }
+  throw new ApiError(
+    404,
+    isDemo
+      ? "CoinGecko doesn't know that address. Without the demo, Nexus also looks on Ethereum."
+      : "No coin found at that address. A token too new for CoinGecko has to be on Ethereum."
+  );
+}
+
+/** Add a coin to someone's market page by its contract address. */
+export async function importCoin(user: { id: string; isDemo: boolean }, input: unknown) {
+  const address = normalAddress(typeof input === "string" ? input.trim() : "");
+  if (address.length < 20 || address.length > 200 || /\s/.test(address)) {
+    throw new ApiError(400, "Paste the coin's whole contract address");
+  }
+  const { contract, coinId, symbol, name, isTop, ...rest } = await findByAddress(
+    address,
+    user.isDemo
+  );
+  const looksLike = "looksLike" in rest ? rest.looksLike : undefined;
+  const isUnlisted = !coinId && !("listed" in rest && rest.listed);
+  if (!isTop) {
+    const max = user.isDemo ? MAX_IMPORTED_DEMO : MAX_IMPORTED;
+    await withLock(user.id, async (tx) => {
+      const key = { userId_contract: { userId: user.id, contract } };
+      const existing = await tx.marketPick.findUnique({ where: key });
+      if (existing?.isImported) return;
+      if ((await tx.marketPick.count({ where: { userId: user.id, isImported: true } })) >= max) {
+        throw new ApiError(
+          400,
+          `You can add up to ${max} coins${user.isDemo ? " in the demo" : ""}`
+        );
+      }
+      await tx.marketPick.upsert({
+        where: key,
+        create: { userId: user.id, contract, coinId, symbol, name, isImported: true },
+        update: { isImported: true },
+      });
+    });
+  }
+  return { contract, symbol, name, wasThere: isTop, isUnlisted, looksLike };
+}

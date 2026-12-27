@@ -9,6 +9,8 @@ const PATHS = {
   home: "M4 11 12 4.5 20 11v8.5h-5.5V14h-5v5.5H4Z",
   chart: "M4 19.5h16M5 15l5-5 3.5 3 6-6.5m-4 0h4v4",
   stack: "m12 4 8.5 4.5L12 13 3.5 8.5ZM3.5 12.5 12 17l8.5-4.5M3.5 16.2 12 20.7l8.5-4.5",
+  market: "M4.5 19.5h15M7 16v-4m5 4V5m5 11V8.5",
+  star: "m12 4 2.5 5.2 5.6.7-4.1 3.9 1 5.6-5-2.7-5 2.7 1-5.6-4.1-3.9 5.6-.7Z",
   bell: "M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15ZM10 20.5h4",
   wallet:
     "M4 7.5h14.5A1.5 1.5 0 0 1 20 9v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18ZM4 7.5 15.5 4v3.5M20 11.5h-4.5a2 2 0 0 0 0 4H20",
@@ -91,9 +93,12 @@ const FIXED = [
 /** A token's own logo, or a shape in its place when it has none. */
 export function TokenMark({
   contract,
+  coinId,
   className = "h-9 w-9",
 }: {
   contract: string;
+  /** For a coin of the market page, which has a logo for all of them. */
+  coinId?: string | null;
   className?: string;
 }) {
   const [missing, setMissing] = useState<string | null>(null);
@@ -102,8 +107,9 @@ export function TokenMark({
     // Already small, and next/image would refuse the ones that need a session.
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={logoPath(contract)}
+      src={logoPath(contract, coinId)}
       alt=""
+      loading={coinId ? "lazy" : undefined}
       onError={() => setMissing(contract)}
       // Some logos are dark lines on nothing, made to stand on white.
       className={`shrink-0 rounded-full bg-white object-contain ${className}`}
