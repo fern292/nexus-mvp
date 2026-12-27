@@ -13,6 +13,7 @@ export function setUpTestWorld() {
     process.env.DATABASE_URL = url;
     process.env.NEXTAUTH_URL = "https://nexus.test";
     delete process.env.ALCHEMY_API_KEY;
+    delete process.env.ABLY_API_KEY;
     const base = await fake.listen();
     process.env.ETHEREUM_RPC_URL = base;
     process.env.ALCHEMY_API_URL = base;
@@ -20,6 +21,7 @@ export function setUpTestWorld() {
     process.env.INDEX_API_URL = base;
     process.env.FRED_API_KEY = "index-key";
     process.env.MARKET_API_URL = base;
+    process.env.LIVE_API_URL = base;
     process.env.TOKEN_LIST_URL = `${base}/token-list`;
   });
   beforeEach(async () => {
@@ -40,6 +42,7 @@ export function setUpTestWorld() {
       marketDown: false,
       totalsDown: false,
       marketCalls: 0,
+      events: [],
     });
     fake.state.broken.clear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);

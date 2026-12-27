@@ -55,6 +55,8 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
     INDEX_API_URL: upstream,
+    LIVE_API_URL: upstream,
+    ABLY_API_KEY: "app.key:secret",
     FRED_API_KEY: "index-key",
     TOKEN_LIST_URL: `${upstream}/token-list`,
     NEXTAUTH_URL: `http://localhost:${port}`,

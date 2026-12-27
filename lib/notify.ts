@@ -1,4 +1,5 @@
 import { emailEnabled } from "@/lib/config";
+import { announce } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
 import { pushToDevices } from "@/lib/push";
 
@@ -85,5 +86,6 @@ export async function notify(input: {
       metadata: deliveryError ? { deliveryError } : undefined,
     },
   });
+  announce(userId, "notifications");
   await pushToDevices(userId, { title, message, path });
 }

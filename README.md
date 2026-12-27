@@ -102,6 +102,7 @@ Next.js API routes ◀───────────────────�
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
    ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address
+   ├─ events     Ably, which only hears that something changed and not what (optional)
    ├─ storage    PostgreSQL through Prisma
    └─ schedule   GET /api/cron/alerts, protected by a secret
 ```

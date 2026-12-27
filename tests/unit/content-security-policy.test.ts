@@ -10,6 +10,15 @@ it("only lets WalletConnect in where it is switched on", () => {
   expect(contentSecurityPolicy("abc")).toContain("wss://relay.walletconnect.org");
 });
 
+it("only connects to the event service where there is a key", () => {
+  vi.stubEnv("ABLY_API_KEY", "");
+  expect(contentSecurityPolicy("abc")).not.toContain("ably");
+  vi.stubEnv("ABLY_API_KEY", "app.key:secret");
+  const policy = contentSecurityPolicy("abc");
+  expect(policy).toMatch(/connect-src [^;]*https:\/\/main\.realtime\.ably\.net/);
+  expect(policy).not.toContain("secret");
+});
+
 it("never allows inline scripts or eval outside development", () => {
   const scripts = contentSecurityPolicy("abc").match(/script-src [^;]+/)![0];
   expect(scripts).toBe("script-src 'self' 'nonce-abc' 'strict-dynamic'");

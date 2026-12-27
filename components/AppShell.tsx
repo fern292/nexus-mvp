@@ -13,6 +13,7 @@ import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Arrivals } from "@/components/Arrivals";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { Mark } from "@/components/icons";
+import { Live } from "@/components/Live";
 import { Nav, SettingsLink } from "@/components/Nav";
 import { AccountMenu } from "@/components/SignIn";
 import { api, errorMessage } from "@/lib/client-api";
@@ -120,6 +121,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <AuthProvider>
         <PerAccount>
           <ErrorBoundary>
+            <Live />
             <Arrivals>
               <Frame>{children}</Frame>
             </Arrivals>

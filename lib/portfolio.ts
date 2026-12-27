@@ -4,6 +4,7 @@ import { fallbackPrices } from "@/lib/demo";
 import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
 import { addUpGains, readGains, type TotalGain } from "@/lib/gains";
+import { announce } from "@/lib/live";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
@@ -195,6 +196,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   }
 
   await takeSnapshot(wallet.userId);
+  if (result.added + result.updated + result.removed > 0) announce(wallet.userId, "holdings");
   if (pricesFailed) result.message = "Balances are up to date, but prices couldn't be refreshed.";
   return result;
 }

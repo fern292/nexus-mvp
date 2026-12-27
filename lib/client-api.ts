@@ -3,6 +3,7 @@
 import { keepPreviousData, useQuery, type QueryClient } from "@tanstack/react-query";
 import { signOut } from "next-auth/react";
 import { every } from "@/lib/in-use";
+import { isLive, TAB } from "@/lib/live-client";
 
 /** Call our API. Throws an Error whose message can be shown as is. */
 export async function api<T>(path: string, method = "GET", body?: unknown): Promise<T> {
@@ -10,9 +11,11 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   try {
     res = await fetch(path, {
       method,
-      ...(body === undefined
-        ? {}
-        : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      headers: {
+        "X-Nexus-Tab": TAB,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
     throw new Error("Nexus can't be reached. Check your connection.");
@@ -25,12 +28,16 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
   return json as T;
 }
 
-/** Load something and keep it fresh once a minute while the page is in use. */
+/** What only changes when something happens. The rest has prices in it, which always move. */
+const NO_PRICES =
+  /^\/api\/(alerts|notifications|summary|settings|feedback|targets\/alert|tax-report)($|[/?])/;
+
+/** Load something and keep it fresh while the page is in use: by being told, or once a minute. */
 export function useApi<T>(path: string) {
   return useQuery({
     queryKey: [path],
     queryFn: () => api<T>(path),
-    refetchInterval: every(60_000),
+    refetchInterval: () => (isLive() && NO_PRICES.test(path) ? false : every(60_000)()),
     placeholderData: keepPreviousData,
   });
 }
@@ -39,10 +46,23 @@ export function useApi<T>(path: string) {
 const MARKET_FACTS = /^\/api\/market($|\/categories|\/trends|\/coins\/[^/]+\/)/;
 
 /** Load again whatever depends on what someone has, bought or sold. */
-export const refreshHoldings = (queryClient: QueryClient) =>
+export const refreshHoldings = (
+  queryClient: QueryClient,
+  refetchType: "active" | "none" = "active"
+) =>
   queryClient.invalidateQueries({
+    refetchType,
     // The rest of the address can be in parts, like [".../coins/bitcoin", "details"].
     predicate: ({ queryKey }) => !MARKET_FACTS.test(queryKey.join("/")),
+  });
+
+/** Load again the alerts, the notifications, and the pages that count them. */
+export const refreshNotifications = (queryClient: QueryClient, refetchType: "active" | "none") =>
+  queryClient.invalidateQueries({
+    refetchType,
+    predicate: ({ queryKey }) =>
+      /^\/api\/dashboard\/(summary|activity)/.test(String(queryKey[0])) ||
+      NO_PRICES.test(String(queryKey[0])),
   });
 
 export const errorMessage = (err: unknown) =>

@@ -757,13 +757,32 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   expect(await felt(page)).toEqual({ sounds: 0, vibrations: 0 });
 });
 
+test("a change shows up in another tab right away", async ({ page, context }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/alerts");
+  const other = await context.newPage();
+  const connected = other.waitForResponse((r) => r.url().includes("/sse?"));
+  await other.goto("/alerts");
+  await connected;
+  const toggle = (tab: Page) => tab.getByRole("switch", { name: "Weekly summary" });
+  await expect(toggle(other)).toBeEnabled();
+  await expect(toggle(other)).not.toBeChecked();
+  // From the other tab, which stays in front, only an answer to an event can change this.
+  await toggle(page).click();
+  await expect(toggle(other)).toBeChecked({ timeout: 5000 });
+  await page.getByRole("button", { name: "Send me one now" }).click();
+  await expect(other.getByText(/^Your week: up \d/)).toBeVisible({ timeout: 8000 });
+});
+
 test("a page that was left open hardly asks for anything", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await openDemo(page);
   await page.goto("/dashboard");
   await page.getByRole("heading", { level: 1 }).click();
-  await page.waitForLoadState("networkidle");
+  // Not "networkidle", as the page keeps a connection open to hear about changes.
+  await page.waitForTimeout(2000);
   const asked: string[] = [];
   page.on("request", (r) => {
     const { pathname } = new URL(r.url());

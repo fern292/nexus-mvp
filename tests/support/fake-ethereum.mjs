@@ -165,6 +165,8 @@ export function createFakeEthereum() {
     totalsDown: false,
     /** How often the market was asked for anything. */
     marketCalls: 0,
+    /** @type {Array<{ channel: string, name: string, data: string }>} */
+    events: [],
     /** Contracts whose balanceOf reverts. */
     broken: /** @type {Set<string>} */ (new Set()),
   };
@@ -241,11 +243,40 @@ export function createFakeEthereum() {
     return { jsonrpc: "2.0", id, error: { code: -32601, message: `No ${method} here` } };
   }
 
+  /** The pages that listen for changes, by account. */
+  const listeners = new Map();
+
   const server = createServer(async (req, res) => {
     const send = (status, body) => {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body));
     };
+    const channel = req.url.match(/^\/channels\/([^/]+)\/messages$/);
+    if (channel) {
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      const event = { channel: decodeURIComponent(channel[1]), ...JSON.parse(text) };
+      const key = Buffer.from(req.headers.authorization.replace("Basic ", ""), "base64").toString();
+      if (key !== "app.key:secret") return send(401, {});
+      state.events.push(event);
+      listeners.get(event.channel)?.forEach((l) => l.write(`data: ${JSON.stringify(event)}\n\n`));
+      return send(201, {});
+    }
+    if (req.url.startsWith("/sse?")) {
+      const params = new URL(req.url, "http://localhost").searchParams;
+      const name = params.get("channels");
+      const claims = JSON.parse(Buffer.from(params.get("accessToken").split(".")[1], "base64url"));
+      const allowed = JSON.parse(claims["x-ably-capability"])[name]?.includes("subscribe");
+      res.writeHead(200, {
+        "Content-Type": "text/event-stream",
+        "Access-Control-Allow-Origin": req.headers.origin ?? "*",
+      });
+      if (!allowed) return res.end('event: error\ndata: {"code":40160}\n\n');
+      res.write(":keepalive\n\n");
+      const here = listeners.get(name) ?? new Set();
+      listeners.set(name, here.add(res));
+      return req.on("close", () => here.delete(res));
+    }
     if (req.method === "POST") {
       if (state.rpcDown) return send(503, {});
       let text = "";

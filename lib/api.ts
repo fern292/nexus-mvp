@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { announce, tabOf, topicOf } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
 
 export interface CurrentUser {
@@ -32,7 +33,13 @@ export function withUser<Args extends unknown[]>(
       if ((await prisma.user.count({ where: { id } })) === 0) {
         throw new ApiError(401, "Your session has ended. Sign in again.");
       }
-      return await handler(session.user, ...args);
+      const response = await handler(session.user, ...args);
+      const [request] = args;
+      if (response.ok && request instanceof Request) {
+        const topic = topicOf(request.method, new URL(request.url).pathname);
+        if (topic) announce(id, topic, tabOf(request));
+      }
+      return response;
     } catch (err) {
       // Next throws this while building, to learn that the route can't be prerendered.
       if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw err;
