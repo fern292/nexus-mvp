@@ -40,7 +40,7 @@ const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon:
         {
           id: "walletConnect" as const,
           name: "WalletConnect",
-          description: "Scan a code with a wallet on your phone",
+          description: "Use a wallet app on your phone",
           icon: "phone" as const,
         },
       ]
@@ -50,22 +50,40 @@ const WALLETS: Array<{ id: ConnectorId; name: string; description: string; icon:
 const walletButton =
   "flex w-full items-center gap-4 rounded-2xl border border-edge bg-ground p-4 text-left transition-colors hover:bg-raised disabled:opacity-60";
 
+const isOnPhone = () => window.matchMedia("(pointer: coarse)").matches;
+
 /** Shown while a phone wallet is being paired: scan it, open it on this phone, or copy it. */
 function PairingCode({ uri }: { uri: string }) {
   const tr = useTr();
   const [copied, setCopied] = useState(false);
+  const [isPhone] = useState(isOnPhone);
   return (
     <div className="space-y-4 text-center">
-      <div className="mx-auto w-fit rounded-xl bg-white p-4">
-        <QRCodeSVG value={uri} size={224} title={tr("WalletConnect code")} />
-      </div>
+      {/* A phone can't scan its own screen. */}
+      {!isPhone && (
+        <div className="mx-auto w-fit rounded-xl bg-white p-4">
+          <QRCodeSVG value={uri} size={224} title={tr("WalletConnect code")} />
+        </div>
+      )}
       <p className="text-[0.9375rem] text-soft">
-        {tr("Scan this with the wallet app on your phone.")}
+        {isPhone
+          ? tr("Agree in your wallet's app, then come back here.")
+          : tr("Scan this with the wallet app on your phone.")}
       </p>
-      <div className="flex justify-center gap-2">
-        <a href={uri} className={`${secondaryButton} sm:hidden`}>
-          {tr("Open a wallet app")}
-        </a>
+      <div className="flex flex-wrap justify-center gap-2">
+        {isPhone && (
+          <>
+            <a
+              href={`https://metamask.app.link/wc?uri=${encodeURIComponent(uri)}`}
+              className={primaryButton}
+            >
+              {tr("Open MetaMask")}
+            </a>
+            <a href={uri} className={secondaryButton}>
+              {tr("Another wallet app")}
+            </a>
+          </>
+        )}
         <button
           onClick={async () => {
             await navigator.clipboard.writeText(uri).then(
@@ -86,7 +104,7 @@ function PairingCode({ uri }: { uri: string }) {
 function GetWallet({ message }: { message: string }) {
   const tr = useTr();
   // A phone's browser can't hold a wallet. There, the page has to be opened inside the app.
-  const [isPhone] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const [isPhone] = useState(isOnPhone);
   const { host, pathname } = window.location;
   return (
     <div className="mt-4 space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[0.9375rem]">

@@ -1,4 +1,34 @@
-// Runs in the browser while Nexus is closed, only to show notifications. See lib/push.ts.
+// Runs in the browser beside Nexus. It shows notifications while Nexus is closed (see lib/push.ts),
+// and a page of its own when there is no internet. It keeps nothing else, so prices are never old.
+
+const CACHE = "nexus-offline-1";
+const OFFLINE = "/offline.html";
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(
+    caches.open(CACHE).then((cache) => cache.add(new Request(OFFLINE, { cache: "reload" })))
+  );
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((names) => Promise.all(names.filter((n) => n !== CACHE).map((n) => caches.delete(n))))
+      .then(() => self.clients.claim())
+  );
+});
+
+self.addEventListener("fetch", (event) => {
+  if (event.request.mode !== "navigate") return;
+  event.respondWith(
+    fetch(event.request).catch(async (err) => {
+      const page = await caches.match(OFFLINE);
+      if (!page) throw err;
+      return page;
+    })
+  );
+});
 
 self.addEventListener("push", (event) => {
   const { title, message, path } = event.data.json();

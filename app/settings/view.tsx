@@ -1,6 +1,7 @@
 "use client";
 
 import { LanguageChoice, useTr } from "@/components/Language";
+import { InstallApp } from "@/components/InstallApp";
 import Link from "next/link";
 import { useSampleArrival } from "@/components/Arrivals";
 import { Icon } from "@/components/icons";
@@ -146,6 +147,7 @@ export function SettingsView() {
           <LanguageChoice />
           <TextSize />
           <CoinSettings />
+          <InstallApp />
         </div>
         <div className="space-y-5">
           <section className={`${cardClass} p-5`}>

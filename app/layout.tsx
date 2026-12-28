@@ -52,6 +52,7 @@ export async function generateMetadata(): Promise<Metadata> {
     description,
     openGraph: { title, description, type: "website", siteName: "Nexus Portfolio" },
     twitter: { card: "summary", title, description },
+    appleWebApp: { capable: true, title: "Nexus", statusBarStyle: "black" },
   };
 }
 

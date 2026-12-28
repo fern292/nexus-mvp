@@ -2,7 +2,7 @@
 
 import { LanguageSelect, useTr } from "@/components/Language";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   QueryClient,
   QueryClientProvider,
@@ -20,6 +20,7 @@ import { AccountMenu } from "@/components/SignIn";
 import { Tour } from "@/components/Tour";
 import { api, errorMessage } from "@/lib/client-api";
 import type { CoinSize } from "@/lib/coin-size";
+import { prepareForOffline } from "@/lib/install";
 import { AuthProvider } from "@/lib/wallet";
 
 function DemoBanner() {
@@ -71,6 +72,7 @@ function DemoBanner() {
 
 function Frame({ children }: { children: React.ReactNode }) {
   const tr = useTr();
+  useEffect(prepareForOffline, []);
   const { status } = useSession();
   const signedIn = status === "authenticated";
   return (

@@ -4,6 +4,7 @@ import { useTr } from "@/components/Language";
 import type { RichTr } from "@/lib/rich-text";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
+import { InstallApp } from "@/components/InstallApp";
 import { PlainList, PlainSection } from "@/components/PlainSection";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
 import { TextSize } from "@/components/TextSize";
@@ -164,6 +165,7 @@ export function HelpView() {
           </div>
         )}
       </PlainSection>
+      <InstallApp />
       <PlainSection id="safety" icon="lock" title={tr("Stay safe")}>
         <PlainList items={SAFETY.map((text) => tr(text))} />
         <p className="mt-5">

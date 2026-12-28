@@ -80,6 +80,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   is closed. They go through the push service of whoever made the browser, written so that only that
   browser can read them. An iPhone or iPad wants Nexus on its home screen first. A second switch adds
   a summary of the week on Monday mornings: what your coins are worth, and which moved most.
+- **Installing:** Settings and Help say how to put Nexus on the home screen of a phone or among the
+  programs of a computer, with a button where the browser allows one. It is the same site, so there
+  is nothing to update. Without internet it says so. It keeps no old prices to show instead. On a
+  phone, signing in there with a wallet's app needs WalletConnect (see `.env.example`).
 - **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
   screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
   vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in

@@ -1,21 +1,41 @@
 import type { MetadataRoute } from "next";
+import { getTr } from "@/lib/language-server";
 import { theme } from "@/lib/theme";
 
 /** Lets a phone keep Nexus on its home screen. An iPhone only shows notifications then. */
-export default function manifest(): MetadataRoute.Manifest {
+export default async function manifest(): Promise<MetadataRoute.Manifest> {
+  const tr = await getTr();
   return {
     id: "/",
     name: "Nexus Portfolio",
     short_name: "Nexus",
-    description: "What your coins are worth, and alerts when prices move.",
-    start_url: "/dashboard",
+    description: tr("What your coins are worth, and alerts when prices move."),
+    lang: tr.language,
+    start_url: "/",
+    scope: "/",
     display: "standalone",
     background_color: theme.ground,
     theme_color: theme.rail,
-    icons: [192, 512].map((size) => ({
-      src: `/icons/icon-${size}.png`,
-      sizes: `${size}x${size}`,
-      type: "image/png",
-    })),
+    categories: ["finance"],
+    icons: [
+      ...[192, 512].map((size) => ({
+        src: `/icons/icon-${size}.png`,
+        sizes: `${size}x${size}`,
+        type: "image/png",
+      })),
+      // Fills the whole square, for phones that cut icons into a shape of their own.
+      {
+        src: "/icons/icon-maskable-512.png",
+        sizes: "512x512",
+        type: "image/png",
+        purpose: "maskable",
+      },
+    ],
+    // What a long press on the icon offers.
+    shortcuts: [
+      { name: tr("Portfolio"), url: "/portfolio" },
+      { name: tr("Market Watch"), url: "/market" },
+      { name: tr("Alerts"), url: "/alerts" },
+    ],
   };
 }

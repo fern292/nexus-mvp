@@ -1330,4 +1330,41 @@ export const es: Words = {
     "Esto es un registro para ayudarte, no asesoría fiscal.",
   Other: "Otras",
   "{0} (by hand)": "{0} (a mano)",
+  "What your coins are worth, and alerts when prices move.":
+    "Cuánto valen tus monedas, y avisos cuando los precios se mueven.",
+  "Press the Share button: a square with an arrow pointing up.":
+    "Pulsa el botón Compartir: un cuadrado con una flecha hacia arriba.",
+  "Scroll down and press “Add to Home Screen”.": "Baja y pulsa “Agregar a inicio”.",
+  "Press “Add”. Nexus is now between your other apps.":
+    "Pulsa “Agregar”. Nexus ya está entre tus otras aplicaciones.",
+  "Open the browser's menu: the three dots in a corner.":
+    "Abre el menú del navegador: los tres puntos en una esquina.",
+  "Press “Add to Home screen” or “Install app”.":
+    "Pulsa “Agregar a la pantalla principal” o “Instalar aplicación”.",
+  "Press “Install” or “Add”. Nexus is now between your other apps.":
+    "Pulsa “Instalar” o “Agregar”. Nexus ya está entre tus otras aplicaciones.",
+  "You're inside a wallet's app, which can't do this.":
+    "Estás dentro de la aplicación de una billetera, que no puede hacer esto.",
+  "Open Nexus in Safari or Chrome, and look for this again.":
+    "Abre Nexus en Safari o Chrome, y busca esto otra vez.",
+  "Open the File menu at the top of the screen.": "Abre el menú Archivo, arriba en la pantalla.",
+  "Choose “Add to Dock”.": "Elige “Agregar al Dock”.",
+  "In Chrome or Edge, look at the right end of the address bar.":
+    "En Chrome o Edge, mira el extremo derecho de la barra de direcciones.",
+  "Press the small icon to install Nexus. Other browsers may not have it.":
+    "Pulsa el pequeño icono para instalar Nexus. Otros navegadores pueden no tenerlo.",
+  "Nexus on your home screen": "Nexus en tu pantalla de inicio",
+  "Nexus as an app": "Nexus como aplicación",
+  "It opens like any other app. It's free, and there's no app store involved.":
+    "Se abre como cualquier otra aplicación. Es gratis, y sin pasar por una tienda de aplicaciones.",
+  "Nexus is installed. Look for its icon between your other apps.":
+    "Nexus está instalado. Busca su icono entre tus otras aplicaciones.",
+  "Install Nexus": "Instalar Nexus",
+  "For now, this opens the demo only. For your own coins, open Nexus inside your wallet's app.":
+    "Por ahora, esto solo abre la demostración. Para tus propias monedas, abre Nexus dentro de la aplicación de tu billetera.",
+  "Agree in your wallet's app, then come back here.":
+    "Acepta en la aplicación de tu billetera y vuelve aquí.",
+  "Open MetaMask": "Abrir MetaMask",
+  "Another wallet app": "Otra billetera",
+  "Use a wallet app on your phone": "Usa la billetera de tu teléfono",
 };
