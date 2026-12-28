@@ -37,13 +37,13 @@ export const GET = withUser(
       logError("[wallets] History failed:", err);
       throw new ApiError(502, "The wallet's past can't be read just now. Try again in a minute.");
     }
-    const { transfers, since } = movements;
-    const contracts = transfers.flatMap((t) => t.rawContract.address?.toLowerCase() ?? []);
+    const { transfers, since, unread } = movements;
+    const contracts = transfers.flatMap((t) => t.rawContract.address ?? []);
     const coins = await nameCoins(user.id, [NATIVE, ...contracts]);
     const names = new Map([...coins].map(([contract, { symbol }]) => [contract, symbol]));
     names.set(NATIVE, "ETH");
     const own = new Set(wallets.map((w) => w.address.toLowerCase()));
-    const data: WalletHistory = { ...findTrades(address, transfers, names, own), since };
+    const data: WalletHistory = { ...findTrades(address, transfers, names, own), since, unread };
     return NextResponse.json({ data });
   }
 );

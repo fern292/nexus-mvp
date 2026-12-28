@@ -1,7 +1,7 @@
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
-import { listedTokens } from "@/lib/token-search";
+import { listedTokens, tokensElsewhere } from "@/lib/token-search";
 
 export interface NamedCoin {
   contract: string;
@@ -20,9 +20,10 @@ export async function nameCoins(userId: string, contracts: string[]) {
   const names = new Map<string, NamedCoin>();
   if (wanted.size === 0) return names;
   const only = { contract: { in: [...wanted] } };
-  const [market, tokens, assets, picks] = await Promise.all([
+  const [market, tokens, others, assets, picks] = await Promise.all([
     marketCoins(),
     listedTokens(),
+    tokensElsewhere(),
     prisma.asset.findMany({
       where: { AND: [assetsIn({ userId }), only] },
       select: { contract: true, symbol: true, name: true },
@@ -31,7 +32,12 @@ export async function nameCoins(userId: string, contracts: string[]) {
   ]);
   const known = [
     ...market.map(({ contract, id, symbol, name }) => ({ contract, id, symbol, name })),
-    ...tokens.map(({ contract, symbol, name }) => ({ contract, id: null, symbol, name })),
+    ...[...tokens, ...others].map(({ contract, symbol, name }) => ({
+      contract,
+      id: null,
+      symbol,
+      name,
+    })),
     ...picks.map(({ contract, coinId, symbol, name }) => ({ contract, id: coinId, symbol, name })),
     ...assets.map(({ contract, symbol, name }) => ({
       contract,

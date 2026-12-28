@@ -2,6 +2,7 @@ import writeExcelFile from "write-excel-file/node";
 import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
+import { elsewhere } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
@@ -45,7 +46,12 @@ async function listHoldings(userId: string) {
       name: asset.name || asset.symbol || contract,
       symbol: asset.symbol ?? "",
       place: wallet
-        ? wallet.label || wallet.ensName || formatAddress(wallet.address)
+        ? [
+            wallet.label || wallet.ensName || formatAddress(wallet.address),
+            elsewhere(asset.chainId),
+          ]
+            .filter(Boolean)
+            .join(" on ")
         : (portfolio?.name ?? ""),
       amount: toAmount(asset.balance, asset.decimals),
       priceUsd: asset.priceUsd,

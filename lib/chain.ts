@@ -15,9 +15,10 @@ import {
   type Address,
   type Hex,
 } from "viem";
-import { mainnet } from "viem/chains";
+import { arbitrum, base, mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
-import { ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
+import { addressOn, ETHEREUM, keyOf, type Network } from "@/lib/networks";
+import { ETH, NATIVE, type Token } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
 export interface Holding extends Token {
@@ -31,31 +32,37 @@ export interface HoldingsResult {
   unread: string[];
 }
 
-const PUBLIC_RPCS = ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com"];
+const CHAINS = [mainnet, base, arbitrum];
 const MAX_DISCOVERED = 400;
 
-function rpcUrls(): string[] {
-  if (process.env.ETHEREUM_RPC_URL) return [process.env.ETHEREUM_RPC_URL];
-  if (process.env.ALCHEMY_API_KEY) return [alchemyUrl()!, ...PUBLIC_RPCS];
-  return PUBLIC_RPCS;
+function rpcUrls(network: Network): string[] {
+  // ETHEREUM_RPC_URL, BASE_RPC_URL and ARBITRUM_RPC_URL.
+  const own = process.env[`${network.key.toUpperCase()}_RPC_URL`];
+  if (own) return [own];
+  const alchemy = alchemyUrl(network);
+  return alchemy ? [alchemy, ...network.rpcs] : network.rpcs;
 }
 
-export function alchemyUrl(): string | null {
+export function alchemyUrl(network: Network): string | null {
   const key = process.env.ALCHEMY_API_KEY;
-  const base = process.env.ALCHEMY_API_URL || "https://eth-mainnet.g.alchemy.com/v2";
-  return key ? `${base}/${key}` : null;
+  const test = process.env.ALCHEMY_API_URL;
+  const start = test ? `${test}/${network.key}` : `https://${network.alchemy}.g.alchemy.com/v2`;
+  return key ? `${start}/${key}` : null;
 }
 
-function client() {
+function client(network = ETHEREUM) {
+  // Nobody should wait long for a network they may have nothing on.
+  const patience =
+    network === ETHEREUM ? { timeout: 10_000, retryCount: 1 } : { timeout: 6_000, retryCount: 0 };
   return createPublicClient({
-    chain: mainnet,
-    transport: fallback(rpcUrls().map((url) => http(url, { timeout: 10_000, retryCount: 1 }))),
+    chain: CHAINS.find((c) => c.id === network.id)!,
+    transport: fallback(rpcUrls(network).map((url) => http(url, patience))),
   });
 }
 
 /** Every ERC-20 a wallet has a balance of, from Alchemy's index. */
-async function discoverContracts(address: string): Promise<string[]> {
-  const url = alchemyUrl();
+async function discoverContracts(address: string, network: Network): Promise<string[]> {
+  const url = alchemyUrl(network);
   if (!url) return [];
 
   const found: string[] = [];
@@ -94,32 +101,35 @@ async function discoverContracts(address: string): Promise<string[]> {
 }
 
 /**
- * Read a wallet's ETH and ERC-20 balances from Ethereum mainnet.
+ * Read a wallet's ETH and ERC-20 balances from one network.
  * Throws when the network cannot be reached at all, so callers never mistake an outage
  * for an empty wallet.
  */
-export async function getHoldings(walletAddress: string): Promise<HoldingsResult> {
+export async function getHoldings(
+  walletAddress: string,
+  network = ETHEREUM
+): Promise<HoldingsResult> {
   const address = getAddress(walletAddress);
-  const rpc = client();
+  const rpc = client(network);
 
   let discovered: string[] = [];
   let discoveryFailed = false;
   try {
-    discovered = await discoverContracts(address);
+    discovered = await discoverContracts(address, network);
   } catch (err) {
     // The known tokens below still work without it.
-    logError("[chain] Token discovery failed:", err);
+    logError(`[chain] Token discovery on ${network.name} failed:`, err);
     discoveryFailed = true;
   }
 
-  const known = new Map(KNOWN_TOKENS.map((token) => [token.contract, token]));
+  const known = new Set(network.tokens.map((token) => token.address));
   const extra = discovered.filter((contract) => !known.has(contract));
 
   const [ethBalance, knownBalances, extraDetails] = await Promise.all([
     rpc.getBalance({ address }),
     rpc.multicall({
-      contracts: KNOWN_TOKENS.map((token) => ({
-        address: token.contract as Address,
+      contracts: network.tokens.map((token) => ({
+        address: token.address as Address,
         abi: erc20Abi,
         functionName: "balanceOf" as const,
         args: [address] as const,
@@ -145,20 +155,21 @@ export async function getHoldings(walletAddress: string): Promise<HoldingsResult
 
   if (ethBalance > BigInt(0)) holdings.push({ ...ETH, balance: ethBalance.toString() });
 
-  KNOWN_TOKENS.forEach((token, i) => {
+  network.tokens.forEach(({ contract, symbol, name, decimals }, i) => {
     const result = knownBalances[i];
-    if (result.status !== "success") unread.push(token.contract);
+    if (result.status !== "success") unread.push(contract);
     else if (result.result > BigInt(0)) {
-      holdings.push({ ...token, balance: result.result.toString() });
+      holdings.push({ contract, symbol, name, decimals, balance: result.result.toString() });
     }
   });
 
   // One token failing is normal. All of them failing means the call itself failed.
-  if (unread.length === KNOWN_TOKENS.length) {
-    throw new Error("Ethereum did not return any token balances");
+  if (unread.length === network.tokens.length) {
+    throw new Error(`${network.name} did not return any token balances`);
   }
 
-  extra.forEach((contract, i) => {
+  extra.forEach((address, i) => {
+    const contract = keyOf(network, address);
     const [balance, decimals, symbol, name] = extraDetails.slice(i * 4, i * 4 + 4);
     if (balance?.status !== "success" || decimals?.status !== "success") {
       unread.push(contract);
@@ -185,20 +196,24 @@ const multicall3Extras = parseAbi([
 export const findsEveryToken = () => Boolean(process.env.ALCHEMY_API_KEY);
 
 /**
- * Balances of several wallets at once, by address and contract, in as few requests as possible.
+ * Balances of several wallets on one network, by address and coin, in as few requests as possible.
  * What didn't answer is left out. For a quick look at whether anything changed.
  */
 export async function peekBalances(
-  wallets: Array<{ address: string; contracts: string[] }>
+  wallets: Array<{ address: string; contracts: string[] }>,
+  network = ETHEREUM
 ): Promise<Map<string, Map<string, string>>> {
   const asked = wallets.flatMap(({ address, contracts }) =>
-    contracts.map((contract) => ({ address, contract }))
+    contracts.flatMap((contract) => {
+      const token = contract === NATIVE ? NATIVE : addressOn(network, contract);
+      return token ? [{ address, contract, token }] : [];
+    })
   );
-  const results = await client().multicall({
+  const results = await client(network).multicall({
     // About 300 balances a request, where the default would be 28.
     batchSize: 12_000,
-    contracts: asked.map(({ address, contract }) =>
-      contract === NATIVE
+    contracts: asked.map(({ address, token }) =>
+      token === NATIVE
         ? {
             address: mainnet.contracts.multicall3.address,
             abi: multicall3Extras,
@@ -206,7 +221,7 @@ export async function peekBalances(
             args: [address as Address] as const,
           }
         : {
-            address: contract as Address,
+            address: token as Address,
             abi: erc20Abi,
             functionName: "balanceOf" as const,
             args: [address as Address] as const,

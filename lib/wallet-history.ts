@@ -1,5 +1,7 @@
 import { alchemyUrl } from "@/lib/chain";
+import { ETHEREUM, keyOf, NETWORKS, type Network } from "@/lib/networks";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
+import { logError } from "@/lib/log";
 import { DOLLARS, type FoundTrade } from "@/lib/trade-files";
 
 /** One movement of ETH or a token, the way Alchemy lists it. */
@@ -22,6 +24,8 @@ export interface WalletHistory {
   left: Array<{ reason: string; count: number }>;
   /** The first day it goes back to, when there is more than Nexus reads. */
   since: string | null;
+  /** Networks that couldn't be read just now. */
+  unread: string[];
 }
 
 const PAGE = 1000;
@@ -33,13 +37,15 @@ const DOLLAR_COINS = new Set(
 );
 
 /** The movements into or out of a wallet, the latest first, and whether there are more. */
-async function listTransfers(url: string, side: "fromAddress" | "toAddress", address: string) {
+async function listTransfers(network: Network, side: "fromAddress" | "toAddress", address: string) {
+  const url = alchemyUrl(network);
+  if (!url) throw new Error("There is no Alchemy key");
   const found: Transfer[] = [];
   let pageKey: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
     const query = {
       [side]: address,
-      category: ["external", "internal", "erc20"],
+      category: ["external", ...(network.hasInternal ? ["internal"] : []), "erc20"],
       withMetadata: true,
       excludeZeroValue: true,
       order: "desc",
@@ -160,13 +166,54 @@ export function findTrades(
   return { trades, received, left };
 }
 
-/** Everything that went in and out of a wallet. Throws when Alchemy can't be reached. */
+/** A transfer with its token, and wrapped ETH's contract, by the keys Nexus knows them under. */
+function withKeys(network: Network, transfer: Transfer): Transfer {
+  const wrapper = network.tokens.find((t) => t.contract === WETH)!.address;
+  const swap = (address: string) => (address.toLowerCase() === wrapper ? WETH : address);
+  const { from, to, rawContract } = transfer;
+  const contract = rawContract.address && keyOf(network, rawContract.address);
+  return {
+    ...transfer,
+    from: swap(from),
+    to: to && swap(to),
+    rawContract: { ...rawContract, address: contract },
+  };
+}
+
+/**
+ * Everything that went in and out of a wallet, on every network. Throws when Ethereum's part
+ * can't be read.
+ */
 export async function readMovements(address: string) {
-  const url = alchemyUrl();
-  if (!url) throw new Error("There is no Alchemy key");
+  const parts = await Promise.all(
+    NETWORKS.map(async (network) => {
+      const part = readNetwork(network, address);
+      if (network === ETHEREUM) return { ...(await part), isRead: true, network };
+      return part.then(
+        (read) => ({ ...read, isRead: true, network }),
+        (err) => {
+          logError(`[wallets] History on ${network.name} failed:`, err);
+          return { transfers: [], since: null, isRead: false, network };
+        }
+      );
+    })
+  );
+  return {
+    transfers: parts.flatMap((p) => p.transfers),
+    // Before the latest of these days, something can be missing.
+    since:
+      parts
+        .flatMap((p) => p.since ?? [])
+        .sort()
+        .at(-1) ?? null,
+    unread: parts.filter((p) => !p.isRead).map((p) => p.network.name),
+  };
+}
+
+async function readNetwork(network: Network, address: string) {
   const sides = await Promise.all([
-    listTransfers(url, "fromAddress", address),
-    listTransfers(url, "toAddress", address),
+    listTransfers(network, "fromAddress", address),
+    listTransfers(network, "toAddress", address),
   ]);
   // Both sides are needed to tell a purchase, so it goes back as far as the shorter list does.
   const block = (t: Transfer) => Number(t.blockNum);
@@ -174,7 +221,10 @@ export async function readMovements(address: string) {
     0,
     ...sides.map((s) => (s.hasMore ? block(s.found[s.found.length - 1]) : 0))
   );
-  const transfers = sides.flatMap((s) => s.found).filter((t) => block(t) > cut);
+  const transfers = sides
+    .flatMap((s) => s.found)
+    .filter((t) => block(t) > cut)
+    .map((t) => withKeys(network, t));
   const days = transfers.map((t) => t.metadata.blockTimestamp.slice(0, 10)).sort();
   return { transfers, since: cut > 0 ? (days[0] ?? null) : null };
 }

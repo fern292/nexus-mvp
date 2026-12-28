@@ -571,6 +571,7 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
           received: [{ ...buy, symbol: "ETH", contract: "native", amount: 3, usd: null }],
           left: [{ reason: "coins moved between your own wallets", count: 2 }],
           since: null,
+          unread: [],
         },
       },
     })
@@ -590,6 +591,21 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
   await expect(form).toHaveCount(0);
   await page.getByRole("button", { name: "Undo adding 2" }).click();
   await expect(page.getByRole("button", { name: "Undo adding 2" })).toHaveCount(0);
+});
+
+test("a wallet shows what it holds on other networks", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  await page.getByLabel("Address or ENS name").fill("0x6666666666666666666666666666666666666666");
+  await page.getByLabel("Name (optional)").fill("Two places");
+  await page.getByRole("button", { name: "Add wallet" }).click();
+  await expect(page.getByText("Two places").first()).toBeVisible();
+  await page.goto("/portfolio");
+  await expect(page.getByText("3 ETH on Base")).toBeVisible();
+  await expect(page.getByText("2,500 USDC on Base")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "networks", project.name);
 });
 
 test("a visitor gets a summary of their week", async ({ page }, { project }) => {

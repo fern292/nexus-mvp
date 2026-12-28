@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { getHoldings, type Holding, type HoldingsResult } from "@/lib/chain";
+import { getHoldings, type Holding } from "@/lib/chain";
 import { fallbackPrices } from "@/lib/demo";
 import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
@@ -10,7 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { runAfter } from "@/lib/run-after";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
-import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
+import { elsewhere, ETHEREUM, NETWORKS } from "@/lib/networks";
+import { NATIVE } from "@/lib/tokens";
 import { watchWallets } from "@/lib/wallet-events";
 import { logError } from "@/lib/log";
 
@@ -18,7 +19,35 @@ const SYNC_COOLDOWN_MS = 30_000;
 const PRICE_MAX_AGE_MS = 60_000;
 const SNAPSHOT_INTERVAL_MS = 60 * 60 * 1000;
 
-const KNOWN = new Set([NATIVE, ...KNOWN_TOKENS.map((t) => t.contract)]);
+const KNOWN = new Set([NATIVE, ...NETWORKS.flatMap((n) => n.tokens.map((t) => t.contract))]);
+
+/** A coin on one network. The same coin on another one is a balance of its own. */
+const slot = (chainId: number, contract: string) =>
+  chainId === ETHEREUM.id ? contract : `${chainId} ${contract}`;
+
+interface NetworkRead {
+  chainId: number;
+  /** Null when the network couldn't be reached. */
+  holdings: Holding[] | null;
+  unread: string[];
+}
+
+/** Read a wallet on every network. Throws when Ethereum can't be reached. */
+function readNetworks(address: string): Promise<NetworkRead[]> {
+  return Promise.all(
+    NETWORKS.map(async (network) => {
+      const read = getHoldings(address, network);
+      if (network === ETHEREUM) return { chainId: network.id, ...(await read) };
+      return read.then(
+        (result) => ({ chainId: network.id, ...result }),
+        (err) => {
+          logError(`[sync] Reading ${network.name} failed:`, err);
+          return { chainId: network.id, holdings: null, unread: [] };
+        }
+      );
+    })
+  );
+}
 
 export interface SyncResult {
   walletId: string;
@@ -47,7 +76,7 @@ async function recordArrivals(walletId: string, arrived: Prisma.ArrivalCreateMan
   await prisma.arrival.createMany({ data: arrived.filter((a) => !isRepeat(a)) });
 }
 
-/** Read one wallet from Ethereum and store what changed. A failed read changes no balances. */
+/** Read one wallet from every network and store what changed. A failed read changes no balances. */
 export async function syncWallet(walletId: string): Promise<SyncResult> {
   const wallet = await prisma.wallet.findUniqueOrThrow({
     where: { id: walletId },
@@ -77,11 +106,13 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
     return { ...result, status: "skipped", message: "Synced less than 30 seconds ago" };
   }
 
-  let read: HoldingsResult;
+  let reads: NetworkRead[];
   let sample: Holding[] | null;
   try {
     sample = wallet.user.isDemo ? await readSampleWallet(walletId) : null;
-    read = sample ? { holdings: sample, unread: [] } : await getHoldings(wallet.address);
+    reads = sample
+      ? [{ chainId: ETHEREUM.id, holdings: sample, unread: [] }]
+      : await readNetworks(wallet.address);
   } catch (err) {
     logError("[sync] Reading balances failed:", err);
     const message = "Couldn't reach Ethereum. Your last balances are still shown.";
@@ -89,10 +120,14 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
     return { ...result, status: "error", message };
   }
 
+  const found = reads.flatMap(({ chainId, holdings }) =>
+    (holdings ?? []).map((h) => ({ ...h, chainId, slot: slot(chainId, h.contract) }))
+  );
+
   let prices: PriceMap = new Map();
   let pricesFailed = false;
   try {
-    prices = await getPrices(read.holdings.map((h) => h.contract));
+    prices = await getPrices(found.map((h) => h.contract));
   } catch (err) {
     logError("[sync] Reading prices failed:", err);
     pricesFailed = true;
@@ -106,29 +141,42 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   }
 
   // Tokens we don't know and that nobody prices are almost always spam airdrops.
-  const holdings = read.holdings.filter(
+  const holdings = found.filter(
     (h) =>
       KNOWN.has(h.contract) ||
       prices.has(h.contract) ||
       (pricesFailed && wallet.assets.some((a) => a.contract === h.contract))
   );
 
-  const kept = new Set(holdings.map((h) => h.contract));
+  const unreached = reads.filter((r) => r.holdings === null).map((r) => r.chainId);
+  const unread = new Set(reads.flatMap((r) => r.unread.map((key) => slot(r.chainId, key))));
+  const held = new Set(holdings.map((h) => h.slot));
   const unseen = [
-    ...read.unread,
-    ...read.holdings.map((h) => h.contract).filter((contract) => !kept.has(contract)),
+    ...unread,
+    ...found.map((h) => h.slot).filter((key) => !held.has(key)),
+    // What was known about a network that didn't answer still holds.
+    ...wallet.unseen.filter((key) => unreached.some((id) => key.startsWith(`${id} `))),
   ];
   /** Not there at the last sync, as opposed to there but unread or taken for spam. */
-  const wasAbsent = (contract: string) =>
-    !wallet.unseen.includes(contract) && (KNOWN.has(contract) || !wallet.unseen.includes("*"));
+  const wasAbsent = (h: (typeof holdings)[number]) =>
+    !wallet.unseen.includes(h.slot) &&
+    (KNOWN.has(h.contract) || !wallet.unseen.includes(slot(h.chainId, "*")));
+  /** Everything is "new" the first time a network is read, which is not worth telling. */
+  const isFirstLook = (chainId: number) =>
+    chainId !== ETHEREUM.id && !wallet.networks.includes(chainId);
+  const describe = (h: (typeof holdings)[number]) => {
+    const network = elsewhere(h.chainId);
+    const text = `${formatBalance(h.balance, h.decimals)} ${h.symbol || h.name || h.contract}`;
+    return network ? `${text} on ${network}` : text;
+  };
 
   const now = new Date();
-  const existing = new Map(wallet.assets.map((a) => [a.contract, a]));
+  const existing = new Map(wallet.assets.map((a) => [slot(a.chainId, a.contract), a]));
   const added: string[] = [];
   const arrived: Prisma.ArrivalCreateManyInput[] = [];
 
   for (const h of holdings) {
-    const before = existing.get(h.contract);
+    const before = existing.get(h.slot);
     const price = prices.get(h.contract);
     const usd = price?.usd ?? (pricesFailed ? (before?.priceUsd ?? null) : null);
     const data = {
@@ -144,7 +192,8 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
     const gained = BigInt(h.balance) - BigInt(before?.balance ?? 0);
     const gainedUsd = usd === null ? 0 : toAmount(gained.toString(), h.decimals) * usd;
-    if (gainedUsd >= MIN_ARRIVAL_USD && (before || wasAbsent(h.contract))) {
+    const isNews = !isFirstLook(h.chainId) && (before || wasAbsent(h));
+    if (gainedUsd >= MIN_ARRIVAL_USD && isNews) {
       arrived.push({
         userId: wallet.userId,
         walletId,
@@ -160,14 +209,14 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
     if (!before) {
       await prisma.asset.create({
-        data: { ...data, walletId, contract: h.contract, chainId: 1, lastUpdated: now },
+        data: { ...data, walletId, contract: h.contract, chainId: h.chainId, lastUpdated: now },
       });
-      added.push(`${formatBalance(h.balance, h.decimals)} ${h.symbol || h.name || h.contract}`);
+      if (!isFirstLook(h.chainId)) added.push(describe(h));
       result.added++;
     } else {
       const changed = before.balance !== h.balance;
       if (changed && before.balance === "0") {
-        added.push(`${formatBalance(h.balance, h.decimals)} ${h.symbol || h.name || h.contract}`);
+        added.push(describe(h));
       }
       await prisma.asset.update({
         where: { id: before.id },
@@ -177,11 +226,11 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
     }
   }
 
-  const held = new Set(holdings.map((h) => h.contract));
-  const unread = new Set(read.unread);
   for (const asset of wallet.assets) {
-    if (held.has(asset.contract) || unread.has(asset.contract)) continue;
-    if (unread.has("*") && !KNOWN.has(asset.contract)) continue;
+    if (unreached.includes(asset.chainId)) continue;
+    const key = slot(asset.chainId, asset.contract);
+    if (held.has(key) || unread.has(key)) continue;
+    if (unread.has(slot(asset.chainId, "*")) && !KNOWN.has(asset.contract)) continue;
     await prisma.asset.delete({ where: { id: asset.id } });
     // Sold ones used to stay at zero while an alert watched them. Those were counted back then.
     if (asset.balance !== "0") result.removed++;
@@ -189,7 +238,19 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
   await prisma.wallet.update({
     where: { id: walletId },
-    data: { lastSyncedAt: now, syncError: null, unseen },
+    data: {
+      lastSyncedAt: now,
+      syncError:
+        unreached.length > 0
+          ? `Couldn't reach ${unreached.map(elsewhere).join(" and ")}. What you have there may be out of date.`
+          : null,
+      unseen,
+      networks: NETWORKS.map((n) => n.id).filter(
+        (id) =>
+          wallet.networks.includes(id) ||
+          (id !== ETHEREUM.id && reads.some((r) => r.chainId === id && r.holdings !== null))
+      ),
+    },
   });
 
   // Everything is "new" on the first sync, which is not worth an alert.

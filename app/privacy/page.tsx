@@ -49,7 +49,7 @@ export default function PrivacyPage() {
           items={[
             "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size you chose.",
             "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse.",
-            "To read what is in a wallet, Nexus asks services that read the Ethereum network, such as Alchemy, about its address. They aren't told whose it is.",
+            "To read what is in a wallet, Nexus asks services that read the Ethereum, Base and Arbitrum networks, such as Alchemy, about its address. They aren't told whose it is.",
             "Prices are looked up by coin, without your wallet or how much you have.",
             "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what.",
             "Notifications on your device travel through the maker of your browser, such as Google or Apple, written so that only your browser can read them.",

@@ -1,4 +1,6 @@
-import { getAddress, isAddress } from "viem";
+import { getAddress } from "viem";
+import { splitKey } from "@/lib/networks";
+import { COIN_PREFIX } from "@/lib/tokens";
 import { marketCoins } from "@/lib/market-data";
 import { listedLogo } from "@/lib/token-search";
 
@@ -44,11 +46,14 @@ export async function readLogo(url: string): Promise<Logo | null> {
  * address: a symbol or a name can be borrowed, and a look-alike mustn't get the real one's logo.
  */
 export async function findLogo(contract: string): Promise<Logo | null> {
-  if (!isAddress(contract, { strict: false })) return null;
+  const key = contract.toLowerCase();
+  const place = splitKey(key);
+  if (!place && !key.startsWith(COIN_PREFIX)) return null;
   const sources = [
-    await listedLogo(contract.toLowerCase()),
-    `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/ethereum/assets/${getAddress(contract)}/logo.png`,
-    (await marketCoins()).find((c) => c.contract === contract.toLowerCase())?.image,
+    await listedLogo(key),
+    place &&
+      `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/${place.network.key}/assets/${getAddress(place.address)}/logo.png`,
+    (await marketCoins()).find((c) => c.contract === key)?.image,
   ];
   for (const url of sources) {
     if (!url) continue;

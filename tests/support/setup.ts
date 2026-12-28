@@ -18,6 +18,8 @@ export function setUpTestWorld() {
     delete process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
     const base = await fake.listen();
     process.env.ETHEREUM_RPC_URL = base;
+    process.env.BASE_RPC_URL = `${base}/base`;
+    process.env.ARBITRUM_RPC_URL = `${base}/arbitrum`;
     process.env.ALCHEMY_API_URL = base;
     process.env.PRICE_API_URL = base;
     process.env.INDEX_API_URL = base;
@@ -37,6 +39,8 @@ export function setUpTestWorld() {
     await prisma.problem.deleteMany();
     Object.assign(fake.state, {
       wallets: {},
+      elsewhere: {},
+      transfersElsewhere: {},
       accounts: {},
       tokenInfo: {},
       names: {},
@@ -50,6 +54,7 @@ export function setUpTestWorld() {
       events: [],
     });
     fake.state.broken.clear();
+    fake.state.unreachable.clear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });
   afterAll(async () => {

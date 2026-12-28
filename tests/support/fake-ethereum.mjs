@@ -149,6 +149,10 @@ export function createFakeEthereum() {
   const state = {
     /** @type {Record<string, { eth: bigint, tokens: Record<string, bigint> }>} by address */
     wallets: {},
+    /** What addresses hold on the other networks, shaped the same. */
+    elsewhere: /** @type {Record<string, any>} */ ({}),
+    /** Networks other than Ethereum that don't answer. */
+    unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
     /** @type {Record<string, { usd: number, change24h: number, confidence?: number, days?: number }>} by contract; days of price history */
@@ -168,6 +172,7 @@ export function createFakeEthereum() {
     names: {},
     /** What moved, the way Alchemy lists it, the latest first. */
     transfers: /** @type {any[]} */ ([]),
+    transfersElsewhere: /** @type {Record<string, any[]>} */ ({}),
     rpcDown: false,
     pricesDown: false,
     marketDown: false,
@@ -183,10 +188,14 @@ export function createFakeEthereum() {
     broken: /** @type {Set<string>} */ (new Set()),
   };
 
-  const walletOf = (owner) => state.wallets[owner.toLowerCase()] ?? state.everyoneElse;
-  const balanceOf = (contract, owner) => walletOf(owner)?.tokens?.[contract.toLowerCase()] ?? 0n;
+  const walletOf = (owner, network) =>
+    network
+      ? state.elsewhere[network]?.[owner.toLowerCase()]
+      : (state.wallets[owner.toLowerCase()] ?? state.everyoneElse);
+  const balanceOf = (contract, owner, network) =>
+    walletOf(owner, network)?.tokens?.[contract.toLowerCase()] ?? 0n;
 
-  function call({ to, data }) {
+  function call({ to, data }, network) {
     const account = state.accounts[to.toLowerCase()];
     if (account) {
       if (!account.accepts) return "0x";
@@ -207,7 +216,10 @@ export function createFakeEthereum() {
       if (state.broken.has(target.toLowerCase())) return { success: false, returnData: "0x" };
       if (callData.startsWith(GET_ETH_BALANCE)) {
         const owner = `0x${callData.slice(-40)}`;
-        return { success: true, returnData: numberToHex(walletOf(owner)?.eth ?? 0n, { size: 32 }) };
+        return {
+          success: true,
+          returnData: numberToHex(walletOf(owner, network)?.eth ?? 0n, { size: 32 }),
+        };
       }
       const { functionName, args: inner } = decodeFunctionData({ abi: erc20Abi, data: callData });
       if (functionName !== "balanceOf") {
@@ -224,7 +236,7 @@ export function createFakeEthereum() {
         returnData: encodeFunctionResult({
           abi: erc20Abi,
           functionName: "balanceOf",
-          result: balanceOf(target, inner[0]),
+          result: balanceOf(target, inner[0], network),
         }),
       };
     });
@@ -235,23 +247,22 @@ export function createFakeEthereum() {
     });
   }
 
-  function rpc({ id, method, params }) {
+  function rpc({ id, method, params }, network) {
     const reply = (result) => ({ jsonrpc: "2.0", id, result });
     if (method === "eth_chainId") return reply("0x1");
     if (method === "eth_blockNumber") return reply("0x1");
     if (method === "eth_getBalance") {
-      return reply(numberToHex(walletOf(params[0])?.eth ?? 0n));
+      return reply(numberToHex(walletOf(params[0], network)?.eth ?? 0n));
     }
     if (method === "eth_getCode") {
       const address = params[0].toLowerCase();
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
-    if (method === "eth_call") return reply(call(params[0]));
+    if (method === "eth_call") return reply(call(params[0], network));
     if (method === "alchemy_getAssetTransfers") {
       const [{ fromAddress, toAddress, maxCount, pageKey }] = params;
-      const own = state.transfers.filter((t) =>
-        fromAddress ? t.from === fromAddress : t.to === toAddress
-      );
+      const all = network ? (state.transfersElsewhere[network] ?? []) : state.transfers;
+      const own = all.filter((t) => (fromAddress ? t.from === fromAddress : t.to === toAddress));
       const start = Number(pageKey ?? 0);
       const end = start + Number(maxCount);
       const next = end < own.length ? { pageKey: String(end) } : {};
@@ -312,11 +323,12 @@ export function createFakeEthereum() {
       return req.on("close", () => here.delete(res));
     }
     if (req.method === "POST") {
-      if (state.rpcDown) return send(503, {});
+      const network = req.url.match(/^\/(base|arbitrum)(\/|$)/)?.[1];
+      if (state.rpcDown || state.unreachable.has(network)) return send(503, {});
       let text = "";
       for await (const chunk of req) text += chunk;
       const body = JSON.parse(text);
-      return send(200, Array.isArray(body) ? body.map(rpc) : rpc(body));
+      return send(200, Array.isArray(body) ? body.map((b) => rpc(b, network)) : rpc(body, network));
     }
 
     const url = new URL(req.url, "http://localhost");

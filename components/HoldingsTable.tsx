@@ -16,6 +16,7 @@ import {
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { api, errorMessage, useApi, type Asset } from "@/lib/client-api";
 import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
+import { elsewhere } from "@/lib/networks";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 export const walletName = (w: { label: string | null; ensName: string | null; address: string }) =>
@@ -147,6 +148,7 @@ export function HoldingsTable({
                       <span className="tabular-nums">
                         {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
                       </span>
+                      {elsewhere(asset.chainId) && ` on ${elsewhere(asset.chainId)}`}
                       <span className="hidden sm:inline"> · {sourceName(asset)}</span>
                     </p>
                   </div>

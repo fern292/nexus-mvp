@@ -1,6 +1,7 @@
 import { isAddress } from "viem";
 import { readToken } from "@/lib/chain";
 import { marketCoins, type MarketCoin } from "@/lib/market-data";
+import { ETHEREUM, keyOf, NETWORKS } from "@/lib/networks";
 import { COINS, ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
@@ -12,7 +13,8 @@ const MAX_RESULTS = 8;
 const listUrl = () => process.env.TOKEN_LIST_URL || "https://tokens.uniswap.org";
 
 type Logos = Map<string, string>;
-let cached: { url: string; tokens: Token[]; logos: Logos; until: number } | undefined;
+let cached:
+  { url: string; tokens: Token[]; others: Token[]; logos: Logos; until: number } | undefined;
 
 interface TokenList {
   tokens: Array<{
@@ -46,22 +48,36 @@ export async function listedTokens(): Promise<Token[]> {
       }))
       .filter((t) => !seen.has(t.contract) && Number.isInteger(t.decimals) && t.decimals >= 0);
     const logos: Logos = new Map();
-    for (const { chainId, address, logoURI } of tokens) {
+    const others: Token[] = [];
+    for (const { chainId, address, logoURI, symbol, name, decimals } of tokens) {
+      const network = NETWORKS.find((n) => n.id === chainId);
+      if (!network || !isAddress(address, { strict: false })) continue;
+      const contract = keyOf(network, address);
+      if (network !== ETHEREUM) {
+        const label = (text: string) => String(text).slice(0, 40);
+        others.push({ contract, symbol: label(symbol), name: label(name), decimals });
+      }
       // CoinGecko's "thumb" and "small" are too few pixels to look sharp.
       const logo = String(logoURI ?? "").replace(/\/(thumb|small)\//, "/large/");
-      if (chainId === 1 && logo) logos.set(address.toLowerCase(), logo);
+      if (logo && !logos.has(contract)) logos.set(contract, logo);
     }
-    cached = { url, tokens: [...builtIn, ...extra], logos, until: Date.now() + DAY_MS };
+    cached = { url, tokens: [...builtIn, ...extra], others, logos, until: Date.now() + DAY_MS };
   } catch (err) {
     logError("[tokens] Reading the list failed:", err);
-    const { tokens, logos } =
-      cached?.url === url ? cached : { tokens: builtIn, logos: new Map() as Logos };
-    cached = { url, tokens, logos, until: Date.now() + RETRY_MS };
+    const { tokens, others, logos } =
+      cached?.url === url ? cached : { tokens: builtIn, others: [], logos: new Map() as Logos };
+    cached = { url, tokens, others, logos, until: Date.now() + RETRY_MS };
   }
   return cached.tokens;
 }
 
-/** Where the list says a token's logo is, by lower-case contract address. */
+/** Checked tokens of the other networks that wallets are read on, by the key they are kept under. */
+export async function tokensElsewhere(): Promise<Token[]> {
+  await listedTokens();
+  return [...NETWORKS.flatMap((n) => n.tokens), ...(cached?.others ?? [])];
+}
+
+/** Where the list says a token's logo is, by the key it is kept under. */
 export async function listedLogo(contract: string): Promise<string | undefined> {
   await listedTokens();
   return cached?.logos.get(contract);

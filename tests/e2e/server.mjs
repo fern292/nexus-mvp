@@ -17,6 +17,14 @@ fake.state.everyoneElse = {
   },
 };
 fake.state.wallets["0x4444444444444444444444444444444444444444"] = { eth: units(2), tokens: {} };
+const TWO_NETWORKS = "0x6666666666666666666666666666666666666666";
+fake.state.wallets[TWO_NETWORKS] = { eth: units(1), tokens: {} };
+fake.state.elsewhere.base = {
+  [TWO_NETWORKS]: {
+    eth: units(3),
+    tokens: { "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": 2500n * 10n ** 6n },
+  },
+};
 fake.state.tokenInfo["0x9999999999999999999999999999999999999999"] = {
   symbol: "LINK",
   name: "ChainLink Token",
@@ -66,6 +74,8 @@ const app = spawn("npx", ["next", "start", "-p", port], {
   env: {
     ...process.env,
     ETHEREUM_RPC_URL: upstream,
+    BASE_RPC_URL: `${upstream}/base`,
+    ARBITRUM_RPC_URL: `${upstream}/arbitrum`,
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
     INDEX_API_URL: upstream,

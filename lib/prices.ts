@@ -20,8 +20,8 @@ const baseUrl = () => process.env.PRICE_API_URL || "https://coins.llama.fi";
 const toCoin = (contract: string) =>
   contract === NATIVE
     ? "coingecko:ethereum"
-    : contract.startsWith("coingecko:")
-      ? contract
+    : contract.includes(":")
+      ? contract // a coin by its price id, or a token by its network
       : `ethereum:${contract.toLowerCase()}`;
 
 async function getJson<T>(path: string, maxAgeSeconds = 60): Promise<T> {
@@ -39,7 +39,7 @@ interface CurrentResponse {
 }
 
 /**
- * Current prices for Ethereum mainnet tokens. Tokens without a trustworthy price are left out.
+ * Current prices, by coin key. Tokens without a trustworthy price are left out.
  * Throws when the price service cannot be reached, so callers can keep the prices they have.
  */
 export async function getPrices(contracts: string[]): Promise<PriceMap> {

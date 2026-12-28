@@ -93,6 +93,7 @@ export interface Asset {
   priceUsd: number | null;
   valueUsd: number | null;
   change24h: number | null;
+  chainId: number;
   lastUpdated: string;
   /** Where it was read from. Null for a token typed in by hand, which has a portfolio instead. */
   wallet: { id: string; address: string; label: string | null; ensName: string | null } | null;

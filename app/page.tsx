@@ -111,7 +111,7 @@ function Home() {
         <section className={cardClass}>
           {syncing ? (
             <p className="flex items-center justify-center gap-3 p-10 text-soft">
-              <Spinner /> Reading your wallet from Ethereum...
+              <Spinner /> Reading your wallet...
             </p>
           ) : (
             <NoHoldings isSynced={shown!.some((p) => p.isSynced)} />

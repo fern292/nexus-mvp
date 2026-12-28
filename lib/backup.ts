@@ -4,6 +4,7 @@ import { parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
+import { isCoinKey } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
 import { runAfter } from "@/lib/run-after";
@@ -181,13 +182,7 @@ const maybe = <T>(value: unknown, read: (value: unknown) => T): T | null =>
   value === null || value === undefined ? null : read(value);
 
 function contractOf(value: unknown): string {
-  if (
-    typeof value !== "string" ||
-    value.length > 200 ||
-    !/^(native|0x[\da-f]{40}|coingecko:[a-z\d._-]+)$/.test(value)
-  ) {
-    throw broken();
-  }
+  if (typeof value !== "string" || value.length > 200 || !isCoinKey(value)) throw broken();
   return value;
 }
 

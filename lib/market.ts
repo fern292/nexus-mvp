@@ -10,6 +10,7 @@ import {
 } from "@/lib/market-data";
 import { formatAddress, toAmount } from "@/lib/format";
 import { getMoves, getPrices } from "@/lib/prices";
+import { elsewhere, ETHEREUM, splitKey } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { assetsIn, withLock } from "@/lib/scope";
@@ -97,6 +98,13 @@ export async function listPicks(userId: string): Promise<Pick[]> {
 export const priceKey = ({ id, contract }: { id: string | null; contract: string }) =>
   id ? `${COIN_PREFIX}${id}` : contract;
 
+/** CoinGecko's name for a token, by the network it is on. */
+function idAt({ ethereum, other }: Awaited<ReturnType<typeof readAddresses>>, contract: string) {
+  const place = splitKey(contract);
+  if (!place) return undefined;
+  return (place.network === ETHEREUM ? ethereum : other)[place.address];
+}
+
 /** A coin someone has in a portfolio though it isn't on the list, with whatever is known of it. */
 async function findHeldCoin(userId: string, contract: string): Promise<ListedCoin | null> {
   const asset = await prisma.asset.findFirst({
@@ -106,7 +114,7 @@ async function findHeldCoin(userId: string, contract: string): Promise<ListedCoi
   try {
     const id = contract.startsWith(COIN_PREFIX)
       ? contract.slice(COIN_PREFIX.length)
-      : (await readAddresses()).ethereum[contract];
+      : idAt(await readAddresses(), contract);
     const coin = id && (await fetchCoin(id));
     // Under the key it is held by, as one coin can have had several contracts.
     if (coin) return { ...listed(coin), contract };
@@ -157,15 +165,19 @@ export async function readHeld(userId: string, contract: string, price: number |
     select: {
       balance: true,
       decimals: true,
+      chainId: true,
       wallet: { select: { address: true, label: true, ensName: true } },
       portfolio: { select: { id: true, name: true } },
     },
   });
   if (assets.length === 0) return null;
   const amount = assets.reduce((sum, a) => sum + toAmount(a.balance, a.decimals), 0);
-  const places = assets.map(({ wallet, portfolio }) =>
-    wallet ? wallet.label || wallet.ensName || formatAddress(wallet.address) : portfolio!.name
-  );
+  const places = assets.map(({ wallet, portfolio, chainId }) => {
+    if (!wallet) return portfolio!.name;
+    const name = wallet.label || wallet.ensName || formatAddress(wallet.address);
+    const network = elsewhere(chainId);
+    return network ? `${name} on ${network}` : name;
+  });
   return {
     amount,
     valueUsd: price === null ? null : amount * price,

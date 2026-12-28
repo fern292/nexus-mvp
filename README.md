@@ -1,6 +1,6 @@
 # Nexus
 
-Nexus shows what your Ethereum wallets are worth and tells you when a token's price moves.
+Nexus shows what your Ethereum, Base and Arbitrum wallets are worth and tells you when a token's price moves.
 Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
 tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Nexus only
 reads balances: it never asks to move funds.
@@ -110,7 +110,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 MetaMask ── signs a one-time message ──▶ NextAuth session
                                               │
 Next.js API routes ◀──────────────────────────┘
-   ├─ balances   viem + Multicall3 on Ethereum mainnet (Alchemy finds the long tail, optional)
+   ├─ balances   viem + Multicall3 on Ethereum, Base and Arbitrum (Alchemy finds the long tail, optional)
    ├─ prices     DefiLlama, looked up by contract address, no key
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
@@ -166,11 +166,15 @@ A few choices worth knowing about:
   when the portfolio or wallet that held the token goes.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.
   Pasting an address finds any token, and says when it borrows the name of a known one.
-- **An outage never looks like an empty wallet.** If Ethereum or one token's contract doesn't
+- **An outage never looks like an empty wallet.** If a network or one token's contract doesn't
   answer, the last balances stay. If prices are down, the last prices stay.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
 - **Only Nexus's own scripts run on a page.** A fresh script nonce per visit keeps an injected
   script from asking a visitor's wallet for something Nexus never would.
+- **A coin is the same coin on every network.** 1 ETH on Base and 1 ETH on Ethereum share a price, a
+  cost and their alerts. [`lib/networks.ts`](lib/networks.ts) lists which token is which. Only
+  Ethereum's moves are told by Alchemy; the other networks are looked at every few minutes while a
+  page is open, and in the scheduled check.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 
@@ -254,7 +258,7 @@ Nexus, because Nexus never asks a wallet for a transaction.
 
 ## Not in it yet
 
-- NFTs, and reading wallets on chains other than Ethereum mainnet.
+- NFTs, and reading wallets on networks other than Ethereum, Base and Arbitrum.
 - Enjin's own blockchain. Its wallets use different addresses, so they can't be looked up from a
   MetaMask sign-in. An early client is in [`lib/enjin.ts`](lib/enjin.ts), not connected to
   anything.

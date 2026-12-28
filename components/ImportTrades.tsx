@@ -168,6 +168,12 @@ function ImportForm({
               </span>
             </label>
           )}
+          {past && past.unread.length > 0 && (
+            <Notice tone="warning">
+              {past.unread.join(" and ")} couldn&apos;t be read just now, so what happened there
+              isn&apos;t in this list. Try again later.
+            </Notice>
+          )}
           {past?.since && (
             <p className="text-sm text-mute">
               This wallet has done a lot, so Nexus only looked back to {formatDay(past.since)}.

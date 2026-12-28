@@ -74,6 +74,7 @@ model Wallet {
   syncError     String?
   // Tokens the last sync couldn't read or left out as spam. Seeing one later is not an arrival.
   unseen        String[]  @default([])
+  networks      Int[]     @default([]) // read before, besides Ethereum
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
