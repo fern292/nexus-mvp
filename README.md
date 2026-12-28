@@ -81,8 +81,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   its key numbers, what it is, its links and contract addresses, and how much of it you have.
   Two coins can be compared side by side: how far each moved from the same start, and their size.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
-  all of someone's coins together falling or rising by a percentage in a day, and a new token
-  arriving in a wallet. Each crossing sends one notification, and the alert is
+  all of someone's coins together falling or rising by a percentage in a day, a new token
+  arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what
+  came in its place if it was a trade. Help says what to do if it wasn't you. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or
   press its cross.
   A switch on the Alerts page shows them as notifications on a phone or computer, also while Nexus
@@ -116,7 +117,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   to open Nexus inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
   account that is deleted after a day. Its coins are made up. Everything else is what a real
-  account gets: today's prices, every token, following real wallets, and coins that arrive.
+  account gets: today's prices, every token, following real wallets, and coins that arrive
+  or leave.
 - **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.

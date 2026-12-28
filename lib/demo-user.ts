@@ -257,6 +257,8 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
       },
       // Fires when coins arrive that the wallet didn't have before.
       { userId: user.id, type: "NEW_ASSET" },
+      // And when some leave.
+      { userId: user.id, type: "COINS_LEFT" },
     ],
   });
 

@@ -1,7 +1,13 @@
 import { formatUsd } from "@/lib/format";
 
 export type AlertType =
-  "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP" | "TOTAL_DROP" | "TOTAL_RISE";
+  | "PRICE_ABOVE"
+  | "PRICE_BELOW"
+  | "NEW_ASSET"
+  | "COINS_LEFT"
+  | "VALUE_DROP"
+  | "TOTAL_DROP"
+  | "TOTAL_RISE";
 
 /** Whether an alert watches one coin. The others are about everything someone has. */
 export const isAboutToken = (type: AlertType) =>
@@ -10,6 +16,9 @@ export const isAboutToken = (type: AlertType) =>
 /** Whether it waits for a percentage. The others with a level wait for a price. */
 export const isPercent = (type: AlertType) =>
   type === "VALUE_DROP" || type === "TOTAL_DROP" || type === "TOTAL_RISE";
+
+/** Whether it is about what goes in or out of a wallet, and so waits for no level at all. */
+export const isAboutWallets = (type: AlertType) => type === "NEW_ASSET" || type === "COINS_LEFT";
 
 export interface Alert {
   id: string;
@@ -40,6 +49,11 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
     description: "When all your coins together gain a percentage in a day",
   },
   { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
+  {
+    value: "COINS_LEFT",
+    label: "Coins leave",
+    description: "When something is sent out of a synced wallet, so you notice if it wasn't you",
+  },
 ];
 
 /** What an alert watches for, in words. */
@@ -58,5 +72,7 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return `All your coins together rise ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "NEW_ASSET":
       return "A new token arrives in a synced wallet";
+    case "COINS_LEFT":
+      return "Coins leave a synced wallet";
   }
 }

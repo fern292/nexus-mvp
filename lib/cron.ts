@@ -82,11 +82,15 @@ export async function runScheduledCheck(): Promise<CronResult> {
       portfolios: { some: { isSynced: true } },
       OR: [
         { OR: olderThan(20) },
-        // Someone waiting for new tokens gets looked at every hour instead of once a day.
+        // Someone who wants to know what comes and goes gets looked at every hour instead of once a day.
         {
           AND: [
             { OR: olderThan(1) },
-            { user: { alerts: { some: { type: "NEW_ASSET", isActive: true } } } },
+            {
+              user: {
+                alerts: { some: { type: { in: ["NEW_ASSET", "COINS_LEFT"] }, isActive: true } },
+              },
+            },
           ],
         },
       ],

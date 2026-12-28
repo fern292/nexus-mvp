@@ -1567,8 +1567,6 @@ export const es: Words = {
   "This can't be checked just now. It will appear here once it can.":
     "Esto no se puede comprobar ahora mismo. Aparecerá aquí en cuanto se pueda.",
   "Looked at on {0}.": "Revisada en {0}.",
-  "An automatic check by <0>GoPlus</0>. When it says that a coin can't be sold, Honeypot.is tries that too. Both can miss things or be wrong, and they don't say whether the price will rise.":
-    "Una revisión automática de <0>GoPlus</0>. Cuando dice que una moneda no se puede vender, Honeypot.is también lo prueba. Los dos pueden pasar cosas por alto o equivocarse, y no dicen si el precio va a subir.",
   NFTs: "NFT",
   "No picture": "Sin imagen",
   "Looking for NFTs": "Buscando NFT",
@@ -1691,4 +1689,31 @@ export const es: Words = {
   "What a coin did in the past doesn't say what it will do next.":
     "Lo que una moneda hizo en el pasado no dice lo que hará después.",
   "{0} moved {1} and {2} moved {3} {4}.": "{0} se movió {1} y {2} se movió {3} {4}.",
+  "An automatic check by <0>GoPlus</0>. When it says that a coin can't be sold, Honeypot.is tries that too. Both can miss things or be wrong, and they don't say whether the price will rise.":
+    "Una revisión automática de <0>GoPlus</0>. Cuando dice que una moneda no se puede vender, Honeypot.is también lo prueba. Los dos pueden pasar cosas por alto o equivocarse, y no dicen si el precio va a subir.",
+  "Coins leave": "Salen monedas",
+  "When something is sent out of a synced wallet, so you notice if it wasn't you":
+    "Cuando algo sale de una billetera sincronizada, para que notes si no fuiste tú",
+  "Coins leave a synced wallet": "Salen monedas de una billetera sincronizada",
+  "Less than $1 doesn't set it off, as that is mostly a network fee. Nexus can only tell you. It can't stop or take back a transaction.":
+    "Menos de $1 no la activa, porque casi siempre es una comisión de la red. Nexus solo puede avisarte. No puede detener ni deshacer una transacción.",
+  "Coins left {0}": "Salieron monedas de {0}",
+  "Sent: {0}. If this wasn't you, open Help and read “If coins left without you”.":
+    "Salió: {0}. Si no fuiste tú, abre Ayuda y lee “Si salieron monedas sin ti”.",
+  "Sent: {0}. Received: {1}. If this wasn't you, open Help and read “If coins left without you”.":
+    "Salió: {0}. Llegó: {1}. Si no fuiste tú, abre Ayuda y lee “Si salieron monedas sin ti”.",
+  "{0} and {1} more": "{0} y {1} más",
+  "If coins left without you": "Si salieron monedas sin ti",
+  "Under <0>Alerts</0>, “Coins leave” tells you when it happens.":
+    "En <0>Alertas</0>, “Salen monedas” te avisa cuando ocurre.",
+  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Nexus.":
+    "Mira primero la lista de actividad de tu billetera. Un cambio, una comisión o un pago que olvidaste se ven igual para Nexus.",
+  "If it wasn't you, someone may have your recovery phrase. Make a new wallet, with a new phrase, and send what is left there right away.":
+    "Si no fuiste tú, puede que alguien tenga tu frase de recuperación. Crea una billetera nueva, con una frase nueva, y envía allí enseguida lo que queda.",
+  "If only one kind of coin is gone, an app you once allowed may have taken it. Open Wallets, press “Permissions” and cancel the ones you don't trust.":
+    "Si solo falta un tipo de moneda, puede que se la llevara una app a la que diste permiso. Abre Billeteras, pulsa “Permisos” y cancela los que no te den confianza.",
+  "Coins that were sent can't be called back. Anyone who offers to get them back for a fee is a second thief.":
+    "Las monedas enviadas no se pueden recuperar. Quien ofrezca devolvértelas a cambio de un pago es un segundo ladrón.",
+  "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>, or when <2>some leave</2>.":
+    "Estás usando una billetera de demostración: las monedas son de mentira, los precios son reales. Mira qué pasa cuando recibes <0>unas pocas monedas</0> o <1>muchas</1>, o cuando <2>salen algunas</2>.",
 };

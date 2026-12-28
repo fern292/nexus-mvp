@@ -5,7 +5,14 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
-import { isAboutToken, isPercent, TYPES, type Alert, type AlertType } from "@/lib/alert-text";
+import {
+  isAboutToken,
+  isAboutWallets,
+  isPercent,
+  TYPES,
+  type Alert,
+  type AlertType,
+} from "@/lib/alert-text";
 import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
 
@@ -84,7 +91,14 @@ export function AlertForm({
           ))}
         </div>
       </fieldset>
-      {type !== "NEW_ASSET" && (
+      {type === "COINS_LEFT" && (
+        <p className="text-sm text-mute">
+          {tr(
+            "Less than $1 doesn't set it off, as that is mostly a network fee. Nexus can only tell you. It can't stop or take back a transaction."
+          )}
+        </p>
+      )}
+      {!isAboutWallets(type) && (
         <div className="space-y-4">
           {needsToken && (
             <div>

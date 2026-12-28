@@ -10,6 +10,7 @@ vi.mock("next-auth", () => ({ getServerSession: async () => session.user && sess
 import { GET as arrivals } from "@/app/api/arrivals/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { POST as receive } from "@/app/api/demo/receive/route";
+import { POST as send } from "@/app/api/demo/send/route";
 import { DELETE as deleteFeedback } from "@/app/api/feedback/[id]/route";
 import { GET as readFeedback, POST as give, PUT as markRead } from "@/app/api/feedback/route";
 import { GET as listTrades } from "@/app/api/purchases/route";
@@ -161,6 +162,15 @@ describe("coins arriving in the demo wallet", () => {
     const both = await look(since);
     expect(both).toHaveLength(2);
     expect(both[0]).toMatchObject({ symbol: "ETH", amount: "200000000000000000", valueUsd: 400 });
+  });
+
+  it("leave as well, with a warning", async () => {
+    const { id } = await openDemo();
+    await answer(send());
+    const told = await prisma.notification.findMany({ where: { userId: id } });
+    expect(told.map((n) => n.message)).toContainEqual(
+      expect.stringMatching(/^Sent: 3\.375 AAVE\. If this wasn't you/)
+    );
   });
 
   it("arrive while the price service is down as well", async () => {

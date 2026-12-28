@@ -11,5 +11,5 @@ export const COVER = "••••";
  */
 export const coverAmounts = (text: string) =>
   text
-    .replace(/<?\d[\d.,]*(?:[KMBT]\b)?(?= [A-Z$][\w$.]*\b)(?! (?:AM|PM)\b)/g, COVER)
+    .replace(/<?\d[\d.,]*(?:[KMBT]\b)?(?= (?:[A-Z$]|[a-z]+[A-Z])[\w$.]*\b)(?! (?:AM|PM)\b)/g, COVER)
     .replace(/[-+]?\$\d[\d,]*(?:\.\d+)?[KMBT]?/g, COVER);

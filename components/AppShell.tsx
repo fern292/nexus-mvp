@@ -2,6 +2,7 @@
 
 import { LanguageSelect, useTr } from "@/components/Language";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   QueryClient,
@@ -32,6 +33,17 @@ function DemoBanner() {
     // The same look for new coins that every wallet gets, only without the wait.
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/arrivals"], exact: true }),
   });
+  const router = useRouter();
+  const send = useMutation({
+    mutationFn: () => api("/api/demo/send", "POST"),
+    onSuccess: async () => {
+      await queryClient.invalidateQueries();
+      // Where the warning is.
+      router.push("/alerts");
+    },
+  });
+  const isBusy = receive.isPending || send.isPending;
+  const error = receive.error ?? send.error;
   if (!session?.user.isDemo) return null;
   const link =
     "rounded font-medium text-ink underline underline-offset-4 hover:text-warn disabled:opacity-60";
@@ -42,31 +54,28 @@ function DemoBanner() {
     >
       <p>
         {tr.rich(
-          "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>.",
+          "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>, or when <2>some leave</2>.",
           (s) => (
-            <button
-              onClick={() => receive.mutate("few")}
-              disabled={receive.isPending}
-              className={link}
-            >
+            <button onClick={() => receive.mutate("few")} disabled={isBusy} className={link}>
               {s}
             </button>
           ),
           (s) => (
-            <button
-              onClick={() => receive.mutate("many")}
-              disabled={receive.isPending}
-              className={link}
-            >
+            <button onClick={() => receive.mutate("many")} disabled={isBusy} className={link}>
+              {s}
+            </button>
+          ),
+          (s) => (
+            <button onClick={() => send.mutate()} disabled={isBusy} className={link}>
               {s}
             </button>
           )
         )}
       </p>
       <FeedbackButton />
-      {receive.error && (
+      {error && (
         <p role="alert" className="w-full text-loss">
-          {tr.any(errorMessage(receive.error))}
+          {tr.any(errorMessage(error))}
         </p>
       )}
     </section>

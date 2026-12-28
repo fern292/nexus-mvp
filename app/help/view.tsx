@@ -97,6 +97,13 @@ const SAFETY = [
   "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.",
 ];
 
+const GONE = [
+  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Nexus.",
+  "If it wasn't you, someone may have your recovery phrase. Make a new wallet, with a new phrase, and send what is left there right away.",
+  "If only one kind of coin is gone, an app you once allowed may have taken it. Open Wallets, press “Permissions” and cancel the ones you don't trust.",
+  "Coins that were sent can't be called back. Anyone who offers to get them back for a fee is a second thief.",
+];
+
 /** For someone who has never done this before, so in plain words and a larger size. */
 export function HelpView() {
   const tr = useTr();
@@ -169,6 +176,16 @@ export function HelpView() {
         )}
       </PlainSection>
       <InstallApp />
+      <PlainSection id="gone" icon="leave" title={tr("If coins left without you")}>
+        <PlainList items={GONE.map((text) => tr(text))} />
+        <p className="mt-5">
+          {tr.rich("Under <0>Alerts</0>, “Coins leave” tells you when it happens.", (s) => (
+            <Link href="/alerts" className={linkClass}>
+              {s}
+            </Link>
+          ))}
+        </p>
+      </PlainSection>
       <PlainSection id="safety" icon="lock" title={tr("Stay safe")}>
         <PlainList items={SAFETY.map((text) => tr(text))} />
         <p className="mt-5">

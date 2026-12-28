@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { runAfter } from "@/lib/run-after";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
+import { findLeft, warnAboutLeft } from "@/lib/coins-left";
 import { stakedWith } from "@/lib/earning";
 import { placeOf, readCoinWallet } from "@/lib/coin-wallets";
 import {
@@ -193,9 +194,9 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   /** Everything is "new" the first time a network is read, which is not worth telling. */
   const isFirstLook = (chainId: number) =>
     chainId !== ETHEREUM.id && !wallet.networks.includes(chainId);
-  const describe = (h: (typeof holdings)[number]) => {
+  const describe = (h: (typeof holdings)[number], amount = h.balance) => {
     const network = elsewhere(h.chainId, h.contract);
-    const text = `${formatBalance(h.balance, h.decimals)} ${h.symbol || h.name || h.contract}`;
+    const text = `${formatBalance(amount, h.decimals)} ${h.symbol || h.name || h.contract}`;
     return network ? `${text} on ${network}` : text;
   };
 
@@ -212,6 +213,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   };
   const added: string[] = [];
   const arrived: Prisma.ArrivalCreateManyInput[] = [];
+  const received: string[] = [];
 
   for (const h of holdings) {
     const before = existing.get(h.slot);
@@ -246,6 +248,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
         balance: h.balance,
         valueUsd: gainedUsd,
       });
+      received.push(describe(h, gained.toString()));
     }
 
     if (!before) {
@@ -303,9 +306,22 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
     },
   });
 
+  // A balance that couldn't be read says nothing about what left.
+  const isRead = (a: { chainId: number; contract: string }) => {
+    const key = slot(a.chainId, a.contract);
+    return (
+      !unreached.includes(a.chainId) &&
+      ![...unread].some((u) => u === key || u.startsWith(`${key} `)) &&
+      (KNOWN.has(a.contract) || !unread.has(slot(a.chainId, "*")))
+    );
+  };
+  const left = findLeft(wallet.assets.filter(isRead), found, (c) => prices.get(c)?.usd);
+
   // Everything is "new" on the first sync, which is not worth an alert.
   if (wallet.lastSyncedAt) {
     if (added.length > 0) await notifyNewAssets(wallet.userId, added);
+    // Before these arrivals are stored, as it compares with the earlier ones.
+    await warnAboutLeft({ ...wallet, isDemo: wallet.user.isDemo }, left, received);
     await recordArrivals(walletId, arrived);
   } else if (!wallet.user.isDemo) runAfter(watchWallets);
 

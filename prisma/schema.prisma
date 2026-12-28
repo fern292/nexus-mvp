@@ -237,6 +237,7 @@ enum AlertType {
   /// All coins together, in a day
   TOTAL_DROP
   TOTAL_RISE
+  COINS_LEFT
 }
 
 model PortfolioSnapshot {

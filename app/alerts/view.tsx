@@ -19,7 +19,7 @@ import { Icon, TokenMark } from "@/components/icons";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
-import { describe, type Alert } from "@/lib/alert-text";
+import { describe, type Alert, type AlertType } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
 
@@ -59,7 +59,7 @@ function AlertRow({ alert }: { alert: Alert }) {
           <TokenMark contract={alert.contract} className="hidden h-9 w-9 sm:block" />
         ) : (
           <Icon
-            name={alert.type === "NEW_ASSET" ? "arrive" : "stack"}
+            name={ICONS[alert.type] ?? "stack"}
             className="hidden h-9 w-9 p-1 text-accent sm:block"
           />
         )}
@@ -98,6 +98,12 @@ function AlertRow({ alert }: { alert: Alert }) {
     </li>
   );
 }
+
+/** For alerts that aren't about one coin. */
+const ICONS: Partial<Record<AlertType, "arrive" | "leave">> = {
+  NEW_ASSET: "arrive",
+  COINS_LEFT: "leave",
+};
 
 const INBOX = "/api/notifications?limit=20";
 interface InboxData {

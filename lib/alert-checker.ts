@@ -99,7 +99,7 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
   const alerts = await prisma.alert.findMany({
     where: {
       isActive: true,
-      type: { not: "NEW_ASSET" },
+      type: { notIn: ["NEW_ASSET", "COINS_LEFT"] },
       contract: { not: null },
       ...(userId ? { userId } : {}),
     },

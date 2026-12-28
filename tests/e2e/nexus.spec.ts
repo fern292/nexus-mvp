@@ -1679,3 +1679,19 @@ test("a visitor sees what one wallet was worth over time", async ({ page }, { pr
   await button.click();
   await expect(savings.getByText(/Value from \$/)).toHaveCount(0);
 });
+
+test("warns when coins leave the wallet", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).first().click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  await page.getByRole("button", { name: "some leave" }).click();
+  await expect(page.getByText(/^Sent: 3\.375 AAVE/).first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByText("Coins left Demo wallet").first()).toBeVisible();
+  await shot(page, "coins-left", project.name);
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^Coins leave/ }).click();
+  await expect(page.getByText(/mostly a network fee/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-alert-left", project.name);
+});
