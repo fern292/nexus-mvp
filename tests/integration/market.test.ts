@@ -59,10 +59,10 @@ const importIt = (address: string, status = 201) =>
 const picks = async () => (await answer(listPicks())).data;
 
 /** Make what is stored old enough to be fetched again. */
-async function age(minutes: number) {
+async function age(minutes: number, key = "coins") {
   const then = new Date(Date.now() - minutes * 60_000);
   await prisma.marketData.update({
-    where: { key: "coins" },
+    where: { key },
     data: { fetchedAt: then, startedAt: then },
   });
   forgetMarket();
@@ -96,7 +96,7 @@ describe("the list", () => {
     expect(fake.state.marketCalls).toBe(6);
     await age(6);
     await answer(list());
-    expect(fake.state.marketCalls).toBe(11);
+    expect(fake.state.marketCalls).toBe(10); // the totals wait, or the service would refuse them
   });
 
   it("stays when the service is down, and says how old it is", async () => {
@@ -120,6 +120,27 @@ describe("the list", () => {
     const later = await answer(list());
     expect(later.fetchedAt).toBeGreaterThan(Date.now() - 60_000);
     expect(later.totals).toMatchObject(totals);
+  });
+
+  it("asks for the size on its own, a minute after the coins", async () => {
+    await answer(list());
+    await age(6, "totals");
+    const calls = fake.state.marketCalls;
+    await answer(list());
+    expect(fake.state.marketCalls).toBe(calls); // too soon after the coins
+    await age(2);
+    await answer(list());
+    expect(fake.state.marketCalls).toBe(calls + 1);
+    await answer(list());
+    expect(fake.state.marketCalls).toBe(calls + 1);
+    // When that fails, the old ones stay and it isn't asked again right away.
+    await age(6, "totals");
+    fake.state.totalsDown = true;
+    const { totals } = await answer(list());
+    expect(totals).toMatchObject({ marketCap: 1.8e12 });
+    const after = fake.state.marketCalls;
+    await answer(list());
+    expect(fake.state.marketCalls).toBe(after);
   });
 
   it("asks for a missing size again by itself, a minute later", async () => {
@@ -819,7 +840,9 @@ describe("categories", () => {
         startedAt: new Date(),
       })),
     });
-    for (let i = 0; i < 3; i++) await refreshOneCategory();
+    const hadOne = [];
+    for (let i = 0; i < 3; i++) hadOne.push(await refreshOneCategory());
+    expect(hadOne).toEqual([true, true, false]);
     expect(fake.state.marketCalls).toBe(2);
     expect((await members("meme-token")).data).toEqual(["bonk"]);
     expect(fake.state.marketCalls).toBe(2);

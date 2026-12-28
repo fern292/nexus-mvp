@@ -51,8 +51,11 @@ export async function readCategory(id: string): Promise<string[]> {
   throw new ApiError(502, "That category can't be read just now. Try again in a minute.");
 }
 
-/** Refresh one category that is missing or old, so that visitors seldom have to wait for it. */
-export async function refreshOneCategory(): Promise<void> {
+/**
+ * Refresh one category that is missing or old, so that visitors seldom have to wait for it. Says
+ * whether there was one.
+ */
+export async function refreshOneCategory(): Promise<boolean> {
   const rows = await prisma.marketData.findMany({
     where: { key: { in: CATEGORIES.map((c) => keyOf(c.id)) }, fetchedAt: { not: null } },
     select: { key: true, fetchedAt: true },
@@ -63,5 +66,7 @@ export async function refreshOneCategory(): Promise<void> {
   const old = CATEGORIES.map((c) => c.id)
     .filter((id) => age(id) < Date.now() - FRESH_MS * 0.8)
     .sort((a, b) => age(a) - age(b))[0];
-  if (old && (await claim(keyOf(old)))) await fetchCategory(old, false);
+  if (!old || !(await claim(keyOf(old)))) return false;
+  await fetchCategory(old, false);
+  return true;
 }

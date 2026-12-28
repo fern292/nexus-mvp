@@ -316,7 +316,7 @@ const fetchQuotes = (ids: string[], withTrends = false) =>
     `/coins/markets?${COLUMNS}&per_page=${PER_PAGE}&sparkline=${withTrends}&ids=${ids.map(encodeURIComponent).join(",")}`
   );
 
-let memory: { market: Market | null; readAt: number } | undefined;
+let memory: { market: Market | null; totalsAt: number; readAt: number } | undefined;
 
 /** For tests, which empty the database between them. */
 export const forgetMarket = () => void (memory = undefined);
@@ -325,7 +325,8 @@ async function readStored(): Promise<Market | null> {
   if (memory && Date.now() - memory.readAt < MEMORY_MS) return memory.market;
   const rows = await prisma.marketData.findMany({ where: { key: { in: ["coins", "totals"] } } });
   const row = rows.find((r) => r.key === "coins");
-  const totals = rows.find((r) => r.key === "totals")?.data ?? null;
+  const totalsRow = rows.find((r) => r.key === "totals");
+  const totals = totalsRow?.data ?? null;
   const market =
     row?.data && row.fetchedAt
       ? {
@@ -334,7 +335,8 @@ async function readStored(): Promise<Market | null> {
           fetchedAt: row.fetchedAt.getTime(),
         }
       : null;
-  if (market) memory = { market, readAt: Date.now() };
+  const totalsAt = totalsRow?.fetchedAt?.getTime() ?? 0;
+  if (market) memory = { market, totalsAt, readAt: Date.now() };
   return market;
 }
 
@@ -342,29 +344,41 @@ async function readStored(): Promise<Market | null> {
 export const marketCoins = async (): Promise<MarketCoin[]> => (await readStored())?.coins ?? [];
 
 /**
+ * Refresh the totals when they are missing or old. Never right after the coins: those take four
+ * requests, and the service only answers about five a minute.
+ */
+async function withFreshTotals(stored: Market): Promise<Market> {
+  const isOld = Date.now() - (memory?.totalsAt ?? 0) > FRESH_MS;
+  const isTooSoon = stored.totals !== null && Date.now() - stored.fetchedAt < RETRY_MS;
+  if (!isOld || isTooSoon || !(await claim("totals"))) return stored;
+  const totals = await readTotals();
+  if (!totals) return stored;
+  memory = undefined;
+  return { ...stored, totals };
+}
+
+/** For the scheduled job, which has a turn of its own for them. */
+export async function refreshTotals(): Promise<void> {
+  if (await claim("totals")) await readTotals();
+  memory = undefined;
+}
+
+/**
  * The market, at most five minutes old while the service answers. When it doesn't, the last one
  * stays, and says how old it is.
  */
 export async function getMarket(): Promise<Market> {
   const stored = await readStored();
-  if (stored && Date.now() - stored.fetchedAt < FRESH_MS) {
-    // The totals can be missing after the first time. Then only they are asked for again.
-    if (stored.totals || !(await claim("totals"))) return stored;
-    const totals = await readTotals();
-    if (totals) memory = undefined;
-    return { ...stored, totals };
-  }
+  if (stored && Date.now() - stored.fetchedAt < FRESH_MS) return withFreshTotals(stored);
 
   if (await claim("coins")) {
     try {
       const coins = await fetchMarket(stored?.coins ?? []);
       await save("coins", coins);
-      // Last, so that it is what goes missing when the service has had enough.
-      await claim("totals");
-      const totals = (await readTotals()) ?? stored?.totals ?? null;
-      const market = { coins, totals, fetchedAt: Date.now() };
-      memory = { market, readAt: Date.now() };
-      return market;
+      // The first time there is nothing to show yet. Later on they wait for the next visit.
+      if (!stored?.totals && (await claim("totals"))) await readTotals();
+      memory = undefined;
+      return (await readStored())!;
     } catch (err) {
       console.error("[market] Refresh failed:", err instanceof Error ? err.message : err);
     }
