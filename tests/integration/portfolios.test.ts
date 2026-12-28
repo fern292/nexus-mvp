@@ -10,6 +10,7 @@ import { GET as alerts, POST as watch } from "@/app/api/alerts/route";
 import { GET as watchable } from "@/app/api/alerts/tokens/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { POST as syncNow } from "@/app/api/assets/sync/route";
+import { GET as risks } from "@/app/api/assets/risks/route";
 import { GET as trends } from "@/app/api/assets/trends/route";
 import { GET as history } from "@/app/api/dashboard/history/route";
 import { GET as movers } from "@/app/api/dashboard/movers/route";
@@ -21,6 +22,7 @@ import {
 } from "@/app/api/portfolios/[id]/tokens/[tokenId]/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as list, POST as create } from "@/app/api/portfolios/route";
+import { GET as risk } from "@/app/api/tokens/risk/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { POST as addWallet } from "@/app/api/wallets/route";
@@ -32,6 +34,7 @@ setUpTestWorld();
 const FRIEND = "0x4444444444444444444444444444444444444444";
 const FAKE_LINK = "0x9999999999999999999999999999999999999999";
 const BTC = "coingecko:bitcoin";
+const USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 
 const request = (path: string, body?: unknown) =>
   new NextRequest(`https://nexus.test${path}`, {
@@ -354,6 +357,27 @@ describe("what the dashboard draws", () => {
     expect(data[1].gainUsd).toBeCloseTo(100);
     const { data: first } = await answer(movers(request("/?limit=1")));
     expect(first).toHaveLength(1);
+  });
+
+  it("marks coins that show signs of a scam, and warns before one is added", async () => {
+    const { portfolioId } = await signIn();
+    fake.state.safety[LINK] = { is_open_source: "1", is_honeypot: "1" };
+    fake.state.safety[USDC] = { is_open_source: "1", is_mintable: "1", owner_address: LINK };
+    for (const contract of ["native", LINK, USDC]) await type(portfolioId, contract, "1");
+    expect((await answer(risks(request("/")))).data).toEqual([LINK]);
+    const calls = fake.state.safetyCalls;
+    expect((await answer(risks(request(`/?portfolioId=${portfolioId}`)))).data).toEqual([LINK]);
+    expect((await answer(risk(request(`/?contract=${LINK}`)))).data.safety.level).toBe("danger");
+    expect(fake.state.safetyCalls).toBe(calls);
+    expect((await answer(risk(request("/?contract=native")))).data).toEqual({ state: "none" });
+    await answer(risk(request("/?contract=https://example.com")), 400);
+
+    // While it can't be checked again, the mark from before stays.
+    await prisma.marketData.updateMany({
+      data: { fetchedAt: new Date(0), startedAt: new Date(0) },
+    });
+    fake.state.safetyDown = true;
+    expect((await answer(risks(request("/")))).data).toEqual([LINK]);
   });
 
   it("gives price lines only to tokens with a week of prices", async () => {

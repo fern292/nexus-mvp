@@ -4,6 +4,7 @@ import { useTr } from "@/components/Language";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { TokenMark } from "@/components/icons";
+import { DangerNote, useDanger } from "@/components/CoinSafety";
 import { PurchaseFields } from "@/components/PurchaseFields";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type FoundToken, refreshHoldings } from "@/lib/client-api";
@@ -151,6 +152,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
     setPaid("");
   };
 
+  const danger = useDanger(token?.contract);
   const add = useMutation({
     mutationFn: () =>
       api(`/api/portfolios/${portfolioId}/tokens`, "POST", {
@@ -187,6 +189,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
           <div className="flex items-center gap-3">
             <TokenDetails token={token} />
           </div>
+          {danger && <DangerNote signs={danger} />}
           <div className="grid gap-4 md:grid-cols-3">
             <div>
               <label

@@ -173,10 +173,13 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: /Enjin Coin/ }).click();
   await page.getByLabel("Amount of ENJ").fill("10000");
   await expect(page.getByText(/^Worth \$15/)).toBeVisible();
+  await expect(page.getByRole("alert").getByText("This coin shows signs of a scam")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "add-token", project.name);
   await page.getByRole("button", { name: "Add token", exact: true }).click();
-  await expect(page.getByRole("row", { name: /Enjin Coin/ })).toBeVisible();
+  await expect(page.getByRole("row", { name: /Enjin Coin.*Signs of a scam/ })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "scam-mark", project.name);
 
   await page.getByRole("button", { name: "Edit Enjin Coin" }).click();
   await page.getByLabel("Amount of ENJ").fill("20000");

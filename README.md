@@ -209,7 +209,8 @@ A few choices worth knowing about:
 - **A coin's page warns of scams.** GoPlus looks at the coin's contract, for example whether people
   can sell it again. Nexus puts that in plain words, and never calls a coin safe: only that nothing
   was found, or that nobody checked. Powers the makers of well-known coins openly have, such as
-  freezing stolen USDC, aren't held against them.
+  freezing stolen USDC, aren't held against them. The list of coins marks the ones that look like
+  scams, and adding one by hand comes with the same warning.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.
   Pasting an address finds any token, and says when it borrows the name of a known one.
 - **An outage never looks like an empty wallet.** If a network or one token's contract doesn't

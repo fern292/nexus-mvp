@@ -1,7 +1,7 @@
 import { readDetails } from "@/lib/coin-details";
 import { logError } from "@/lib/log";
 import { claim, save } from "@/lib/market-data";
-import { splitKey } from "@/lib/networks";
+import { owedCoin, splitKey } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 
 export type SignId =
@@ -58,6 +58,9 @@ const DANGERS = new Set<SignId>(["cannot-sell", "scam", "copy", "can-take", "stu
 const HIGH_FEE = 10;
 const LOSING_FEE = 50;
 const FRESH_MS = 24 * 60 * 60 * 1000;
+/** How many coins of a list are asked about in one go. The rest have their turn the next time. */
+const MAX_NEW = 12;
+const AT_ONCE = 4;
 const NOBODY = /^(0x0{40}|0x0{36}dead)?$/i;
 
 type Flags = Record<string, unknown>;
@@ -177,4 +180,38 @@ export async function readSafety(coin: {
     logError("[market] Safety check failed:", err);
     return stored ?? { state: "later" };
   }
+}
+
+/**
+ * Which of these coins show signs of a scam. Only those with a contract in their key are looked
+ * at: the others are coins with a network of their own.
+ */
+export async function findDangers(contracts: string[]): Promise<string[]> {
+  const keys = new Map<string, string>();
+  for (const contract of contracts) {
+    const place = owedCoin(contract) ? null : splitKey(contract);
+    if (place) keys.set(contract, `safety:${place.network.id}:${place.address}`);
+  }
+  const rows = await prisma.marketData.findMany({ where: { key: { in: [...keys.values()] } } });
+  const stored = new Map(rows.map((row) => [row.key, row]));
+  const isFresh = (key: string) =>
+    (stored.get(key)?.fetchedAt?.getTime() ?? 0) > Date.now() - FRESH_MS;
+
+  const answers = new Map<string, SafetyAnswer | null>(
+    [...keys].map(([contract, key]) => [
+      contract,
+      (stored.get(key)?.data ?? null) as unknown as SafetyAnswer | null,
+    ])
+  );
+  const due = [...keys].filter(([, key]) => !isFresh(key)).slice(0, MAX_NEW);
+  for (let i = 0; i < due.length; i += AT_ONCE) {
+    await Promise.all(
+      due.slice(i, i + AT_ONCE).map(async ([contract]) => {
+        answers.set(contract, await readSafety({ id: null, contract }));
+      })
+    );
+  }
+  return [...answers].flatMap(([contract, answer]) =>
+    answer?.state === "checked" && answer.safety.level === "danger" ? [contract] : []
+  );
 }

@@ -1,7 +1,8 @@
+import { useQuery } from "@tanstack/react-query";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { linkClass, Panel } from "@/components/ui";
-import type { SafetyAnswer, Sign } from "@/lib/client-api";
+import { api, type SafetyAnswer, type Sign } from "@/lib/client-api";
 
 function useSignText() {
   const tr = useTr();
@@ -108,5 +109,42 @@ export function CoinSafety({ name, answer }: { name: string; answer: SafetyAnswe
         </p>
       </div>
     </Panel>
+  );
+}
+
+/** Whether a coin someone is about to add shows signs of a scam, and which. Null when it doesn't. */
+export function useDanger(contract: string | undefined): Sign[] | null {
+  const path = `/api/tokens/risk?contract=${encodeURIComponent(contract ?? "")}`;
+  const { data } = useQuery({
+    queryKey: [path],
+    queryFn: () => api<{ data: SafetyAnswer }>(path),
+    enabled: !!contract,
+    staleTime: 10 * 60 * 1000,
+  });
+  const answer = data?.data;
+  return answer?.state === "checked" && answer.safety.level === "danger"
+    ? answer.safety.signs
+    : null;
+}
+
+/** Said before a coin is added, for whoever was sent it or was told to buy it. */
+export function DangerNote({ signs }: { signs: Sign[] }) {
+  const tr = useTr();
+  const textOf = useSignText();
+  return (
+    <div role="alert" className="rounded-xl p-4 text-[0.9375rem] ring-2 ring-loss">
+      <p className="flex items-center gap-2 font-medium text-loss">
+        <Icon name="warning" className="h-6 w-6 shrink-0" />
+        {tr("This coin shows signs of a scam")}
+      </p>
+      <ul className="mt-2 list-disc space-y-1 pl-5">
+        {signs.map((sign) => (
+          <li key={sign.id}>{textOf(sign)}</li>
+        ))}
+      </ul>
+      <p className="mt-2">
+        {tr("Don't buy it. If you already have it, you can still add it to keep track of it.")}
+      </p>
+    </div>
   );
 }

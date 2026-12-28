@@ -1,7 +1,7 @@
 "use client";
 
 import { useTr } from "@/components/Language";
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Fragment, useState } from "react";
@@ -109,6 +109,19 @@ function useTrends(): Record<string, number[]> {
   return useApi<{ data: Record<string, number[]> }>(scoped("/api/assets/trends")).data?.data ?? {};
 }
 
+/** The coins that show signs of a scam. */
+function useDangers(): string[] {
+  const { scoped } = usePortfolio();
+  const path = scoped("/api/assets/risks");
+  // They are looked at once a day, so there is nothing to ask for every minute.
+  const { data } = useQuery({
+    queryKey: [path],
+    queryFn: () => api<{ data: string[] }>(path),
+    staleTime: 60 * 60 * 1000,
+  });
+  return data?.data ?? [];
+}
+
 /** One of the places a coin is kept in, under the line with all of it. */
 function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldCoin }) {
   const tr = useTr();
@@ -148,6 +161,7 @@ export function HoldingsTable({
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState<string[]>([]);
   const trends = useTrends();
+  const dangers = useDangers();
   const isOpen = ({ contract, places }: HeldCoin) => places.length > 1 && open.includes(contract);
   const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
   const head = "px-3 pb-2 text-right font-medium";
@@ -201,6 +215,12 @@ export function HoldingsTable({
                         </>
                       )}
                     </p>
+                    {dangers.includes(asset.contract) && (
+                      <p className="flex items-center gap-1.5 text-sm font-medium text-loss">
+                        <Icon name="warning" className="h-4 w-4 shrink-0" />
+                        {tr("Signs of a scam")}
+                      </p>
+                    )}
                     {describeUse(tr, asset) && (
                       <p
                         className={`text-sm ${owedCoin(asset.contract) ? "text-loss" : "text-accent"}`}

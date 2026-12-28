@@ -4,6 +4,7 @@ import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
+import { DangerNote, useDanger } from "@/components/CoinSafety";
 import { PurchaseFields } from "@/components/PurchaseFields";
 import { Select } from "@/components/PortfolioPicker";
 import { inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
@@ -43,6 +44,7 @@ export function AddToPortfolio({
   };
   useEffect(() => dialog.current?.showModal(), []);
 
+  const danger = useDanger(coin.contract);
   const add = useMutation({
     mutationFn: async () => {
       let portfolio = typed.find((p) => p.id === target) as
@@ -107,6 +109,7 @@ export function AddToPortfolio({
             <Icon name="close" />
           </button>
         </div>
+        {danger && <DangerNote signs={danger} />}
         <div>
           <label htmlFor={`${id}-amount`} className={label}>
             {tr("How much {0} do you have?", coin.symbol)}

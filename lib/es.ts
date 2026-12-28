@@ -1649,4 +1649,7 @@ export const es: Words = {
   "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything.":
     "Lo que tienes va tapado, para que nadie lo lea en tu pantalla de bloqueo. Los precios se quedan, y Nexus lo muestra todo.",
   "Choose whether amounts are shown": "Elige si se muestran los importes",
+  "Signs of a scam": "Señales de estafa",
+  "Don't buy it. If you already have it, you can still add it to keep track of it.":
+    "No la compres. Si ya la tienes, puedes añadirla igual para seguirla.",
 };
