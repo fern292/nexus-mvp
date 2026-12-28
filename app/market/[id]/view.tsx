@@ -118,12 +118,18 @@ function PriceChart({
           <MarkLegend marks={marks} />
         </div>
       )}
-      <div className="px-5 pt-3 text-sm sm:px-6">
+      <div className="flex flex-wrap gap-x-6 gap-y-2 px-5 pt-3 text-sm sm:px-6">
         <Link
           href={`/portfolio/plan?coin=${encodeURIComponent(coin.contract)}`}
           className={linkClass}
         >
           {tr("What if you had bought it regularly?")}
+        </Link>
+        <Link
+          href={`/market/compare?a=${encodeURIComponent(coin.id ?? coin.contract)}`}
+          className={linkClass}
+        >
+          {tr("Compare with another coin")}
         </Link>
       </div>
       {data && hasLater && (

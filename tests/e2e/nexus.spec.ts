@@ -1192,7 +1192,7 @@ test("all of Nexus can have larger text", async ({ page }, { project }) => {
 const SPANISH = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
-  ["market", "alerts", "wallets", "settings", "help", "privacy"],
+  ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
 for (const paths of SPANISH) {
   test(`speaks Spanish: ${paths.map((p) => p || "home").join(", ")}`, async ({ page }, {
@@ -1442,6 +1442,42 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await shot(page, "plan-reminder", project.name);
   await page.getByRole("button", { name: "Stop the reminder for Chainlink" }).click();
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
+});
+
+test("someone can compare two coins", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/bitcoin");
+  await page.getByRole("link", { name: "Compare with another coin" }).click();
+  await expect(page.getByRole("heading", { name: "Compare two coins", level: 1 })).toBeVisible();
+  const numbers = page.getByRole("table");
+  await expect(numbers.getByRole("columnheader", { name: "Bitcoin" })).toBeVisible();
+  await expect(numbers.getByRole("columnheader", { name: "Ethereum" })).toBeVisible();
+  // In the tests, Bitcoin went up by more than Ethereum.
+  const chart = page.getByRole("region", { name: "How they moved" });
+  await expect(chart.getByText(/^Bitcoin did better/)).toBeVisible();
+  await chart.getByRole("button", { name: "1W, One week" }).click();
+  await expect(chart.getByRole("button", { name: "1W, One week" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(chart.getByText(/^Bitcoin did better/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "compare-coins", project.name);
+
+  await page.getByRole("button", { name: /Ethereum.*Change/ }).click();
+  const dialog = page.getByRole("dialog");
+  // The same coin twice would say nothing.
+  await dialog.getByLabel("Find a coin").fill("bitcoin");
+  await expect(dialog.getByRole("button", { name: /^Bitcoin BTC/ })).toHaveCount(0);
+  await dialog.getByLabel("Find a coin").fill("chainlink");
+  await dialog.getByRole("button", { name: /LINK/ }).first().click();
+  await expect(numbers.getByRole("columnheader", { name: "Chainlink" })).toBeVisible();
+  await expect(page).toHaveURL(/a=bitcoin&b=chainlink/);
+  // The tests have no past prices for it.
+  await expect(chart.getByText("Nobody recorded prices for both coins")).toBeVisible();
+  await page.reload();
+  await expect(numbers.getByRole("columnheader", { name: "Chainlink" })).toBeVisible();
 });
 
 test("someone can make a picture to share, without amounts", async ({ page }, { project }) => {

@@ -1675,4 +1675,20 @@ export const es: Words = {
   "Rewards for staked SOL are added up about once a month, at that month's usual price. If you put SOL in or took it out in between, the amount is an estimate.":
     "Las recompensas del SOL en staking se suman más o menos una vez al mes, al precio habitual de ese mes. Si metiste o sacaste SOL entretanto, la cantidad es una estimación.",
   "They go back to {0}.": "Llegan hasta el {0}.",
+  "Compare two coins": "Comparar dos monedas",
+  "Compare with another coin": "Comparar con otra moneda",
+  "How they moved from the same start, and how large they are":
+    "Cómo se movieron desde el mismo punto de partida y qué tan grandes son",
+  "No coin by that name. You can add it in Market Watch by its contract address.":
+    "Ninguna moneda con ese nombre. Puedes agregarla en Mercado con su dirección de contrato.",
+  "Place by market cap": "Puesto por capitalización",
+  "Since its highest": "Desde su máximo",
+  "How they moved": "Cómo se movieron",
+  "They did just as well {0}": "Les fue igual de bien {0}",
+  "{0} did better {1}": "A {0} le fue mejor {1}",
+  "Nobody recorded prices for both coins in that time.":
+    "Nadie registró precios de ambas monedas en ese tiempo.",
+  "What a coin did in the past doesn't say what it will do next.":
+    "Lo que una moneda hizo en el pasado no dice lo que hará después.",
+  "{0} moved {1} and {2} moved {3} {4}.": "{0} se movió {1} y {2} se movió {3} {4}.",
 };

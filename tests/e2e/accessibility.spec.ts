@@ -35,7 +35,7 @@ const PAGES = [
     "market/bitcoin",
     "portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",
   ],
-  ["alerts", "wallets", "settings", "help", "privacy", "nowhere"],
+  ["market/compare", "alerts", "wallets", "settings", "help", "privacy", "nowhere"],
 ];
 const LOOKS = ["dark", "light"];
 for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {
@@ -67,6 +67,7 @@ test("every window works with a screen reader", async ({ page }) => {
     ["portfolio/history", "Import from a file"],
     ["portfolio/history", "Write down a move"],
     ["market", "Set an alert for"],
+    ["market/compare", "Change"],
     ["settings", "Restore a backup"],
     ["settings", "Delete my account and all data"],
   ];

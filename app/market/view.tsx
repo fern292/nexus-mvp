@@ -343,6 +343,9 @@ export function MarketView() {
         title={tr("Market Watch")}
         subtitle={tr("The 1,000 largest coins, and any you add")}
       >
+        <Link href="/market/compare" className={secondaryButton}>
+          {tr("Compare two coins")}
+        </Link>
         <button onClick={() => setImporting(true)} className={primaryButton}>
           <Icon name="plus" />
           {tr("Add a coin")}
