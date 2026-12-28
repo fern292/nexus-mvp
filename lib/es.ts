@@ -1627,4 +1627,20 @@ export const es: Words = {
   "Nexus can't look up fees here yet": "Nexus todavía no puede consultar las comisiones aquí",
   "The fees can't be read just now. Try again in a minute.":
     "Las comisiones no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
+  "My coins": "Mis monedas",
+  "since I bought them": "desde que las compré",
+  "in the last 24 hours": "en las últimas 24 horas",
+  "Up the most": "Las que más subieron",
+  "Example from the demo": "Ejemplo de la demostración",
+  "A picture to share": "Una imagen para compartir",
+  "Which gain to show": "Qué ganancia mostrar",
+  "Since you bought": "Desde que compraste",
+  "Name the coins that rose the most": "Nombrar las monedas que más subieron",
+  "None of your coins rose in that time.": "Ninguna de tus monedas subió en ese tiempo.",
+  "It only shows percentages, never amounts or your wallet. It is made on your device, and Nexus doesn't keep it.":
+    "Solo muestra porcentajes, nunca importes ni tu billetera. Se crea en tu dispositivo y Nexus no la guarda.",
+  "The picture couldn't be made in this browser.": "No se pudo crear la imagen en este navegador.",
+  "Save the picture": "Guardar la imagen",
+  "Make a picture to share": "Crear una imagen para compartir",
+  "Share it": "Compartirla",
 };

@@ -2,6 +2,7 @@
 
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
 import { NewPortfolio, PortfolioCards, PortfolioSettings } from "@/components/PortfolioForms";
@@ -26,6 +27,11 @@ import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
 import { formatPercent } from "@/lib/format";
 import type { Tr } from "@/lib/language";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
+
+const SharePicture = dynamic(
+  () => import("@/components/SharePicture").then((m) => m.SharePicture),
+  { ssr: false }
+);
 
 const SORTS = [
   { value: "valueUsd:desc", label: "Highest value" },
@@ -56,6 +62,7 @@ export function PortfolioView() {
   const [sort, setSort] = useState(SORTS[0].value);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
+  const [sharing, setSharing] = useState(false);
   const { portfolios, portfolio, portfolioId, scoped, error: listError } = usePortfolio();
   const deferredSearch = useDeferredValue(search.trim());
   const { sync, syncing, notice } = useSync();
@@ -151,6 +158,12 @@ export function PortfolioView() {
               {tr("Compare with Bitcoin")}
             </Link>
           )}
+          {summary.totalUsd > 0 && (
+            <button onClick={() => setSharing(true)} className={linkClass}>
+              {tr("Make a picture to share")}
+            </button>
+          )}
+          {sharing && <SharePicture summary={summary} onClose={() => setSharing(false)} />}
           {uses && <p className="w-full text-[0.9375rem] text-mute">{uses}</p>}
         </div>
       ) : summaryError ? (

@@ -61,6 +61,7 @@ test("every window works with a screen reader", async ({ page }) => {
   await openDemo(page);
   const windows: Array<[string, string]> = [
     ["portfolio", "Give feedback"],
+    ["portfolio", "Make a picture to share"],
     ["portfolio/native", "Add a purchase"],
     ["portfolio/native", "Add a sale"],
     ["portfolio/history", "Import from a file"],

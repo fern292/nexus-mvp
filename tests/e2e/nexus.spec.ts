@@ -1431,6 +1431,27 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
 });
 
+test("someone can make a picture to share, without amounts", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("button", { name: "Make a picture to share" }).click();
+  const dialog = page.getByRole("dialog");
+  const picture = dialog.getByRole("img");
+  await expect(picture).toHaveAccessibleName(/^My coins: [+-][\d.]+% since I bought them$/);
+  await dialog.getByLabel("Name the coins that rose the most").check();
+  await expect(picture).toHaveAccessibleName(/since I bought them, [A-Z]+ \+[\d.]+%/);
+  await expect(picture).not.toHaveAccessibleName(/\$|0x/);
+  await shot(page, "share", project.name);
+  const download = page.waitForEvent("download");
+  await dialog.getByRole("button", { name: "Save the picture" }).click();
+  const file = await download;
+  expect(file.suggestedFilename()).toBe("nexus.png");
+  await file.saveAs(`test-results/screenshots/${project.name}-shared.png`);
+  await dialog.getByLabel("Last 24 hours").check();
+  await expect(picture).toHaveAccessibleName(/in the last 24 hours/);
+});
+
 test("someone can see what they paid in fees", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
