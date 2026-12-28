@@ -15,7 +15,7 @@ import { GET as readFeedback, POST as give, PUT as markRead } from "@/app/api/fe
 import { GET as listTrades } from "@/app/api/purchases/route";
 import { POST as addToken } from "@/app/api/portfolios/[id]/tokens/route";
 import { GET as list } from "@/app/api/portfolios/route";
-import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/route";
+import { GET as getSettings } from "@/app/api/settings/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as wallets, POST as addWallet } from "@/app/api/wallets/route";
@@ -138,13 +138,6 @@ describe("the demo", () => {
     expect(await own()).toBeUndefined();
     await answer(addWallet(request("/", { address: DEMO_ADDRESS, portfolioId: synced.id })), 201);
     expect(await own()).toMatchObject({ isPrimary: true, tokenCount: before.tokenCount });
-  });
-
-  it("can use Discord, but never sends email", async () => {
-    await openDemo();
-    const discordWebhookUrl = "https://discord.com/api/webhooks/1/secret";
-    await answer(saveSettings(request("/", { discordWebhookUrl })));
-    await answer(saveSettings(request("/", { email: "someone@example.com" })), 403);
   });
 });
 

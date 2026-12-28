@@ -1,6 +1,7 @@
 import { nameCoins } from "@/lib/coin-names";
 import { compareCoin, type ComparisonReport, type Rival, RIVALS } from "@/lib/compare";
 import { ApiError } from "@/lib/api";
+import { logError } from "@/lib/log";
 import { toAmount } from "@/lib/format";
 import { getSp500 } from "@/lib/index-prices";
 import { refreshPrices } from "@/lib/portfolio";
@@ -41,11 +42,7 @@ export async function comparePortfolio(
     }),
     readRival(rival, days),
   ]).catch((err) => {
-    console.error(
-      "[compare] Failed:",
-      err instanceof Error ? err.message : err,
-      err?.cause?.code ?? ""
-    );
+    logError("[compare] Failed:", err);
     throw new ApiError(
       502,
       `What ${RIVALS[rival]} did can't be read just now. Try again in a minute.`

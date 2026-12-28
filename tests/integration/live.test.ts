@@ -59,7 +59,7 @@ it("gives a pass that can only listen to one's own account, for an hour", async 
 it("does without when there is no key", async () => {
   delete process.env.ABLY_API_KEY;
   expect((await answer(getPass())).data).toBeNull();
-  await notify({ userId, channel: "INAPP", title: "Private", message: "Very" });
+  await notify({ userId, title: "Private", message: "Very" });
   expect(fake.state.events).toEqual([]);
 });
 
@@ -80,7 +80,7 @@ it("says what kind of thing changed, and nothing about it", async () => {
   await answer(change(null, { "x-nexus-tab": "<script>" }));
   expect((await events(2))[1].data).toBe("");
 
-  await notify({ userId, channel: "INAPP", title: "Private", message: "Very" });
+  await notify({ userId, title: "Private", message: "Very" });
   expect((await events(3))[2]).toEqual({ channel, name: "notifications", data: "" });
 });
 

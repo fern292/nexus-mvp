@@ -14,6 +14,7 @@ import {
 import { formatUsd, toAmount } from "@/lib/format";
 import { getPrices, getPricesOn, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 const DEMO_TTL_MS = 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -60,7 +61,7 @@ async function currentPrices(now: Date): Promise<{ prices: PriceMap; pricedAt: D
     if (real.size === 0) return { prices, pricedAt: null };
     return { prices: real, pricedAt: now };
   } catch (err) {
-    console.error("[demo] Prices failed:", err instanceof Error ? err.message : err);
+    logError("[demo] Prices failed:", err);
     return { prices, pricedAt: null };
   }
 }
@@ -236,7 +237,6 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
       alertId: fired.id,
       title: `Enjin Coin is above ${formatUsd(limit)}`,
       message: `Enjin Coin is at ${formatUsd(limit * 1.01)}. Your alert was set for above ${formatUsd(limit)}.`,
-      channel: "INAPP",
       createdAt: firedAt,
     },
   });

@@ -18,6 +18,7 @@ import {
 import { mainnet } from "viem/chains";
 import { normalize } from "viem/ens";
 import { ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
+import { logError } from "@/lib/log";
 
 export interface Holding extends Token {
   /** Raw integer balance, as the contract returns it. */
@@ -107,7 +108,7 @@ export async function getHoldings(walletAddress: string): Promise<HoldingsResult
     discovered = await discoverContracts(address);
   } catch (err) {
     // The known tokens below still work without it.
-    console.error("[chain] Token discovery failed:", err instanceof Error ? err.message : err);
+    logError("[chain] Token discovery failed:", err);
     discoveryFailed = true;
   }
 
@@ -269,6 +270,11 @@ export async function resolveAddress(
   }
   const address = await client().getEnsAddress({ name });
   return address ? { address: address.toLowerCase(), ensName: name } : null;
+}
+
+/** The ENS name an address goes by, or null. */
+export async function readName(address: string): Promise<string | null> {
+  return client().getEnsName({ address: getAddress(address) });
 }
 
 const ERC1271_VALID = "0x1626ba7e";

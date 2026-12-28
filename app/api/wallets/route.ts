@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { findPortfolio } from "@/lib/scope";
 import { addWallet } from "@/lib/tracking";
+import { logError } from "@/lib/log";
 
 export const maxDuration = 60;
 
@@ -62,7 +63,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
   try {
     resolved = await resolveAddress(input);
   } catch (err) {
-    console.error("[wallets] ENS lookup failed:", err instanceof Error ? err.message : err);
+    logError("[wallets] ENS lookup failed:", err);
     throw new ApiError(502, "That name couldn't be looked up. Try the 0x address.");
   }
   if (!resolved) throw new ApiError(400, "Enter an Ethereum address (0x...) or an ENS name");

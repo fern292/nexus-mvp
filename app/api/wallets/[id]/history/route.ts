@@ -7,6 +7,7 @@ import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { NATIVE } from "@/lib/tokens";
 import { findTrades, readMovements, type WalletHistory } from "@/lib/wallet-history";
+import { logError } from "@/lib/log";
 
 export const maxDuration = 60;
 
@@ -33,7 +34,7 @@ export const GET = withUser(
         getMarket().catch(() => null),
       ]);
     } catch (err) {
-      console.error("[wallets] History failed:", err instanceof Error ? err.message : err);
+      logError("[wallets] History failed:", err);
       throw new ApiError(502, "The wallet's past can't be read just now. Try again in a minute.");
     }
     const { transfers, since } = movements;

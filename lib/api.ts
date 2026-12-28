@@ -3,12 +3,17 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { announce, tabOf, topicOf } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
+import { allowAttempt } from "@/lib/rate-limit";
+import { logError } from "@/lib/log";
 
 export interface CurrentUser {
   id: string;
   address: string;
   isDemo: boolean;
 }
+
+/** More changes than anyone makes in a minute by hand. */
+const MAX_CHANGES = 240;
 
 /** An error whose message is meant for the person using the app. */
 export class ApiError extends Error {
@@ -33,8 +38,16 @@ export function withUser<Args extends unknown[]>(
       if ((await prisma.user.count({ where: { id } })) === 0) {
         throw new ApiError(401, "Your session has ended. Sign in again.");
       }
-      const response = await handler(session.user, ...args);
       const [request] = args;
+      const isChange = request instanceof Request && request.method !== "GET";
+      if (isChange && !(await allowAttempt("change", id, { max: MAX_CHANGES }))) {
+        throw new ApiError(429, "That's a lot at once. Wait a minute.");
+      }
+      const response = await handler(session.user, ...args);
+      // What someone has is nobody else's business, also not of a cache in between.
+      if (!response.headers.has("Cache-Control")) {
+        response.headers.set("Cache-Control", "private, no-store");
+      }
       if (response.ok && request instanceof Request) {
         const topic = topicOf(request.method, new URL(request.url).pathname);
         if (topic) announce(id, topic, tabOf(request));
@@ -46,7 +59,7 @@ export function withUser<Args extends unknown[]>(
       if (err instanceof ApiError) {
         return NextResponse.json({ error: err.message }, { status: err.status });
       }
-      console.error("[api]", err);
+      logError("[api]", err);
       return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
     }
   };

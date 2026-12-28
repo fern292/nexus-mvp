@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseChannel, parseThreshold, parseType } from "@/lib/alert-input";
+import { parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { findToken } from "@/lib/find-token";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 const MAX_ALERTS = 50;
 
@@ -14,7 +15,6 @@ const select = {
   name: true,
   symbol: true,
   threshold: true,
-  channel: true,
   isActive: true,
   armed: true,
   triggeredAt: true,
@@ -32,7 +32,7 @@ export const GET = withUser(async (user) => {
   try {
     if (contracts.length > 0) prices = await getPrices(contracts);
   } catch (err) {
-    console.error("[alerts] Prices failed:", err instanceof Error ? err.message : err);
+    logError("[alerts] Prices failed:", err);
   }
   return NextResponse.json({
     data: alerts.map((a) => ({ ...a, priceUsd: prices.get(a.contract ?? "")?.usd ?? null })),
@@ -40,14 +40,13 @@ export const GET = withUser(async (user) => {
 });
 
 /**
- * POST /api/alerts: create an alert. Body: { type, contract?, threshold?, channel? }, with the
+ * POST /api/alerts: create an alert. Body: { type, contract?, threshold? }, with the
  * contract as GET /api/tokens gives it. The token doesn't have to be in a portfolio.
  */
 export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
   const type = parseType(body.type);
   const threshold = parseThreshold(body.threshold, type);
-  const channel = parseChannel(body.channel ?? "INAPP");
 
   let token = {};
   if (type !== "NEW_ASSET") {
@@ -62,7 +61,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
   }
 
   const alert = await prisma.alert.create({
-    data: { userId: user.id, type, ...token, threshold, channel },
+    data: { userId: user.id, type, ...token, threshold },
     select,
   });
   return NextResponse.json({ data: alert }, { status: 201 });

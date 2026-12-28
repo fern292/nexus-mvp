@@ -1,20 +1,11 @@
 import type { AlertType } from "@/lib/alert-checker";
 import { ApiError } from "@/lib/api";
-import type { NotificationChannel } from "@/lib/notify";
 
 const TYPES: AlertType[] = ["PRICE_ABOVE", "PRICE_BELOW", "NEW_ASSET", "VALUE_DROP"];
-const CHANNELS: NotificationChannel[] = ["EMAIL", "DISCORD", "INAPP"];
 
 export function parseType(value: unknown): AlertType {
   if (!TYPES.includes(value as AlertType)) throw new ApiError(400, "Pick an alert type");
   return value as AlertType;
-}
-
-export function parseChannel(value: unknown): NotificationChannel {
-  if (!CHANNELS.includes(value as NotificationChannel)) {
-    throw new ApiError(400, "Pick where the alert should go");
-  }
-  return value as NotificationChannel;
 }
 
 /** A plain decimal string the database can store exactly, or null when it was left empty. */

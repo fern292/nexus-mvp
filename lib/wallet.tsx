@@ -1,20 +1,12 @@
 "use client";
 
-import React, {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import { useQuery } from "@tanstack/react-query";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { forgetThisDevice } from "@/lib/push-client";
-import { createPublicClient, getAddress, http, type Address } from "viem";
-import { mainnet } from "viem/chains";
+import { getAddress } from "viem";
 import { createSiweMessage } from "viem/siwe";
-import { BROWSER_RPC_URL } from "@/lib/config";
+import { api } from "@/lib/client-api";
 import { initWalletConnect, PairingCancelled, pairPhoneWallet } from "@/lib/walletconnect";
 
 export type ConnectorId = "injected" | "walletConnect";
@@ -194,27 +186,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
 
-const ensClient = createPublicClient({ chain: mainnet, transport: http(BROWSER_RPC_URL) });
-
 /** The signed-in wallet's ENS name, once it is known. */
 export function useEnsName(): string | null {
   const { data: session } = useSession();
-  const address = session && !session.user.isDemo ? session.user.address : null;
-  const [found, setFound] = useState<{ address: string; name: string | null } | null>(null);
-
-  useEffect(() => {
-    if (!address) return;
-    let cancelled = false;
-    ensClient
-      .getEnsName({ address: address as Address })
-      .then((name) => {
-        if (!cancelled) setFound({ address, name });
-      })
-      .catch(() => undefined);
-    return () => {
-      cancelled = true;
-    };
-  }, [address]);
-
-  return found?.address === address ? found.name : null;
+  const isOwn = session ? !session.user.isDemo : false;
+  const { data } = useQuery({
+    queryKey: ["/api/ens"],
+    queryFn: () => api<{ data: { name: string | null } }>("/api/ens"),
+    enabled: isOwn,
+    staleTime: Infinity,
+  });
+  return (isOwn && data?.data.name) || null;
 }

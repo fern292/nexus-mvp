@@ -2,6 +2,7 @@ import { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { COIN_PREFIX, COINS, NATIVE } from "@/lib/tokens";
+import { logError } from "@/lib/log";
 
 export interface MarketCoin {
   /** CoinGecko's name for it. */
@@ -182,7 +183,7 @@ export async function readAddresses(isPatient = false): Promise<Addresses> {
       return found;
     } catch (err) {
       if (!fetchedAt) throw err;
-      console.error("[market] Addresses failed:", err instanceof Error ? err.message : err);
+      logError("[market] Addresses failed:", err);
     }
   }
   const row = await prisma.marketData.findUniqueOrThrow({ where: { key: "addresses" } });
@@ -264,7 +265,7 @@ async function readTotals(): Promise<MarketTotals | null> {
     if (totals) await save("totals", totals);
     return totals;
   } catch (err) {
-    console.error("[market] Totals failed:", err instanceof Error ? err.message : err);
+    logError("[market] Totals failed:", err);
     return null;
   }
 }
@@ -303,7 +304,7 @@ async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
       extraQuotes = await fetchQuotes(extra, withTrends);
       others = await withKeys(extraQuotes, known, false);
     } catch (err) {
-      console.error("[market] Added coins failed:", err instanceof Error ? err.message : err);
+      logError("[market] Added coins failed:", err);
       others = known.filter((c) => extra.includes(c.id)).map((c) => ({ ...c, isTop: false }));
     }
   }
@@ -380,7 +381,7 @@ export async function getMarket(): Promise<Market> {
       memory = undefined;
       return (await readStored())!;
     } catch (err) {
-      console.error("[market] Refresh failed:", err instanceof Error ? err.message : err);
+      logError("[market] Refresh failed:", err);
     }
   } else if (!stored) {
     // Someone else is fetching it for the first time.

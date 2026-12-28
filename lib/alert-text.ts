@@ -1,13 +1,11 @@
 import { formatUsd } from "@/lib/format";
 
 export type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
-export type Channel = "INAPP" | "EMAIL" | "DISCORD";
 
 export interface Alert {
   id: string;
   type: AlertType;
   threshold: string | null;
-  channel: Channel;
   isActive: boolean;
   armed: boolean;
   triggeredAt: string | null;
@@ -24,12 +22,6 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
   { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
 ];
-
-export const CHANNELS: Record<Channel, string> = {
-  INAPP: "In the app",
-  EMAIL: "Email",
-  DISCORD: "Discord",
-};
 
 /** What an alert watches for, in words. */
 export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "symbol">): string {

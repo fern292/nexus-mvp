@@ -9,6 +9,7 @@ import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades } from "@/lib/typed-amounts";
 import { allowAttempt } from "@/lib/rate-limit";
 import { withLock } from "@/lib/scope";
+import { logError } from "@/lib/log";
 
 interface Trade {
   kind: "BUY" | "SELL";
@@ -99,7 +100,7 @@ async function readPrices(wanted: Array<{ coin: NamedCoin; day: Date }>) {
   try {
     await Promise.all(Array.from({ length: PRICE_LOOKUPS }, work));
   } catch (err) {
-    console.error("[import] Prices failed:", err instanceof Error ? err.message : err);
+    logError("[import] Prices failed:", err);
     throw new ApiError(502, "Prices of those days can't be read just now. Try again in a minute.");
   }
   return prices;
@@ -130,7 +131,7 @@ export async function importTrades(
 
   // Without the list only a few hundred coins are known by their symbol.
   await getMarket().catch((err) => {
-    console.error("[import] Market failed:", err instanceof Error ? err.message : err);
+    logError("[import] Market failed:", err);
   });
   const trades = input.map(parseTrade).filter((t) => t !== null);
   const [bySymbol, byContract, existing] = await Promise.all([

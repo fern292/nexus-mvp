@@ -1,5 +1,6 @@
 import { amount, claim, getJson, number, save } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 /** What hardly changes about a coin: what it is, where it lives and how far it has been. */
 export interface CoinDetails {
@@ -146,7 +147,7 @@ export async function readDetails(id: string): Promise<CoinDetails | null> {
     await save(key, details);
     return details;
   } catch (err) {
-    console.error("[market] Details failed:", err instanceof Error ? err.message : err);
+    logError("[market] Details failed:", err);
     return stored;
   }
 }

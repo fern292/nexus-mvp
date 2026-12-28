@@ -140,6 +140,10 @@ export function Landing() {
           <Link href="/help" className={linkClass}>
             Start here, in plain words
           </Link>
+          <span aria-hidden> · </span>
+          <Link href="/privacy" className={linkClass}>
+            Privacy
+          </Link>
         </p>
       </div>
       <Preview />
@@ -161,7 +165,7 @@ export function Landing() {
         <Feature
           icon="bell"
           title="Alerts that reach you"
-          text="Set a price or a 24-hour drop. Hear about it in the app, by email or in Discord."
+          text="Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed."
         >
           <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />

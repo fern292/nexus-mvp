@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseChannel, parseThreshold } from "@/lib/alert-input";
+import { parseThreshold } from "@/lib/alert-input";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 
@@ -11,7 +11,7 @@ async function findOwn(userId: string, id: string) {
   return alert;
 }
 
-/** PUT /api/alerts/[id]: change an alert. Body: { isActive?, threshold?, channel? } */
+/** PUT /api/alerts/[id]: change an alert. Body: { isActive?, threshold? } */
 export const PUT = withUser(async (user, request: NextRequest, { params }: Context) => {
   const existing = await findOwn(user.id, (await params).id);
   const body = await readJson(request);
@@ -26,7 +26,6 @@ export const PUT = withUser(async (user, request: NextRequest, { params }: Conte
       ...(body.threshold !== undefined
         ? { threshold: parseThreshold(body.threshold, existing.type), armed: true }
         : {}),
-      ...(body.channel !== undefined ? { channel: parseChannel(body.channel) } : {}),
     },
   });
   return NextResponse.json({ data: alert });

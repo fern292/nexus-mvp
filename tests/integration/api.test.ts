@@ -3,14 +3,16 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createUser, fake, LINK, tokens, setUpTestWorld, WALLET } from "../support/setup";
 
-const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
+const session = vi.hoisted(() => ({
+  user: null as null | { id: string; address?: string; isDemo: boolean },
+}));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
 import { DELETE as deleteAlert, PUT as updateAlert } from "@/app/api/alerts/[id]/route";
 import { GET as listAssets } from "@/app/api/assets/route";
 import { GET as cron } from "@/app/api/cron/alerts/route";
-import { POST as confirmEmail } from "@/app/api/settings/confirm/route";
-import { GET as getSettings, PUT as saveSettings } from "@/app/api/settings/route";
+import { DELETE as deleteAccount } from "@/app/api/account/route";
+import { GET as readEns } from "@/app/api/ens/route";
 import { DELETE as deleteNotification } from "@/app/api/notifications/[id]/route";
 import { GET as notifications } from "@/app/api/notifications/route";
 import { DELETE as removeWallet } from "@/app/api/wallets/[id]/route";
@@ -29,7 +31,7 @@ const request = (path: string, body?: unknown) =>
 
 async function signIn() {
   const user = await createUser();
-  session.user = { id: user.id, isDemo: false };
+  session.user = { id: user.id, address: WALLET, isDemo: false };
   return user;
 }
 
@@ -99,45 +101,65 @@ describe("other people's things", () => {
   });
 });
 
-describe("settings", () => {
-  it("keeps the Discord webhook secret and refuses other addresses", async () => {
-    await signIn();
-    const save = (discordWebhookUrl: string) =>
-      saveSettings(request("/api/settings", { discordWebhookUrl }));
-    expect((await save("https://example.com/hook")).status).toBe(400);
-    expect((await save("https://discord.com/api/webhooks/1/secret")).status).toBe(200);
-    const text = await (await getSettings()).text();
-    expect(text).toContain('"hasDiscord":true');
-    expect(text).not.toContain("secret");
+describe("deleting an account", () => {
+  it("leaves nothing behind, and nobody else's is touched", async () => {
+    const other = await createUser(FRIEND);
+    const me = await signIn();
+    for (const { id, portfolioId } of [me, other]) {
+      const by = { userId: id, contract: LINK };
+      const alert = await prisma.alert.create({
+        data: { ...by, type: "PRICE_ABOVE", threshold: "1" },
+      });
+      await prisma.notification.create({
+        data: { userId: id, title: "Up", message: "", alertId: alert.id },
+      });
+      await prisma.purchase.create({
+        data: { ...by, portfolioId, boughtOn: new Date("2026-01-02"), amount: 1, paidUsd: 5 },
+      });
+      await prisma.portfolioSnapshot.create({ data: { userId: id, totalUsd: "5", data: {} } });
+      await prisma.pushDevice.create({
+        data: { userId: id, endpoint: `https://push.test/${id}`, p256dh: "a", auth: "b" },
+      });
+    }
+    expect((await deleteAccount(request("/", {}))).status).toBe(400);
+    expect(await prisma.user.count()).toBe(2);
+    expect((await deleteAccount(request("/", { confirm: true }))).status).toBe(200);
+
+    const mine = { where: { userId: me.id } };
+    const theirs = { where: { userId: other.id } };
+    const count = (q: typeof mine) =>
+      Promise.all([
+        prisma.wallet.count(q),
+        prisma.portfolio.count(q),
+        prisma.alert.count(q),
+        prisma.notification.count(q),
+        prisma.purchase.count(q),
+        prisma.portfolioSnapshot.count(q),
+        prisma.pushDevice.count(q),
+      ]);
+    expect((await count(mine)).every((n) => n === 0)).toBe(true);
+    expect((await count(theirs)).every((n) => n > 0)).toBe(true);
+    // The session is still in the browser, and opens nothing any more.
+    expect((await listWallets()).status).toBe(401);
   });
+});
 
-  it("uses an email address only after the link sent to it was pressed, once", async () => {
-    const { id } = await signIn();
-    vi.stubEnv("RESEND_API_KEY", "test");
-    vi.stubEnv("EMAIL_FROM", "alerts@nexus.test");
-    const sent: Array<{ to: string; text: string }> = [];
-    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation(async (_url, init) => {
-      sent.push(JSON.parse(String(init?.body)));
-      return new Response("{}");
-    });
-    const ask = () => saveSettings(request("/api/settings", { email: "Me@Example.com" }));
-    expect((await ask()).status).toBe(200);
-    expect((await ask()).status).toBe(429);
-    fetchSpy.mockRestore();
-    vi.unstubAllEnvs();
+it("keeps answers out of caches, and stops a flood of changes", async () => {
+  await signIn();
+  expect((await listWallets()).headers.get("cache-control")).toBe("private, no-store");
+  const change = () => deleteAccount(request("/", {}));
+  for (let i = 0; i < 24; i++) await Promise.all(Array.from({ length: 10 }, change));
+  expect((await change()).status).toBe(429);
+});
 
-    expect(sent).toHaveLength(1);
-    expect(sent[0].to).toBe("me@example.com");
-    const token = sent[0].text.match(/token=([0-9a-f]{64})/)![1];
-    const email = async () => (await prisma.user.findUniqueOrThrow({ where: { id } })).email;
-    expect(await email()).toBeNull();
-
-    const confirm = (value: string) => confirmEmail(request("/", { token: value }));
-    expect((await confirm("0".repeat(64))).status).toBe(400);
-    expect((await confirm(token)).status).toBe(200);
-    expect(await email()).toBe("me@example.com");
-    expect((await confirm(token)).status).toBe(400);
-  });
+it("knows the name of the wallet someone signed in with, when Ethereum can say", async () => {
+  await signIn();
+  const name = async () => (await (await readEns()).json()).data.name;
+  expect(await name()).toBeNull();
+  fake.state.names[WALLET] = "someone.eth";
+  expect(await name()).toBe("someone.eth");
+  fake.state.rpcDown = true;
+  expect(await name()).toBeNull();
 });
 
 describe("notifications", () => {
@@ -149,7 +171,7 @@ describe("notifications", () => {
     });
     const tell = (userId: string, title: string) =>
       prisma.notification.create({
-        data: { userId, title, message: "", channel: "INAPP", alertId: alert.id },
+        data: { userId, title, message: "", alertId: alert.id },
       });
     const [mine, , theirs] = [
       await tell(me.id, "One"),

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
 import { checkForArrivals } from "@/lib/arrivals";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 export const maxDuration = 60;
 
@@ -14,7 +15,7 @@ export const GET = withUser(async (user, request: NextRequest) => {
   const since = Number.isNaN(asked.getTime()) ? new Date() : asked;
   await checkForArrivals(user.id).catch((err) =>
     // The next look is a minute away, and the pages show sync errors themselves.
-    console.error("[arrivals]", err instanceof Error ? err.message : err)
+    logError("[arrivals]", err)
   );
   const arrivals = await prisma.arrival.findMany({
     where: { userId: user.id, createdAt: { gte: since } },

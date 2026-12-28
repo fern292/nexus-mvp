@@ -224,13 +224,9 @@ export interface SyncResponse {
   results: Array<{ status: "success" | "skipped" | "error"; message?: string }>;
 }
 
-/** Where alerts can go besides the app. */
-export interface DeliverySettings {
+export interface Settings {
   /** How much demo feedback is waiting. Null for everyone but the owner. */
   feedback: { unread: number } | null;
-  emailAvailable: boolean;
-  email: string | null;
-  hasDiscord: boolean;
 }
 
 export type Mood = "GOOD" | "OKAY" | "BAD";

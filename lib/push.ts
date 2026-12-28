@@ -4,6 +4,7 @@ import { sendNotification, WebPushError } from "web-push";
 import { ApiError } from "@/lib/api";
 import { appUrl } from "@/lib/config";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 export const MAX_DEVICES = 10;
 
@@ -91,7 +92,7 @@ async function sendTo(device: PushDevice, push: Push): Promise<boolean> {
     if (status === 404 || status === 410 || status === 403) {
       await prisma.pushDevice.deleteMany({ where: { id: device.id } });
     }
-    console.error("[push] Failed:", status ?? (err instanceof Error ? err.message : err));
+    logError("[push] Failed:", status ?? err);
     return false;
   }
 }
@@ -102,7 +103,7 @@ export async function pushToDevices(userId: string, push: Push): Promise<void> {
     const devices = await prisma.pushDevice.findMany({ where: { userId } });
     await Promise.all(devices.map((device) => sendTo(device, push)));
   } catch (err) {
-    console.error("[push] Failed:", err);
+    logError("[push] Failed:", err);
   }
 }
 

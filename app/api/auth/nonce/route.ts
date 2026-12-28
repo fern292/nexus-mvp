@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { createNonce } from "@/lib/siwe";
+import { logError } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +14,7 @@ export async function GET(request: NextRequest) {
     const nonce = await createNonce();
     return NextResponse.json({ nonce }, { headers: { "Cache-Control": "no-store" } });
   } catch (err) {
-    console.error("[auth] Creating a nonce failed:", err);
+    logError("[auth] Creating a nonce failed:", err);
     return NextResponse.json({ error: "Sign-in isn't available right now" }, { status: 503 });
   }
 }

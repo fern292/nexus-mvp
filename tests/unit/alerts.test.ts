@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { evaluateAlert, type AlertType } from "@/lib/alert-checker";
 import { parseThreshold } from "@/lib/alert-input";
-import { isDiscordWebhook } from "@/lib/notify";
 
 const alert = (type: AlertType, threshold: number | null) => ({
   type,
@@ -49,20 +48,5 @@ describe("parseThreshold", () => {
 
   it("refuses a drop of more than 100%", () => {
     expect(() => parseThreshold("150", "VALUE_DROP")).toThrow();
-  });
-});
-
-describe("isDiscordWebhook", () => {
-  it("only accepts Discord's own webhook addresses", () => {
-    expect(isDiscordWebhook("https://discord.com/api/webhooks/123/abc-DEF_1")).toBe(true);
-    for (const url of [
-      "http://discord.com/api/webhooks/123/abc",
-      "https://discord.com.evil.test/api/webhooks/123/abc",
-      "https://evil.test/https://discord.com/api/webhooks/123/abc",
-      "https://discord.com/api/webhooks/123/abc/../../users",
-      "http://169.254.169.254/latest",
-    ]) {
-      expect(isDiscordWebhook(url)).toBe(false);
-    }
   });
 });

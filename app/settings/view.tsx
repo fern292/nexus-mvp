@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { useSampleArrival } from "@/components/Arrivals";
-import { DeliverySettings } from "@/components/DeliverySettings";
 import { Icon } from "@/components/icons";
+import { PushSwitch } from "@/components/PushSwitch";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
-import { useApi, type DeliverySettings as DeliverySettingsData } from "@/lib/client-api";
+import { YourData } from "@/components/YourData";
+import { useApi, type Settings } from "@/lib/client-api";
 import { canVibrate, saveCoinSettings, useCoinSettings } from "@/lib/coin-feedback";
 import { BIG_ARRIVAL_USD } from "@/lib/coin-size";
 
@@ -89,7 +90,7 @@ function CoinSettings() {
 
 /** Only the owner's own account gets an answer here, so nobody else sees this. */
 function FeedbackLink() {
-  const { data } = useApi<DeliverySettingsData>("/api/settings");
+  const { data } = useApi<Settings>("/api/settings");
   if (!data?.feedback) return null;
   const { unread } = data.feedback;
   return (
@@ -112,12 +113,16 @@ function FeedbackLink() {
 export function SettingsView() {
   return (
     <div className="space-y-5">
-      <PageHeader title="Settings" subtitle="How Nexus gets your attention" />
+      <PageHeader title="Settings" subtitle="How Nexus gets your attention, and what it keeps" />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <CoinSettings />
         <div className="space-y-5">
-          <DeliverySettings />
+          <section className={`${cardClass} p-5`}>
+            <h2 className="mb-4 text-lg font-semibold">Alerts</h2>
+            <PushSwitch />
+          </section>
           <FeedbackLink />
+          <YourData />
         </div>
       </div>
     </div>

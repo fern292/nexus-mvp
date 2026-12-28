@@ -3,6 +3,7 @@ import { withUser } from "@/lib/api";
 import { getTrends } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn, readScope } from "@/lib/scope";
+import { logError } from "@/lib/log";
 
 const MAX_TOKENS = 60;
 
@@ -21,7 +22,7 @@ export const GET = withUser(async (user, request: NextRequest) => {
     });
   } catch (err) {
     // The lines are an extra. The table is just as right without them.
-    console.error("[prices] Trends failed:", err instanceof Error ? err.message : err);
+    logError("[prices] Trends failed:", err);
     return NextResponse.json({ data: {} });
   }
 });

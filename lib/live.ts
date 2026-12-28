@@ -1,5 +1,6 @@
 import { createHmac } from "node:crypto";
 import { runAfter } from "@/lib/run-after";
+import { logError } from "@/lib/log";
 
 /**
  * Telling open pages that something changed, through Ably, as the servers Nexus runs on can't keep
@@ -78,7 +79,7 @@ async function publish(key: string, userId: string, topic: LiveTopic, tab: strin
     if (!res.ok) console.error(`[live] Ably answered HTTP ${res.status}`);
   } catch (err) {
     // Pages find out by themselves a little later.
-    console.error("[live] Failed:", err instanceof Error ? err.message : err);
+    logError("[live] Failed:", err);
   }
 }
 

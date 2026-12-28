@@ -12,6 +12,7 @@ import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
 import { watchWallets } from "@/lib/wallet-events";
+import { logError } from "@/lib/log";
 
 const SYNC_COOLDOWN_MS = 30_000;
 const PRICE_MAX_AGE_MS = 60_000;
@@ -82,7 +83,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
     sample = wallet.user.isDemo ? await readSampleWallet(walletId) : null;
     read = sample ? { holdings: sample, unread: [] } : await getHoldings(wallet.address);
   } catch (err) {
-    console.error("[sync] Reading balances failed:", err instanceof Error ? err.message : err);
+    logError("[sync] Reading balances failed:", err);
     const message = "Couldn't reach Ethereum. Your last balances are still shown.";
     await prisma.wallet.update({ where: { id: walletId }, data: { syncError: message } });
     return { ...result, status: "error", message };
@@ -93,7 +94,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   try {
     prices = await getPrices(read.holdings.map((h) => h.contract));
   } catch (err) {
-    console.error("[sync] Reading prices failed:", err instanceof Error ? err.message : err);
+    logError("[sync] Reading prices failed:", err);
     pricesFailed = true;
   }
   if (sample) {
@@ -229,7 +230,7 @@ export async function refreshPrices(userId: string): Promise<void> {
   try {
     prices = await getPrices(assets.map((a) => a.contract));
   } catch (err) {
-    console.error("[prices] Refresh failed:", err instanceof Error ? err.message : err);
+    logError("[prices] Refresh failed:", err);
     return;
   }
 

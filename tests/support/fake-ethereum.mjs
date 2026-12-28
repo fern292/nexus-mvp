@@ -8,10 +8,17 @@ import {
   erc20Abi,
   multicall3Abi,
   numberToHex,
+  parseAbi,
   toFunctionSelector,
 } from "viem";
 
 const GET_ETH_BALANCE = toFunctionSelector("getEthBalance(address)");
+
+const NAMES = parseAbi([
+  "function reverseWithGateways(bytes reverseName, uint256 coinType, string[] gateways) view returns (string resolvedName, address resolver, address reverseResolver)",
+]);
+const READ_NAME = toFunctionSelector(NAMES[0]);
+const NOBODY = "0x0000000000000000000000000000000000000000";
 
 // Shaped like https://tokens.uniswap.org.
 const TOKEN_LIST = [
@@ -157,6 +164,8 @@ export function createFakeEthereum() {
      * @type {Record<string, { symbol: string, name: string, decimals: number }>}
      */
     tokenInfo: {},
+    /** @type {Record<string, string>} the ENS name of an address */
+    names: {},
     /** What moved, the way Alchemy lists it, the latest first. */
     transfers: /** @type {any[]} */ ([]),
     rpcDown: false,
@@ -187,6 +196,11 @@ export function createFakeEthereum() {
         functionName: "isValidSignature",
         result: account.accepts(...args) ? "0x1626ba7e" : "0xffffffff",
       });
+    }
+    if (data.startsWith(READ_NAME)) {
+      const { args } = decodeFunctionData({ abi: NAMES, data });
+      const result = [state.names[args[0].toLowerCase()] ?? "", NOBODY, NOBODY];
+      return encodeFunctionResult({ abi: NAMES, functionName: "reverseWithGateways", result });
     }
     const { args } = decodeFunctionData({ abi: multicall3Abi, data });
     const results = args[0].map(({ target, callData }) => {

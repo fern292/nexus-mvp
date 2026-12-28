@@ -2,6 +2,7 @@ import { ApiError } from "@/lib/api";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
 import { claim, getJson, save } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { logError } from "@/lib/log";
 
 /** Coins rarely change category, and the service only answers a few times a minute. */
 const FRESH_MS = 24 * 60 * 60 * 1000;
@@ -37,7 +38,7 @@ export async function readCategory(id: string): Promise<string[]> {
     try {
       return await fetchCategory(id, !stored);
     } catch (err) {
-      console.error("[market] Category failed:", err instanceof Error ? err.message : err);
+      logError("[market] Category failed:", err);
     }
   } else if (!stored) {
     // Someone else is fetching it for the first time.

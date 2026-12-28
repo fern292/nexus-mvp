@@ -5,6 +5,7 @@ import { refreshPrices } from "@/lib/portfolio";
 import { getPricesOn } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
+import { logError } from "@/lib/log";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const MAX_PER_RUN = 25;
@@ -122,7 +123,7 @@ async function readWeek(userId: string) {
 export async function sendSummary(userId: string): Promise<boolean> {
   const week = await readWeek(userId);
   if (!week) return false;
-  await notify({ userId, channel: "INAPP", path: "/dashboard", ...week });
+  await notify({ userId, path: "/dashboard", ...week });
   return true;
 }
 
@@ -151,7 +152,7 @@ export async function sendDueSummaries(now = new Date()): Promise<number> {
     try {
       if (await sendSummary(id)) sent++;
     } catch (err) {
-      console.error("[summary] Failed:", err instanceof Error ? err.message : err);
+      logError("[summary] Failed:", err);
       // The next run tries again.
       await prisma.user.updateMany({ where: { id }, data: { summarySentAt } });
     }

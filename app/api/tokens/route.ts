@@ -1,16 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, withUser } from "@/lib/api";
 import { getPrices, type PriceMap } from "@/lib/prices";
+import { allowAttempt } from "@/lib/rate-limit";
 import { searchTokens } from "@/lib/token-search";
+import { logError } from "@/lib/log";
 
 /** GET /api/tokens?q=: find a token by symbol, name or contract address, with its price. */
-export const GET = withUser(async (_user, request: NextRequest) => {
+export const GET = withUser(async (user, request: NextRequest) => {
+  if (!(await allowAttempt("token-search", user.id, { max: 120 }))) {
+    throw new ApiError(429, "That's a lot of searching. Wait a minute.");
+  }
   const query = (request.nextUrl.searchParams.get("q") ?? "").slice(0, 100);
   let tokens;
   try {
     tokens = await searchTokens(query);
   } catch (err) {
-    console.error("[tokens] Search failed:", err instanceof Error ? err.message : err);
+    logError("[tokens] Search failed:", err);
     throw new ApiError(502, "Ethereum couldn't be reached to look that address up. Try again.");
   }
 
@@ -20,7 +25,7 @@ export const GET = withUser(async (_user, request: NextRequest) => {
       prices = await getPrices(tokens.map((t) => t.contract));
     }
   } catch (err) {
-    console.error("[tokens] Prices failed:", err instanceof Error ? err.message : err);
+    logError("[tokens] Prices failed:", err);
   }
   return NextResponse.json({
     data: tokens.map((t) => ({ ...t, priceUsd: prices.get(t.contract)?.usd ?? null })),

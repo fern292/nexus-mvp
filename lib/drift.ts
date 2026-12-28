@@ -3,6 +3,7 @@ import { notify } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { DRIFT_POINTS, hasDrifted, type Mix, type MixCoin, toTarget } from "@/lib/target-mix";
 import { readMix } from "@/lib/targets";
+import { logError } from "@/lib/log";
 
 /** A coin has to come back this near before it can be news again, so it can't go back and forth. */
 const BACK_POINTS = DRIFT_POINTS - 1;
@@ -91,13 +92,12 @@ export async function sendDriftAlerts(): Promise<number> {
       if (fresh.length === 0) continue;
       await notify({
         userId: id,
-        channel: "INAPP",
         path: "/portfolio/targets",
         ...describeDrift(fresh, mix.totalUsd),
       });
       sent++;
     } catch (err) {
-      console.error("[drift] Failed:", err instanceof Error ? err.message : err);
+      logError("[drift] Failed:", err);
     }
   }
   return sent;

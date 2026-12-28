@@ -6,18 +6,13 @@ datasource db {
   provider = "postgresql"
 }
 
+// Never who someone is: no name, email address or phone number. See app/privacy.
 model User {
   id            String    @id @default(cuid())
-  email         String?   @unique
-  emailVerified DateTime?
-  name          String?
-  image         String?
-
   // The wallet that signs in to this account. Watch-only wallets never count.
   signInAddress     String?   @unique
   // Throwaway account made by demo mode, deleted after a day.
   isDemo            Boolean   @default(false)
-  discordWebhookUrl String?
   // Claimed when an open page looks for coins that arrived, so several tabs ask Ethereum once.
   arrivalsCheckedAt DateTime?
   // The time zone someone wants a summary of their week in, on Mondays. Empty is off.
@@ -39,8 +34,6 @@ model User {
   purchases     Purchase[]
   pushDevices   PushDevice[]
   targets       Target[]
-  accounts      Account[]
-  sessions      Session[]
 }
 
 // A named portfolio. By hand, it holds the tokens and amounts someone typed in, whatever their
@@ -120,7 +113,6 @@ model Asset {
   lastUpdated DateTime @default(now()) // last time the balance changed
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
-  alerts      Alert[]
 
   @@unique([portfolioId, contract])
   @@index([walletId])
@@ -194,11 +186,7 @@ model Alert {
   contract      String?
   name          String?
   symbol        String?
-  // Not used any more. Can go in a release after the one that added the three above.
-  assetId       String?
-  asset         Asset?              @relation(fields: [assetId], references: [id], onDelete: SetNull)
   threshold     Decimal?            @db.Decimal(36, 18)
-  channel       NotificationChannel @default(INAPP)
   condition     Json?
   isActive      Boolean             @default(true)
   // Cleared when the alert fires, set again once its condition stops being true,
@@ -211,7 +199,6 @@ model Alert {
 
   @@index([userId])
   @@index([type])
-  @@index([assetId])
 }
 
 enum AlertType {
@@ -219,12 +206,6 @@ enum AlertType {
   PRICE_BELOW
   NEW_ASSET
   VALUE_DROP
-}
-
-enum NotificationChannel {
-  EMAIL
-  DISCORD
-  INAPP
 }
 
 model PortfolioSnapshot {
@@ -243,37 +224,6 @@ model PortfolioSnapshot {
   @@index([createdAt])
 }
 
-model Account {
-  id                String  @id @default(cuid())
-  userId            String
-  type              String
-  provider          String
-  providerAccountId String
-  refresh_token     String? @db.Text
-  access_token      String? @db.Text
-  expires_at        Int?
-  token_type        String?
-  scope             String?
-  id_token          String? @db.Text
-  session_state     String?
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerAccountId])
-  @@index([userId])
-}
-
-model Session {
-  id           String   @id @default(cuid())
-  sessionToken String   @unique
-  userId       String
-  expires      DateTime
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@index([userId])
-}
-
 model VerificationToken {
   identifier String
   token      String   @unique
@@ -290,7 +240,6 @@ model Notification {
   alert     Alert?              @relation(fields: [alertId], references: [id], onDelete: SetNull)
   title     String
   message   String
-  channel   NotificationChannel
   read      Boolean             @default(false)
   metadata  Json?
   createdAt DateTime            @default(now())

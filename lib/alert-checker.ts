@@ -1,5 +1,5 @@
 import { formatUsd } from "@/lib/format";
-import { notify, type NotificationChannel } from "@/lib/notify";
+import { notify } from "@/lib/notify";
 import { getPrices, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 
@@ -109,7 +109,6 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
     await notify({
       userId: alert.userId,
       alertId: alert.id,
-      channel: alert.channel as NotificationChannel,
       title: evaluation.title!,
       message: evaluation.message!,
     });
@@ -135,7 +134,6 @@ export async function notifyNewAssets(userId: string, assets: string[]): Promise
     await notify({
       userId,
       alertId: alert.id,
-      channel: alert.channel as NotificationChannel,
       title,
       message,
     });

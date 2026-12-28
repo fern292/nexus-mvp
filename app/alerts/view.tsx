@@ -18,7 +18,7 @@ import { Icon, TokenMark } from "@/components/icons";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
-import { CHANNELS, describe, type Alert } from "@/lib/alert-text";
+import { describe, type Alert } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { formatRelativeTime, formatUsd } from "@/lib/format";
 
@@ -27,7 +27,6 @@ interface Notification {
   title: string;
   message: string;
   read: boolean;
-  metadata: { deliveryError?: string } | null;
   createdAt: string;
 }
 
@@ -61,7 +60,7 @@ function AlertRow({ alert }: { alert: Alert }) {
             {describe(alert)}
           </p>
           <p className="mt-1 text-sm text-mute">
-            {status} · {CHANNELS[alert.channel]}
+            {status}
             {alert.priceUsd !== null && ` · Now at ${formatUsd(alert.priceUsd)}`}
             {alert.triggeredAt && ` · Last fired ${formatRelativeTime(alert.triggeredAt)}`}
           </p>
@@ -170,9 +169,6 @@ function Inbox() {
                     {n.title}
                   </p>
                   <p className="mt-0.5 text-[15px] text-mute">{n.message}</p>
-                  {n.metadata?.deliveryError && (
-                    <p className="mt-0.5 text-sm text-warn">{n.metadata.deliveryError}</p>
-                  )}
                   <p className="mt-0.5 text-sm text-mute">{formatRelativeTime(n.createdAt)}</p>
                 </div>
               </SwipeToDelete>

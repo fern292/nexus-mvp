@@ -3,6 +3,7 @@ import { ApiError, readJson, withUser } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { parseZone, sendSummary } from "@/lib/weekly-summary";
+import { logError } from "@/lib/log";
 
 /** GET /api/summary: whether the weekly summary is on. */
 export const GET = withUser(async (user) => {
@@ -30,7 +31,7 @@ export const POST = withUser(async (user) => {
   try {
     isSent = await sendSummary(user.id);
   } catch (err) {
-    console.error("[summary] Failed:", err instanceof Error ? err.message : err);
+    logError("[summary] Failed:", err);
     throw new ApiError(502, "Last week's prices can't be read just now. Try again in a minute.");
   }
   if (!isSent) throw new ApiError(409, "Add some coins first, so there is something to tell");

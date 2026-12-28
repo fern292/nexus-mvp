@@ -2,7 +2,7 @@
 
 Nexus shows what your Ethereum wallets are worth and tells you when a token's price moves.
 Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
-tokens and amounts you type in yourself. Get alerts in the app, by email or in Discord. Nexus only
+tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Nexus only
 reads balances: it never asks to move funds.
 
 ![The dashboard, with sample data](docs/screenshots/desktop-dashboard.png)
@@ -91,8 +91,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   to open Nexus inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
   account that is deleted after a day. Its coins are made up. Everything else is what a real
-  account gets: today's prices, every token, following real wallets, Discord alerts, and coins
-  that arrive. Only email is off, so nobody can use the demo to send mail to someone else.
+  account gets: today's prices, every token, following real wallets, and coins that arrive.
+- **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
+  words says what it does keep. Settings has a button that deletes an account with everything in it.
+  Errors are logged without wallet addresses.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
   email or an IP address. Only the wallets in `OWNER_ADDRESS` can read it, from Settings.
 
@@ -241,7 +243,7 @@ npm run check:tls
 
 Signing in is different. It relies on the signatures of today's Ethereum accounts, which a large
 quantum computer could forge, and only Ethereum and the wallets can change that. A forged sign-in
-would open someone's settings, email address and followed wallets. It could not move funds through
+would open someone's portfolios and followed wallets. It could not move funds through
 Nexus, because Nexus never asks a wallet for a transaction.
 
 ## Not in it yet

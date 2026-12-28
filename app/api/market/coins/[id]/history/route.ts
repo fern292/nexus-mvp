@@ -3,6 +3,7 @@ import { ApiError, withUser } from "@/lib/api";
 import { isRange } from "@/lib/history";
 import { findCoin, priceKey } from "@/lib/market";
 import { getHistory } from "@/lib/prices";
+import { logError } from "@/lib/log";
 
 /** GET /api/market/coins/:id/history: a coin's price over time. Query: range */
 export const GET = withUser(
@@ -14,7 +15,7 @@ export const GET = withUser(
     try {
       points = await getHistory(priceKey(coin), range);
     } catch (err) {
-      console.error("[prices] History failed:", err instanceof Error ? err.message : err);
+      logError("[prices] History failed:", err);
       throw new ApiError(502, "The price history can't be read just now. Try again in a minute.");
     }
     // So that the line ends at the price above it.

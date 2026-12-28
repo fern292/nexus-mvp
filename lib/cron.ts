@@ -8,6 +8,7 @@ import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
+import { logError } from "@/lib/log";
 
 const HOUR_MS = 60 * 60 * 1000;
 const MAX_WALLETS_PER_RUN = 25;
@@ -44,7 +45,7 @@ async function recordTypedPortfolios(since: Date) {
     select: { id: true },
   });
   for (const { id } of users) {
-    await refreshPrices(id).catch((err) => console.error("[cron] Prices failed:", err));
+    await refreshPrices(id).catch((err) => logError("[cron] Prices failed:", err));
   }
 }
 
@@ -94,7 +95,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
       if (status === "success") walletsSynced++;
       if (status === "error") walletsFailed++;
     } catch (err) {
-      console.error("[cron] Sync failed:", err);
+      logError("[cron] Sync failed:", err);
       walletsFailed++;
     }
   }
@@ -104,24 +105,22 @@ export async function runScheduledCheck(): Promise<CronResult> {
   const [alerts, summariesSent, driftAlertsSent] = await Promise.all([
     checkAlerts(),
     sendDueSummaries().catch((err) => {
-      console.error("[cron] Summaries failed:", err);
+      logError("[cron] Summaries failed:", err);
       return 0;
     }),
     sendDriftAlerts().catch((err) => {
-      console.error("[cron] Drift alerts failed:", err);
+      logError("[cron] Drift alerts failed:", err);
       return 0;
     }),
     // Wallets that were removed, and what went wrong when one was added.
-    watchWallets().catch((err) =>
-      console.error("[cron] Watching wallets failed:", err instanceof Error ? err.message : err)
-    ),
+    watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
     // So that whoever opens the market page next finds a recent list waiting.
     // The list leaves one request over in a minute. A category gets it, or else the totals.
     refreshOneCategory()
       .then((hadOne) => (hadOne ? undefined : refreshTotals()))
-      .catch((err) => console.error("[cron] Category failed:", err))
+      .catch((err) => logError("[cron] Category failed:", err))
       .then(getMarket)
-      .catch((err) => console.error("[cron] Market failed:", err)),
+      .catch((err) => logError("[cron] Market failed:", err)),
   ]);
   return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent };
 }

@@ -1,5 +1,6 @@
 import { after, NextRequest, NextResponse } from "next/server";
 import { isCronRequest, runScheduledCheck } from "@/lib/cron";
+import { logError } from "@/lib/log";
 
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
@@ -26,7 +27,7 @@ export async function GET(request: NextRequest) {
     });
     const result = await Promise.race([run, late]).finally(() => clearTimeout(timer));
     if (!result) {
-      run.catch((err) => console.error("[cron] Run failed:", err));
+      run.catch((err) => logError("[cron] Run failed:", err));
       return NextResponse.json({ status: "still running" }, { status: 202 });
     }
     const { alerts, ...sync } = result;
@@ -37,7 +38,7 @@ export async function GET(request: NextRequest) {
       alertsUnknown: alerts.unknown,
     });
   } catch (err) {
-    console.error("[cron] Run failed:", err);
+    logError("[cron] Run failed:", err);
     return NextResponse.json({ error: "Run failed" }, { status: 500 });
   }
 }

@@ -1,25 +1,11 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import Link from "next/link";
 import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
-import {
-  inputClass,
-  linkClass,
-  Notice,
-  primaryButton,
-  quietButton,
-  secondaryButton,
-} from "@/components/ui";
-import { CHANNELS, TYPES, type Alert, type AlertType, type Channel } from "@/lib/alert-text";
-import {
-  api,
-  errorMessage,
-  useApi,
-  type DeliverySettings,
-  type FoundToken,
-} from "@/lib/client-api";
+import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
+import { TYPES, type Alert, type AlertType } from "@/lib/alert-text";
+import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
 
 /** A token in a portfolio. Offered first, though an alert can watch any other too. */
@@ -42,11 +28,9 @@ export function AlertForm({
 }) {
   const queryClient = useQueryClient();
   const { data: held } = useApi<{ data: HeldToken[] }>("/api/alerts/tokens");
-  const { data: settings } = useApi<DeliverySettings>("/api/settings");
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
   const [token, setToken] = useState<FoundToken | null>(coin ?? null);
   const [threshold, setThreshold] = useState("");
-  const [channel, setChannel] = useState<Channel>("INAPP");
 
   const create = useMutation({
     mutationFn: () =>
@@ -54,7 +38,6 @@ export function AlertForm({
         type,
         contract: token?.contract,
         threshold,
-        channel,
       }),
     onSuccess: async ({ data }) => {
       await queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });
@@ -63,11 +46,6 @@ export function AlertForm({
     },
   });
 
-  const available: Record<Channel, boolean> = {
-    INAPP: true,
-    EMAIL: Boolean(settings?.email),
-    DISCORD: Boolean(settings?.hasDiscord),
-  };
   const isAboutPrice = type !== "NEW_ASSET";
 
   return (
@@ -160,37 +138,6 @@ export function AlertForm({
           </div>
         </div>
       )}
-
-      <fieldset>
-        <legend className="mb-2 text-[15px] font-medium text-soft">Send it to</legend>
-        <div className="flex flex-wrap gap-2">
-          {(Object.keys(CHANNELS) as Channel[]).map((c) => (
-            <button
-              key={c}
-              type="button"
-              aria-pressed={channel === c}
-              disabled={!available[c]}
-              onClick={() => setChannel(c)}
-              className={`rounded-xl border px-4 py-2 text-[15px] transition-colors disabled:cursor-not-allowed disabled:opacity-60 ${
-                channel === c
-                  ? "border-accent bg-raised text-ink"
-                  : "border-edge text-soft hover:border-ink"
-              }`}
-            >
-              {CHANNELS[c]}
-            </button>
-          ))}
-        </div>
-        {(!available.EMAIL || !available.DISCORD) && (
-          <p className="mt-2 text-sm text-mute">
-            Set up email or Discord in{" "}
-            <Link href="/settings" className={linkClass}>
-              Settings
-            </Link>{" "}
-            to use them here. Every alert also shows in the app.
-          </p>
-        )}
-      </fieldset>
 
       {create.error && <Notice tone="error">{errorMessage(create.error)}</Notice>}
       <div className="flex gap-2">

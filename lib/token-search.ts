@@ -2,6 +2,7 @@ import { isAddress } from "viem";
 import { readToken } from "@/lib/chain";
 import { marketCoins, type MarketCoin } from "@/lib/market-data";
 import { COINS, ETH, KNOWN_TOKENS, type Token } from "@/lib/tokens";
+import { logError } from "@/lib/log";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const RETRY_MS = 5 * 60 * 1000;
@@ -52,7 +53,7 @@ export async function listedTokens(): Promise<Token[]> {
     }
     cached = { url, tokens: [...builtIn, ...extra], logos, until: Date.now() + DAY_MS };
   } catch (err) {
-    console.error("[tokens] Reading the list failed:", err instanceof Error ? err.message : err);
+    logError("[tokens] Reading the list failed:", err);
     const { tokens, logos } =
       cached?.url === url ? cached : { tokens: builtIn, logos: new Map() as Logos };
     cached = { url, tokens, logos, until: Date.now() + RETRY_MS };

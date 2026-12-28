@@ -15,6 +15,7 @@ import { allowAttempt } from "@/lib/rate-limit";
 import { assetsIn, withLock } from "@/lib/scope";
 import { lookUpToken } from "@/lib/token-search";
 import { COIN_PREFIX } from "@/lib/tokens";
+import { logError } from "@/lib/log";
 
 const MAX_WATCHED = 200;
 const MAX_IMPORTED = 50;
@@ -59,7 +60,7 @@ export async function listPicks(userId: string): Promise<Pick[]> {
     try {
       [prices, moves] = await Promise.all([getPrices(unknown), getMoves(unknown)]);
     } catch (err) {
-      console.error("[market] Prices failed:", err instanceof Error ? err.message : err);
+      logError("[market] Prices failed:", err);
     }
   }
 
@@ -110,7 +111,7 @@ async function findHeldCoin(userId: string, contract: string): Promise<ListedCoi
     // Under the key it is held by, as one coin can have had several contracts.
     if (coin) return { ...listed(coin), contract };
   } catch (err) {
-    console.error("[market] Held coin failed:", err instanceof Error ? err.message : err);
+    logError("[market] Held coin failed:", err);
   }
   return {
     id: null,
@@ -214,7 +215,7 @@ async function findByAddress(address: string) {
       if (coin) return { ...coin, coinId: coin.id };
     }
   } catch (err) {
-    console.error("[market] Import failed:", err instanceof Error ? err.message : err);
+    logError("[market] Import failed:", err);
     throw new ApiError(502, "The market can't be read just now. Try again in a minute.");
   }
 
@@ -223,7 +224,7 @@ async function findByAddress(address: string) {
     try {
       token = await lookUpToken(address);
     } catch (err) {
-      console.error("[market] Lookup failed:", err instanceof Error ? err.message : err);
+      logError("[market] Lookup failed:", err);
       throw new ApiError(502, "Ethereum couldn't be reached to look that address up. Try again.");
     }
     if (token) return { ...token, coinId: null, isTop: false };

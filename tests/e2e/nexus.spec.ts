@@ -1061,6 +1061,31 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await context.close();
 });
 
+test("someone can delete everything they have in Nexus", async ({ page }, { project }) => {
+  await page.goto("/privacy");
+  await expect(page.getByRole("heading", { name: "What Nexus never asks for" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "privacy", project.name);
+
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/settings");
+  await expect(page.getByRole("heading", { name: "Your data" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "settings", project.name);
+  const ask = page.getByRole("button", { name: "Delete my account and all data" });
+  const dialog = page.getByRole("dialog", { name: "Delete everything?" });
+  await ask.click();
+  await dialog.getByRole("button", { name: "Keep my account" }).click();
+  await expect(dialog).toHaveCount(0);
+  await ask.click();
+  await shot(page, "delete-everything", project.name);
+  await dialog.getByRole("button", { name: "Delete everything" }).click();
+  await expect(page.getByRole("main").getByRole("button", { name: "Try the demo" })).toBeVisible();
+  await expect(page).toHaveURL("/");
+  expect((await page.request.get("/api/portfolios")).status()).toBe(401);
+});
+
 test("a notification can be swiped away", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

@@ -1,4 +1,3 @@
-import { BROWSER_RPC_URL } from "@/lib/config";
 import { liveOrigin } from "@/lib/live";
 
 const WALLETCONNECT_VERIFY = "https://verify.walletconnect.org";
@@ -10,7 +9,6 @@ export function contentSecurityPolicy(nonce: string): string {
   const live = liveOrigin();
   const connect = [
     "'self'",
-    new URL(BROWSER_RPC_URL).origin,
     // Says when something changed.
     ...(live ? [live] : []),
     // Carries the one signature request to a wallet on a phone, and tells it which site asks.

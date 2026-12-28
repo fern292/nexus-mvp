@@ -3,6 +3,7 @@ import { withUser } from "@/lib/api";
 import { findCoin, priceKey } from "@/lib/market";
 import { getPricesOn } from "@/lib/prices";
 import { parseDay } from "@/lib/purchases";
+import { logError } from "@/lib/log";
 
 const isToken = (id: string) => /^(native|0x[0-9a-f]{40}|coingecko:[a-z0-9._-]+)$/.test(id);
 
@@ -17,7 +18,7 @@ export const GET = withUser(
     try {
       usd = (await getPricesOn([key], day)).get(key) ?? null;
     } catch (err) {
-      console.error("[prices] Past price failed:", err instanceof Error ? err.message : err);
+      logError("[prices] Past price failed:", err);
     }
     return NextResponse.json({ data: { usd } });
   }

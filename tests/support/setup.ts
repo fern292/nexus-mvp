@@ -38,6 +38,7 @@ export function setUpTestWorld() {
       wallets: {},
       accounts: {},
       tokenInfo: {},
+      names: {},
       prices: {},
       transfers: [],
       rpcDown: false,

@@ -1,10 +1,11 @@
 "use client";
 
 import { useSession } from "next-auth/react";
-import { Icon, type IconName } from "@/components/icons";
+import Link from "next/link";
+import { PlainList, PlainSection } from "@/components/PlainSection";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
 import { useTour } from "@/components/Tour";
-import { cardClass, linkClass, PageHeader, primaryButton } from "@/components/ui";
+import { linkClass, PageHeader, primaryButton } from "@/components/ui";
 import { isDemoAvailable } from "@/lib/wallet";
 
 const WORDS = [
@@ -85,28 +86,6 @@ const SAFETY = [
   "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.",
 ];
 
-function Section({
-  id,
-  icon,
-  title,
-  children,
-}: {
-  id: string;
-  icon: IconName;
-  title: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <section id={id} aria-labelledby={`${id}-title`} className={`${cardClass} p-5 sm:p-8`}>
-      <h2 id={`${id}-title`} className="mb-4 flex items-center gap-3 text-2xl font-medium">
-        <Icon name={icon} className="h-7 w-7 text-accent" />
-        {title}
-      </h2>
-      {children}
-    </section>
-  );
-}
-
 /** For someone who has never done this before, so in plain words and a larger size. */
 export function HelpView() {
   const { status } = useSession();
@@ -116,7 +95,7 @@ export function HelpView() {
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader title="Help" subtitle="Nexus in plain words, for your first time" />
 
-      <Section id="nexus" icon="home" title="What Nexus does">
+      <PlainSection id="nexus" icon="home" title="What Nexus does">
         <p>
           Nexus shows what your digital coins are worth, all in one place. It can also tell you when
           a price goes up or down. You don&apos;t buy or sell anything here.
@@ -140,9 +119,9 @@ export function HelpView() {
             )}
           </div>
         )}
-      </Section>
+      </PlainSection>
 
-      <Section id="words" icon="talk" title="Words you'll see">
+      <PlainSection id="words" icon="talk" title="Words you'll see">
         <dl className="space-y-4">
           {WORDS.map(({ word, means }) => (
             <div key={word}>
@@ -151,9 +130,9 @@ export function HelpView() {
             </div>
           ))}
         </dl>
-      </Section>
+      </PlainSection>
 
-      <Section id="start" icon="wallet" title="Use Nexus with your own coins">
+      <PlainSection id="start" icon="wallet" title="Use Nexus with your own coins">
         <ol className="space-y-4">
           {OWN_STEPS.map(({ title, text }, i) => (
             <li key={title} className="flex gap-4">
@@ -175,15 +154,18 @@ export function HelpView() {
             <ConnectButton size="lg" />
           </div>
         )}
-      </Section>
+      </PlainSection>
 
-      <Section id="safety" icon="lock" title="Stay safe">
-        <ul className="list-disc space-y-3 pl-6 text-soft marker:text-accent">
-          {SAFETY.map((line) => (
-            <li key={line}>{line}</li>
-          ))}
-        </ul>
-      </Section>
+      <PlainSection id="safety" icon="lock" title="Stay safe">
+        <PlainList items={SAFETY} />
+        <p className="mt-5">
+          Nexus doesn&apos;t know your name or email address. Read{" "}
+          <Link href="/privacy" className={linkClass}>
+            what it does keep
+          </Link>
+          .
+        </p>
+      </PlainSection>
     </div>
   );
 }

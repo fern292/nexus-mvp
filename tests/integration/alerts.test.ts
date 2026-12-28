@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { checkAlerts } from "@/lib/alert-checker";
 import { runScheduledCheck } from "@/lib/cron";
 import { createDemoUser } from "@/lib/demo-user";
@@ -16,7 +16,7 @@ import {
 
 setUpTestWorld();
 
-async function userWithLinkAlert(channel: "INAPP" | "DISCORD" | "EMAIL" = "INAPP") {
+async function userWithLinkAlert() {
   fake.state.wallets[WALLET] = { eth: tokens(0), tokens: { [LINK]: tokens(10) } };
   fake.state.prices = { [LINK]: { usd: 8, change24h: 0 } };
   const { id, walletId } = await createUser();
@@ -28,7 +28,6 @@ async function userWithLinkAlert(channel: "INAPP" | "DISCORD" | "EMAIL" = "INAPP
       contract: LINK,
       name: "Chainlink",
       threshold: "10",
-      channel,
     },
   });
   return id;
@@ -71,28 +70,6 @@ describe("checkAlerts", () => {
     await prisma.alert.updateMany({ data: { isActive: false } });
     setPrice(11);
     expect((await checkAlerts(id)).checked).toBe(0);
-  });
-
-  it("still shows the alert in the app when Discord refuses it", async () => {
-    const id = await userWithLinkAlert("DISCORD");
-    const webhook = "https://discord.com/api/webhooks/1/abc";
-    await prisma.user.update({ where: { id }, data: { discordWebhookUrl: webhook } });
-    setPrice(11);
-
-    const realFetch = globalThis.fetch;
-    const sent: string[] = [];
-    const spy = vi.spyOn(globalThis, "fetch").mockImplementation(async (input, init) => {
-      if (String(input) !== webhook) return realFetch(input, init);
-      sent.push(String(init?.body));
-      return new Response(null, { status: 404 });
-    });
-    await checkAlerts(id);
-    spy.mockRestore();
-
-    expect(sent).toHaveLength(1);
-    expect(sent[0]).toContain("Chainlink is above $10.00");
-    const [saved] = await prisma.notification.findMany();
-    expect(saved.metadata).toEqual({ deliveryError: "Discord refused it." });
   });
 });
 
