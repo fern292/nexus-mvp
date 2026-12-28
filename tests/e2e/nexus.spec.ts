@@ -1367,6 +1367,47 @@ test("someone can pick light, dark or what their device is set to", async ({ pag
   expect(await ground()).toBe(DARK);
 });
 
+test("someone can see amounts in their own currency", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await expect(
+    page
+      .getByText(/^\$[\d,]+\.\d\d$/)
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+  await page.goto("/settings");
+  await page.getByLabel("Currency").selectOption("EUR");
+  await expect(page.getByLabel("Currency")).toHaveValue("EUR");
+  await expect(page.getByText("at today's rate, also what you paid")).toBeVisible();
+  await shot(page, "currency-settings", project.name);
+  await page.goto("/portfolio");
+  // A dollar is 90 cents in the tests.
+  await expect(
+    page
+      .getByText(/^€[\d,]+\.\d\d$/)
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+  await expect(page.locator("main").getByText("$")).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await page.goto("/dashboard");
+  await expect(page.locator("main").getByText(/€/).filter({ visible: true }).first()).toBeVisible();
+  // An alert watches a price in dollars, and says so.
+  expect(await page.locator("main").getByText("$").allInnerTexts()).toEqual([
+    expect.stringMatching(/is above \$0\.014$/),
+  ]);
+  await shot(page, "currency-dashboard", project.name);
+  await page.goto("/portfolio/native");
+  await expect(page.getByText("€1,440.00").filter({ visible: true }).first()).toBeVisible();
+  await shot(page, "currency-coin", project.name);
+  // No rate for it, so it says so.
+  await page.goto("/settings");
+  await page.getByLabel("Currency").selectOption("JPY");
+  await expect(page.getByText("There is no exchange rate just now")).toBeVisible();
+});
+
 test("a visitor sees who may take coins out of a wallet", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

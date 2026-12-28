@@ -2,6 +2,7 @@
 
 import { createContext, type ReactNode, use, useMemo } from "react";
 import { cardClass } from "@/components/ui";
+import type { Currency } from "@/lib/currency";
 import { isLanguage, type Language, LANGUAGE_COOKIE, LANGUAGES, type Words } from "@/lib/language";
 import { tellLanguage } from "@/lib/push-client";
 import { makeRichTr, type RichTr } from "@/lib/rich-text";
@@ -13,14 +14,16 @@ const Context = createContext<RichTr | null>(null);
 export function LanguageProvider({
   language,
   words,
+  currency,
   children,
 }: {
   language: Language;
   /** Null for English, so that nobody loads more than they need. */
   words: Words | null;
+  currency: Currency;
   children: ReactNode;
 }) {
-  const tr = useMemo(() => makeRichTr(language, words), [language, words]);
+  const tr = useMemo(() => makeRichTr(language, words, currency), [language, words, currency]);
   return <Context value={tr}>{children}</Context>;
 }
 

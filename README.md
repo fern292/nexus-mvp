@@ -110,6 +110,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   text in the code is English and goes through `tr("...")`; `lib/es.ts` has the Spanish, and a test
   says which texts are missing there. Downloaded files stay in English, so that they can be read back
   in and handed to a US tax office.
+- **Currency:** amounts in dollars, or in one of seventy other currencies at today's rate, for each
+  device. Nexus counts in dollars, so what people type in, alerts, notifications, the tax report and
+  downloads stay in dollars.
 - **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
 - **Light or dark:** next to the text size. Dark unless someone picks light, or what their device
   is set to.

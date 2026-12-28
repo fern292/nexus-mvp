@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { type Rival, RIVALS } from "@/lib/compare";
 import { type ComparisonReport, useApi } from "@/lib/client-api";
-import { formatGain, formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 
 function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; paidUsd: number }) {
   const tr = useTr();
@@ -25,13 +25,13 @@ function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; pai
       <dt className="font-medium text-soft">{label}</dt>
       <dd>
         <span className="block text-3xl font-medium tabular-nums">
-          <Change percent={gainUsd} text={formatGain(gainUsd)} />
+          <Change percent={gainUsd} text={tr.gain(gainUsd)} />
         </span>
         <span className="mt-1 block text-[0.9375rem] tabular-nums text-mute">
           {tr(
             "{0} became {1}{2}",
-            formatUsd(paidUsd),
-            formatUsd(paidUsd + gainUsd),
+            tr.usd(paidUsd),
+            tr.usd(paidUsd + gainUsd),
             paidUsd > 0 && ` (${formatPercent((gainUsd / paidUsd) * 100)})`
           )}
         </span>
@@ -56,7 +56,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
             {tr.rich(
               "You did {0} than {1}",
               <span className={lead > 0 ? "text-gain" : "text-loss"}>
-                {formatUsd(Math.abs(lead))} {lead > 0 ? tr("better") : tr("worse")}
+                {tr.usd(Math.abs(lead))} {lead > 0 ? tr("better") : tr("worse")}
               </span>,
               name
             )}
@@ -95,14 +95,14 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
                     {c.coin.name}
                   </Link>
                   <p className="text-sm tabular-nums text-mute">
-                    {formatGain(c.gainUsd)}, {name} {formatGain(c.otherGainUsd)}
+                    {tr.gain(c.gainUsd)}, {name} {tr.gain(c.otherGainUsd)}
                   </p>
                 </div>
                 <p className="shrink-0 font-medium">
                   {Math.abs(ahead) < 0.01 ? (
                     <span className="text-mute">{tr("Even")}</span>
                   ) : (
-                    <Change percent={ahead} text={formatGain(ahead)} />
+                    <Change percent={ahead} text={tr.gain(ahead)} />
                   )}
                 </p>
               </li>

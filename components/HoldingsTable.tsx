@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { api, errorMessage, useApi, type Asset, type HeldCoin } from "@/lib/client-api";
-import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
+import { formatAddress, formatBalance, formatPercent } from "@/lib/format";
 import { stakedWith } from "@/lib/earning";
 import { elsewhere, owedCoin } from "@/lib/networks";
 import type { Tr } from "@/lib/language";
@@ -125,7 +125,7 @@ function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldC
       <span className="shrink-0 text-right font-mono text-sm tabular-nums">
         {formatBalance(place.balance, place.decimals)} {coin.symbol}
         <span className="block text-mute">
-          {place.valueUsd === null ? tr("No price") : formatUsd(place.valueUsd)}
+          {place.valueUsd === null ? tr("No price") : tr.usd(place.valueUsd)}
         </span>
       </span>
     </li>
@@ -237,7 +237,7 @@ export function HoldingsTable({
               </td>
               <td className={`${right} hidden sm:table-cell`}>
                 {/* What is owed has a price below zero, so that it is taken off the total. */}
-                {formatUsd(asset.priceUsd === null ? null : Math.abs(asset.priceUsd))}
+                {tr.usd(asset.priceUsd === null ? null : Math.abs(asset.priceUsd))}
               </td>
               <td className={`${right} hidden md:table-cell`}>
                 {trends[asset.contract] ? (
@@ -254,7 +254,7 @@ export function HoldingsTable({
               </td>
               <td className={`${right} ${editable ? "" : "pr-0 sm:pr-3"}`}>
                 <span className="text-[0.9375rem] font-medium">
-                  {asset.valueUsd === null ? tr("No price") : formatUsd(asset.valueUsd)}
+                  {asset.valueUsd === null ? tr("No price") : tr.usd(asset.valueUsd)}
                 </span>
                 <span className="block text-sm sm:hidden">
                   <Change percent={asset.change24h} />
@@ -265,7 +265,7 @@ export function HoldingsTable({
                   <>
                     <Change
                       percent={asset.gain.gainPercent ?? asset.gain.gainUsd}
-                      text={formatGain(asset.gain.gainUsd)}
+                      text={tr.gain(asset.gain.gainUsd)}
                     />
                     {asset.gain.gainPercent !== null && (
                       <span className="block text-mute">

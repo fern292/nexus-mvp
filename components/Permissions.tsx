@@ -3,7 +3,7 @@
 import { useTr } from "@/components/Language";
 import { linkClass, Notice, secondaryButton } from "@/components/ui";
 import { useApi } from "@/lib/client-api";
-import { formatAddress, formatUsd } from "@/lib/format";
+import { formatAddress } from "@/lib/format";
 import type { Permission, Permissions as Found } from "@/lib/permissions";
 
 /** Where the owner of a wallet can cancel what it allowed on one network. */
@@ -38,7 +38,7 @@ function Row({ permission, address }: { permission: Permission; address: string 
           {isCollection
             ? tr("Nexus doesn't know what a collection is worth.")
             : atRiskUsd > 0
-              ? tr("That is {0} right now.", formatUsd(atRiskUsd))
+              ? tr("That is {0} right now.", tr.usd(atRiskUsd))
               : tr("There is nothing to take right now, but there is once you receive some.")}
         </p>
         {isPerson && (
@@ -77,6 +77,20 @@ export function Permissions({ id, address }: { id: string; address: string }) {
     );
   }
   const { permissions, since, unread, isExample } = data.data;
+  const [urgent, rest] = [true, false].map((isUrgent) =>
+    permissions.filter((p) => (p.atRiskUsd > 0 || p.isPerson || p.isCollection) === isUrgent)
+  );
+  const list = (some: Permission[]) => (
+    <ul className="divide-y divide-line">
+      {some.map((p) => (
+        <Row
+          key={`${p.chainId} ${p.symbol} ${p.spender} ${p.amount}`}
+          permission={p}
+          address={isExample ? null : address}
+        />
+      ))}
+    </ul>
+  );
   return (
     <section aria-label={tr("Permissions")} className="space-y-3">
       <p className="text-[0.9375rem] text-soft">
@@ -101,15 +115,19 @@ export function Permissions({ id, address }: { id: string; address: string }) {
           {tr("Nexus found nobody who may take coins out of this wallet.")}
         </p>
       ) : (
-        <ul className="divide-y divide-line">
-          {permissions.map((p) => (
-            <Row
-              key={`${p.chainId} ${p.symbol} ${p.spender} ${p.amount}`}
-              permission={p}
-              address={isExample ? null : address}
-            />
-          ))}
-        </ul>
+        <>
+          {list(urgent)}
+          {rest.length > 0 && urgent.length > 0 ? (
+            <details>
+              <summary className="cursor-pointer py-2 text-[0.9375rem] font-medium text-accent">
+                {tr("{0} more, with nothing to take right now", rest.length)}
+              </summary>
+              {list(rest)}
+            </details>
+          ) : (
+            list(rest)
+          )}
+        </>
       )}
       {permissions.length > 0 && !isExample && (
         <p className="text-sm text-mute">

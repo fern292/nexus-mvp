@@ -17,7 +17,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { api, errorMessage, useApi, type Wallet } from "@/lib/client-api";
-import { formatAddress, formatUsd } from "@/lib/format";
+import { formatAddress } from "@/lib/format";
 import { looksLikeWalletKey } from "@/lib/key-text";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -124,9 +124,7 @@ function WalletCard({
         </div>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
           <div className="sm:text-right">
-            <p className="text-xl font-medium tabular-nums text-ink">
-              {formatUsd(wallet.valueUsd)}
-            </p>
+            <p className="text-xl font-medium tabular-nums text-ink">{tr.usd(wallet.valueUsd)}</p>
             <p className="text-sm text-mute">
               {wallet.tokenCount} {wallet.tokenCount === 1 ? tr("token") : tr("tokens")}
             </p>

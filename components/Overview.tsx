@@ -10,7 +10,7 @@ import { TokenMark } from "@/components/icons";
 import { PortfolioButton } from "@/components/PortfolioForms";
 import { cardClass, Change, linkClass, Notice, Panel, Skeleton, Total } from "@/components/ui";
 import { useApi, type Mover, type Summary } from "@/lib/client-api";
-import { formatGain, formatPercent } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import type { Range } from "@/lib/history";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -41,10 +41,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
             <>
               <Total value={summary.totalUsd} className="text-[clamp(2.75rem,8vw,4rem)]" />
               <p className="flex flex-wrap items-baseline gap-x-2.5 text-lg font-medium">
-                <Change
-                  percent={summary.change24hPercent}
-                  text={formatGain(summary.change24hUsd)}
-                />
+                <Change percent={summary.change24hPercent} text={tr.gain(summary.change24hUsd)} />
                 <span className="text-[0.9375rem] font-normal text-mute">
                   {tr("{0} in 24 hours", formatPercent(summary.change24hPercent))}
                 </span>
@@ -122,7 +119,7 @@ export function MoversList() {
                   <span className="block text-sm text-mute">{m.symbol}</span>
                 </span>
                 <span className="text-right font-mono text-[0.9375rem] font-medium">
-                  <Change percent={m.change24h} text={formatGain(m.gainUsd)} />
+                  <Change percent={m.change24h} text={tr.gain(m.gainUsd)} />
                   <span className="block text-sm font-normal tabular-nums text-mute">
                     {formatPercent(m.change24h)}
                   </span>

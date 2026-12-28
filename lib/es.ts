@@ -1454,4 +1454,10 @@ export const es: Words = {
   "Same as my device": "Igual que mi dispositivo",
   "Light is often easier to read outdoors. For all of Nexus, on this device.":
     "El claro suele leerse mejor al aire libre. Para todo Nexus, en este dispositivo.",
+  Currency: "Moneda para los importes",
+  "There is no exchange rate just now, so amounts are in US dollars for the moment.":
+    "Ahora mismo no hay tipo de cambio, así que por el momento los importes están en dólares estadounidenses.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. What you type in, alerts, notifications, the tax report and downloads stay in US dollars.":
+    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. Lo que escribes, las alertas, las notificaciones, el informe de impuestos y las descargas siguen en dólares estadounidenses.",
+  "{0} more, with nothing to take right now": "{0} más, sin nada que tomar ahora mismo",
 };

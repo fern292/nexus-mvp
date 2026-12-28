@@ -1,5 +1,6 @@
 "use client";
 
+import { CurrencyChoice } from "@/components/CurrencyChoice";
 import { LanguageChoice, useTr } from "@/components/Language";
 import { InstallApp } from "@/components/InstallApp";
 import Link from "next/link";
@@ -135,7 +136,8 @@ function ForTheOwner() {
   );
 }
 
-export function SettingsView() {
+/** `currency` is the one that was asked for, also while there is no rate for it. */
+export function SettingsView({ currency }: { currency: string }) {
   const tr = useTr();
   return (
     <div className="space-y-5">
@@ -146,6 +148,7 @@ export function SettingsView() {
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-5">
           <LanguageChoice />
+          <CurrencyChoice asked={currency} />
           <TextSize />
           <LookChoice />
           <CoinSettings />

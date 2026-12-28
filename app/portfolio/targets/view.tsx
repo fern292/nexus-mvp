@@ -18,7 +18,6 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatUsd } from "@/lib/format";
 import {
   DRIFT_POINTS,
   hasDrifted,
@@ -54,7 +53,7 @@ function CoinRow({
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{coin.name}</p>
         <p className="text-sm tabular-nums text-mute">
-          {tr("{0} now, {1}", points(share), formatUsd(row.valueUsd))}
+          {tr("{0} now, {1}", points(share), tr.usd(row.valueUsd))}
         </p>
         {move !== null && (
           <p className={`text-sm tabular-nums ${isFar ? "font-medium text-warn" : "text-mute"}`}>
@@ -63,7 +62,7 @@ function CoinRow({
               : tr(
                   "{0} {1} to get there",
                   move > 0 ? tr("Buy") : tr("Sell"),
-                  formatUsd(Math.abs(move))
+                  tr.usd(Math.abs(move))
                 )}
           </p>
         )}

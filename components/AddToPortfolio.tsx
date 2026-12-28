@@ -8,7 +8,6 @@ import { PurchaseFields } from "@/components/PurchaseFields";
 import { Select } from "@/components/PortfolioPicker";
 import { inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type MarketCoin, refreshHoldings } from "@/lib/client-api";
-import { formatUsd } from "@/lib/format";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 const NEW = "new";
@@ -124,7 +123,7 @@ export function AddToPortfolio({
             className={inputClass}
           />
           {worth > 0 && (
-            <p className="mt-1 text-sm text-mute">{tr("Worth {0} now", formatUsd(worth))}</p>
+            <p className="mt-1 text-sm text-mute">{tr("Worth {0} now", tr.usd(worth))}</p>
           )}
         </div>
         <PurchaseFields

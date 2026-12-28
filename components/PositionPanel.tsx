@@ -24,7 +24,7 @@ import {
   refreshHoldings,
 } from "@/lib/client-api";
 import { stakedWith } from "@/lib/earning";
-import { formatAmount, formatGain, formatUsd } from "@/lib/format";
+import { formatAmount } from "@/lib/format";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -394,7 +394,7 @@ export function PositionPanel({
       `${formatAmount(amount)} ${coin.symbol}`,
       held && held.places.length > 0 ? tr("In {0}", held.places.join(", ")) : null,
     ],
-    [tr("Worth now"), formatUsd(held ? held.valueUsd : 0)],
+    [tr("Worth now"), tr.usd(held ? held.valueUsd : 0)],
   ];
   if (held && held.lent.length > 0) {
     facts.push([
@@ -418,12 +418,12 @@ export function PositionPanel({
     facts.push(
       [
         rewards.length > 0 ? tr("What they cost") : tr("You paid"),
-        formatUsd(position.costUsd),
+        tr.usd(position.costUsd),
         tr(
           rewards.length > 0
             ? "{0} each on average, with rewards for what they were worth"
             : "{0} each on average",
-          formatUsd(position.averageUsd)
+          tr.usd(position.averageUsd)
         ),
       ],
       [
@@ -434,7 +434,7 @@ export function PositionPanel({
           <Change
             key="gain"
             percent={position.gainPercent ?? position.gainUsd}
-            text={formatGain(position.gainUsd)}
+            text={tr.gain(position.gainUsd)}
           />
         ),
         position.gainPercent !== null && (
@@ -450,7 +450,7 @@ export function PositionPanel({
   if (position && position.takenUsd !== null) {
     facts.push([
       tr("From sales"),
-      <Change key="taken" percent={position.takenUsd} text={formatGain(position.takenUsd)} />,
+      <Change key="taken" percent={position.takenUsd} text={tr.gain(position.takenUsd)} />,
       tr("Above or below what those coins cost"),
     ]);
   }
@@ -532,10 +532,10 @@ export function PositionPanel({
                         isSale ? tr("Sold") : tr("Bought"),
                         formatAmount(p.amount),
                         coin.symbol,
-                        formatUsd(p.paidUsd)
+                        tr.usd(p.paidUsd)
                       )}
                       <span className="hidden sm:inline">
-                        {tr(", {0} each", formatUsd(p.paidUsd / p.amount))}
+                        {tr(", {0} each", tr.usd(p.paidUsd / p.amount))}
                       </span>
                     </p>
                   </div>
@@ -544,13 +544,13 @@ export function PositionPanel({
                       {isSale ? (
                         <>
                           <p className="font-medium">
-                            <Change percent={made} text={made === null ? "—" : formatGain(made)} />
+                            <Change percent={made} text={made === null ? "—" : tr.gain(made)} />
                           </p>
                           <p className="text-sm text-mute">{tr("from this sale")}</p>
                         </>
                       ) : (
                         <>
-                          <p className="font-medium tabular-nums">{formatUsd(worth)}</p>
+                          <p className="font-medium tabular-nums">{tr.usd(worth)}</p>
                           <p className="text-sm">
                             <Change percent={gainPercent(worth, p.paidUsd)} />
                           </p>
@@ -585,7 +585,7 @@ export function PositionPanel({
             <span className="text-mute">
               {tr(
                 "worth {0} when {1} came in",
-                formatUsd(rewards.reduce((sum, r) => sum + r.paidUsd, 0)),
+                tr.usd(rewards.reduce((sum, r) => sum + r.paidUsd, 0)),
                 rewards.length === 1 ? tr("it") : tr("they")
               )}
             </span>
@@ -599,7 +599,7 @@ export function PositionPanel({
                 <span className="tabular-nums">
                   {tr.day(r.boughtOn)}
                   <span className="block text-sm text-mute">
-                    {formatAmount(r.amount)} {coin.symbol}, {formatUsd(r.paidUsd)}
+                    {formatAmount(r.amount)} {coin.symbol}, {tr.usd(r.paidUsd)}
                   </span>
                 </span>
                 <button

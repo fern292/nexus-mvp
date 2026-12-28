@@ -19,7 +19,6 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type Portfolio } from "@/lib/client-api";
-import { formatUsd } from "@/lib/format";
 import type { Tr } from "@/lib/language";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -195,7 +194,7 @@ export function PortfolioSettings({
             >
               <span className="min-w-0 truncate text-ink">{walletName(w)}</span>
               <span className="flex shrink-0 items-center gap-4">
-                <span className="tabular-nums text-soft">{formatUsd(w.valueUsd)}</span>
+                <span className="tabular-nums text-soft">{tr.usd(w.valueUsd)}</span>
                 <button
                   onClick={() => removeWallet.mutate(w.id)}
                   disabled={removeWallet.isPending}
@@ -339,7 +338,7 @@ export function PortfolioButton({
           <Change percent={p.change24hPercent} />
         </span>
       </span>
-      <span className="mb-1 block text-2xl font-medium tabular-nums">{formatUsd(p.totalUsd)}</span>
+      <span className="mb-1 block text-2xl font-medium tabular-nums">{tr.usd(p.totalUsd)}</span>
       <SyncBadge
         isSynced={p.isSynced}
         detail={p.tokenCount === 1 ? tr("1 token") : tr("{0} tokens", p.tokenCount)}

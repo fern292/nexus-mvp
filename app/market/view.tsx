@@ -32,7 +32,7 @@ import {
   type MarketTotals,
 } from "@/lib/client-api";
 import { every } from "@/lib/in-use";
-import { formatAmount, formatUsd } from "@/lib/format";
+import { formatAmount } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
 import {
   COLUMNS,
@@ -201,7 +201,7 @@ function CoinRow({
         </div>
       </th>
       <td className={`${cell} text-[0.9375rem] font-medium`}>
-        {coin.price === null ? tr("No price") : formatUsd(coin.price)}
+        {coin.price === null ? tr("No price") : tr.usd(coin.price)}
       </td>
       <td className={cell}>
         <Change percent={coin.change1h} />

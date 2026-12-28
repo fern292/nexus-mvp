@@ -1,4 +1,5 @@
-import { formatDay, formatRelativeTime, formatUsdShort } from "@/lib/format";
+import { type Currency, DOLLARS } from "@/lib/currency";
+import { formatDay, formatGain, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
 
 /** The languages Nexus speaks, each by its own name. Every text in the code is in English. */
 export const LANGUAGES = { en: "English", es: "Español" } as const;
@@ -111,13 +112,19 @@ export interface Tr {
   /** A text that was already filled in somewhere else. */
   any: (text: string) => string;
   day: (day: string) => string;
+  /** What the amounts below are shown in. They all take dollars. */
+  currency: Currency;
+  usd: (value: number | null | undefined) => string;
+  /** Short enough for a column. */
   usdShort: (value: number | null | undefined) => string;
+  /** Which way it went as well. */
+  gain: (value: number) => string;
   ago: (date: string | Date) => string;
   /** "A, B and C" */
   list: (names: string[]) => string;
 }
 
-export function makeTr(language: Language, words: Words | null): Tr {
+export function makeTr(language: Language, words: Words | null, currency = DOLLARS): Tr {
   const locale = LOCALES[language];
   const tr = (text: string, ...args: unknown[]) => {
     const found = lookUp(words, text);
@@ -131,7 +138,10 @@ export function makeTr(language: Language, words: Words | null): Tr {
     words,
     any,
     day: (day: string) => formatDay(day, locale),
-    usdShort: (value: number | null | undefined) => formatUsdShort(value, locale),
+    currency,
+    usd: (value: number | null | undefined) => formatUsd(value, currency),
+    usdShort: (value: number | null | undefined) => formatUsdShort(value, locale, currency),
+    gain: (value: number) => formatGain(value, currency),
     ago: (date: string | Date) => any(formatRelativeTime(date)),
     // English lists get no comma before "and" here.
     list: (names: string[]) => joined.format(names).replace(/, and /, " and "),

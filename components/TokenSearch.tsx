@@ -7,7 +7,7 @@ import { TokenMark } from "@/components/icons";
 import { PurchaseFields } from "@/components/PurchaseFields";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type FoundToken, refreshHoldings } from "@/lib/client-api";
-import { formatAddress, formatUsd } from "@/lib/format";
+import { formatAddress } from "@/lib/format";
 
 /** Wait until typing pauses, so a word is one search and not one per letter. */
 function useSettled(value: string, ms = 250) {
@@ -49,7 +49,7 @@ export function TokenDetails({ token }: { token: FoundToken }) {
         )}
       </span>
       <span className="shrink-0 text-[0.9375rem] tabular-nums text-soft">
-        {token.priceUsd === null ? tr("No price") : formatUsd(token.priceUsd)}
+        {token.priceUsd === null ? tr("No price") : tr.usd(token.priceUsd)}
       </span>
     </>
   );
@@ -207,7 +207,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
                 className={inputClass}
               />
               {worth > 0 && (
-                <p className="mt-2 text-sm text-mute">{tr("Worth {0} now", formatUsd(worth))}</p>
+                <p className="mt-2 text-sm text-mute">{tr("Worth {0} now", tr.usd(worth))}</p>
               )}
             </div>
             <PurchaseFields

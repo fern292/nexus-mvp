@@ -9,7 +9,7 @@ import { Icon, TokenMark } from "@/components/icons";
 import { api, type Arrival } from "@/lib/client-api";
 import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
 import { coinSize, type CoinSize } from "@/lib/coin-size";
-import { formatBalance, formatUsd } from "@/lib/format";
+import { formatBalance } from "@/lib/format";
 import { every, watchUse } from "@/lib/in-use";
 import { hearsWallets } from "@/lib/live-client";
 import { ETH } from "@/lib/tokens";
@@ -107,7 +107,7 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
           {tr(
             "{0}Worth {1}",
             arrivals.length > MAX_LINES && tr("And {0} more. ", arrivals.length - MAX_LINES),
-            formatUsd(total)
+            tr.usd(total)
           )}
         </p>
       </div>

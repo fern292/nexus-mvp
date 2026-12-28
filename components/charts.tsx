@@ -14,7 +14,6 @@ import {
 import { Change } from "@/components/ui";
 import type { Mark } from "@/lib/chart-marks";
 import type { Mover, Slice } from "@/lib/client-api";
-import { formatGain, formatUsd } from "@/lib/format";
 import type { Range } from "@/lib/history";
 import type { Tr } from "@/lib/language";
 import { paint, slicePaints } from "@/lib/theme";
@@ -70,12 +69,15 @@ export function ValueChart({
   marks?: Mark[];
 }) {
   const tr = useTr();
-  const data = points.map((p) => ({ at: new Date(p.at).getTime(), totalUsd: p.totalUsd }));
+  // Turned around beforehand, so that the steps along the side are round numbers.
+  const { perUsd } = tr.currency;
+  const say = (amount: number) => tr.usd(amount / perUsd);
+  const data = points.map((p) => ({ at: new Date(p.at).getTime(), amount: p.totalUsd * perUsd }));
   const first = data[0];
   const last = data[data.length - 1];
-  const values = data.map((d) => d.totalUsd);
+  const values = data.map((d) => d.amount);
   // Room for all the zeros of a very small price.
-  const longest = isPrice ? formatUsd(Number(Math.max(...values).toPrecision(3))).length : 0;
+  const longest = isPrice ? say(Number(Math.max(...values).toPrecision(3))).length : 0;
   const axisWidth = Math.max(62, Math.min(longest * 8, 132));
   const day = dayIn(tr.locale);
   const hour = hourIn(tr.locale);
@@ -85,11 +87,11 @@ export function ValueChart({
       isPrice
         ? "Price from {0} on {1} to {2} now. Lowest {3}, highest {4}."
         : "Value from {0} on {1} to {2} now. Lowest {3}, highest {4}.",
-      formatUsd(first.totalUsd),
+      say(first.amount),
       day(first.at),
-      formatUsd(last.totalUsd),
-      formatUsd(Math.min(...values)),
-      formatUsd(Math.max(...values))
+      say(last.amount),
+      say(Math.min(...values)),
+      say(Math.max(...values))
     ),
     ...marks.map((m) => tr(m.kind === "BUY" ? "Bought on {0}." : "Sold on {0}.", day(m.at))),
   ].join(" ");
@@ -128,7 +130,7 @@ export function ValueChart({
             tickFormatter={(v: number) =>
               v.toLocaleString("en-US", {
                 style: "currency",
-                currency: "USD",
+                currency: tr.currency.code,
                 ...(isPrice && v < 10_000
                   ? { maximumSignificantDigits: 4 }
                   : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
@@ -150,25 +152,25 @@ export function ValueChart({
                   ? `${day(Number(at))}, ${hour(Number(at))}`
                   : day(Number(at))
               }
-              formatter={(value) => [formatUsd(Number(value)), tr(isPrice ? "Price" : "Value")]}
+              formatter={(value) => [say(Number(value)), tr(isPrice ? "Price" : "Value")]}
             />
           )}
           <Area
             type="monotone"
-            dataKey="totalUsd"
+            dataKey="amount"
             stroke={paint.accent}
             strokeWidth={2.5}
             fill="url(#value-fill)"
             isAnimationActive={false}
           />
           {!compact && (
-            <ReferenceDot x={last.at} y={last.totalUsd} r={5} fill={paint.accent} stroke="none" />
+            <ReferenceDot x={last.at} y={last.amount} r={5} fill={paint.accent} stroke="none" />
           )}
           {marks.map((mark) => (
             <ReferenceDot
               key={mark.id}
               x={mark.at}
-              y={mark.usd}
+              y={mark.usd * perUsd}
               shape={({ cx, cy }: { cx?: number; cy?: number }) => (
                 <path
                   d={MARKS[mark.kind].path}
@@ -190,6 +192,7 @@ export function ValueChart({
 
 /** Gains to the right of the line and losses to the left, on one scale. */
 export function MoverBars({ movers }: { movers: Mover[] }) {
+  const tr = useTr();
   const largest = Math.max(...movers.map((m) => Math.abs(m.gainUsd)));
   return (
     <ul>
@@ -208,7 +211,7 @@ export function MoverBars({ movers }: { movers: Mover[] }) {
             />
           </span>
           <span className="w-24 text-right font-mono text-sm">
-            <Change percent={m.change24h} text={formatGain(m.gainUsd)} />
+            <Change percent={m.change24h} text={tr.gain(m.gainUsd)} />
           </span>
         </li>
       ))}
@@ -237,7 +240,7 @@ export function AllocationBars({ slices }: { slices: Slice[] }) {
             <div className="mb-1.5 flex items-center justify-between gap-3 text-[0.9375rem]">
               <span className="truncate text-ink">{sliceName(slice.name, tr)}</span>
               <span className="shrink-0 tabular-nums text-mute">
-                {formatUsd(slice.valueUsd)} ({percent < 1 ? "<1" : Math.round(percent)}%)
+                {tr.usd(slice.valueUsd)} ({percent < 1 ? "<1" : Math.round(percent)}%)
               </span>
             </div>
             <div className="h-2 overflow-hidden rounded-full bg-raised">

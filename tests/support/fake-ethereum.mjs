@@ -201,6 +201,7 @@ export function createFakeEthereum() {
     allowed: {},
     /** @type {Set<string>} contracts of collections, such as pictures */
     collections: new Set(),
+    ratesDown: false,
     transfersElsewhere: /** @type {Record<string, any[]>} */ ({}),
     rpcDown: false,
     pricesDown: false,
@@ -486,6 +487,12 @@ export function createFakeEthereum() {
 
     const url = new URL(req.url, "http://localhost");
     const { pathname } = url;
+    if (pathname === "/exchange_rates") {
+      if (state.ratesDown) return send(503, {});
+      const rate = (value, type = "fiat") => ({ value, type });
+      const rates = { usd: rate(5e4), eur: rate(4.5e4), mxn: rate(1e6), clp: rate(5e7) };
+      return send(200, { rates: { btc: rate(1, "crypto"), ...rates } });
+    }
     if (pathname.startsWith("/coins/") || pathname === "/global") {
       state.marketCalls++;
       const isDown = state.marketDown || (state.totalsDown && pathname === "/global");

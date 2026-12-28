@@ -5,6 +5,8 @@ import { connection } from "next/server";
 import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/Language";
 import { appUrl } from "@/lib/config";
+import { CURRENCY_COOKIE, readCurrency } from "@/lib/currency";
+import { getCurrency } from "@/lib/exchange-rates";
 import { getLanguage, getTr } from "@/lib/language-server";
 import { wordsOf } from "@/lib/words";
 import { barColors, LOOK_COOKIE, readLook } from "@/lib/look";
@@ -67,12 +69,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   await connection();
   const language = await getLanguage();
   const textSize = readTextSize((await cookies()).get(TEXT_SIZE_COOKIE)?.value);
+  const currency = await getCurrency(readCurrency((await cookies()).get(CURRENCY_COOKIE)?.value));
   return (
     <html lang={language} data-text={textSize} data-look={await getLook()}>
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >
-        <LanguageProvider language={language} words={wordsOf(language)}>
+        <LanguageProvider language={language} words={wordsOf(language)} currency={currency}>
           <AppShell>{children}</AppShell>
         </LanguageProvider>
       </body>

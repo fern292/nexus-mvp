@@ -1,3 +1,5 @@
+import { DOLLARS } from "@/lib/currency";
+
 /** A raw on-chain balance (integer string) as a number of tokens. */
 export function toAmount(balance: string, decimals: number): number {
   if (!/^\d+$/.test(balance)) return 0;
@@ -20,33 +22,41 @@ export function formatBalance(balance: string, decimals: number): string {
   return formatAmount(toAmount(balance, decimals));
 }
 
-/** Dollars. Below ten cents it keeps four significant digits, so small prices don't read as $0.00. */
-export function formatUsd(value: number | null | undefined): string {
+/** Yen and pesos of some countries have no cents. */
+const digitsOf = (code: string) =>
+  new Intl.NumberFormat("en-US", { style: "currency", currency: code }).resolvedOptions()
+    .maximumFractionDigits ?? 2;
+
+/**
+ * An amount of dollars, in dollars or in what someone asked for. Below ten cents it keeps four
+ * significant digits, so small prices don't read as $0.00.
+ */
+export function formatUsd(value: number | null | undefined, currency = DOLLARS): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  const abs = Math.abs(value);
-  if (abs > 0 && abs < 0.1) {
-    return value.toLocaleString("en-US", {
-      style: "currency",
-      currency: "USD",
-      minimumFractionDigits: 2,
-      maximumSignificantDigits: 4,
-    });
-  }
-  return value.toLocaleString("en-US", {
+  const amount = value * currency.perUsd;
+  const abs = Math.abs(amount);
+  const digits = digitsOf(currency.code);
+  const isSmall = abs > 0 && abs < (digits === 0 ? 10 : 0.1);
+  return amount.toLocaleString("en-US", {
     style: "currency",
-    currency: "USD",
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    currency: currency.code,
+    minimumFractionDigits: digits,
+    ...(isSmall ? { maximumSignificantDigits: 4 } : { maximumFractionDigits: digits }),
   });
 }
 
 /** Large amounts of dollars, short enough for a column: $992.8B. */
-export function formatUsdShort(value: number | null | undefined, locale = "en-US"): string {
+export function formatUsdShort(
+  value: number | null | undefined,
+  locale = "en-US",
+  currency = DOLLARS
+): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
-  if (Math.abs(value) < 10_000) return formatUsd(value);
-  return value.toLocaleString(locale, {
+  const amount = value * currency.perUsd;
+  if (Math.abs(amount) < 10_000) return formatUsd(value, currency);
+  return amount.toLocaleString(locale, {
     style: "currency",
-    currency: "USD",
+    currency: currency.code,
     notation: "compact",
     maximumFractionDigits: 2,
   });
@@ -73,10 +83,10 @@ export function formatRelativeTime(date: string | Date, now: number = Date.now()
 }
 
 /** An amount in dollars that says which way it went. */
-export function formatGain(value: number): string {
+export function formatGain(value: number, currency = DOLLARS): string {
   // Less than half a cent is mostly what adding up leaves behind.
-  if (Math.abs(value) < 0.005) return formatUsd(0);
-  return `${value > 0 ? "+" : ""}${formatUsd(value)}`;
+  if (Math.abs(value) < 0.005) return formatUsd(0, currency);
+  return `${value > 0 ? "+" : ""}${formatUsd(value, currency)}`;
 }
 
 /** A day such as 2026-03-14, as Mar 14, 2026. */

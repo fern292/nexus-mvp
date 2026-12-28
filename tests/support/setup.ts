@@ -63,6 +63,7 @@ export function setUpTestWorld() {
       pricesDown: false,
       marketDown: false,
       totalsDown: false,
+      ratesDown: false,
       marketCalls: 0,
       events: [],
     });

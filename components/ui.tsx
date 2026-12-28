@@ -1,7 +1,7 @@
 "use client";
 
 import { useTr } from "@/components/Language";
-import { formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 
 export const cardClass = "rounded-3xl bg-panel bg-sheen";
 const button =
@@ -72,7 +72,8 @@ export function Panel({
 
 /** A total, large, with the cents stepped back so that the dollars are read first. */
 export function Total({ value, className = "" }: { value: number; className?: string }) {
-  const [dollars, cents] = formatUsd(value).split(/(?=\.\d+$)/);
+  const tr = useTr();
+  const [dollars, cents] = tr.usd(value).split(/(?=\.\d+$)/);
   return (
     <p className={`font-medium leading-tight tracking-tight tabular-nums ${className}`}>
       {dollars}

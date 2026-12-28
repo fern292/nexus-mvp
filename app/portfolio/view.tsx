@@ -22,7 +22,7 @@ import {
   Total,
 } from "@/components/ui";
 import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
-import { formatGain, formatPercent, formatUsd } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import type { Tr } from "@/lib/language";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
@@ -38,12 +38,12 @@ const SORTS = [
 /** How much of the total is staked, lent out or owed. Null when nothing is. */
 function describeUses(tr: Tr, { stakedUsd, lentUsd, owedUsd }: Summary): string | null {
   const parts = [
-    stakedUsd > 0 && tr("{0} is staked", formatUsd(stakedUsd)),
-    lentUsd > 0 && tr("{0} is lent out", formatUsd(lentUsd)),
+    stakedUsd > 0 && tr("{0} is staked", tr.usd(stakedUsd)),
+    lentUsd > 0 && tr("{0} is lent out", tr.usd(lentUsd)),
   ].filter((part) => part !== false);
   const sentences = [
     parts.length > 0 && tr("Of what you have, {0}.", tr.list(parts)),
-    owedUsd > 0 && tr("The {0} you borrowed is already taken off.", formatUsd(owedUsd)),
+    owedUsd > 0 && tr("The {0} you borrowed is already taken off.", tr.usd(owedUsd)),
   ].filter(Boolean);
   return sentences.length > 0 ? sentences.join(" ") : null;
 }
@@ -117,7 +117,7 @@ export function PortfolioView() {
             <p className="text-lg font-medium">
               <Change
                 percent={summary.gain.gainPercent ?? summary.gain.gainUsd}
-                text={`${formatGain(summary.gain.gainUsd)}${
+                text={`${tr.gain(summary.gain.gainUsd)}${
                   summary.gain.gainPercent === null
                     ? ""
                     : ` (${formatPercent(summary.gain.gainPercent)})`
@@ -135,7 +135,7 @@ export function PortfolioView() {
           )}
           {summary.takenUsd !== null && (
             <p className="text-lg font-medium">
-              <Change percent={summary.takenUsd} text={formatGain(summary.takenUsd)} />
+              <Change percent={summary.takenUsd} text={tr.gain(summary.takenUsd)} />
               <span className="text-[0.9375rem] font-normal text-mute">
                 {" "}
                 {tr("from coins you sold")}

@@ -17,7 +17,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { useApi, type Trade } from "@/lib/client-api";
-import { formatAmount, formatGain, formatUsd } from "@/lib/format";
+import { formatAmount } from "@/lib/format";
 
 const STEP = 50;
 
@@ -47,14 +47,14 @@ function TradeRow({ trade }: { trade: Trade }) {
         </p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-medium tabular-nums">{formatUsd(paidUsd)}</p>
+        <p className="font-medium tabular-nums">{tr.usd(paidUsd)}</p>
         {isReward && <p className="text-sm text-mute">{tr("reward")}</p>}
         {isSale && (
           <p className="text-sm">
             {gainUsd === null ? (
               <span className="text-mute">{tr("cost unknown")}</span>
             ) : (
-              <Change percent={gainUsd} text={formatGain(gainUsd)} />
+              <Change percent={gainUsd} text={tr.gain(gainUsd)} />
             )}
           </p>
         )}
