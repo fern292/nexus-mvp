@@ -918,10 +918,12 @@ test("a first-time visitor is shown around", async ({ page }, { project }) => {
       await shot(page, "tour", project.name);
       await card.getByRole("button", { name: "Back" }).click();
       await expect(page).toHaveURL("/");
-      await page.getByRole("button", { name: "Next" }).click();
+      const home = page.getByRole("region", { name: /^Home/ });
+      await home.getByRole("button", { name: "Next" }).click();
       await expect(page).toHaveURL("/portfolio");
     }
-    if (i < pages.length - 1) await page.getByRole("button", { name: "Next", exact: true }).click();
+    // The market page has a Next of its own, for its list.
+    if (i < pages.length - 1) await card.getByRole("button", { name: "Next" }).click();
   }
   await page.getByRole("button", { name: "Finish" }).click();
   await expect(page.getByText(/^Step \d of/)).toHaveCount(0);
