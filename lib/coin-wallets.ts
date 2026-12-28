@@ -88,7 +88,7 @@ async function readBitcoin(address: string): Promise<Holding[]> {
 export const PUBLIC_SOLANA = "https://api.mainnet-beta.solana.com";
 
 export function solanaUrls(): string[] {
-  if (process.env.SOLANA_RPC_URL) return [process.env.SOLANA_RPC_URL];
+  if (process.env.SOLANA_RPC_URL) return process.env.SOLANA_RPC_URL.split(",");
   const key = process.env.ALCHEMY_API_KEY;
   return [...(key ? [`https://solana-mainnet.g.alchemy.com/v2/${key}`] : []), PUBLIC_SOLANA];
 }
@@ -97,9 +97,9 @@ export const TOKEN_PROGRAMS = [
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
 ];
-export const STAKE_PROGRAM = "Stake11111111111111111111111111111111111111";
+const STAKE_PROGRAM = "Stake11111111111111111111111111111111111111";
 /** Where a stake account says who may take the coins out. */
-export const WITHDRAWER_AT = 44;
+const WITHDRAWER_AT = 44;
 export const WRAPPED_SOL = "So11111111111111111111111111111111111111112";
 
 export interface TokenAccount {
@@ -129,27 +129,44 @@ export async function askSolana<T>(
     await new Promise((done) => setTimeout(done, wait));
     return askSolana(url, method, params, { tries: tries - 1, until, timeout });
   }
-  if (!res.ok) throw new Error(`Solana answered ${method} with HTTP ${res.status}`);
+  if (!res.ok) {
+    const why = (await res.json().catch(() => null)) as { error?: { message?: unknown } } | null;
+    const reason = String(why?.error?.message ?? "").slice(0, 160);
+    throw new Error(`Solana answered ${method} with HTTP ${res.status}${reason && `: ${reason}`}`);
+  }
   const { result } = (await res.json()) as { result?: T };
   if (!result) throw new Error(`Solana didn't answer ${method}`);
   return result;
 }
 
 /**
- * The SOL, tokens and staked SOL of a wallet. One question at a time, as the public service refuses
- * several in one request. Without one of the answers it would seem to hold less than it does.
+ * The accounts where someone's SOL is staked. The public service comes first, as Alchemy's free
+ * plan refuses this search.
+ */
+export const askAboutStakes = (owner: string, options?: Parameters<typeof askSolana>[3]) =>
+  askInTurn(solanaUrls().reverse(), (url) =>
+    askSolana<Array<{ pubkey: string; account: { lamports: number } }>>(
+      url,
+      "getProgramAccounts",
+      [
+        STAKE_PROGRAM,
+        {
+          encoding: "base64",
+          dataSlice: { offset: 0, length: 0 },
+          filters: [{ memcmp: { offset: WITHDRAWER_AT, bytes: owner } }],
+        },
+      ],
+      options
+    )
+  );
+
+/**
+ * The SOL and tokens of a wallet. One question at a time, as the public service refuses several in
+ * one request.
  */
 async function askAboutOwner(url: string, owner: string) {
-  const [balance, stakes, ...tokens] = await Promise.all([
+  const [balance, ...tokens] = await Promise.all([
     askSolana<{ value: number }>(url, "getBalance", [owner]),
-    askSolana<Array<{ account: { lamports: number } }>>(url, "getProgramAccounts", [
-      STAKE_PROGRAM,
-      {
-        encoding: "base64",
-        dataSlice: { offset: 0, length: 0 },
-        filters: [{ memcmp: { offset: WITHDRAWER_AT, bytes: owner } }],
-      },
-    ]),
     ...TOKEN_PROGRAMS.map((programId) =>
       askSolana<{ value: TokenAccount[] }>(url, "getTokenAccountsByOwner", [
         owner,
@@ -159,7 +176,7 @@ async function askAboutOwner(url: string, owner: string) {
     ),
   ]);
   return {
-    lamports: stakes.reduce((sum, s) => sum + BigInt(s.account.lamports), BigInt(balance.value)),
+    lamports: BigInt(balance.value),
     tokens: tokens.flatMap((t) => t.value.map((a) => a.account.data.parsed.info)),
   };
 }
@@ -172,9 +189,13 @@ const nameFromId = (id: string) =>
     .join(" ");
 
 async function readSolana(owner: string): Promise<Holding[]> {
-  const { lamports, tokens } = await askInTurn(solanaUrls(), (url) => askAboutOwner(url, owner));
+  // Without one of the answers it would seem to hold less than it does.
+  const [{ lamports, tokens }, stakes] = await Promise.all([
+    askInTurn(solanaUrls(), (url) => askAboutOwner(url, owner)),
+    askAboutStakes(owner, { tries: 1 }),
+  ]);
   const byMint = new Map<string, { balance: bigint; decimals: number }>();
-  let sol = lamports;
+  let sol = stakes.reduce((sum, s) => sum + BigInt(s.account.lamports), lamports);
   for (const { mint, tokenAmount } of tokens) {
     const amount = BigInt(tokenAmount.amount);
     if (amount === BigInt(0)) continue;

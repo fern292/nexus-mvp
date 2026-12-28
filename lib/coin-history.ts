@@ -1,14 +1,13 @@
 import { CHAINS, deriveAddresses, readWalletKey } from "@/lib/bitcoin-keys";
 import { type BitcoinTransaction, type Output, readTransactions } from "@/lib/bitcoin-network";
 import {
+  askAboutStakes,
   askInTurn,
   askSolana,
   PUBLIC_SOLANA,
   solanaUrls,
-  STAKE_PROGRAM,
   TOKEN_PROGRAMS,
   type TokenAccount,
-  WITHDRAWER_AT,
   WRAPPED_SOL,
 } from "@/lib/coin-wallets";
 import { inParallel } from "@/lib/in-parallel";
@@ -221,23 +220,15 @@ export function solanaStep(
 async function listSolana(url: string, owner: string, until: number) {
   const ask: Ask = <T>(method: string, params: unknown[]) =>
     askSolana<T>(url, method, params, { tries: RETRIES, until });
-  const [stakes, ...lists] = await Promise.all([
-    ask<Array<{ pubkey: string }>>("getProgramAccounts", [
-      STAKE_PROGRAM,
-      {
-        encoding: "base64",
-        dataSlice: { offset: 0, length: 0 },
-        filters: [{ memcmp: { offset: WITHDRAWER_AT, bytes: owner } }],
-      },
-    ]),
-    ...TOKEN_PROGRAMS.map((programId) =>
+  const lists = await Promise.all(
+    TOKEN_PROGRAMS.map((programId) =>
       ask<{ value: TokenAccount[] }>("getTokenAccountsByOwner", [
         owner,
         { programId },
         { encoding: "jsonParsed" },
       ])
-    ),
-  ]);
+    )
+  );
   // Tokens can come in without the wallet itself being named, only its account for that token.
   const holding = lists.flatMap((l) => l.value);
   const known = await keysAt(holding.map((a) => a.account.data.parsed.info.mint));
@@ -254,8 +245,7 @@ async function listSolana(url: string, owner: string, until: number) {
           logError("[wallets] Reading Solana by the page failed:", err);
           return null;
         });
-  const past = pages ?? (await readOneByOne(ask, accounts, until));
-  return { ...past, stakes: stakes.map((s) => s.pubkey) };
+  return pages ?? readOneByOne(ask, accounts, until);
 }
 
 const PAGE = 100;
@@ -357,15 +347,20 @@ async function readOneByOne(ask: Ask, all: string[], until: number) {
 
 async function readSolanaPast(owner: string): Promise<Past> {
   const until = Date.now() + TIME_TO_READ_MS;
-  const { transactions, stakes, hasMore } = await askInTurn(solanaUrls(), (url) =>
-    listSolana(url, owner, until)
-  );
+  const [{ transactions, hasMore }, stakes] = await Promise.all([
+    askInTurn(solanaUrls(), (url) => listSolana(url, owner, until)),
+    askAboutStakes(owner, { tries: RETRIES, until }),
+  ]);
   const mints = transactions.flatMap(({ meta }) =>
     [...(meta.preTokenBalances ?? []), ...(meta.postTokenBalances ?? [])].map((b) => b.mint)
   );
   const found = await keysAt([...new Set(mints)]);
   const keys = new Map([...found].map(([mint, { contract }]) => [mint, contract]));
-  const staked = stakeAccounts(owner, transactions, stakes);
+  const staked = stakeAccounts(
+    owner,
+    transactions,
+    stakes.map((s) => s.pubkey)
+  );
   const oldest = Math.min(...transactions.map((t) => t.blockTime));
   return {
     steps: transactions.map((t) => solanaStep(owner, t, staked, keys)),

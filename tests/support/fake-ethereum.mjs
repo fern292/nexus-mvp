@@ -165,6 +165,8 @@ export function createFakeEthereum() {
     bitcoinAsked: [],
     /** @type {Array<{ signature: string, accounts: string[], blockTime: number, meta: { err: unknown }, transaction: object }>} transactions as Solana writes them, the latest first */
     solanaPast: [],
+    /** @type {string[]} the service and the method of every question */
+    solanaAsked: [],
     /** Whether whole pages of transactions can be asked for, as at Alchemy. */
     solanaPages: true,
     /** Networks other than Ethereum that don't answer. */
@@ -386,12 +388,13 @@ export function createFakeEthereum() {
         },
       });
     }
-    if (req.url === "/solana") {
+    if (req.url === "/solana" || req.url === "/solana-strict") {
       if (state.unreachable.has("solana")) return send(429, {});
       let text = "";
       for await (const chunk of req) text += chunk;
       const { id, method, params } = JSON.parse(text);
       const [first, second] = params;
+      state.solanaAsked.push(`${req.url} ${method}`);
       const reply = (result) => send(200, { jsonrpc: "2.0", id, result });
       if (method === "getBalance") return reply({ value: state.solana[first]?.sol ?? 0 });
       if (method === "getSignaturesForAddress") {
@@ -423,6 +426,8 @@ export function createFakeEthereum() {
         return reply(state.solanaPast.find((t) => t.signature === first));
       }
       if (method === "getProgramAccounts") {
+        // As Alchemy does on its free plan.
+        if (req.url === "/solana-strict") return send(429, {});
         const { staked = [] } = state.solana[second.filters[0].memcmp.bytes] ?? {};
         return reply(
           staked.map((lamports, i) => ({ pubkey: `stake-${i}`, account: { lamports } }))

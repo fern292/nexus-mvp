@@ -304,6 +304,10 @@ it("finds swaps on Solana, and passes over staking, fees and dust", async () => 
   ]);
   expect(found).toMatchObject({ moves: [], left: [{ count: 1 }], since: null });
 
+  // Alchemy tells about the past a page at a time, though it won't say where SOL is staked.
+  expect(fake.state.solanaAsked).toContain("/solana-strict getTransactionsForAddress");
+  expect(fake.state.solanaAsked.filter((a) => a.endsWith("getTransaction"))).toEqual([]);
+
   // Another service, which only has the older way of asking, says the same.
   fake.state.solanaPages = false;
   expect((await past(data.id)).data).toEqual(found);

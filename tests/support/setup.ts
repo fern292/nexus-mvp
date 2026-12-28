@@ -22,7 +22,7 @@ export function setUpTestWorld() {
     process.env.ARBITRUM_RPC_URL = `${base}/arbitrum`;
     process.env.OPTIMISM_RPC_URL = `${base}/optimism`;
     process.env.POLYGON_RPC_URL = `${base}/polygon`;
-    process.env.SOLANA_RPC_URL = `${base}/solana`;
+    process.env.SOLANA_RPC_URL = `${base}/solana-strict,${base}/solana`;
     process.env.BITCOIN_API_URL = `${base}/bitcoin`;
     process.env.ALCHEMY_API_URL = base;
     process.env.PRICE_API_URL = base;
@@ -49,6 +49,7 @@ export function setUpTestWorld() {
       bitcoinPast: {},
       bitcoinAsked: [],
       solanaPast: [],
+      solanaAsked: [],
       solanaPages: true,
       transfersElsewhere: {},
       accounts: {},
