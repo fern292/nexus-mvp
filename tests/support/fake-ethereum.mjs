@@ -161,8 +161,12 @@ export function createFakeEthereum() {
     solana: {},
     /** @type {Record<string, Array<{ txid: string }>>} by address, the latest first */
     bitcoinPast: {},
-    /** @type {Array<{ signature: string, accounts: string[], blockTime: number, meta: { err: unknown } }>} transactions as Solana writes them, the latest first */
+    /** @type {string[]} */
+    bitcoinAsked: [],
+    /** @type {Array<{ signature: string, accounts: string[], blockTime: number, meta: { err: unknown }, transaction: object }>} transactions as Solana writes them, the latest first */
     solanaPast: [],
+    /** Whether whole pages of transactions can be asked for, as at Alchemy. */
+    solanaPages: true,
     /** Networks other than Ethereum that don't answer. */
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
@@ -366,14 +370,21 @@ export function createFakeEthereum() {
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});
       const [, , , address, isPast, , after] = req.url.split("/");
+      state.bitcoinAsked.push(req.url);
       if (isPast) {
         const all = state.bitcoinPast[address] ?? [];
         const start = after ? all.findIndex((t) => t.txid === after) + 1 : 0;
         return send(200, all.slice(start, start + 25));
       }
       // Some of what ever came in was spent again.
-      const held = state.bitcoin[req.url.split("/").pop()] ?? 0;
-      return send(200, { chain_stats: { funded_txo_sum: held + 700, spent_txo_sum: 700 } });
+      const held = state.bitcoin[address] ?? 0;
+      return send(200, {
+        chain_stats: {
+          funded_txo_sum: held + 700,
+          spent_txo_sum: 700,
+          tx_count: address in state.bitcoin ? 2 : 0,
+        },
+      });
     }
     if (req.url === "/solana") {
       if (state.unreachable.has("solana")) return send(429, {});
@@ -388,6 +399,25 @@ export function createFakeEthereum() {
         return reply(
           own.map(({ signature, blockTime, meta }) => ({ signature, blockTime, err: meta.err }))
         );
+      }
+      if (method === "getTransactionsForAddress") {
+        if (!state.solanaPages) {
+          return send(200, {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32601, message: "No such method" },
+          });
+        }
+        const own = state.solanaPast.filter((t) => t.accounts.includes(first) && !t.meta.err);
+        const start = Number(second.paginationToken ?? 0);
+        const end = start + second.limit;
+        return reply({
+          data: own.slice(start, end).map((t) => ({
+            ...t,
+            transaction: { ...t.transaction, signatures: [t.signature] },
+          })),
+          paginationToken: end < own.length ? String(end) : null,
+        });
       }
       if (method === "getTransaction") {
         return reply(state.solanaPast.find((t) => t.signature === first));

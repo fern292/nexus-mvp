@@ -1,5 +1,7 @@
 import { createHash } from "node:crypto";
 import { base58, bech32, bech32m, createBase58check } from "@scure/base";
+import { readWalletKey } from "@/lib/bitcoin-keys";
+import { readAddress, scanWallet } from "@/lib/bitcoin-network";
 import type { Holding } from "@/lib/chain";
 import { keysAt, marketCoins } from "@/lib/market-data";
 import { BITCOIN, isEthereumAddress, SOLANA } from "@/lib/networks";
@@ -45,6 +47,7 @@ const isSolanaAddress = (text: string) => attempt(() => base58.decode(text))?.le
 /** The way Nexus keeps a Bitcoin or Solana address. Null when it is neither. */
 export function readCoinAddress(input: string): { address: string; place: Place } | null {
   const text = input.trim().replace(/^(bitcoin|solana):/i, "");
+  if (readWalletKey(text)) return { address: text, place: BITCOIN };
   if (text.length > 100) return null;
   // Only the newer kind of Bitcoin address means the same in capitals, as QR codes have it.
   const address = /^BC1[A-Z0-9]+$/.test(text) ? text.toLowerCase() : text;
@@ -70,36 +73,24 @@ export async function askInTurn<T>(urls: string[], ask: (url: string) => Promise
   throw new Error(errors.join("; "));
 }
 
-export const bitcoinUrls = () =>
-  process.env.BITCOIN_API_URL
-    ? [process.env.BITCOIN_API_URL]
-    : ["https://mempool.space/api", "https://blockstream.info/api"];
+/** Long enough for a wallet with many addresses, within the minute a sync can take. */
+const TIME_TO_READ_MS = 40_000;
 
 async function readBitcoin(address: string): Promise<Holding[]> {
-  const stats = await askInTurn(bitcoinUrls(), async (url) => {
-    const res = await fetch(`${url}/address/${address}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) throw new Error(`The Bitcoin service answered HTTP ${res.status}`);
-    const { chain_stats: found } = (await res.json()) as {
-      chain_stats?: { funded_txo_sum: number; spent_txo_sum: number };
-    };
-    if (!Number.isSafeInteger(found?.funded_txo_sum) || !Number.isSafeInteger(found?.spent_txo_sum))
-      throw new Error("The Bitcoin service gave no balance");
-    return found!;
-  });
-  const balance = BigInt(stats.funded_txo_sum) - BigInt(stats.spent_txo_sum);
+  const until = Date.now() + TIME_TO_READ_MS;
+  const parts = readWalletKey(address)
+    ? await scanWallet(address, until)
+    : [await readAddress(address, until)];
+  const balance = parts.reduce((sum, { sats }) => sum + sats, BigInt(0));
   return balance > BigInt(0) ? [{ ...BITCOIN.native, balance: balance.toString() }] : [];
 }
+
+export const PUBLIC_SOLANA = "https://api.mainnet-beta.solana.com";
 
 export function solanaUrls(): string[] {
   if (process.env.SOLANA_RPC_URL) return [process.env.SOLANA_RPC_URL];
   const key = process.env.ALCHEMY_API_KEY;
-  return [
-    ...(key ? [`https://solana-mainnet.g.alchemy.com/v2/${key}`] : []),
-    "https://api.mainnet-beta.solana.com",
-  ];
+  return [...(key ? [`https://solana-mainnet.g.alchemy.com/v2/${key}`] : []), PUBLIC_SOLANA];
 }
 
 export const TOKEN_PROGRAMS = [
@@ -122,21 +113,21 @@ export async function askSolana<T>(
   url: string,
   method: string,
   params: unknown[],
-  /** How often to try again when it was asked too much at once. */
-  triesLeft = 0
+  /** How often to try again when it was asked too much at once, and until when. */
+  { tries = 0, until = Infinity, timeout = 10_000 } = {}
 ): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
     cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
+    signal: AbortSignal.timeout(Math.max(1, Math.min(timeout, until - Date.now()))),
   });
-  if (res.status === 429 && triesLeft > 0) {
-    // The public service says how long to stay away, and starts over for whoever doesn't.
-    const seconds = Number(res.headers.get("retry-after")) || 1;
-    await new Promise((done) => setTimeout(done, Math.min(seconds, 10) * 1_000));
-    return askSolana(url, method, params, triesLeft - 1);
+  // The public service says how long to stay away, and starts over for whoever doesn't.
+  const wait = Math.min(Number(res.headers.get("retry-after")) || 1, 10) * 1_000;
+  if (res.status === 429 && tries > 0 && Date.now() + wait < until) {
+    await new Promise((done) => setTimeout(done, wait));
+    return askSolana(url, method, params, { tries: tries - 1, until, timeout });
   }
   if (!res.ok) throw new Error(`Solana answered ${method} with HTTP ${res.status}`);
   const { result } = (await res.json()) as { result?: T };

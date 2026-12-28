@@ -17,6 +17,7 @@ import {
 } from "@/components/ui";
 import { api, errorMessage, useApi, type Wallet } from "@/lib/client-api";
 import { formatAddress, formatUsd } from "@/lib/format";
+import { looksLikeWalletKey } from "@/lib/key-text";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** Pick a portfolio, then the wallet it should sync with. */
@@ -85,9 +86,14 @@ function WalletCard({
               </span>
             )}
           </p>
-          <p className="truncate font-mono text-sm text-mute" title={wallet.address}>
-            {wallet.address}
-          </p>
+          {looksLikeWalletKey(wallet.address) ? (
+            // Not written out, as it shows everything in the wallet to whoever copies it.
+            <p className="text-sm text-mute">{tr("The whole wallet, with all its addresses")}</p>
+          ) : (
+            <p className="truncate font-mono text-sm text-mute" title={wallet.address}>
+              {wallet.address}
+            </p>
+          )}
           <p className="mt-1 text-sm text-mute">
             {tr(
               "In {0} · {1}",

@@ -2,6 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { checkForArrivals } from "@/lib/arrivals";
 import { makeBackup, readBackup } from "@/lib/backup";
+import { deriveAddresses, readWalletKey, writeWalletKey } from "@/lib/bitcoin-keys";
 import { getSummary, syncWallet } from "@/lib/portfolio";
 import { answer, request } from "../support/http";
 import { allowSync, createUser, fake, setUpTestWorld, WALLET } from "../support/setup";
@@ -108,10 +109,9 @@ it("keeps the last balances when the network doesn't answer", async () => {
   expect(await held(SOL)).toHaveLength(1);
 });
 
-it("doesn't take a wrong address, or the key to all of them", async () => {
+it("doesn't take a wrong address, or a secret", async () => {
   expect((await follow(`${BTC.slice(0, -1)}5`, 400)).error).toContain("Bitcoin or Solana address");
-  const xpub = `xpub${"6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1icqYh2cfDfVxdx4df189oLKnC5fSwqPfgyP3hooxujYzAu3fDVmz"}`;
-  expect((await follow(xpub, 400)).error).toContain("Enter one Bitcoin address");
+  expect((await follow(`${"abandon ".repeat(11)}about`, 400)).error).toContain("Never paste it");
 });
 
 it("puts these wallets in a backup as they are written", async () => {
@@ -303,6 +303,71 @@ it("finds swaps on Solana, and passes over staking, fees and dust", async () => 
     { symbol: "SOL", amount: 2, day: "2025-03-06" },
   ]);
   expect(found).toMatchObject({ moves: [], left: [{ count: 1 }], since: null });
+
+  // Another service, which only has the older way of asking, says the same.
+  fake.state.solanaPages = false;
+  expect((await past(data.id)).data).toEqual(found);
+  fake.state.solanaPages = true;
+  fake.state.solanaPast = Array.from({ length: 700 }, (_, i) =>
+    tx(i, [
+      ["exchange", 9e12, 7e12 - 5000],
+      [SOL, 0, 2e12],
+    ])
+  );
+  const long = (await past(data.id)).data;
+  expect(long.received).toHaveLength(500);
+  expect(long.since).toBe(new Date((NOON - 499 * 86_400) * 1000).toISOString().slice(0, 10));
   fake.state.unreachable.add("solana");
   await past(data.id, 502);
+}, 30_000);
+
+const ZPUB =
+  "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
+
+it("follows a whole Bitcoin wallet by its key, also where it goes next", async () => {
+  const key = readWalletKey(ZPUB)!;
+  const at = (chain: 0 | 1, i: number) => deriveAddresses(key, chain, i, 1)[0];
+  const add = (address: string, more: object, status = 201) =>
+    answer(addWallet(request("/", { address, portfolioId, ...more })), status);
+  expect((await add(ZPUB, {}, 400)).error).toContain("whole Bitcoin wallet");
+  const asXpub = writeWalletKey(key.key, "xpub");
+  // Nothing says which kind of address it uses before one was.
+  expect((await add(asXpub, { isWholeWallet: true }, 400)).error).toContain("Nothing was ever");
+  expect(await prisma.wallet.count({ where: { address: { contains: "pub" } } })).toBe(0);
+
+  Object.assign(fake.state.bitcoin, { [at(0, 0)]: 0, [at(0, 19)]: 1e8, [at(1, 3)]: 5e7 });
+  // Too far after the last one that was used, where no wallet looks.
+  fake.state.bitcoin[at(0, 45)] = 9e8;
+  const { data } = await add(asXpub, { isWholeWallet: true });
+  expect(data.address).toBe(ZPUB);
+  expect(await held(ZPUB)).toEqual(["-1 coingecko:bitcoin BTC 150000000 75000"]);
+  expect(JSON.stringify(fake.state.bitcoinAsked)).not.toContain("pub");
+
+  fake.state.bitcoin[at(0, 38)] = 1e8;
+  await allowSync(data.id);
+  await syncWallet(data.id);
+  expect(await held(ZPUB)).toEqual(["-1 coingecko:bitcoin BTC 1150000000 575000"]);
+
+  // The change goes back to the wallet, and the rest to another one that is theirs.
+  await follow(BTC);
+  const out = (address: string, value: number) => ({ scriptpubkey_address: address, value });
+  const tx = {
+    txid: "t1",
+    vin: [{ prevout: out(at(0, 0), 6e7) }, { prevout: out(at(0, 19), 4e7) }],
+    vout: [out(BTC, 3e7), out(at(1, 3), 7e7 - 500)],
+    status: { block_time: NOON },
+  };
+  for (const address of [at(0, 0), at(0, 19), at(1, 3), BTC]) {
+    fake.state.bitcoinPast[address] = [tx];
+  }
+  const move = { symbol: "BTC", amount: 0.3, to: "bc1qw5...f3t4", from: "zpub6r...tZYs" };
+  expect((await past(data.id)).data).toMatchObject({ received: [], left: [], moves: [move] });
+  const other = (await answer(listWallets())).data.find(
+    (w: { address: string }) => w.address === BTC
+  );
+  expect((await past(other.id)).data).toMatchObject({ received: [], left: [], moves: [move] });
+
+  const me = session.user as Parameters<typeof makeBackup>[0];
+  const backup = readBackup(JSON.parse(JSON.stringify(await makeBackup(me))), me);
+  expect(backup.wallets.map((w) => w.address)).toContain(ZPUB);
 }, 30_000);

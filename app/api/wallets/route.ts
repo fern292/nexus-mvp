@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
+import { settleKey } from "@/lib/bitcoin-network";
 import { findsEveryToken, resolveAddress } from "@/lib/chain";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { refillSampleWallet } from "@/lib/demo-wallet";
+import { looksLikeWalletKey, looksSecret, SECRET_MESSAGE } from "@/lib/key-text";
 import { isEthereumAddress } from "@/lib/networks";
 import { syncWallet, takeSnapshot, type SyncResult } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -47,7 +49,7 @@ export const GET = withUser(async (user) => {
 });
 
 /**
- * POST /api/wallets: put a wallet in a portfolio. Body: { address, portfolioId, label? }
+ * POST /api/wallets: put a wallet in a portfolio. Body: { address, portfolioId, label?, isWholeWallet? }
  * It is watch-only: balances are public, and following one never lets you sign in as it.
  * A wallet that is already followed joins this portfolio as well, and is still read only once.
  */
@@ -62,14 +64,30 @@ export const POST = withUser(async (user, request: NextRequest) => {
   const input = typeof body.address === "string" ? body.address : "";
   const label = typeof body.label === "string" ? body.label.trim().slice(0, 40) : "";
 
-  if (/^[xyz]pub\w{100,}$/.test(input.trim())) {
-    throw new ApiError(400, "That is the key to all your addresses. Enter one Bitcoin address.");
+  if (looksSecret(input)) throw new ApiError(400, SECRET_MESSAGE);
+  // It tells more than one address does, so nobody adds it without having read that.
+  if (looksLikeWalletKey(input) && body.isWholeWallet !== true) {
+    throw new ApiError(400, "Confirm that you want to add a whole Bitcoin wallet");
   }
   let resolved;
   try {
     const other = readCoinAddress(input);
     resolved = other ? { address: other.address, ensName: null } : await resolveAddress(input);
+    if (other && looksLikeWalletKey(other.address)) {
+      const settled = await settleKey(other.address, Date.now() + 15_000).catch((err: unknown) => {
+        logError("[wallets] Reading a Bitcoin wallet failed:", err);
+        throw new ApiError(502, "Couldn't reach Bitcoin. Try again in a minute.");
+      });
+      if (!settled) {
+        throw new ApiError(
+          400,
+          "Nothing was ever received in this wallet, so Nexus can't tell which addresses it uses. Add it once something came in."
+        );
+      }
+      resolved = { address: settled, ensName: null };
+    }
   } catch (err) {
+    if (err instanceof ApiError) throw err;
     logError("[wallets] ENS lookup failed:", err);
     throw new ApiError(502, "That name couldn't be looked up. Try the 0x address.");
   }

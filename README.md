@@ -190,13 +190,17 @@ A few choices worth knowing about:
   tells about moves on each of them. The webhook for Ethereum is made by hand; Nexus makes the
   others itself, and asks Alchemy for their signing keys instead of keeping them. Polygon runs on POL
   and not on ETH, so every network says which coin is its own.
-- **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts) reads
-  one Bitcoin address at a time, and SOL together with what is staked. Solana's tokens count when
-  CoinGecko knows them. Nobody tells Nexus when something moves there, so open pages keep looking.
-  [`lib/coin-history.ts`](lib/coin-history.ts) reads their past: swaps on Solana, without counting
-  fees, staking or dust, and on Bitcoin only what came in, as nothing there says what was paid. It
-  goes back 500 transactions on Bitcoin and 300 on Solana. Staking rewards on Solana aren't in any
-  transaction, so they aren't found.
+- **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts)
+  reads one Bitcoin address, or a whole wallet by its public key, and SOL together with what is
+  staked. Solana's tokens count when CoinGecko knows them. Nobody tells Nexus when something moves
+  there, so open pages keep looking. [`lib/coin-history.ts`](lib/coin-history.ts) reads their past:
+  swaps on Solana, without counting fees, staking or dust, and on Bitcoin only what came in, as
+  nothing there says what was paid. It goes back 500 transactions of a Bitcoin address and about 500
+  on Solana. Staking rewards on Solana aren't in any transaction, so they aren't found.
+- **A whole Bitcoin wallet is one key.** [`lib/bitcoin-keys.ts`](lib/bitcoin-keys.ts) works out its
+  addresses here, so that the services in [`lib/bitcoin-network.ts`](lib/bitcoin-network.ts) are only
+  ever asked about single ones. It says what the key shows before it is added, and private keys and
+  recovery phrases are stopped in the browser.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 

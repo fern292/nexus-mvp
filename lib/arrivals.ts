@@ -3,6 +3,7 @@ import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { walletsIn } from "@/lib/scope";
 import { ETHEREUM, isEthereumAddress, NETWORKS, owedCoin } from "@/lib/networks";
+import { looksLikeWalletKey } from "@/lib/key-text";
 import { logError } from "@/lib/log";
 
 const CHECK_INTERVAL_MS = 20_000;
@@ -11,6 +12,8 @@ const DISCOVERY_INTERVAL_MS = 10 * 60 * 1000;
 
 /** Nothing tells when coins move on Bitcoin or Solana, and a look there is a whole sync. */
 const OTHERS_INTERVAL_MS = 2 * 60 * 1000;
+/** A whole Bitcoin wallet takes a question for each of its addresses. */
+const WHOLE_WALLET_INTERVAL_MS = 15 * 60 * 1000;
 
 /** Interest makes it another amount every second, so that says nothing about a change. */
 const isGrowing = ({ contract, lentOn }: { contract: string; lentOn?: string | null }) =>
@@ -51,7 +54,8 @@ export async function checkForArrivals(userId: string): Promise<void> {
   });
   for (const { id, address, lastSyncedAt } of all) {
     if (isEthereumAddress(address)) continue;
-    if (lastSyncedAt!.getTime() < Date.now() - OTHERS_INTERVAL_MS) await syncWallet(id);
+    const wait = looksLikeWalletKey(address) ? WHOLE_WALLET_INTERVAL_MS : OTHERS_INTERVAL_MS;
+    if (lastSyncedAt!.getTime() < Date.now() - wait) await syncWallet(id);
   }
   const wallets = all.filter((w) => isEthereumAddress(w.address));
   if (wallets.length === 0) return;

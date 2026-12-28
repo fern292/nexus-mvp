@@ -9,13 +9,18 @@ import { walletName } from "@/components/HoldingsTable";
 import { inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, useApi, type Portfolio, type Wallet } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
+import { looksLikeWalletKey, looksSecret, SECRET_MESSAGE } from "@/lib/key-text";
 
 /** Put a wallet in a portfolio, which starts the portfolio's sync if it was kept by hand. */
 export function useAddWallet() {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (body: { address: string; portfolioId: string; label?: string }) =>
-      api<{ sync: { status: string; message?: string } | null }>("/api/wallets", "POST", body),
+    mutationFn: (body: {
+      address: string;
+      portfolioId: string;
+      label?: string;
+      isWholeWallet?: boolean;
+    }) => api<{ sync: { status: string; message?: string } | null }>("/api/wallets", "POST", body),
     onSuccess: () => queryClient.invalidateQueries(),
   });
 }
@@ -41,15 +46,19 @@ export function AddWalletForm({
   const { data: wallets } = useApi<{ data: Wallet[] }>("/api/wallets");
   const [address, setAddress] = useState("");
   const [label, setLabel] = useState("");
+  /** The key of a whole Bitcoin wallet, until they have read what that means. */
+  const [isAsking, setIsAsking] = useState(false);
+  const [isSecret, setIsSecret] = useState(false);
   const add = useAddWallet();
 
-  const submit = (body: { address: string; label?: string }) =>
+  const submit = (body: { address: string; label?: string; isWholeWallet?: boolean }) =>
     add.mutate(
       { ...body, portfolioId: portfolio.id },
       {
         onSuccess: ({ sync }) => {
           setAddress("");
           setLabel("");
+          setIsAsking(false);
           if (!sync?.message) onDone?.();
         },
       }
@@ -88,7 +97,9 @@ export function AddWalletForm({
               key={w.id}
               type="button"
               disabled={add.isPending}
-              onClick={() => submit({ address: w.address })}
+              onClick={() =>
+                submit({ address: w.address, isWholeWallet: looksLikeWalletKey(w.address) })
+              }
               className={secondaryButton}
             >
               {walletName(w)}
@@ -99,7 +110,12 @@ export function AddWalletForm({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          submit({ address, label });
+          // A secret never leaves the browser.
+          if (looksSecret(address)) {
+            setIsSecret(true);
+            setAddress("");
+          } else if (looksLikeWalletKey(address)) setIsAsking(true);
+          else submit({ address, label });
         }}
         className="flex flex-col gap-3 sm:flex-row"
       >
@@ -107,7 +123,11 @@ export function AddWalletForm({
           aria-label={tr("Address or ENS name")}
           placeholder={tr("0x..., name.eth or bc1...")}
           value={address}
-          onChange={(e) => setAddress(e.target.value)}
+          onChange={(e) => {
+            setAddress(e.target.value);
+            setIsAsking(false);
+            setIsSecret(false);
+          }}
           required
           autoComplete="off"
           spellCheck={false}
@@ -127,9 +147,42 @@ export function AddWalletForm({
       </form>
       <p className="text-sm text-mute">
         {tr(
-          "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time, so add every address that holds coins."
+          "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time. To follow all of them at once, paste the wallet's public key, which starts with xpub, ypub or zpub."
         )}
       </p>
+      {isSecret && <Notice tone="error">{tr(SECRET_MESSAGE)}</Notice>}
+      {isAsking && (
+        <div role="alert" className="space-y-3 rounded-2xl bg-raised/50 p-4 text-[0.9375rem]">
+          <p className="font-semibold text-ink">{tr("Add this whole Bitcoin wallet?")}</p>
+          <ul className="list-disc space-y-1.5 pl-5 text-soft">
+            <li>{tr("Nexus will find all its addresses, also the ones it uses later.")}</li>
+            <li>{tr("This key can't move or spend your coins.")}</li>
+            <li>
+              {tr(
+                "Whoever has it can see everything this wallet has, did and will do. Don't share it with people you don't trust."
+              )}
+            </li>
+            <li>
+              {tr(
+                "Nexus keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key."
+              )}
+            </li>
+          </ul>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              disabled={add.isPending}
+              onClick={() => submit({ address, label, isWholeWallet: true })}
+              className={primaryButton}
+            >
+              {add.isPending ? tr("Finding its addresses...") : tr("Add the whole wallet")}
+            </button>
+            <button type="button" onClick={() => setIsAsking(false)} className={secondaryButton}>
+              {tr("Cancel")}
+            </button>
+          </div>
+        </div>
+      )}
       {add.error && <Notice tone="error">{tr.any(errorMessage(add.error))}</Notice>}
       {add.data?.sync?.message && <Notice tone="warning">{tr.any(add.data.sync.message)}</Notice>}
     </div>

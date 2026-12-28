@@ -22,6 +22,7 @@ export function clean(text: string): string {
       return `<${host || "address"}>`;
     })
     .replace(/0x[\da-f]{40,}/gi, "<0x>")
+    .replace(/\b[xyz](pub|prv)\w{20,}/gi, "<key>")
     .replace(/[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}/gi, "<email>")
     .slice(0, 300);
 }

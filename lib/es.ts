@@ -1387,4 +1387,27 @@ export const es: Words = {
   "Tick the box above to count what came in.":
     "Marca la casilla de arriba para contar lo que entró.",
   "No coins came in from outside your wallets.": "No entraron monedas de fuera de tus billeteras.",
+  "The whole wallet, with all its addresses": "La billetera completa, con todas sus direcciones",
+  "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time. To follow all of them at once, paste the wallet's public key, which starts with xpub, ypub or zpub.":
+    "Funciona con Ethereum, Bitcoin y Solana. La mayoría de las billeteras de Bitcoin usan una dirección nueva cada vez. Para seguirlas todas a la vez, pega la clave pública de la billetera, que empieza por xpub, ypub o zpub.",
+  "That looks like a secret that can spend your coins. Never paste it anywhere. Nexus only needs a public address.":
+    "Eso parece un secreto con el que se pueden gastar tus monedas. No lo pegues nunca en ningún sitio. Nexus solo necesita una dirección pública.",
+  "Add this whole Bitcoin wallet?": "¿Añadir esta billetera de Bitcoin completa?",
+  "Nexus will find all its addresses, also the ones it uses later.":
+    "Nexus encontrará todas sus direcciones, también las que use más adelante.",
+  "This key can't move or spend your coins.": "Esta clave no puede mover ni gastar tus monedas.",
+  "Whoever has it can see everything this wallet has, did and will do. Don't share it with people you don't trust.":
+    "Quien la tenga puede ver todo lo que esta billetera tiene, ha hecho y hará. No la compartas con personas en las que no confíes.",
+  "Nexus keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key.":
+    "Nexus guarda la clave hasta que quites la billetera. Los servicios de Bitcoin que consulta solo reciben direcciones sueltas, nunca la clave.",
+  "Finding its addresses...": "Buscando sus direcciones...",
+  "Add the whole wallet": "Añadir la billetera completa",
+  "Confirm that you want to add a whole Bitcoin wallet":
+    "Confirma que quieres añadir una billetera de Bitcoin completa",
+  "Couldn't reach Bitcoin. Try again in a minute.":
+    "No se pudo conectar con Bitcoin. Inténtalo de nuevo en un minuto.",
+  "Nothing was ever received in this wallet, so Nexus can't tell which addresses it uses. Add it once something came in.":
+    "Esta billetera nunca ha recibido nada, así que Nexus no puede saber qué direcciones usa. Añádela cuando haya entrado algo.",
+  "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
+    "Si añades una billetera de Bitcoin completa, Nexus guarda su clave pública hasta que la quites. Esa clave no puede gastar nada, pero muestra todo lo que hace la billetera. A esos servicios se les pregunta por sus direcciones una a una, y nunca reciben la clave.",
 };

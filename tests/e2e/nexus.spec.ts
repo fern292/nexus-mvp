@@ -1313,3 +1313,27 @@ test("a notification can be swiped away", async ({ page }, { project }) => {
   await expect(page.getByText("When an alert fires, it shows up here.")).toBeVisible();
   await expect(page.getByText("Chainlink goes above $7.40")).toBeVisible();
 });
+
+test("someone adds a whole Bitcoin wallet, after reading what that shows", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  const field = page.getByLabel("Address or ENS name");
+  await field.fill(`${"abandon ".repeat(11)}about`);
+  await page.getByRole("button", { name: "Add wallet", exact: true }).click();
+  await expect(page.getByText("Never paste it anywhere")).toBeVisible();
+  await expect(field).toHaveValue("");
+
+  await field.fill(
+    "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs"
+  );
+  await page.getByRole("button", { name: "Add wallet", exact: true }).click();
+  await expect(page.getByText("This key can't move or spend your coins.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "whole-bitcoin-wallet", project.name);
+  await page.getByRole("button", { name: "Add the whole wallet" }).click();
+  await expect(page.getByText("The whole wallet, with all its addresses")).toBeVisible();
+  await expect(page.locator("main")).not.toContainText("zpub6rFR7y4Q2AijBEqTU");
+});

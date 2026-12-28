@@ -1,7 +1,9 @@
+import { CHAINS, deriveAddresses, readWalletKey } from "@/lib/bitcoin-keys";
+import { type BitcoinTransaction, type Output, readTransactions } from "@/lib/bitcoin-network";
 import {
   askInTurn,
   askSolana,
-  bitcoinUrls,
+  PUBLIC_SOLANA,
   solanaUrls,
   STAKE_PROGRAM,
   TOKEN_PROGRAMS,
@@ -9,6 +11,8 @@ import {
   WITHDRAWER_AT,
   WRAPPED_SOL,
 } from "@/lib/coin-wallets";
+import { inParallel } from "@/lib/in-parallel";
+import { logError } from "@/lib/log";
 import { keysAt } from "@/lib/market-data";
 import { BITCOIN, SOLANA } from "@/lib/networks";
 import type { Step } from "@/lib/wallet-history";
@@ -23,47 +27,20 @@ interface Past {
 const dayOf = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 10);
 
 /** Reading stops here, in time for an answer within the minute there is for one. */
-const TIME_TO_READ_MS = 35_000;
+const TIME_TO_READ_MS = 40_000;
 
 // ---- Bitcoin
 
-interface Output {
-  scriptpubkey_address?: string;
-  value: number;
-}
-export interface BitcoinTransaction {
-  txid: string;
-  vin: Array<{ prevout: Output | null }>;
-  vout: Output[];
-  status: { block_time: number };
-}
-
-const BITCOIN_PAGE = 25;
-const BITCOIN_PAGES = 20;
-
-/** The confirmed transactions of an address, the latest first. */
-async function listBitcoin(url: string, address: string, until: number) {
-  const found: BitcoinTransaction[] = [];
-  for (let page = 0; page < BITCOIN_PAGES && Date.now() < until; page++) {
-    const last = found.at(-1)?.txid;
-    const res = await fetch(`${url}/address/${address}/txs/chain${last ? `/${last}` : ""}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(8_000),
-    });
-    if (!res.ok) throw new Error(`The Bitcoin service answered HTTP ${res.status}`);
-    const list = (await res.json()) as BitcoinTransaction[];
-    if (!Array.isArray(list)) throw new Error("The Bitcoin service gave no transactions");
-    found.push(...list);
-    if (list.length < BITCOIN_PAGE) return { found, hasMore: false };
-  }
-  return { found, hasMore: true };
-}
-
 /**
- * What a transaction did to an address. Bitcoin has no swaps: coins come in, or go out. The ones
+ * What a transaction did to a wallet. Bitcoin has no swaps: coins come in, or go out. The ones
  * that went to each of someone's own wallets are told apart from the rest, and so is the fee.
+ * `mine` has the addresses of this wallet, and `own` the wallet each address they have is of.
  */
-export function bitcoinSteps(address: string, tx: BitcoinTransaction, own: Set<string>): Step[] {
+export function bitcoinSteps(
+  mine: Set<string>,
+  tx: BitcoinTransaction,
+  own: Map<string, string>
+): Step[] {
   const day = dayOf(tx.status.block_time);
   const contract = BITCOIN.native.contract;
   const step = (sats: number, from: string[], to: string[]): Step => ({
@@ -74,35 +51,51 @@ export function bitcoinSteps(address: string, tx: BitcoinTransaction, own: Set<s
   });
   const senders = tx.vin.map((v) => v.prevout?.scriptpubkey_address ?? "");
   const sum = (outputs: Output[]) => outputs.reduce((total, o) => total + o.value, 0);
-  const isMine = (o: Output) => o.scriptpubkey_address === address;
+  const isMine = (o: Output) => mine.has(o.scriptpubkey_address ?? "");
   const back = sum(tx.vout.filter(isMine));
-  if (!senders.includes(address)) return back > 0 ? [step(back, senders, [])] : [];
+  const from = senders.map((s) => own.get(s) ?? "");
+  if (!senders.some((s) => mine.has(s))) return back > 0 ? [step(back, from, [])] : [];
 
   const spent = sum(tx.vin.flatMap((v) => (v.prevout && isMine(v.prevout) ? [v.prevout] : [])));
   // More than one person can pay in one transaction, and only this part is known to be theirs.
-  if (back > spent) return [step(back - spent, senders, [])];
-  if (senders.some((s) => s !== address)) return [step(back - spent, [], [""])];
+  if (back > spent) return [step(back - spent, from, [])];
+  if (senders.some((s) => !mine.has(s))) return [step(back - spent, [], [""])];
   const others = new Map<string, number>();
   for (const output of tx.vout) {
     if (isMine(output) || output.value === 0) continue;
-    const to = output.scriptpubkey_address ?? "";
-    const key = own.has(to) ? to : "";
+    const key = own.get(output.scriptpubkey_address ?? "") ?? "";
     others.set(key, (others.get(key) ?? 0) + output.value);
   }
   return [...others].map(([to, sats]) => step(-sats, [], [to]));
 }
 
-async function readBitcoinPast(address: string, own: Set<string>): Promise<Past> {
-  const until = Date.now() + TIME_TO_READ_MS;
-  const { found, hasMore } = await askInTurn(bitcoinUrls(), (url) =>
-    listBitcoin(url, address, until)
+async function readBitcoinPast(wallet: string, own: Map<string, string>): Promise<Past> {
+  const { transactions, mine, hasMore } = await readTransactions(
+    wallet,
+    Date.now() + TIME_TO_READ_MS
   );
-  const last = found.at(-1);
+  const last = transactions.at(-1);
   return {
-    steps: found.flatMap((tx) => bitcoinSteps(address, tx, own)),
+    steps: transactions.flatMap((tx) => bitcoinSteps(mine, tx, own)),
     since: hasMore && last ? dayOf(last.status.block_time) : null,
     unread: [],
   };
+}
+
+/** How many addresses of each of someone's other whole wallets a move is recognized by. */
+const KNOWN_ADDRESSES = 100;
+
+/** The wallet each address belongs to. That is the address itself, except in whole wallets. */
+function walletsByAddress(wallets: Set<string>): Map<string, string> {
+  const own = new Map<string, string>();
+  for (const wallet of wallets) {
+    const key = readWalletKey(wallet);
+    const addresses = key
+      ? CHAINS.flatMap((chain) => deriveAddresses(key, chain, 0, KNOWN_ADDRESSES))
+      : [wallet];
+    for (const address of addresses) own.set(address, wallet);
+  }
+  return own;
 }
 
 // ---- Solana
@@ -129,6 +122,7 @@ export interface SolanaTransaction {
     innerInstructions?: Array<{ instructions: Instruction[] }> | null;
   };
   transaction: {
+    signatures: string[];
     message: { accountKeys: Array<{ pubkey: string }>; instructions: Instruction[] };
   };
 }
@@ -225,7 +219,8 @@ export function solanaStep(
 }
 
 async function listSolana(url: string, owner: string, until: number) {
-  const ask = <T>(method: string, params: unknown[]) => askSolana<T>(url, method, params, RETRIES);
+  const ask: Ask = <T>(method: string, params: unknown[]) =>
+    askSolana<T>(url, method, params, { tries: RETRIES, until });
   const [stakes, ...lists] = await Promise.all([
     ask<Array<{ pubkey: string }>>("getProgramAccounts", [
       STAKE_PROGRAM,
@@ -250,11 +245,79 @@ async function listSolana(url: string, owner: string, until: number) {
     .filter((a) => known.has(a.account.data.parsed.info.mint))
     .map((a) => a.pubkey);
 
+  const accounts = [owner, ...tokenAccounts];
+  // The public service only has the way that takes a question for each transaction.
+  const pages =
+    url === PUBLIC_SOLANA
+      ? null
+      : await readPages(url, accounts, until).catch((err: unknown) => {
+          logError("[wallets] Reading Solana by the page failed:", err);
+          return null;
+        });
+  const past = pages ?? (await readOneByOne(ask, accounts, until));
+  return { ...past, stakes: stakes.map((s) => s.pubkey) };
+}
+
+const PAGE = 100;
+const MAX_PAGES = 5;
+const MAX_PAGED_ACCOUNTS = 15;
+
+/** What Alchemy offers: a hundred whole transactions of an account at a time. */
+async function readPages(url: string, accounts: string[], until: number) {
+  const byId = new Map<string, SolanaTransaction>();
+  let cut = 0;
+  const asked = accounts.slice(0, MAX_PAGED_ACCOUNTS);
+  const { count, error } = await inParallel(asked, 2, until, async (account, i) => {
+    let paginationToken: string | undefined;
+    let last = Infinity;
+    // Most of what happens names the wallet itself, which comes first.
+    for (let page = 0; page < (i === 0 ? MAX_PAGES : 2); page++) {
+      const answer = await askSolana<{
+        data: SolanaTransaction[];
+        paginationToken?: string | null;
+      }>(
+        url,
+        "getTransactionsForAddress",
+        [
+          account,
+          {
+            transactionDetails: "full",
+            encoding: "jsonParsed",
+            maxSupportedTransactionVersion: VERSION,
+            limit: PAGE,
+            sortOrder: "desc",
+            filters: { status: "succeeded" },
+            ...(paginationToken && { paginationToken }),
+          },
+        ],
+        { tries: RETRIES, until, timeout: 20_000 }
+      );
+      for (const tx of answer.data) {
+        if (!tx.blockTime) continue;
+        byId.set(tx.transaction.signatures[0], tx);
+        last = tx.blockTime;
+      }
+      paginationToken = answer.paginationToken ?? undefined;
+      if (!paginationToken) return;
+    }
+    if (Number.isFinite(last)) cut = Math.max(cut, last);
+  });
+  if (count < asked.length) throw error ?? new Error("Solana took too long");
+  const transactions = [...byId.values()]
+    .filter((t) => t.blockTime >= cut)
+    .sort((x, y) => y.blockTime - x.blockTime);
+  return { transactions, hasMore: cut > 0 || asked.length < accounts.length };
+}
+
+type Ask = <T>(method: string, params: unknown[]) => Promise<T>;
+
+/** What every Solana service offers: a list of signatures, and then each transaction. */
+async function readOneByOne(ask: Ask, all: string[], until: number) {
+  const accounts = all.slice(0, MAX_TOKEN_ACCOUNTS + 1);
   const times = new Map<string, number>();
   let cut = 0;
-  let hasMore = tokenAccounts.length > MAX_TOKEN_ACCOUNTS;
-  const accounts = [owner, ...tokenAccounts.slice(0, MAX_TOKEN_ACCOUNTS)];
-  const asked = await inParallel(accounts, until, async (account) => {
+  let hasMore = accounts.length < all.length;
+  const asked = await inParallel(accounts, AT_ONCE, until, async (account) => {
     const list = await ask<Array<{ signature: string; blockTime: number | null; err: unknown }>>(
       "getSignaturesForAddress",
       [account, { limit: SIGNATURES }]
@@ -275,6 +338,7 @@ async function listSolana(url: string, owner: string, until: number) {
   const transactions: SolanaTransaction[] = [];
   const { count, error } = await inParallel(
     latest.slice(0, MAX_TRANSACTIONS),
+    AT_ONCE,
     until,
     async (signature, i) => {
       transactions[i] = await ask<SolanaTransaction>("getTransaction", [
@@ -287,38 +351,8 @@ async function listSolana(url: string, owner: string, until: number) {
   if (count === 0 && latest.length > 0) throw error ?? new Error("Solana took too long");
   return {
     transactions: transactions.slice(0, count),
-    stakes: stakes.map((s) => s.pubkey),
     hasMore: hasMore || count < latest.length,
   };
-}
-
-/**
- * Do something for each, a few at a time and in order, until time is up or something fails. Says
- * how many of the first ones are done, without a gap, and what went wrong.
- */
-async function inParallel<T>(
-  items: T[],
-  until: number,
-  work: (item: T, i: number) => Promise<void>
-) {
-  const done = items.map(() => false);
-  let next = 0;
-  let error: Error | undefined;
-  const worker = async () => {
-    while (next < items.length && Date.now() < until) {
-      const i = next++;
-      try {
-        await work(items[i], i);
-        done[i] = true;
-      } catch (err) {
-        error ??= err as Error;
-        next = items.length;
-      }
-    }
-  };
-  await Promise.all(Array.from({ length: AT_ONCE }, worker));
-  const gap = done.indexOf(false);
-  return { count: gap === -1 ? items.length : gap, error };
 }
 
 async function readSolanaPast(owner: string): Promise<Past> {
@@ -348,4 +382,5 @@ export const readCoinHistory = (
   address: string,
   place: typeof BITCOIN | typeof SOLANA,
   own: Set<string>
-): Promise<Past> => (place === BITCOIN ? readBitcoinPast(address, own) : readSolanaPast(address));
+): Promise<Past> =>
+  place === BITCOIN ? readBitcoinPast(address, walletsByAddress(own)) : readSolanaPast(address);
