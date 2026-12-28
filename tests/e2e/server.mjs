@@ -50,6 +50,14 @@ fake.state.prices = {
   "coingecko:solana": { usd: 60, change24h: 3.6 },
   "coingecko:kaspa": { usd: 0.0243, change24h: 9.4 },
 };
+fake.state.safety = {
+  "0x514910771af9ca656af840dff83e8264ecf986ca": { is_open_source: "1", trust_list: "1" },
+  "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c": {
+    is_open_source: "0",
+    is_honeypot: "1",
+    sell_tax: "1",
+  },
+};
 const upstream = await fake.listen();
 
 const port = process.env.PORT || "3100";
@@ -89,6 +97,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     BITCOIN_API_URL: `${upstream}/bitcoin`,
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
+    SAFETY_API_URL: upstream,
     INDEX_API_URL: upstream,
     LIVE_API_URL: upstream,
     ALCHEMY_DASHBOARD_URL: upstream,

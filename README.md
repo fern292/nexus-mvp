@@ -142,6 +142,7 @@ Next.js API routes ◀───────────────────�
    ├─ prices     DefiLlama, looked up by contract address, no key
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
+   ├─ safety     GoPlus, asked about a coin at most once a day for everyone together, no key
    ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address
    ├─ events     Ably, which only hears that something changed and not what (optional)
    ├─ storage    PostgreSQL through Prisma
@@ -196,6 +197,10 @@ A few choices worth knowing about:
   raises CoinGecko's limits. The demo shows the real market too.
 - **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
   when the portfolio or wallet that held the token goes.
+- **A coin's page warns of scams.** GoPlus looks at the coin's contract, for example whether people
+  can sell it again. Nexus puts that in plain words, and never calls a coin safe: only that nothing
+  was found, or that nobody checked. Powers the makers of well-known coins openly have, such as
+  freezing stolen USDC, aren't held against them.
 - **Look-alike tokens are called out.** Searching by name only finds tokens on the checked list.
   Pasting an address finds any token, and says when it borrows the name of a known one.
 - **An outage never looks like an empty wallet.** If a network or one token's contract doesn't

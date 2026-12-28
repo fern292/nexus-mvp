@@ -206,6 +206,10 @@ export function createFakeEthereum() {
     rpcDown: false,
     pricesDown: false,
     marketDown: false,
+    // What the safety service says about a contract, by address.
+    safety: /** @type {Record<string, object>} */ ({}),
+    safetyDown: false,
+    safetyCalls: 0,
     totalsDown: false,
     /** How often the market was asked for anything. */
     marketCalls: 0,
@@ -492,6 +496,13 @@ export function createFakeEthereum() {
       const rate = (value, type = "fiat") => ({ value, type });
       const rates = { usd: rate(5e4), eur: rate(4.5e4), mxn: rate(1e6), clp: rate(5e7) };
       return send(200, { rates: { btc: rate(1, "crypto"), ...rates } });
+    }
+    if (pathname.includes("/token_security")) {
+      state.safetyCalls++;
+      if (state.safetyDown) return send(200, { code: 4029, message: "too many requests" });
+      const address = url.searchParams.get("contract_addresses");
+      const token = state.safety[address];
+      return send(200, { code: 1, message: "OK", result: token ? { [address]: token } : {} });
     }
     if (pathname.startsWith("/coins/") || pathname === "/global") {
       state.marketCalls++;

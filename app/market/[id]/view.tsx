@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { AddToPortfolio } from "@/components/AddToPortfolio";
 import { AlertForm } from "@/components/AlertForm";
+import { CoinSafety } from "@/components/CoinSafety";
 import { MarkLegend, ValueChart } from "@/components/charts";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
@@ -29,6 +30,7 @@ import {
   type CoinDetails,
   type CoinPage,
   type MarketCoin,
+  type SafetyAnswer,
 } from "@/lib/client-api";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
@@ -299,6 +301,14 @@ export function CoinView({
     refetchInterval: (query) => (query.state.data?.data === null ? 30_000 : false),
     enabled: Boolean(page.data?.data.coin.id),
   });
+  const safety = useQuery({
+    queryKey: [path, "safety"],
+    queryFn: () => api<{ data: SafetyAnswer }>(`${path}/safety`),
+    staleTime: 60 * 60_000,
+    refetchInterval: (query) => (query.state.data?.data.state === "later" ? 30_000 : false),
+    // Where its contract is comes with the details, which are then only asked for once.
+    enabled: Boolean(page.data) && !details.isLoading,
+  });
   const { byContract, alertCounts, watch, error } = useMarketPicks();
   const [open, setOpen] = useState<"portfolio" | "alert" | null>(null);
   const [message, setMessage] = useState("");
@@ -325,6 +335,9 @@ export function CoinView({
   const { coin, held, purchases } = page.data.data;
   const isWatched = Boolean(byContract.get(coin.contract)?.isWatched);
   const alerts = alertCounts.get(coin.contract) ?? 0;
+  const found = safety.data?.data;
+  const isDanger = found?.state === "checked" && found.safety.level === "danger";
+  const check = found && <CoinSafety name={coin.name} answer={found} />;
   return (
     <div className="space-y-4 sm:space-y-5">
       {back}
@@ -363,6 +376,7 @@ export function CoinView({
       </div>
       {message && <Notice tone="info">{tr.any(message)}</Notice>}
       {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
+      {isDanger && check}
       {(held || purchases.length > 0) && (
         <PositionPanel coin={coin} held={held} purchases={purchases} />
       )}
@@ -370,6 +384,7 @@ export function CoinView({
         <PriceChart path={path} coin={coin} purchases={purchases} />
         <KeyNumbers coin={coin} details={details.data?.data} />
       </div>
+      {!isDanger && check}
       {details.data?.data ? (
         <About coin={coin} details={details.data.data} />
       ) : details.isLoading ? (

@@ -1534,4 +1534,45 @@ export const es: Words = {
   "Show amounts": "Mostrar importes",
   "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications on your device still show amounts. The eye next to your total does the same.":
     "Tapa lo que tienes y lo que vale, para cuando alguien pueda ver tu pantalla. Los precios y los porcentajes se quedan. Las notificaciones en tu dispositivo siguen mostrando importes. El ojo junto a tu total hace lo mismo.",
+  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
+    "Los precios, y las señales de que una moneda podría ser una estafa, se consultan por moneda, sin tu billetera ni cuánto tienes.",
+  "People who buy it may not be able to sell it again.":
+    "Quienes la compran quizá no puedan volver a venderla.",
+  "It is known for being sent to strangers to trick them.":
+    "Se sabe que la envían a desconocidos para engañarlos.",
+  "It pretends to be another, well-known coin.": "Se hace pasar por otra moneda conocida.",
+  "Its makers can change how much of it you have, or take it away.":
+    "Sus creadores pueden cambiar cuánto tienes de ella, o quitártela.",
+  "It can't be sent on or sold.": "No se puede enviar ni vender.",
+  "Its maker also made a coin that people couldn't sell.":
+    "Su creador también hizo una moneda que la gente no podía vender.",
+  "Selling it costs a fee of {0}%, on top of the usual ones.":
+    "Venderla cuesta una comisión del {0}%, además de las habituales.",
+  "Buying it costs a fee of {0}%, on top of the usual ones.":
+    "Comprarla cuesta una comisión del {0}%, además de las habituales.",
+  "You can't sell all of it at once.": "No puedes venderla toda de una vez.",
+  "Its makers can stop everyone from sending or selling it.":
+    "Sus creadores pueden impedir que todos la envíen o la vendan.",
+  "Its makers can block single wallets from sending or selling it.":
+    "Sus creadores pueden bloquear billeteras concretas para que no la envíen ni la vendan.",
+  "Its makers can raise the fee for buying and selling.":
+    "Sus creadores pueden subir la comisión por comprar y vender.",
+  "Its makers can create more of it at any time, which can push the price down.":
+    "Sus creadores pueden crear más en cualquier momento, lo que puede bajar el precio.",
+  "Its makers don't show how it works, so nobody can check it.":
+    "Sus creadores no muestran cómo funciona, así que nadie puede comprobarlo.",
+  "It hides who controls it.": "Oculta quién la controla.",
+  "This coin shows signs of a scam": "Esta moneda muestra señales de estafa",
+  "Some things to know before you buy": "Algunas cosas que saber antes de comprar",
+  "No warning signs found": "No se encontraron señales de alerta",
+  "Safety check": "Control de seguridad",
+  "Don't buy it. If it turned up in your wallet by itself, leave it alone and don't open any website it names.":
+    "No la compres. Si apareció sola en tu billetera, no la toques y no abras ningún sitio web que mencione.",
+  "Nobody has checked {0} yet. Be careful with coins that nobody knows.":
+    "Nadie ha revisado {0} todavía. Ten cuidado con las monedas que nadie conoce.",
+  "This can't be checked just now. It will appear here once it can.":
+    "Esto no se puede comprobar ahora mismo. Aparecerá aquí en cuanto se pueda.",
+  "Looked at on {0}.": "Revisada en {0}.",
+  "An automatic check by <0>GoPlus</0>. It can miss things or be wrong, and it doesn't say whether the price will rise.":
+    "Una revisión automática de <0>GoPlus</0>. Puede pasar cosas por alto o equivocarse, y no dice si el precio va a subir.",
 };

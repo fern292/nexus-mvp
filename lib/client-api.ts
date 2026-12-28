@@ -184,6 +184,7 @@ export interface MarketCoin {
 }
 
 export type { CoinDetails } from "@/lib/coin-details";
+export type { SafetyAnswer, Sign } from "@/lib/coin-safety";
 import type { Gain, TotalGain } from "@/lib/gains";
 import type { Purchase } from "@/lib/position";
 export type { Trade } from "@/lib/purchases";

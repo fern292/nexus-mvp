@@ -29,6 +29,7 @@ export function setUpTestWorld() {
     process.env.INDEX_API_URL = base;
     process.env.FRED_API_KEY = "index-key";
     process.env.MARKET_API_URL = base;
+    process.env.SAFETY_API_URL = base;
     process.env.LIVE_API_URL = base;
     process.env.ALCHEMY_DASHBOARD_URL = base;
     process.env.TOKEN_LIST_URL = `${base}/token-list`;
@@ -62,6 +63,9 @@ export function setUpTestWorld() {
       rpcDown: false,
       pricesDown: false,
       marketDown: false,
+      safety: {},
+      safetyDown: false,
+      safetyCalls: 0,
       totalsDown: false,
       ratesDown: false,
       marketCalls: 0,

@@ -1424,6 +1424,24 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
 });
 
+test("a coin's page says when it looks like a scam", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c");
+  await expect(page.getByText("This coin shows signs of a scam")).toBeVisible();
+  await expect(page.getByText("People who buy it may not be able to sell it again.")).toBeVisible();
+  await expect(page.getByText("Looked at on Ethereum.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "safety", project.name);
+  await page.goto("/market/chainlink");
+  await expect(page.getByText("No warning signs found")).toBeVisible();
+  await shot(page, "safety-clear", project.name);
+  // Bitcoin has no contract that could be looked at.
+  await page.goto("/market/bitcoin");
+  await expect(page.getByText("About Bitcoin")).toBeVisible();
+  await expect(page.getByText("Safety check")).toHaveCount(0);
+});
+
 test("someone can cover their amounts", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

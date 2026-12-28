@@ -1,0 +1,180 @@
+import { readDetails } from "@/lib/coin-details";
+import { logError } from "@/lib/log";
+import { claim, save } from "@/lib/market-data";
+import { splitKey } from "@/lib/networks";
+import { prisma } from "@/lib/prisma";
+
+export type SignId =
+  | "cannot-sell"
+  | "scam"
+  | "copy"
+  | "can-take"
+  | "stuck"
+  | "same-maker"
+  | "sell-fee"
+  | "buy-fee"
+  | "sell-part"
+  | "can-stop"
+  | "can-block"
+  | "can-raise-fee"
+  | "can-make-more"
+  | "hidden-code"
+  | "hidden-owner";
+
+export interface Sign {
+  id: SignId;
+  /** The share a fee takes, from 0 to 100. */
+  percent?: number;
+}
+
+export interface Safety {
+  level: "danger" | "caution" | "clear";
+  signs: Sign[];
+  network: string;
+}
+
+/** What the safety service calls the networks it is asked about, by CoinGecko's name for them. */
+const CHAINS: Record<string, string> = {
+  Ethereum: "1",
+  Solana: "solana",
+  "Binance Smart Chain": "56",
+  Base: "8453",
+  "Arbitrum One": "42161",
+  "Optimistic Ethereum": "10",
+  "Polygon Pos": "137",
+};
+const NETWORK_NAMES: Record<string, string> = {
+  "1": "Ethereum",
+  solana: "Solana",
+  "56": "BNB Chain",
+  "8453": "Base",
+  "42161": "Arbitrum",
+  "10": "Optimism",
+  "137": "Polygon",
+};
+
+/** Signs that most often mean people lose their money. The others only ask for care. */
+const DANGERS = new Set<SignId>(["cannot-sell", "scam", "copy", "can-take", "stuck", "same-maker"]);
+const HIGH_FEE = 10;
+const LOSING_FEE = 50;
+const FRESH_MS = 24 * 60 * 60 * 1000;
+const NOBODY = /^(0x0{40}|0x0{36}dead)?$/i;
+
+type Flags = Record<string, unknown>;
+const isSet = (value: unknown) => value === "1" || value === 1;
+const percentOf = (value: unknown) =>
+  typeof value === "string" && value !== "" ? Math.round(Number(value) * 1000) / 10 || 0 : 0;
+
+/** Signs in a contract on Ethereum or a network that works like it. */
+export function ethereumSigns(token: Flags): Sign[] {
+  const signs: Sign[] = [];
+  const add = (id: SignId, isFound: boolean) => isFound && signs.push({ id });
+  const isTrusted = isSet(token.trust_list);
+  const sellFee = percentOf(token.sell_tax);
+  const buyFee = percentOf(token.buy_tax);
+  const fake = token.fake_token as { value?: unknown } | undefined;
+
+  add("cannot-sell", isSet(token.is_honeypot) || sellFee >= LOSING_FEE);
+  add("scam", isSet(token.is_airdrop_scam));
+  add("copy", isSet(fake?.value));
+  if (sellFee >= HIGH_FEE) signs.push({ id: "sell-fee", percent: sellFee });
+  if (buyFee >= HIGH_FEE) signs.push({ id: "buy-fee", percent: buyFee });
+  // Makers of well-known coins, such as USDC, can do these things too, and say so openly.
+  if (isTrusted) return signs;
+
+  add("same-maker", isSet(token.honeypot_with_same_creator));
+  add("sell-part", isSet(token.cannot_sell_all));
+  add("hidden-code", token.is_open_source === "0");
+  add("hidden-owner", isSet(token.hidden_owner) || isSet(token.can_take_back_ownership));
+  // What only an owner can do means nothing once nobody is.
+  const hasOwner =
+    !NOBODY.test(String(token.owner_address ?? "")) ||
+    isSet(token.hidden_owner) ||
+    isSet(token.can_take_back_ownership);
+  if (hasOwner) {
+    add("can-take", isSet(token.owner_change_balance));
+    add("can-stop", isSet(token.transfer_pausable));
+    add("can-block", isSet(token.is_blacklisted));
+    add("can-raise-fee", isSet(token.slippage_modifiable));
+    add("can-make-more", isSet(token.is_mintable));
+  }
+  return signs;
+}
+
+/** Signs in a token on Solana, where every token runs on the same code with switches. */
+export function solanaSigns(token: Flags): Sign[] {
+  const signs: Sign[] = [];
+  const add = (id: SignId, isFound: boolean) => isFound && signs.push({ id });
+  const isOn = (name: string) => isSet((token[name] as { status?: unknown } | undefined)?.status);
+  add("stuck", isSet(token.non_transferable));
+  if (isSet(token.trusted_token)) return signs;
+  add("can-take", isOn("balance_mutable_authority"));
+  add("can-block", isOn("freezable"));
+  add("can-raise-fee", isOn("transfer_fee_upgradable"));
+  add("can-make-more", isOn("mintable"));
+  return signs;
+}
+
+export const levelOf = (signs: Sign[]): Safety["level"] =>
+  signs.some((s) => DANGERS.has(s.id)) ? "danger" : signs.length > 0 ? "caution" : "clear";
+
+/** Asks about the coin only. Null when the service doesn't know it. */
+async function ask(chain: string, address: string): Promise<Safety | null> {
+  const base = process.env.SAFETY_API_URL || "https://api.gopluslabs.io/api/v1";
+  const path = chain === "solana" ? "solana/token_security" : `token_security/${chain}`;
+  const res = await fetch(`${base}/${path}?contract_addresses=${encodeURIComponent(address)}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!res.ok) throw new Error(`Safety service answered HTTP ${res.status}`);
+  const { code, result } = (await res.json()) as { code: number; result?: Record<string, Flags> };
+  // It answers 200 when it was asked too often as well.
+  if (code !== 1) throw new Error(`Safety service answered code ${code}`);
+  const token = Object.values(result ?? {})[0];
+  if (!token || Object.keys(token).length === 0) return null;
+  // Before it has read a contract it only knows its name, which is no reason to call it safe.
+  if (chain !== "solana" && token.is_open_source === undefined) return null;
+  const signs = chain === "solana" ? solanaSigns(token) : ethereumSigns(token);
+  return { level: levelOf(signs), signs, network: NETWORK_NAMES[chain] };
+}
+
+/** Where to look a coin up. Null for a coin without a contract, such as BTC. */
+async function placeOf(coin: { id: string | null; contract: string }) {
+  const place = splitKey(coin.contract);
+  if (place) return { chain: String(place.network.id), address: place.address };
+  const details = coin.id ? await readDetails(coin.id) : null;
+  if (coin.id && !details) return undefined;
+  const contract = details?.contracts.find((c) => CHAINS[c.network]);
+  return contract ? { chain: CHAINS[contract.network], address: contract.address } : null;
+}
+
+export type SafetyAnswer =
+  | { state: "checked"; safety: Safety }
+  /** It can't be read just now. */
+  | { state: "later" }
+  /** The coin has no contract that could be looked at, or nobody looked at it yet. */
+  | { state: "none" | "unknown" };
+
+/** Warning signs of a coin, asked at most once a day for everyone together. */
+export async function readSafety(coin: {
+  id: string | null;
+  contract: string;
+}): Promise<SafetyAnswer> {
+  const place = await placeOf(coin);
+  if (place === undefined) return { state: "later" };
+  if (place === null) return { state: "none" };
+  const key = `safety:${place.chain}:${place.address}`;
+  const row = await prisma.marketData.findUnique({ where: { key } });
+  const stored = (row?.data ?? null) as unknown as SafetyAnswer | null;
+  if (stored && row?.fetchedAt && row.fetchedAt.getTime() > Date.now() - FRESH_MS) return stored;
+  if (!(await claim(key))) return stored ?? { state: "later" };
+  try {
+    const safety = await ask(place.chain, place.address);
+    const answer: SafetyAnswer = safety ? { state: "checked", safety } : { state: "unknown" };
+    await save(key, answer);
+    return answer;
+  } catch (err) {
+    logError("[market] Safety check failed:", err);
+    return stored ?? { state: "later" };
+  }
+}

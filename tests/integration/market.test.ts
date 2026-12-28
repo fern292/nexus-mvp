@@ -15,6 +15,7 @@ import { DELETE as takeOut, GET as listPicks, PUT as watch } from "@/app/api/mar
 import { GET as readMembers } from "@/app/api/market/categories/[id]/route";
 import { GET as readDetails } from "@/app/api/market/coins/[id]/details/route";
 import { GET as readHistory } from "@/app/api/market/coins/[id]/history/route";
+import { GET as readSafety } from "@/app/api/market/coins/[id]/safety/route";
 import { GET as readPrice } from "@/app/api/market/coins/[id]/price/route";
 import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
 import { GET as list } from "@/app/api/market/route";
@@ -285,6 +286,36 @@ describe("a coin's own page", () => {
     fake.state.marketDown = true;
     expect((await read(readDetails, "chainlink")).data.about).toHaveLength(2);
     expect((await read(readDetails, "bitcoin")).data).toBeNull();
+  });
+
+  it("looks for signs of a scam, by the coin's contract and once a day", async () => {
+    await answer(list());
+    fake.state.safetyDown = true;
+    expect((await read(readSafety, "chainlink")).data).toEqual({ state: "later" });
+    expect((await read(readSafety, "bitcoin")).data).toEqual({ state: "none" });
+
+    fake.state.safetyDown = false;
+    await prisma.marketData.deleteMany({ where: { key: { startsWith: "safety:" } } });
+    fake.state.safety[LINK] = { is_open_source: "1", is_honeypot: "1", buy_tax: "0.12" };
+    const { data } = await read(readSafety, "chainlink");
+    expect(data).toEqual({
+      state: "checked",
+      safety: {
+        level: "danger",
+        network: "Ethereum",
+        signs: [{ id: "cannot-sell" }, { id: "buy-fee", percent: 12 }],
+      },
+    });
+    const calls = fake.state.safetyCalls;
+    await read(readSafety, LINK);
+    expect(fake.state.safetyCalls).toBe(calls);
+  });
+
+  it("doesn't call a coin safe that nobody checked", async () => {
+    fake.state.tokenInfo = { [UNLISTED]: { symbol: "NEW", name: "New Token", decimals: 18 } };
+    await answer(list());
+    await importIt(UNLISTED);
+    expect((await read(readSafety, UNLISTED)).data).toEqual({ state: "unknown" });
   });
 
   it("draws the price until now, and says so when it can't", async () => {

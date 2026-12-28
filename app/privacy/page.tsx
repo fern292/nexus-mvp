@@ -74,7 +74,9 @@ export default async function PrivacyPage() {
             tr(
               "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key."
             ),
-            tr("Prices are looked up by coin, without your wallet or how much you have."),
+            tr(
+              "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have."
+            ),
             tr(
               "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what."
             ),
