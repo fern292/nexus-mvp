@@ -68,6 +68,10 @@ const LARGEST = [
 ].sort((a, b) => b.quote.market_cap - a.quote.market_cap);
 const SMALL = [
   coin("mask-network", "mask", "Mask Network", 2, 1e6, [1, 2, 3], { ethereum: MASK }),
+  coin("usd-coin", "usdc", "USDC", 1, 3e6, [0, 0, 0], {
+    ethereum: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
+    solana: "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v",
+  }),
   coin("bonk", "bonk", "Bonk", 0.00001, 2e6, [1, 2, 3], {
     solana: "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263",
   }),
@@ -151,11 +155,15 @@ export function createFakeEthereum() {
     wallets: {},
     /** What addresses hold on the other networks, shaped the same. */
     elsewhere: /** @type {Record<string, any>} */ ({}),
+    /** @type {Record<string, number>} what Bitcoin addresses hold, in satoshis */
+    bitcoin: {},
+    /** @type {Record<string, { sol?: number, staked?: number[], tokens?: Array<[string, string, number]> }>} in lamports; mint, amount, decimals */
+    solana: {},
     /** Networks other than Ethereum that don't answer. */
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
-    /** @type {Record<string, { usd: number, change24h: number, confidence?: number, days?: number }>} by contract; days of price history */
+    /** @type {Record<string, { usd: number, change24h: number, symbol?: string, confidence?: number, days?: number }>} by contract; days of price history */
     prices: {},
     /**
      * Accounts with code, by lower-case address. `accepts` is the contract's own signature check;
@@ -351,6 +359,31 @@ export function createFakeEthereum() {
       listeners.set(name, here.add(res));
       return req.on("close", () => here.delete(res));
     }
+    if (req.url.startsWith("/bitcoin/address/")) {
+      if (state.unreachable.has("bitcoin")) return send(503, {});
+      // Some of what ever came in was spent again.
+      const held = state.bitcoin[req.url.split("/").pop()] ?? 0;
+      return send(200, { chain_stats: { funded_txo_sum: held + 700, spent_txo_sum: 700 } });
+    }
+    if (req.url === "/solana") {
+      if (state.unreachable.has("solana")) return send(429, {});
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      const { id, method, params } = JSON.parse(text);
+      const [first, second] = params;
+      const reply = (result) => send(200, { jsonrpc: "2.0", id, result });
+      if (method === "getBalance") return reply({ value: state.solana[first]?.sol ?? 0 });
+      if (method === "getProgramAccounts") {
+        const { staked = [] } = state.solana[second.filters[0].memcmp.bytes] ?? {};
+        return reply(staked.map((lamports) => ({ account: { lamports } })));
+      }
+      const { tokens = [] } = state.solana[first] ?? {};
+      const isOlder = second.programId.startsWith("Tokenkeg");
+      const value = (isOlder ? tokens : []).map(([mint, amount, decimals]) => ({
+        account: { data: { parsed: { info: { mint, tokenAmount: { amount, decimals } } } } },
+      }));
+      return reply({ value });
+    }
     if (req.method === "POST") {
       const network = req.url.match(/^\/(base|arbitrum|optimism|polygon)(\/|$)/)?.[1];
       if (state.rpcDown || state.unreachable.has(network)) return send(503, {});
@@ -426,7 +459,12 @@ export function createFakeEthereum() {
       coins: Object.fromEntries(
         known.map((coin) => [
           coin,
-          { price: lookup(coin).usd, confidence: lookup(coin).confidence ?? 0.99, timestamp },
+          {
+            price: lookup(coin).usd,
+            symbol: lookup(coin).symbol,
+            confidence: lookup(coin).confidence ?? 0.99,
+            timestamp,
+          },
         ])
       ),
     });

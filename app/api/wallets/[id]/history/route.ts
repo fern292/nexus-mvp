@@ -4,6 +4,7 @@ import { findsEveryToken } from "@/lib/chain";
 import { nameCoins } from "@/lib/coin-names";
 import { formatAddress } from "@/lib/format";
 import { getMarket } from "@/lib/market-data";
+import { isEthereumAddress } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { NATIVE } from "@/lib/tokens";
@@ -22,6 +23,9 @@ export const GET = withUser(
     const { id } = await params;
     const wallet = wallets.find((w) => w.id === id);
     if (!wallet) throw new ApiError(404, "Wallet not found");
+    if (!isEthereumAddress(wallet.address)) {
+      throw new ApiError(400, "Nexus can only read past transactions on Ethereum and its networks");
+    }
     if (!findsEveryToken()) throw new ApiError(503, "Nexus can't read past transactions here yet");
     if (!(await allowAttempt("wallet-history", user.id, { max: 6 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");

@@ -176,7 +176,7 @@ export async function readHeld(userId: string, contract: string, price: number |
   const places = assets.map(({ wallet, portfolio, chainId }) => {
     if (!wallet) return portfolio!.name;
     const name = wallet.label || wallet.ensName || formatAddress(wallet.address);
-    const network = elsewhere(chainId);
+    const network = elsewhere(chainId, contract);
     return network ? `${name} on ${network}` : name;
   });
   return {

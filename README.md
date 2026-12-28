@@ -1,6 +1,6 @@
 # Nexus
 
-Nexus shows what your wallets on Ethereum, Base, Arbitrum, Optimism and Polygon are worth and tells you when a token's price moves.
+Nexus shows what your wallets on Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana are worth and tells you when a token's price moves.
 Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
 tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Nexus only
 reads balances: it never asks to move funds.
@@ -189,6 +189,9 @@ A few choices worth knowing about:
   tells about moves on each of them. The webhook for Ethereum is made by hand; Nexus makes the
   others itself, and asks Alchemy for their signing keys instead of keeping them. Polygon runs on POL
   and not on ETH, so every network says which coin is its own.
+- **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts) reads
+  one Bitcoin address at a time, and SOL together with what is staked. Solana's tokens count when
+  CoinGecko knows them. Nobody tells Nexus when something moves there, so open pages keep looking.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 
@@ -277,7 +280,7 @@ Nexus, because Nexus never asks a wallet for a transaction.
 
 ## Not in it yet
 
-- NFTs, and reading wallets on networks other than Ethereum, Base, Arbitrum, Optimism and Polygon.
+- NFTs, and reading wallets on networks other than Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana.
 - Enjin's own blockchain. Its wallets use different addresses, so they can't be looked up from a
   MetaMask sign-in. An early client is in [`lib/enjin.ts`](lib/enjin.ts), not connected to
   anything.

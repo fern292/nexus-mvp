@@ -18,6 +18,7 @@ fake.state.everyoneElse = {
 };
 fake.state.wallets["0x4444444444444444444444444444444444444444"] = { eth: units(2), tokens: {} };
 const TWO_NETWORKS = "0x6666666666666666666666666666666666666666";
+fake.state.bitcoin["bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"] = 25_000_000;
 fake.state.wallets[TWO_NETWORKS] = { eth: units(1), tokens: {} };
 fake.state.elsewhere.base = {
   [TWO_NETWORKS]: {
@@ -84,6 +85,8 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     ARBITRUM_RPC_URL: `${upstream}/arbitrum`,
     OPTIMISM_RPC_URL: `${upstream}/optimism`,
     POLYGON_RPC_URL: `${upstream}/polygon`,
+    SOLANA_RPC_URL: `${upstream}/solana`,
+    BITCOIN_API_URL: `${upstream}/bitcoin`,
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
     INDEX_API_URL: upstream,

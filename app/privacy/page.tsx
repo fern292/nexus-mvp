@@ -68,6 +68,9 @@ export default async function PrivacyPage() {
             tr(
               "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is."
             ),
+            tr(
+              "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service."
+            ),
             tr("Prices are looked up by coin, without your wallet or how much you have."),
             tr(
               "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what."

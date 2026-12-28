@@ -601,6 +601,25 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
   await expect(page.getByRole("button", { name: "Undo adding 2" })).toHaveCount(0);
 });
 
+test("a Bitcoin wallet can be followed by its address", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  const address = page.getByLabel("Address or ENS name");
+  await address.fill("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t5");
+  await page.getByRole("button", { name: "Add wallet" }).click();
+  await expect(page.getByText("Enter an Ethereum, Bitcoin or Solana address")).toBeVisible();
+  await address.fill("bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4");
+  await page.getByLabel("Name (optional)").fill("Savings in BTC");
+  await page.getByRole("button", { name: "Add wallet" }).click();
+  const card = page.getByRole("listitem").filter({ hasText: "Savings in BTC" });
+  await expect(card.getByText("Bitcoin", { exact: true })).toBeVisible();
+  await expect(card).toContainText("$12,525.00");
+  await expect(card).toContainText("1 token");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "bitcoin-wallet", project.name);
+});
+
 test("a wallet shows what it holds on other networks", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

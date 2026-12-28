@@ -2,13 +2,15 @@ import { NextRequest, NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
 import { checkForArrivals } from "@/lib/arrivals";
 import { prisma } from "@/lib/prisma";
+import { walletsIn } from "@/lib/scope";
 import { logError } from "@/lib/log";
 
 export const maxDuration = 60;
 
 /**
  * GET /api/arrivals: coins that came into a synced wallet since a moment, newest first. An open
- * page asks this once a minute, with the `since` that its first answer gave. Query: since
+ * page asks this once a minute, with the `since` that its first answer gave. It can ask less often
+ * when it hears about its wallets, unless `mustLook`. Query: since
  */
 export const GET = withUser(async (user, request: NextRequest) => {
   const asked = new Date(request.nextUrl.searchParams.get("since") ?? NaN);
@@ -32,5 +34,9 @@ export const GET = withUser(async (user, request: NextRequest) => {
       wallet: { select: { address: true, label: true, ensName: true } },
     },
   });
-  return NextResponse.json({ since, data: arrivals });
+  // Those have to be looked at, also when Alchemy tells about the others.
+  const others = await prisma.wallet.count({
+    where: { AND: [walletsIn({ userId: user.id })], NOT: { address: { startsWith: "0x" } } },
+  });
+  return NextResponse.json({ since, data: arrivals, mustLook: others > 0 });
 });

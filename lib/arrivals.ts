@@ -2,12 +2,15 @@ import { findsEveryToken, peekBalances } from "@/lib/chain";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { walletsIn } from "@/lib/scope";
-import { ETHEREUM, NETWORKS, owedCoin } from "@/lib/networks";
+import { ETHEREUM, isEthereumAddress, NETWORKS, owedCoin } from "@/lib/networks";
 import { logError } from "@/lib/log";
 
 const CHECK_INTERVAL_MS = 20_000;
 /** How often to look for tokens that aren't on the list, which takes a full sync. */
 const DISCOVERY_INTERVAL_MS = 10 * 60 * 1000;
+
+/** Nothing tells when coins move on Bitcoin or Solana, and a look there is a whole sync. */
+const OTHERS_INTERVAL_MS = 2 * 60 * 1000;
 
 /** Interest makes it another amount every second, so that says nothing about a change. */
 const isGrowing = ({ contract, lentOn }: { contract: string; lentOn?: string | null }) =>
@@ -31,7 +34,7 @@ export async function checkForArrivals(userId: string): Promise<void> {
   if (claim.count === 0) return;
 
   const { isDemo } = await prisma.user.findUniqueOrThrow({ where: { id: userId } });
-  const wallets = await prisma.wallet.findMany({
+  const all = await prisma.wallet.findMany({
     where: {
       ...walletsIn({ userId }),
       lastSyncedAt: { not: null },
@@ -46,6 +49,11 @@ export async function checkForArrivals(userId: string): Promise<void> {
       assets: { select: { contract: true, balance: true, chainId: true, lentOn: true } },
     },
   });
+  for (const { id, address, lastSyncedAt } of all) {
+    if (isEthereumAddress(address)) continue;
+    if (lastSyncedAt!.getTime() < Date.now() - OTHERS_INTERVAL_MS) await syncWallet(id);
+  }
+  const wallets = all.filter((w) => isEthereumAddress(w.address));
   if (wallets.length === 0) return;
 
   const looks = await Promise.all(

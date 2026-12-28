@@ -11,7 +11,16 @@ import { runAfter } from "@/lib/run-after";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
 import { stakedWith } from "@/lib/earning";
-import { elsewhere, ETHEREUM, NETWORKS, owedCoin } from "@/lib/networks";
+import { placeOf, readCoinWallet } from "@/lib/coin-wallets";
+import {
+  BITCOIN,
+  elsewhere,
+  ETHEREUM,
+  NETWORKS,
+  owedCoin,
+  PLACE_IDS,
+  SOLANA,
+} from "@/lib/networks";
 import { NATIVE } from "@/lib/tokens";
 import { watchWallets } from "@/lib/wallet-events";
 import { logError } from "@/lib/log";
@@ -20,7 +29,12 @@ const SYNC_COOLDOWN_MS = 30_000;
 const PRICE_MAX_AGE_MS = 60_000;
 const SNAPSHOT_INTERVAL_MS = 60 * 60 * 1000;
 
-const KNOWN = new Set([NATIVE, ...NETWORKS.flatMap((n) => n.tokens.map((t) => t.contract))]);
+const KNOWN = new Set([
+  NATIVE,
+  BITCOIN.native.contract,
+  SOLANA.native.contract,
+  ...NETWORKS.flatMap((n) => n.tokens.map((t) => t.contract)),
+]);
 
 /** A coin on one network. The same coin on another one is a balance of its own. */
 const slot = (chainId: number, spot: string) =>
@@ -38,8 +52,15 @@ interface NetworkRead {
   unread: string[];
 }
 
-/** Read a wallet on every network. Throws when Ethereum can't be reached. */
-function readNetworks(address: string): Promise<NetworkRead[]> {
+/**
+ * Read a wallet on every network its address is for. Throws when Ethereum can't be reached, or the
+ * one network of any other wallet.
+ */
+async function readNetworks(address: string): Promise<NetworkRead[]> {
+  const place = placeOf(address);
+  if (place) {
+    return [{ chainId: place.id, holdings: await readCoinWallet(address, place), unread: [] }];
+  }
   return Promise.all(
     NETWORKS.map(async (network) => {
       const read = getHoldings(address, network);
@@ -121,7 +142,8 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
       : await readNetworks(wallet.address);
   } catch (err) {
     logError("[sync] Reading balances failed:", err);
-    const message = "Couldn't reach Ethereum. Your last balances are still shown.";
+    const network = placeOf(wallet.address)?.name ?? ETHEREUM.name;
+    const message = `Couldn't reach ${network}. Your last balances are still shown.`;
     await prisma.wallet.update({ where: { id: walletId }, data: { syncError: message } });
     return { ...result, status: "error", message };
   }
@@ -171,7 +193,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   const isFirstLook = (chainId: number) =>
     chainId !== ETHEREUM.id && !wallet.networks.includes(chainId);
   const describe = (h: (typeof holdings)[number]) => {
-    const network = elsewhere(h.chainId);
+    const network = elsewhere(h.chainId, h.contract);
     const text = `${formatBalance(h.balance, h.decimals)} ${h.symbol || h.name || h.contract}`;
     return network ? `${text} on ${network}` : text;
   };
@@ -269,10 +291,10 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
       lastSyncedAt: now,
       syncError:
         unreached.length > 0
-          ? `Couldn't reach ${unreached.map(elsewhere).join(" and ")}. What you have there may be out of date.`
+          ? `Couldn't reach ${unreached.map((id) => elsewhere(id)).join(" and ")}. What you have there may be out of date.`
           : null,
       unseen,
-      networks: NETWORKS.map((n) => n.id).filter(
+      networks: PLACE_IDS.filter(
         (id) =>
           wallet.networks.includes(id) ||
           (id !== ETHEREUM.id && reads.some((r) => r.chainId === id && r.holdings !== null))

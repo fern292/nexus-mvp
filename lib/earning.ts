@@ -13,6 +13,9 @@ const STAKED: Record<string, string> = {
   "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38": "StakeWise", // osETH
   "0xf951e335afb289353dc249e82926178eac7ded78": "Swell", // swETH
   "0x9d39a5de30e57443bff2a8307a4256c8797a3497": "Ethena", // sUSDe
+  "coingecko:jito-staked-sol": "Jito", // jitoSOL
+  "coingecko:msol": "Marinade", // mSOL
+  "coingecko:blazestake-staked-sol": "BlazeStake", // bSOL
 };
 
 /** Who a coin is staked with. Null for any other coin. */

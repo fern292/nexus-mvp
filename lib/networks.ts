@@ -1,5 +1,5 @@
 import { LENT, OWED } from "@/lib/earning";
-import { COIN_PREFIX, ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
+import { COIN_PREFIX, COINS, ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
 
 /** A token as it exists on one network. */
 export interface NetworkToken extends Token {
@@ -219,9 +219,29 @@ const POLYGON: Network = {
 /** Every network a wallet is read on. An Ethereum address is the same account on all of them. */
 export const NETWORKS: Network[] = [ETHEREUM, BASE, ARBITRUM, OPTIMISM, POLYGON];
 
-/** The name to show next to a balance. Null on Ethereum, which goes without saying. */
-export const elsewhere = (chainId: number): string | null =>
-  chainId === ETHEREUM.id ? null : (NETWORKS.find((n) => n.id === chainId)?.name ?? null);
+const coinNamed = (id: string) => COINS.find((c) => c.contract === `${COIN_PREFIX}${id}`)!;
+
+/**
+ * Networks with addresses of their own, so that a wallet there is another wallet. They have no
+ * number the way Ethereum's networks do. These can't be one of those.
+ */
+export const BITCOIN = { id: -1, name: "Bitcoin", native: coinNamed("bitcoin") };
+export const SOLANA = { id: -2, name: "Solana", native: coinNamed("solana") };
+const PLACES = [...NETWORKS, BITCOIN, SOLANA];
+export const PLACE_IDS = PLACES.map((p) => p.id);
+
+/** Whether an address is one on Ethereum and the networks that work like it. */
+export const isEthereumAddress = (address: string) => /^0x/i.test(address);
+
+/**
+ * The name to show next to a balance. Null where it goes without saying: on Ethereum, and for BTC
+ * on Bitcoin.
+ */
+export function elsewhere(chainId: number, contract?: string): string | null {
+  const place = PLACES.find((p) => p.id === chainId);
+  if (!place || place === ETHEREUM) return null;
+  return chainId < 0 && contract === place.native.contract ? null : place.name;
+}
 
 /** The key Nexus keeps a network's token under. */
 export function keyOf(network: Network, address: string): string {

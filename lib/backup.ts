@@ -1,5 +1,6 @@
 import type { AlertType, Prisma, TradeKind } from "@prisma/client";
 import { isAddress } from "viem";
+import { readCoinAddress } from "@/lib/coin-wallets";
 import { parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { refillSampleWallet } from "@/lib/demo-wallet";
@@ -203,8 +204,11 @@ function contractOf(value: unknown): string {
 }
 
 function addressOf(value: unknown): string {
-  if (typeof value !== "string" || !isAddress(value, { strict: false })) throw broken();
-  return value.toLowerCase();
+  if (typeof value !== "string") throw broken();
+  if (isAddress(value, { strict: false })) return value.toLowerCase();
+  const other = readCoinAddress(value);
+  if (!other) throw broken();
+  return other.address;
 }
 
 function unique<T>(rows: T[], key: (row: T) => string): T[] {

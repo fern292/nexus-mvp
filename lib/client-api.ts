@@ -130,6 +130,8 @@ export interface Wallet {
   syncError: string | null;
   /** Whether Nexus can look up what it bought and sold. */
   hasHistory: boolean;
+  /** Where it is, when that isn't Ethereum and the networks that work like it. */
+  network: string | null;
   tokenCount: number;
   valueUsd: number;
 }

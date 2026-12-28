@@ -222,7 +222,11 @@ export async function watchWallets(): Promise<void> {
   const quiet = new Set((await prisma.quietAddress.findMany()).map((q) => q.address));
   const wallets = await prisma.wallet.findMany({
     // Demo visitors can follow any wallet, and are gone within a day.
-    where: { user: { isDemo: false }, portfolios: { some: { isSynced: true } } },
+    where: {
+      user: { isDemo: false },
+      portfolios: { some: { isSynced: true } },
+      address: { startsWith: "0x" },
+    },
     distinct: ["address"],
     orderBy: { address: "asc" },
     take: MAX_ADDRESSES,

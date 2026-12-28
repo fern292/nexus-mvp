@@ -76,7 +76,7 @@ describe("wallets", () => {
     const { portfolioId } = await signIn();
     const res = await addWallet(request("/api/wallets", { address: "0x123", portfolioId }));
     expect(res.status).toBe(400);
-    expect((await res.json()).error).toContain("Ethereum address");
+    expect((await res.json()).error).toContain("Bitcoin or Solana address");
   });
 });
 

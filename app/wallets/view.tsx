@@ -79,6 +79,11 @@ function WalletCard({
             <span className="rounded-lg bg-raised px-2 py-0.5 text-sm font-normal text-soft">
               {wallet.isPrimary ? tr("Signs in") : tr("Watching")}
             </span>
+            {wallet.network && (
+              <span className="rounded-lg bg-raised px-2 py-0.5 text-sm font-normal text-soft">
+                {wallet.network}
+              </span>
+            )}
           </p>
           <p className="truncate font-mono text-sm text-mute" title={wallet.address}>
             {wallet.address}

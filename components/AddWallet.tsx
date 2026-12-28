@@ -105,7 +105,7 @@ export function AddWalletForm({
       >
         <input
           aria-label={tr("Address or ENS name")}
-          placeholder={tr("0x... or name.eth")}
+          placeholder={tr("0x..., name.eth or bc1...")}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           required
@@ -125,6 +125,11 @@ export function AddWalletForm({
           {add.isPending ? tr("Adding...") : tr("Add wallet")}
         </button>
       </form>
+      <p className="text-sm text-mute">
+        {tr(
+          "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time, so add every address that holds coins."
+        )}
+      </p>
       {add.error && <Notice tone="error">{tr.any(errorMessage(add.error))}</Notice>}
       {add.data?.sync?.message && <Notice tone="warning">{tr.any(add.data.sync.message)}</Notice>}
     </div>

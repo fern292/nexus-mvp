@@ -36,7 +36,10 @@ async function getJson<T>(path: string, maxAgeSeconds = 60): Promise<T> {
 }
 
 interface CurrentResponse {
-  coins: Record<string, { price: number; confidence?: number; timestamp?: number }>;
+  coins: Record<
+    string,
+    { price: number; symbol?: string; confidence?: number; timestamp?: number }
+  >;
 }
 
 /**
@@ -79,6 +82,22 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
   );
 
   return prices;
+}
+
+/** What coins are called for short, for those that aren't on the market page. */
+export async function getSymbols(contracts: string[]): Promise<Map<string, string>> {
+  const symbols = new Map<string, string>();
+  for (let i = 0; i < contracts.length; i += BATCH_SIZE) {
+    const batch = contracts.slice(i, i + BATCH_SIZE);
+    const { coins } = await getJson<CurrentResponse>(
+      `/prices/current/${batch.map(toCoin).join(",")}`
+    ).catch((): CurrentResponse => ({ coins: {} }));
+    for (const contract of batch) {
+      const symbol = coins[toCoin(contract)]?.symbol;
+      if (symbol) symbols.set(contract, String(symbol).slice(0, 40));
+    }
+  }
+  return symbols;
 }
 
 /** How far prices moved in an hour and in a week, in percent. Unknown ones are left out. */

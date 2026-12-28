@@ -112,7 +112,7 @@ function useTrends(): Record<string, number[]> {
 /** One of the places a coin is kept in, under the line with all of it. */
 function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldCoin }) {
   const tr = useTr();
-  const network = elsewhere(place.chainId);
+  const network = elsewhere(place.chainId, place.contract);
   return (
     <li className="flex items-baseline justify-between gap-4 py-2">
       <span className="min-w-0 break-words">
@@ -195,7 +195,8 @@ export function HoldingsTable({
                       </span>
                       {asset.places.length === 1 && (
                         <>
-                          {elsewhere(asset.chainId) && tr(" on {0}", elsewhere(asset.chainId))}
+                          {elsewhere(asset.chainId, asset.contract) &&
+                            tr(" on {0}", elsewhere(asset.chainId, asset.contract))}
                           <span className="hidden sm:inline"> · {sourceName(tr, asset)}</span>
                         </>
                       )}

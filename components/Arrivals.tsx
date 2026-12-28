@@ -141,7 +141,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
   useQuery({
     queryKey: ["/api/arrivals"],
     queryFn: async () => {
-      const answer = await api<{ since: string; data: Arrival[] }>(
+      const answer = await api<{ since: string; data: Arrival[]; mustLook: boolean }>(
         `/api/arrivals?since=${encodeURIComponent(since.current)}`
       );
       since.current ||= answer.since;
@@ -156,10 +156,11 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
           predicate: ({ queryKey }) => queryKey[0] !== "/api/arrivals",
         });
       }
-      return answer.data.length;
+      return { mustLook: answer.mustLook };
     },
     enabled: Boolean(session),
-    refetchInterval: () => (hearsWallets() ? lookAnyway() : look()),
+    refetchInterval: ({ state }) =>
+      hearsWallets() && !state.data?.mustLook ? lookAnyway() : look(),
     // Coins are worth hearing about while looking at another tab.
     refetchIntervalInBackground: true,
   });

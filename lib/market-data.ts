@@ -159,8 +159,8 @@ export const save = (key: string, value: unknown) => {
   });
 };
 
-/** Every contract address the service knows, on any network. Read again once a day. */
-export async function readAddresses(isPatient = false): Promise<Addresses> {
+/** Read the list of addresses again when it is a day old. Null when the stored one is fine. */
+async function refreshAddresses(isPatient: boolean): Promise<Addresses | null> {
   const { fetchedAt } =
     (await prisma.marketData.findUnique({
       where: { key: "addresses" },
@@ -186,6 +186,13 @@ export async function readAddresses(isPatient = false): Promise<Addresses> {
       logError("[market] Addresses failed:", err);
     }
   }
+  return null;
+}
+
+/** Every contract address the service knows, on any network. */
+export async function readAddresses(isPatient = false): Promise<Addresses> {
+  const fresh = await refreshAddresses(isPatient);
+  if (fresh) return fresh;
   const row = await prisma.marketData.findUniqueOrThrow({ where: { key: "addresses" } });
   return row.data as unknown as Addresses;
 }
@@ -193,6 +200,30 @@ export async function readAddresses(isPatient = false): Promise<Addresses> {
 /** Case only carries meaning on networks that don't write addresses in hexadecimal. */
 export const normalAddress = (address: string) =>
   /^0x/i.test(address) ? address.toLowerCase() : address;
+
+/** The coins at some addresses outside Ethereum, with the key Nexus stores each under. */
+export async function keysAt(addresses: string[]) {
+  const found = new Map<string, { id: string; contract: string }>();
+  if (addresses.length === 0) return found;
+  await refreshAddresses(false);
+  // The whole list is over a megabyte, for a handful of coins.
+  const rows = await prisma.$queryRaw<Array<{ address: string; id: string }>>`
+    SELECT e."address", e."id" FROM "MarketData", jsonb_each_text("data"->'other') AS e("address", "id")
+    WHERE "key" = 'addresses' AND e."address" = ANY(${addresses})`;
+  const ids = rows.map((r) => r.id);
+  const onEthereum = await prisma.$queryRaw<Array<{ address: string; id: string }>>`
+    SELECT e."address", e."id" FROM "MarketData", jsonb_each_text("data"->'ethereum') AS e("address", "id")
+    WHERE "key" = 'addresses' AND e."id" = ANY(${ids})`;
+  const keys = new Map([
+    ...onEthereum.map((r) => [r.id, r.address] as const),
+    ...(await marketCoins()).map((c) => [c.id, c.contract] as const),
+    ...OWN_KEYS,
+  ]);
+  for (const { address, id } of rows) {
+    found.set(address, { id, contract: keys.get(id) ?? `${COIN_PREFIX}${id}` });
+  }
+  return found;
+}
 
 /** Give each quote the key Nexus stores that coin under. */
 async function withKeys(quotes: Quote[], known: MarketCoin[], isTop: boolean) {

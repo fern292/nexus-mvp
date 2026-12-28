@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { findsEveryToken, resolveAddress } from "@/lib/chain";
+import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { refillSampleWallet } from "@/lib/demo-wallet";
+import { isEthereumAddress } from "@/lib/networks";
 import { syncWallet, takeSnapshot, type SyncResult } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -36,7 +38,8 @@ export const GET = withUser(async (user) => {
       lastSyncedAt: w.lastSyncedAt,
       syncError: w.syncError,
       // A made-up wallet has no past.
-      hasHistory: findsEveryToken() && !sample,
+      hasHistory: findsEveryToken() && !sample && isEthereumAddress(w.address),
+      network: placeOf(w.address)?.name ?? null,
       tokenCount: assets.length,
       valueUsd: assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0),
     })),
@@ -52,21 +55,27 @@ export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
   const portfolioId = typeof body.portfolioId === "string" ? body.portfolioId : "";
   await findPortfolio(user.id, portfolioId);
-  // Each one is read from Ethereum, and a demo costs nothing to open.
+  // Each one is read from its network, and a demo costs nothing to open.
   if (user.isDemo && !(await allowAttempt("demo-wallet", user.id, { max: 10 }))) {
     throw new ApiError(429, "That's a lot of wallets. Wait a minute.");
   }
   const input = typeof body.address === "string" ? body.address : "";
   const label = typeof body.label === "string" ? body.label.trim().slice(0, 40) : "";
 
+  if (/^[xyz]pub\w{100,}$/.test(input.trim())) {
+    throw new ApiError(400, "That is the key to all your addresses. Enter one Bitcoin address.");
+  }
   let resolved;
   try {
-    resolved = await resolveAddress(input);
+    const other = readCoinAddress(input);
+    resolved = other ? { address: other.address, ensName: null } : await resolveAddress(input);
   } catch (err) {
     logError("[wallets] ENS lookup failed:", err);
     throw new ApiError(502, "That name couldn't be looked up. Try the 0x address.");
   }
-  if (!resolved) throw new ApiError(400, "Enter an Ethereum address (0x...) or an ENS name");
+  if (!resolved) {
+    throw new ApiError(400, "Enter an Ethereum, Bitcoin or Solana address, or an ENS name");
+  }
   const { address, ensName } = resolved;
 
   const { id } = await addWallet(
