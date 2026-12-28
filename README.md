@@ -126,9 +126,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.
-- **Languages:** English, Spanish and Brazilian Portuguese. Nexus starts in the language of the browser, and Settings and the
+- **Languages:** English, Spanish, Brazilian Portuguese and French. Nexus starts in the language of the browser, and Settings and the
   front page let people choose. Notifications come in the language of the device they go to. Every
-  text in the code is English and goes through `tr("...")`; `lib/es.ts` and `lib/pt.ts` have the
+  text in the code is English and goes through `tr("...")`; `lib/es.ts`, `lib/pt.ts` and `lib/fr.ts` have the
   others, and a test says which texts are missing there. Amounts are written the same way in all of
   them, as $1,234.50. Downloaded files stay in English, so that they can be read back
   in and handed to a US tax office.

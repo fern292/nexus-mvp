@@ -1,0 +1,1787 @@
+import type { Words } from "@/lib/language";
+
+/**
+ * Nexus in French, by the English text it stands for. {0} is filled in, and <0> is around a link.
+ * The tests say which texts are missing here.
+ */
+export const fr: Words = {
+  Alerts: "Alertes",
+  Watching: "Surveillance",
+  "· Now at {0}": "· Maintenant à {0}",
+  "· Last fired {0}": "· Dernier signal {0}",
+  "Watch: {0}": "Surveiller : {0}",
+  "Delete: {0}": "Supprimer : {0}",
+  Delete: "Supprimer",
+  Notifications: "Notifications",
+  "{0} new": "Nouvelles : {0}",
+  "Mark all read": "Tout marquer comme lu",
+  "When an alert fires, it shows up here.": "Quand une alerte se déclenche, elle apparaît ici.",
+  "Delete notification: {0}": "Supprimer la notification : {0}",
+  "There are no price alerts to check.": "Il n'y a aucune alerte de prix à vérifier.",
+  "Checked {0}. Nothing new fired.": "Vérifiées : {0}. Rien de nouveau.",
+  "Checked {0}. {1} fired.": "Vérifiées : {0}. Déclenchées : {1}.",
+  "{0} had no price to go by.": "Sans prix pour comparer : {0}.",
+  "Hear about it when something moves": "Soyez au courant quand quelque chose bouge",
+  "Checking...": "Vérification...",
+  "Check now": "Vérifier maintenant",
+  "New alert": "Nouvelle alerte",
+  "No alerts yet": "Pas encore d'alertes",
+  "Pick a token and a price, and Nexus keeps watch for you.":
+    "Choisissez une crypto et un prix, et Nexus la surveille pour vous.",
+  "Notifications on this device": "Notifications sur cet appareil",
+  "Confirm that everything should be deleted": "Confirmez que tout doit être supprimé",
+  "Prices couldn't be read just now. Try again in a minute.":
+    "Impossible de lire les prix pour l'instant. Réessayez dans une minute.",
+  "Alert not found": "Alerte introuvable",
+  "Pick a token": "Choisissez une crypto",
+  "You can have up to {0} alerts": "Vous pouvez avoir jusqu'à {0} alertes",
+  "Wallet not found": "Portefeuille introuvable",
+  "That took too long to read every wallet. Sync again for the rest.":
+    "Lire tous les portefeuilles a pris trop de temps. Synchronisez encore pour le reste.",
+  "Too many tries. Wait a minute.": "Trop d'essais. Attendez une minute.",
+  "Sign-in isn't available right now": "La connexion n'est pas disponible pour l'instant",
+  "That's a lot of downloads. Wait a minute.":
+    "Cela fait beaucoup de téléchargements. Attendez une minute.",
+  "That's a lot of backups. Wait ten minutes.":
+    "Cela fait beaucoup de sauvegardes. Attendez dix minutes.",
+  "Only a demo wallet can do this": "Seul un portefeuille de démonstration peut faire cela",
+  "That's a lot of coins. Wait a minute.": "Cela fait beaucoup de cryptos. Attendez une minute.",
+  "That's a lot of connections. Wait a minute.":
+    "Cela fait beaucoup de connexions. Attendez une minute.",
+  "The price history can't be read just now. Try again in a minute.":
+    "Impossible de lire l'historique des prix pour l'instant. Réessayez dans une minute.",
+  "Pick a coin": "Choisissez une crypto",
+  "Nothing to mark as read": "Rien à marquer comme lu",
+  "Token not found": "Crypto introuvable",
+  "Say what went wrong": "Dites ce qui n'a pas marché",
+  "That's a lot of tries. Wait a minute.": "Cela fait beaucoup d'essais. Attendez une minute.",
+  "That's a lot of summaries. Wait a minute.":
+    "Cela fait beaucoup de résumés. Attendez une minute.",
+  "Last week's prices can't be read just now. Try again in a minute.":
+    "Impossible de lire les prix de la semaine dernière pour l'instant. Réessayez dans une minute.",
+  "Add some coins first, so there is something to tell":
+    "Ajoutez d'abord des cryptos, pour qu'il y ait quelque chose à raconter",
+  "Say whether it should be on": "Dites si cela doit être activé",
+  "That's a lot of searching. Wait a minute.":
+    "Cela fait beaucoup de recherches. Attendez une minute.",
+  "Ethereum couldn't be reached to look that address up. Try again.":
+    "Impossible de joindre Ethereum pour chercher cette adresse. Réessayez.",
+  "Nexus can't read past transactions here yet":
+    "Nexus ne peut pas encore lire les transactions passées ici",
+  "That's a lot of reading. Wait a minute.": "Cela fait beaucoup de lectures. Attendez une minute.",
+  "The wallet's past can't be read just now. Try again in a minute.":
+    "Impossible de lire le passé du portefeuille pour l'instant. Réessayez dans une minute.",
+  "That's a lot of wallets. Wait a minute.":
+    "Cela fait beaucoup de portefeuilles. Attendez une minute.",
+  "That name couldn't be looked up. Try the 0x address.":
+    "Impossible de trouver ce nom. Essayez l'adresse 0x.",
+  "Enter an Ethereum address (0x...) or an ENS name":
+    "Saisissez une adresse Ethereum (0x...) ou un nom ENS",
+  Dashboard: "Tableau de bord",
+  Arrived: "Arrivée",
+  "Balance changed": "Solde modifié",
+  "No longer held": "N'est plus là",
+  "Added by hand": "Ajoutée à la main",
+  "Amount changed": "Quantité modifiée",
+  "Taken out": "Retirée",
+  "Changes to your balances will show up here.": "Les changements de vos soldes apparaîtront ici.",
+  Holdings: "Ce que vous avez",
+  "All {0}": "Tout : {0}",
+  Open: "Ouvrir",
+  "By token": "Par crypto",
+  "By wallet": "Par portefeuille",
+  "Where it is": "Où elles sont",
+  "Recent activity": "Activité récente",
+  Feedback: "Avis",
+  Help: "Aide",
+  "Coin or token": "Crypto ou jeton",
+  "Digital money, such as Bitcoin or Ethereum. Its price changes all day, like the price of a stock.":
+    "De l'argent numérique, comme Bitcoin ou Ethereum. Son prix change toute la journée, comme celui d'une action en bourse.",
+  Wallet: "Portefeuille",
+  "An app that keeps your coins, a bit like a bank account. Only you hold the key to it. MetaMask is a well-known one.":
+    "Une application qui garde vos cryptos, un peu comme un compte en banque. Vous seul en avez la clé. MetaMask est un portefeuille connu.",
+  "Wallet address": "Adresse de portefeuille",
+  "The long code that starts with 0x. It's like an account number: others can use it to send you coins or see what you have, but not to take anything.":
+    "Le long code qui commence par 0x. C'est comme un numéro de compte : les autres peuvent s'en servir pour vous envoyer des cryptos ou voir ce que vous avez, mais pas pour prendre quoi que ce soit.",
+  Connect: "Connecter",
+  "Letting Nexus know which wallet is yours, so it can show what's in it.":
+    "Dire à Nexus quel portefeuille est le vôtre, pour qu'il montre ce qu'il contient.",
+  Sign: "Signer",
+  "Pressing a button in your wallet to prove it's yours. Nexus uses this in place of a password. It's free and moves no money.":
+    "Appuyer sur un bouton dans votre portefeuille pour prouver qu'il est à vous. Nexus s'en sert à la place d'un mot de passe. C'est gratuit et cela ne déplace pas d'argent.",
+  Portfolio: "Portfolio",
+  "Your list of coins, with what they're worth together.":
+    "La liste de vos cryptos, avec ce qu'elles valent ensemble.",
+  Sync: "Synchroniser",
+  "Nexus looks in your wallet again and updates your list.":
+    "Nexus regarde à nouveau dans votre portefeuille et met votre liste à jour.",
+  Alert: "Alerte",
+  "A message from Nexus when a coin reaches a price you chose.":
+    "Un message de Nexus quand une crypto atteint un prix que vous avez choisi.",
+  "Get a wallet, if you don't have one": "Prenez un portefeuille, si vous n'en avez pas",
+  "MetaMask is free. Get it from <0>metamask.io</0>, and follow the steps it shows you.":
+    "MetaMask est gratuit. Prenez-le sur <0>metamask.io</0>, et suivez les étapes indiquées.",
+  "Write down your recovery phrase": "Notez votre phrase de récupération",
+  "MetaMask gives you a list of secret words. Write them on paper and keep them somewhere safe. Anyone who has them can take your coins.":
+    "MetaMask vous donne une liste de mots secrets. Écrivez-les sur papier et gardez-les en lieu sûr. Toute personne qui les a peut prendre vos cryptos.",
+  "Press “Connect wallet” in Nexus": "Appuyez sur « Connecter un portefeuille » dans Nexus",
+  "Your wallet opens and asks you to sign in. The message says “Sign in to Nexus. This is free and moves no funds.”":
+    "Votre portefeuille s'ouvre et vous demande de vous connecter. Le message, en anglais, dit : « Sign in to Nexus. This is free and moves no funds. » Cela veut dire que c'est gratuit et ne déplace pas d'argent.",
+  "See your coins": "Voyez vos cryptos",
+  "Nexus reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand.":
+    "Nexus lit ce qu'il y a dans votre portefeuille et montre ce que cela vaut. Les cryptos que vous gardez ailleurs, comme chez Coinbase, peuvent être saisies à la main.",
+  "Never tell anyone your recovery phrase, and never type it into a website. Nexus will never ask for it.":
+    "Ne donnez jamais votre phrase de récupération à personne, et ne la tapez jamais sur un site web. Nexus ne vous la demandera jamais.",
+  "Nexus only looks. It can't move, spend or sell your coins.":
+    "Nexus ne fait que regarder. Il ne peut ni déplacer, ni dépenser, ni vendre vos cryptos.",
+  "If your wallet ever asks you to send coins or approve spending when you only wanted to sign in, say no.":
+    "Si votre portefeuille vous demande d'envoyer des cryptos ou d'autoriser une dépense alors que vous vouliez seulement vous connecter, refusez.",
+  "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.":
+    "Méfiez-vous des cryptos que vous n'attendiez pas. Des inconnus en envoient pour attirer les gens vers de faux sites.",
+  "Nexus in plain words, for your first time": "Nexus en mots simples, pour votre première fois",
+  "What Nexus does": "Ce que fait Nexus",
+  "Nexus shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here.":
+    "Nexus montre ce que valent vos monnaies numériques, au même endroit. Il peut aussi vous prévenir quand un prix monte ou descend. Ici, vous n'achetez et ne vendez rien.",
+  "Show me around": "Me faire visiter",
+  "The easiest way to start. The coins are pretend, and there's nothing to install.":
+    "La façon la plus simple de commencer. Les cryptos sont fictives, et il n'y a rien à installer.",
+  "Words you'll see": "Les mots que vous verrez",
+  "Use Nexus with your own coins": "Utiliser Nexus avec vos propres cryptos",
+  "Stay safe": "Restez en sécurité",
+  "Nexus doesn't know your name or email address. Read <0>what it does keep</0>.":
+    "Nexus ne connaît ni votre nom ni votre adresse e-mail. Lisez <0>ce qu'il garde</0>.",
+  "Nexus Portfolio: Ethereum portfolio tracker": "Nexus Portfolio : suivi de portfolio Ethereum",
+  "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move.":
+    "Toutes les cryptos de vos portefeuilles Ethereum, ce qu'elles valent maintenant, et des alertes quand les prix bougent.",
+  "%s | Nexus": "%s | Nexus",
+  "in a day": "en un jour",
+  "in a week": "en une semaine",
+  "in a month": "en un mois",
+  "in a year": "en un an",
+  Price: "Prix",
+  "No price": "Sans prix",
+  "Nobody recorded prices for this coin in that time.":
+    "Personne n'a relevé de prix pour cette crypto pendant cette période.",
+  "Show when you bought or sold": "Montrer quand vous avez acheté ou vendu",
+  "No limit": "Sans limite",
+  "Key numbers": "Chiffres clés",
+  "Copy the address on {0}": "Copier l'adresse sur {0}",
+  Copied: "Copié",
+  Copy: "Copier",
+  "About {0}": "À propos de {0}",
+  "Nobody has described this coin yet.": "Personne n'a encore décrit cette crypto.",
+  "Show less": "Voir moins",
+  "Read more": "Lire la suite",
+  Categories: "Catégories",
+  Links: "Liens",
+  "Contract addresses": "Adresses de contrat",
+  "Market Watch": "Marché",
+  "· Number {0} by market cap": "· Numéro {0} par capitalisation",
+  Watch: "Suivre",
+  "Alerts: {0}": "Alertes : {0}",
+  "Set an alert": "Créer une alerte",
+  "Add to portfolio": "Ajouter au portfolio",
+  "More about this coin can't be read just now. It will appear here once it can.":
+    "Impossible d'en lire plus sur cette crypto pour l'instant. Cela apparaîtra ici dès que possible.",
+  "CoinGecko doesn't list this token, so there is nothing more to say about it. Its contract address is {0}.":
+    "CoinGecko ne liste pas cette crypto, il n'y a donc rien de plus à en dire. Son adresse de contrat est {0}.",
+  "Numbers and descriptions by <0>CoinGecko</0>, and the price history by DefiLlama.":
+    "Chiffres et descriptions de <0>CoinGecko</0>, et historique des prix de DefiLlama.",
+  "Alert for {0}": "Alerte pour {0}",
+  "All coins": "Toutes les cryptos",
+  "Watch list": "Favoris",
+  "Added by you": "Ajoutées par vous",
+  "Add a coin": "Ajouter une crypto",
+  "Paste its contract address, from Ethereum, Solana, Base, BNB Chain or another network. Take it from the project's own site, because anyone can copy a name.":
+    "Collez son adresse de contrat, sur Ethereum, Solana, Base, BNB Chain ou un autre réseau. Prenez-la sur le site du projet lui-même, car n'importe qui peut copier un nom.",
+  "Contract address": "Adresse de contrat",
+  "Looking...": "Recherche...",
+  "Add coin": "Ajouter la crypto",
+  Cancel: "Annuler",
+  "Watch {0}": "Suivre {0}",
+  "Take off your watch list": "Retirer de vos favoris",
+  "Put on your watch list": "Mettre dans vos favoris",
+  "Add {0} to a portfolio": "Ajouter {0} à un portfolio",
+  "Add to a portfolio": "Ajouter à un portfolio",
+  "Set an alert for {0}{1}": "Créer une alerte pour {0}{1}",
+  ", {0} set": ", {0} en place",
+  "Set another alert. You have {0}.": "Créer une autre alerte. Vous en avez {0}.",
+  "Remove {0}": "Retirer {0}",
+  "Remove from your list": "Retirer de votre liste",
+  "No {0} here": "Pas de {0} ici",
+  "The 1,000 largest coins, and any you add":
+    "Les 1 000 plus grandes cryptos, et celles que vous ajoutez",
+  "{0} was already on the list.": "{0} était déjà dans la liste.",
+  "Added {0}, read from Ethereum. {1}": "{0} ajouté, lu sur Ethereum. {1}",
+  "It is not {0}, though it uses the same name or symbol.":
+    "Ce n'est pas {0}, même si le nom ou le symbole est le même.",
+  "CoinGecko doesn't list it, so make sure the address is the one you mean.":
+    "CoinGecko ne la liste pas, vérifiez donc que l'adresse est bien celle que vous voulez.",
+  "Added {0}.": "{0} ajouté.",
+  "Choose what to list": "Choisir ce qui est listé",
+  "Search coins": "Rechercher des cryptos",
+  "Name, symbol or contract": "Nom, symbole ou contrat",
+  Category: "Catégorie",
+  "All categories": "Toutes les catégories",
+  "Sort by": "Trier par",
+  "Z to A": "Z à A",
+  "A to Z": "A à Z",
+  "High to low": "Du plus haut au plus bas",
+  "Low to high": "Du plus bas au plus haut",
+  "Getting this category. The first time can take up to a minute.":
+    "Chargement de cette catégorie. La première fois peut prendre jusqu'à une minute.",
+  Coins: "Cryptos",
+  Remove: "Retirer",
+  "Real market data by <0>CoinGecko</0>, from {1}{2}.":
+    "Vraies données du marché par <0>CoinGecko</0>, de {1}{2}.",
+  ". Only your demo wallets are made up":
+    ". Seuls vos portefeuilles de démonstration sont inventés",
+  Previous: "Précédent",
+  "Page {0} of {1}": "Page {0} sur {1}",
+  Next: "Suivant",
+  "Alert set: {0}.": "Alerte créée : {0}.",
+  "Added {0} to {1}.": "{0} ajouté à {1}.",
+  "This page doesn't exist": "Cette page n'existe pas",
+  "The address may be mistyped, or the page has moved.":
+    "L'adresse est peut-être mal tapée, ou la page a déménagé.",
+  "Go to Nexus": "Aller à Nexus",
+  "{0} is empty": "{0} est vide",
+  "How do you want to fill it? You can change later.":
+    "Comment voulez-vous le remplir ? Vous pourrez changer plus tard.",
+  "Sync with your wallet": "Synchroniser avec votre portefeuille",
+  "Shows the real tokens and amounts in {0}. Nothing to sign.":
+    "Montre les vraies cryptos et quantités dans {0}. Rien à signer.",
+  "Reading your wallet...": "Lecture de votre portefeuille...",
+  "Sync my wallet": "Synchroniser mon portefeuille",
+  "Add tokens by hand": "Ajouter des cryptos à la main",
+  "Search for a token and type in an amount. Your wallet won't change it.":
+    "Cherchez une crypto et saisissez une quantité. Votre portefeuille ne la changera pas.",
+  "Add tokens": "Ajouter des cryptos",
+  Home: "Accueil",
+  "How you compare": "Votre comparaison",
+  "{0} became {1}{2}": "{0} sont devenus {1}{2}",
+  "You did just as well as {0}": "Vous avez fait aussi bien que {0}",
+  "You did {0} than {1}": "Vous avez fait {0} que {1}",
+  better: "mieux",
+  worse: "moins bien",
+  "since {0}": "depuis le {0}",
+  "Your coins": "Vos cryptos",
+  "The same dollars in {0}": "Les mêmes dollars en {0}",
+  "Coin by coin": "Crypto par crypto",
+  "How far each coin is ahead of {0}, or behind.":
+    "De combien chaque crypto devance {0}, ou est derrière.",
+  Even: "À égalité",
+  "Left out, as a price or the purchase is missing: {0}.":
+    "Laissées de côté, car un prix ou l'achat manque : {0}.",
+  "How this works": "Comment ça marche",
+  "Each time you bought a coin, Nexus buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.":
+    "Chaque fois que vous avez acheté une crypto, Nexus achète {0} pour les mêmes dollars, au prix de ce jour-là. Quand vous avez vendu, il vend cette part le même jour.",
+  "Coins without a purchase written down don't count on either side.":
+    "Les cryptos sans achat noté ne comptent d'aucun côté.",
+  "Rewards and staking cost you nothing, so all they are worth counts as a gain here. That makes your gain higher than on the portfolio page, where they count at what they were worth when they came in.":
+    "Les récompenses et le staking ne vous ont rien coûté, donc tout ce qu'ils valent compte ici comme un gain. Votre gain est donc plus élevé que sur la page du portfolio, où ils comptent pour ce qu'ils valaient à leur arrivée.",
+  "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API but is not endorsed or certified by that bank.":
+    "Le S&P 500 suit 500 grandes entreprises américaines. Les chiffres sont ceux de la fin de chaque jour de bourse, de S&P Dow Jones Indices par la Federal Reserve Bank of St. Louis, sans les dividendes. Ils remontent à dix ans. Nexus utilise l'API FRED® mais n'est ni approuvé ni certifié par cette banque.",
+  "Taxes and what buying {0} would have cost in fees are left out.":
+    "Les impôts et ce que l'achat de {0} aurait coûté en frais sont laissés de côté.",
+  "What if you had bought {0} each time instead?": "Et si vous aviez acheté {0} à chaque fois ?",
+  "Compare with": "Comparer avec",
+  "Nexus needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.":
+    "Nexus doit savoir quand vous avez acheté vos cryptos et pour combien. Ouvrez une crypto de votre portfolio pour l'ajouter, ou <0>importez-le d'un fichier</0>.",
+  "Purchases and sales": "Achats et ventes",
+  "{0} {1} {2} on {3}": "{0} : {1} {2} le {3}",
+  Sold: "Vendu",
+  Received: "Reçu",
+  Bought: "Acheté",
+  "in {0}": "dans {0}",
+  reward: "récompense",
+  "cost unknown": "coût inconnu",
+  "Everything you wrote down or imported. Open a coin to change one.":
+    "Tout ce que vous avez noté ou importé. Ouvrez une crypto pour en modifier un.",
+  "Download <0>everything for Excel</0> with your holdings and what your sales made each year, or <1>only this list as CSV</1>. For taxes in the United States, see the <2>tax report</2>.":
+    "Téléchargez <0>tout pour Excel</0>, avec ce que vous avez et ce que vos ventes ont rapporté chaque année, ou <1>seulement cette liste en CSV</1>. Pour les impôts aux États-Unis, voyez le <2>rapport fiscal</2>.",
+  "Nothing here yet. Import a file from an exchange such as Coinbase or Kraken, or open a coin in your portfolio to add when you bought it.":
+    "Rien ici pour l'instant. Importez un fichier d'une plateforme comme Coinbase ou Kraken, ou ouvrez une crypto de votre portfolio pour ajouter quand vous l'avez achetée.",
+  "All purchases and sales": "Tous les achats et ventes",
+  "Search by coin": "Chercher par crypto",
+  "No coin matches that.": "Aucune crypto ne correspond.",
+  "Show more": "Voir plus",
+  "Target mix": "Répartition voulue",
+  "{0} now, {1}": "{0} maintenant, {1}",
+  "Right on target": "Pile sur l'objectif",
+  "{0} {1} to get there": "{0} {1} pour y arriver",
+  Buy: "Acheter",
+  Sell: "Vendre",
+  "Wanted share of {0} in percent": "Part voulue de {0} en pour cent",
+  "{0} {1} {2} points or more away from what you want.":
+    "{0} {1} à {2} points ou plus de ce que vous voulez.",
+  is: "est",
+  are: "sont",
+  "Start from what I have now": "Partir de ce que j'ai maintenant",
+  "Enter percentages from 0 to 100.": "Saisissez des pourcentages de 0 à 100.",
+  "Together {0}. Take off {1}.": "Ensemble {0}. Enlevez {1}.",
+  "Type the share you want each coin to have.":
+    "Saisissez la part que vous voulez pour chaque crypto.",
+  "Together 100%.": "Ensemble 100%.",
+  "Together {0}. The other {1} is free.": "Ensemble {0}. Les {1} restants sont libres.",
+  "Saving...": "Enregistrement...",
+  "Save target mix": "Enregistrer la répartition",
+  "Undo changes": "Annuler les changements",
+  Saved: "Enregistré",
+  "The share you want each coin to have, and what it takes to get there.":
+    "La part que vous voulez pour chaque crypto, et ce qu'il faut pour y arriver.",
+  "There are no coins with a price in your portfolio yet. Add some first.":
+    "Il n'y a pas encore de crypto avec un prix dans votre portfolio. Ajoutez-en d'abord.",
+  "Good to know": "Bon à savoir",
+  "This looks at all your portfolios together. Coins without a price are left out.":
+    "Ceci regarde tous vos portfolios ensemble. Les cryptos sans prix sont laissées de côté.",
+  "Nexus only works it out. It never buys or sells anything.":
+    "Nexus ne fait que le calcul. Il n'achète et ne vend jamais rien.",
+  "Selling can cost fees and taxes, so small differences are often best left alone.":
+    "Vendre peut coûter des frais et des impôts, il vaut donc souvent mieux laisser les petits écarts.",
+  "US tax report": "Rapport fiscal américain",
+  "Bought {0},": "Acheté le {0},",
+  sold: "vendu le",
+  "Bought in {0} and moved{1}": "Acheté chez {0} et déplacé{1}",
+  ", as far as Nexus can tell": ", d'après ce que Nexus peut voir",
+  "Short-term": "Court terme",
+  "Kept for a year or less": "Gardées un an ou moins",
+  "Long-term": "Long terme",
+  "Kept for more than a year": "Gardées plus d'un an",
+  Together: "Ensemble",
+  "All sales in {0} with a known cost": "Toutes les ventes de {0} dont le coût est connu",
+  "{0} about coins that were sold somewhere else than they were bought, without a note of the move. Write the move down under <1>Purchases and sales</1> to be sure the right purchase is used.":
+    "{0} des cryptos vendues ailleurs qu'à l'endroit où elles ont été achetées, sans que le déplacement soit noté. Notez-le dans <1>Achats et ventes</1> pour être sûr que le bon achat est utilisé.",
+  "One line is": "Une ligne concerne",
+  "{0} lines are": "{0} lignes concernent",
+  None: "Aucune",
+  "Sold for {0}, cost {1}": "Vendu pour {0}, coût {1}",
+  "Cost unknown": "Coût inconnu",
+  "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it.":
+    "Aucun achat avant ces ventes n'est noté, elles ne sont donc pas dans les totaux. Ouvrez la crypto et ajoutez quand vous l'avez achetée.",
+  "Coins you kept for a year or less. What you sold them for, less what they cost.":
+    "Cryptos que vous avez gardées un an ou moins. Ce que vous en avez tiré, moins ce qu'elles ont coûté.",
+  "Coins you kept for more than a year. The US usually taxes these less.":
+    "Cryptos que vous avez gardées plus d'un an. Les États-Unis les imposent en général moins.",
+  "Rewards and staking": "Récompenses et staking",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. The US usually taxes that as income.":
+    "{0} sont arrivés en récompenses en {1}, comptés pour ce qu'ils valaient ce jour-là. Les États-Unis les imposent en général comme un revenu.",
+  Once: "Une fois",
+  "{0} times": "{0} fois",
+  "What you made by selling, where the coins you bought first are sold first, and what came in as rewards.":
+    "Ce que vous avez gagné en vendant, où les cryptos achetées en premier sont vendues en premier, et ce qui est arrivé en récompenses.",
+  "Download {0} for Excel": "Télécharger {0} pour Excel",
+  Year: "Année",
+  "You haven't written down any sales or rewards, so there is nothing to report. Buying coins and keeping them isn't taxed.":
+    "Vous n'avez noté ni vente ni récompense, il n'y a donc rien à déclarer. Acheter des cryptos et les garder n'est pas imposé.",
+  "Before you use this": "Avant de vous en servir",
+  "Highest value": "Valeur la plus haute",
+  "Lowest value": "Valeur la plus basse",
+  "Biggest gain (24h)": "Plus forte hausse (24 h)",
+  "Biggest drop (24h)": "Plus forte baisse (24 h)",
+  "Name A to Z": "Nom de A à Z",
+  "Recently changed": "Modifiés récemment",
+  "{0} is staked": "{0} est en staking",
+  "{0} is lent out": "{0} est prêté",
+  "Of what you have, {0}.": "Sur ce que vous avez, {0}.",
+  "The {0} you borrowed is already taken off.":
+    "Les {0} que vous avez empruntés sont déjà déduits.",
+  "New portfolio": "Nouveau portfolio",
+  "in 24 hours": "en 24 heures",
+  "since you bought{0}": "depuis votre achat{0}",
+  ", for {0} of {1} coins": ", pour {0} cryptos sur {1}",
+  "from coins you sold": "des cryptos que vous avez vendues",
+  "Compare with Bitcoin": "Comparer avec Bitcoin",
+  "Search tokens": "Rechercher des cryptos",
+  "Filter this list by name, symbol or contract": "Filtrer cette liste par nom, symbole ou contrat",
+  "All sources": "Toutes les sources",
+  "All wallets": "Tous les portefeuilles",
+  Privacy: "Confidentialité",
+  "What Nexus knows about you, in plain words": "Ce que Nexus sait de vous, en mots simples",
+  "What Nexus never asks for": "Ce que Nexus ne demande jamais",
+  "What it keeps, so that it can work": "Ce qu'il garde, pour pouvoir fonctionner",
+  "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Nexus too.":
+    "Une adresse de portefeuille n'est pas un nom, mais tout le monde peut voir ce qu'il contient. Quelqu'un qui sait qu'une adresse est à vous peut le faire sans Nexus aussi.",
+  "In the demo": "Dans la démonstration",
+  "The demo uses a pretend wallet, and everything in it is deleted after about a day. Feedback you send is kept without your name.":
+    "La démonstration utilise un portefeuille fictif, et tout ce qu'elle contient est supprimé après environ un jour. Les avis que vous envoyez sont gardés sans votre nom.",
+  "Who else is involved": "Qui d'autre participe",
+  "Delete everything": "Tout supprimer",
+  "Sign in, open <0>Settings</0> and press “Delete my account and all data”. It happens right away and can't be undone. A safety copy of the database can still hold it for a short time after that. Your wallet and your coins aren't touched.":
+    "Connectez-vous, ouvrez <0>Paramètres</0> et appuyez sur « Supprimer mon compte et toutes les données ». C'est immédiat et définitif. Une copie de sécurité de la base de données peut encore les contenir un court moment après. Votre portefeuille et vos cryptos ne sont pas touchés.",
+  Problems: "Problèmes",
+  Settings: "Paramètres",
+  "When coins arrive": "Quand des cryptos arrivent",
+  "Nexus usually notices within a minute while it's open. In the background it can take longer.":
+    "Nexus le remarque en général en moins d'une minute quand il est ouvert. En arrière-plan, cela peut prendre plus longtemps.",
+  "Coin sound": "Son des pièces",
+  "A handful of coins, or a longer shower when ${0} or more arrives at once.":
+    "Une poignée de pièces, ou une pluie plus longue quand ${0} ou plus arrivent d'un coup.",
+  Volume: "Volume",
+  Vibration: "Vibration",
+  "A short one, together with the sound.": "Une courte, en même temps que le son.",
+  "Not possible in this browser. It works on Android phones, in Chrome and Samsung Internet.":
+    "Impossible dans ce navigateur. Cela marche sur les téléphones Android, dans Chrome et Samsung Internet.",
+  "Try a few coins": "Essayer quelques pièces",
+  "Try a lot": "Essayer beaucoup",
+  "These choices are for this device only.": "Ces choix ne valent que pour cet appareil.",
+  "Feedback from the demo": "Avis de la démonstration",
+  "Nothing new.": "Rien de nouveau.",
+  "{0} new.": "{0} nouveaux.",
+  Read: "Lire",
+  "Problems in Nexus": "Problèmes dans Nexus",
+  "None lately.": "Aucun récemment.",
+  "{0} to look at.": "{0} à regarder.",
+  Look: "Regarder",
+  "{0} Only you can see this.": "{0} Vous seul pouvez voir ceci.",
+  "How Nexus looks, gets your attention, and what it keeps":
+    "L'apparence de Nexus, sa façon d'attirer votre attention, et ce qu'il garde",
+  Wallets: "Portefeuilles",
+  "Add a wallet": "Ajouter un portefeuille",
+  "Signs in": "Sert à se connecter",
+  "In {0} · {1}": "Dans {0} · {1}",
+  "Not read while sync is off": "Non lu tant que la synchronisation est désactivée",
+  "Synced {0}": "Synchronisé {0}",
+  "Not synced yet": "Pas encore synchronisé",
+  token: "crypto",
+  tokens: "cryptos",
+  "Syncing...": "Synchronisation...",
+  "Stop following this wallet? It leaves every portfolio. Your alerts stay.{0}":
+    "Ne plus suivre ce portefeuille ? Il quitte tous les portfolios. Vos alertes restent.{0}",
+  "You can still sign in with it.": "Vous pouvez toujours vous connecter avec.",
+  "Removing...": "Retrait...",
+  "Remove wallet": "Retirer le portefeuille",
+  "Keep it": "Le garder",
+  "The real wallets your portfolios can sync with":
+    "Les vrais portefeuilles avec lesquels vos portfolios peuvent se synchroniser",
+  "No wallets yet. Your portfolios work without one, with amounts you type in.":
+    "Pas encore de portefeuille. Vos portfolios marchent sans, avec les quantités que vous saisissez.",
+  "Add {0}": "Ajouter {0}",
+  Close: "Fermer",
+  "How much {0} do you have?": "Combien de {0} avez-vous ?",
+  "Amount, like 1.5": "Quantité, comme 1.5",
+  "Worth {0} now": "Vaut {0} maintenant",
+  "A new portfolio": "Un nouveau portfolio",
+  "Name of the new portfolio": "Nom du nouveau portfolio",
+  "Name, like Long term": "Nom, comme Long terme",
+  "Your synced portfolios only show what is in your wallets, so this goes in one you keep by hand.":
+    "Vos portfolios synchronisés ne montrent que ce qu'il y a dans vos portefeuilles, ceci va donc dans un portfolio que vous tenez à la main.",
+  "Adding...": "Ajout...",
+  "The token you typed in is kept, and comes back when you turn sync off.":
+    "La crypto que vous avez saisie est gardée, et revient quand vous désactivez la synchronisation.",
+  "The {0} tokens you typed in are kept, and come back when you turn sync off.":
+    "Les {0} cryptos que vous avez saisies sont gardées, et reviennent quand vous désactivez la synchronisation.",
+  "Balances are public, so there is nothing to sign and nothing can be moved.":
+    "Les soldes sont publics, il n'y a donc rien à signer et rien ne peut être déplacé.",
+  "{0} will show what the wallet really holds.{1} There is nothing to sign, and nothing can be moved.":
+    "{0} montrera ce que le portefeuille contient vraiment.{1} Il n'y a rien à signer, et rien ne peut être déplacé.",
+  "My wallet, {0}": "Mon portefeuille, {0}",
+  "Address or ENS name": "Adresse ou nom ENS",
+  "0x... or name.eth": "0x... ou nom.eth",
+  "Name (optional)": "Nom (facultatif)",
+  "Add wallet": "Ajouter le portefeuille",
+  "Tell me when": "Me prévenir quand",
+  Token: "Crypto",
+  Change: "Changer",
+  "Nexus has no price for this token now. The alert can only fire once there is one.":
+    "Nexus n'a pas de prix pour cette crypto en ce moment. L'alerte ne peut se déclencher que quand il y en a un.",
+  "Find a token to watch": "Trouver une crypto à surveiller",
+  "Drop in percent": "Baisse en pour cent",
+  "Price in dollars": "Prix en dollars",
+  "Now at {0}": "Maintenant à {0}",
+  "Creating...": "Création...",
+  "Create alert": "Créer l'alerte",
+  "Skip to content": "Aller au contenu",
+  "My wallet": "Mon portefeuille",
+  "Coins arrived": "Des cryptos sont arrivées",
+  "{0} tokens arrived": "{0} cryptos sont arrivées",
+  Sample: "Exemple",
+  "{0}Worth {1}": "{0}Vaut {1}",
+  "And {0} more.": "Et {0} de plus.",
+  "Close this message": "Fermer ce message",
+  "Coins that arrived": "Cryptos arrivées",
+  "You bought": "Vous avez acheté",
+  "You sold": "Vous avez vendu",
+  "Price from {0} on {1} to {2} now. Lowest {3}, highest {4}.":
+    "Prix de {0} le {1} à {2} maintenant. Le plus bas {3}, le plus haut {4}.",
+  "Value from {0} on {1} to {2} now. Lowest {3}, highest {4}.":
+    "Valeur de {0} le {1} à {2} maintenant. La plus basse {3}, la plus haute {4}.",
+  "Bought on {0}.": "Acheté le {0}.",
+  "Sold on {0}.": "Vendu le {0}.",
+  "Nothing with a price yet.": "Rien avec un prix pour l'instant.",
+  "Tell me when a coin drifts": "Me prévenir quand une crypto s'écarte",
+  "One notification when a coin gets {0} points or more away from what you want. It comes in <1>Alerts</1>, and to devices with alerts on.":
+    "Une notification quand une crypto s'écarte de {0} points ou plus de ce que vous voulez. Elle arrive dans <1>Alertes</1>, et sur les appareils où les alertes sont activées.",
+  "Something went wrong": "Quelque chose n'a pas marché",
+  "This page ran into a problem. Your portfolios are safe, so try it again.":
+    "Cette page a eu un problème. Vos portfolios sont en sécurité, réessayez donc.",
+  "Try again": "Réessayer",
+  "Reload the page": "Recharger la page",
+  Good: "Bien",
+  Okay: "Moyen",
+  "Not good": "Pas bien",
+  "Thank you. It goes straight to the person who makes Nexus.":
+    "Merci. Votre avis va directement à la personne qui fait Nexus.",
+  "Back to the demo": "Retour à la démonstration",
+  "How is Nexus so far?": "Que pensez-vous de Nexus jusqu'ici ?",
+  "What should be better, or stay?": "Que faudrait-il améliorer, ou garder ?",
+  Website: "Site web",
+  "Send feedback": "Envoyer l'avis",
+  "Sent without your name. We also note the page you're on, and whether you're on a phone. Please leave out anything private.":
+    "Envoyé sans votre nom. Nous notons aussi la page où vous êtes, et si vous êtes sur un téléphone. Merci de ne rien écrire de privé.",
+  "Give feedback": "Donner votre avis",
+  "Your feedback": "Votre avis",
+  "{0}, by hand": "{0}, à la main",
+  "Borrowed on Aave": "Emprunté sur Aave",
+  "Staked with {0}": "En staking avec {0}",
+  "Lent out on {0}": "Prêté sur {0}",
+  "Partly lent out on {0}": "Prêté en partie sur {0}",
+  "Amount of {0}": "Quantité de {0}",
+  Save: "Enregistrer",
+  "on {0}": "sur {0}",
+  "7 days": "7 jours",
+  "24 hours": "24 heures",
+  Value: "Valeur",
+  "Since bought": "Depuis l'achat",
+  Share: "Part",
+  "{0} is in {1} places": "{0} est à {1} endroits",
+  "In {0} places": "À {0} endroits",
+  "Edit {0}": "Modifier {0}",
+  Edit: "Modifier",
+  "Where your {0} is": "Où sont vos {0}",
+  "No tokens match": "Aucune crypto ne correspond",
+  "No tokens found yet": "Pas encore de crypto trouvée",
+  "Nothing in here yet": "Rien ici pour l'instant",
+  "Try another name or wallet.": "Essayez un autre nom ou un autre portefeuille.",
+  "Press Sync now to read what your wallets hold.":
+    "Appuyez sur Synchroniser maintenant pour lire ce que contiennent vos portefeuilles.",
+  "Search for a token and say how much of it you have.":
+    "Cherchez une crypto et dites combien vous en avez.",
+  "About the same as 7 days ago": "À peu près comme il y a 7 jours",
+  "{0} {1}% in 7 days": "{0} {1}% en 7 jours",
+  Up: "En hausse de",
+  Down: "En baisse de",
+  "{0} coins went between your own wallets. That isn't selling, but the tax report is more exact when it knows.":
+    "{0} sont allées d'un de vos portefeuilles à un autre. Ce n'est pas une vente, mais le rapport fiscal est plus exact quand il le sait.",
+  "Write down {0}": "Noter {0}",
+  "These were already written down.": "C'était déjà noté.",
+  "Done. {0} now under Purchases and sales.": "C'est fait. {0} maintenant dans Achats et ventes.",
+  "That file is too large": "Ce fichier est trop grand",
+  "There are no purchases, sales or rewards of coins in that file":
+    "Il n'y a ni achats, ni ventes, ni récompenses de cryptos dans ce fichier",
+  "{0} × lines with a day or an amount that can't be right":
+    "{0} × lignes avec un jour ou une quantité qui ne peut pas être juste",
+  "Coins Nexus doesn't know: {0}": "Cryptos que Nexus ne connaît pas : {0}",
+  "Trades without a known price that day: {0}": "Échanges sans prix connu ce jour-là : {0}",
+  "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it.":
+    "Nexus cherche les cryptos que ce portefeuille a échangées contre d'autres ou contre des cryptos en dollars comme USDC. Le prix est ce qu'elles coûtaient ce jour-là, sauf si des dollars faisaient partie de l'échange.",
+  "Reading...": "Lecture...",
+  "Read its history": "Lire son historique",
+  "Also count coins that were sent here as bought that day ({0})":
+    "Compter aussi les cryptos envoyées ici comme achetées ce jour-là ({0})",
+  "Leave this off for coins you bought on an exchange and import from there, or they count twice.":
+    "Laissez ceci désactivé pour les cryptos achetées sur une plateforme et importées de là, sinon elles comptent deux fois.",
+  "{0} couldn't be read just now, so what happened there isn't in this list. Try again later.":
+    "Impossible de lire {0} pour l'instant, donc ce qui s'y est passé n'est pas dans cette liste. Réessayez plus tard.",
+  "This wallet has done a lot, so Nexus only looked back to {0}.":
+    "Ce portefeuille a fait beaucoup de choses, Nexus n'est donc remonté que jusqu'au {0}.",
+  "Choose a CSV file from:": "Choisissez un fichier CSV de :",
+  "your transaction history, under Statements or Documents.":
+    "votre historique de transactions, dans Statements ou Documents.",
+  "Trade History, under Spot Order. Convert history works too. For rewards, also choose the Transaction History.":
+    "Trade History, dans Spot Order. L'historique de Convert marche aussi. Pour les récompenses, choisissez aussi le Transaction History.",
+  "an export of your Ledgers, under Documents. It has everything in it, so you don't need the Trades as well.":
+    "un export de vos Ledgers, dans Documents. Il contient tout, vous n'avez donc pas besoin des Trades en plus.",
+  "Crypto.com app:": "Application Crypto.com :",
+  "the transactions of your crypto wallet, with the export button in your transaction history.":
+    "les transactions de votre portefeuille crypto, avec le bouton d'export dans l'historique des transactions.",
+  "Anywhere else:": "Partout ailleurs :",
+  "a table with the columns Date (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in dollars.":
+    "un tableau avec les colonnes Date (comme 2026-03-14), Type (Buy, Sell ou Reward), Coin (comme BTC), Amount et Total en dollars.",
+  "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Nexus, without names or addresses.":
+    "Le fichier reste sur votre appareil. Seuls les achats, ventes, récompenses, dépôts et retraits de cryptos qu'il contient sont envoyés à Nexus, sans noms ni adresses.",
+  "Choose another file": "Choisir un autre fichier",
+  "Choose a file": "Choisir un fichier",
+  "Found in {0}. Check that these are the right coins:":
+    "Trouvé dans {0}. Vérifiez que ce sont les bonnes cryptos :",
+  "Everything found is already here.": "Tout ce qui a été trouvé est déjà ici.",
+  "No swaps found.": "Aucun échange trouvé.",
+  "Nothing in this file can be added.": "Rien dans ce fichier ne peut être ajouté.",
+  "{0} already here and left out.": "{0} déjà ici, donc pas repris.",
+  "There are no dollar amounts for {0}. Nexus uses what the coin cost that day, so check those if you need them to the cent.":
+    "Il n'y a pas de montants en dollars pour {0}. Nexus utilise ce que la crypto coûtait ce jour-là, vérifiez donc s'il vous les faut au centime près.",
+  "What is left out": "Ce qui est laissé de côté",
+  "Does Nexus already count these coins in what you have?":
+    "Nexus compte-t-il déjà ces cryptos dans ce que vous avez ?",
+  "Yes, or they are in my wallets. Only add the history.":
+    "Oui, ou elles sont dans mes portefeuilles. Ajouter seulement l'historique.",
+  "No, add them to {0}": "Non, les ajouter à {0}",
+  "To have them counted, make a portfolio that isn't synced first.":
+    "Pour qu'elles soient comptées, créez d'abord un portfolio qui n'est pas synchronisé.",
+  "Which wallet or exchange is the file from?":
+    "De quel portefeuille ou plateforme vient le fichier ?",
+  "Coins that went in or out": "Cryptos entrées ou sorties",
+  "Coins also went in or out of {0} {1}. That isn't buying or selling, but the tax report is more exact when it knows where they went. Leave empty what you don't know, or what you gave to someone else.":
+    "Des cryptos sont aussi entrées ou sorties de {0} {1}. Ce n'est ni un achat ni une vente, mais le rapport fiscal est plus exact quand il sait où elles sont allées. Laissez vide ce que vous ne savez pas, ou ce que vous avez donné à quelqu'un d'autre.",
+  "Where did you send them? ({0})": "Où les avez-vous envoyées ? ({0})",
+  "Your own wallet or exchange. It counts for all of them, so leave it empty if there were several.":
+    "Votre propre portefeuille ou plateforme. Cela vaut pour toutes, laissez donc vide s'il y en a eu plusieurs.",
+  "Where did they come from? ({0})": "D'où venaient-elles ? ({0})",
+  nothing: "rien",
+  "Find purchases": "Chercher les achats",
+  "Import from a file": "Importer d'un fichier",
+  "Undo adding {0}": "Annuler l'ajout de {0}",
+  "The file sells more {0} than it buys, so you have none of {1} left there.":
+    "Le fichier vend plus de {0} qu'il n'en achète, il n'en reste donc plus là-bas.",
+  it: "cela",
+  them: "ceux-ci",
+  "Purchases in {0}": "Achats dans {0}",
+  "Import purchases and sales": "Importer des achats et ventes",
+  "Total value": "Valeur totale",
+  "What moved it today": "Ce qui l'a fait bouger aujourd'hui",
+  "A sample portfolio, with made-up amounts and prices":
+    "Un portfolio d'exemple, avec des quantités et des prix inventés",
+  "Balances of the wallets you name": "Les soldes des portefeuilles que vous indiquez",
+  "Prices, looked up without your address": "Les prix, cherchés sans votre adresse",
+  "Moves or approves funds": "Déplace ou approuve de l'argent",
+  "Asks for a recovery phrase": "Demande une phrase de récupération",
+  "See what your Ethereum wallets are worth": "Voyez ce que valent vos portefeuilles Ethereum",
+  "Connect MetaMask to see your tokens with live prices, and get told when one of them moves.":
+    "Connectez MetaMask pour voir vos cryptos avec les prix en direct, et être prévenu quand l'une d'elles bouge.",
+  "New to this?": "C'est nouveau pour vous ?",
+  "Start here, in plain words": "Commencez ici, en mots simples",
+  "Every token, one total": "Toutes les cryptos, un seul total",
+  "Keep several portfolios. Sync one with your wallets, or type in what you like.":
+    "Ayez plusieurs portfolios. Synchronisez-en un avec vos portefeuilles, ou saisissez ce que vous voulez.",
+  "All portfolios": "Tous les portfolios",
+  "Alerts that reach you": "Des alertes qui vous parviennent",
+  "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed.":
+    "Fixez un prix ou une baisse sur 24 heures. Vous l'apprenez dans l'application, ou sur votre téléphone quand Nexus est fermé.",
+  "Enjin Coin is above $0.015": "Enjin Coin est au-dessus de $0.015",
+  "Read-only by design": "Conçu seulement pour regarder",
+  "You sign one free message to log in. Nexus never asks to move your funds.":
+    "Vous signez un message gratuit pour vous connecter. Nexus ne demande jamais à déplacer votre argent.",
+  Language: "Langue",
+  "For all of Nexus, on this device.": "Pour tout Nexus, sur cet appareil.",
+  "None right now.": "Aucune en ce moment.",
+  "The market today": "Le marché aujourd'hui",
+  "Whole market": "Marché entier",
+  "Market cap": "Capitalisation",
+  "24h volume": "Volume sur 24 h",
+  "Bitcoin's share": "Part de Bitcoin",
+  "Ethereum's share": "Part d'Ethereum",
+  "Fear and greed": "Peur et avidité",
+  "{0} of 100, {1}": "{0} sur 100, {1}",
+  "Top gainers": "Plus fortes hausses",
+  "Top losers": "Plus fortes baisses",
+  "Gainers and losers are among the 1,000 largest coins, with at least {0} traded in a day.":
+    "Les hausses et baisses sont prises parmi les 1 000 plus grandes cryptos, avec au moins {0} échangés en un jour.",
+  "This is only a note for the tax report. It doesn't change how much you have.":
+    "Ce n'est qu'une note pour le rapport fiscal. Elle ne change pas ce que vous avez.",
+  "Like Coinbase": "Comme Coinbase",
+  "Like Ledger": "Comme Ledger",
+  "Use the same names as with your purchases and sales, so that Nexus can match them.":
+    "Utilisez les mêmes noms que pour vos achats et ventes, pour que Nexus puisse les relier.",
+  "Save move": "Enregistrer le déplacement",
+  "Moved between wallets and exchanges": "Déplacées entre portefeuilles et plateformes",
+  "Moving coins isn't selling them. Write a move down and the tax report knows when those coins were bought and what they cost, also after they went to another place.":
+    "Déplacer des cryptos n'est pas les vendre. Notez un déplacement, et le rapport fiscal sait quand ces cryptos ont été achetées et ce qu'elles ont coûté, même après être allées ailleurs.",
+  "From {0} to {1} on {2}": "De {0} à {1} le {2}",
+  "Remove the move of {0} {1}": "Retirer le déplacement de {0} {1}",
+  "Write down a move": "Noter un déplacement",
+  Market: "Marché",
+  Pages: "Pages",
+  "Portfolio value": "Valeur du portfolio",
+  "{0} in 24 hours": "{0} en 24 heures",
+  "No history yet. Nexus records your value about once an hour while you use it, and the chart starts with the second point.":
+    "Pas encore d'historique. Nexus relève votre valeur environ une fois par heure quand vous l'utilisez, et le graphique commence au deuxième point.",
+  "Recorded since {0}. Longer views appear as the history grows.":
+    "Relevé depuis le {0}. Des périodes plus longues apparaissent quand l'historique grandit.",
+  "Nothing moved in the last 24 hours, or there are no prices yet.":
+    "Rien n'a bougé ces dernières 24 heures, ou il n'y a pas encore de prix.",
+  "24-hour price changes, for the amounts you have now.":
+    "Changements de prix sur 24 heures, pour les quantités que vous avez maintenant.",
+  "See all": "Tout voir",
+  "All {0} portfolios": "Les {0} portfolios",
+  "Your alert": "Votre alerte",
+  "New from your alerts": "Du nouveau dans vos alertes",
+  "1 alert is on": "1 alerte est activée",
+  "{0} alerts are on": "{0} alertes sont activées",
+  "See alerts": "Voir les alertes",
+  "Set one": "En créer une",
+  "In which wallet or exchange?": "Dans quel portefeuille ou plateforme ?",
+  "(optional)": "(facultatif)",
+  "Like Coinbase or Ledger": "Comme Coinbase ou Ledger",
+  "Without one it counts as {0}.": "Sans cela, compte comme {0}.",
+  "US taxes are worked out for each one on its own.":
+    "Les impôts américains sont calculés séparément pour chacun.",
+  "Portfolio name": "Nom du portfolio",
+  "Then fill it by hand, or sync it with one or more wallets.":
+    "Remplissez-le ensuite à la main, ou synchronisez-le avec un ou plusieurs portefeuilles.",
+  Create: "Créer",
+  "The token you typed in will be gone.": "La crypto que vous avez saisie disparaîtra.",
+  "The {0} tokens you typed in will be gone.":
+    "Les {0} cryptos que vous avez saisies disparaîtront.",
+  "Nexus stops following {0}, which no other portfolio has.":
+    "Nexus arrête de suivre {0}, qu'aucun autre portfolio ne contient.",
+  "Your alerts stay.": "Vos alertes restent.",
+  "This portfolio shows the real tokens and amounts in its wallets.":
+    "Ce portfolio montre les vraies cryptos et quantités de ses portefeuilles.",
+  "You set the tokens and amounts here. What your wallets hold never changes them.":
+    "Ici, vous choisissez les cryptos et les quantités. Ce que contiennent vos portefeuilles ne les change jamais.",
+  "Turn sync off": "Désactiver la synchronisation",
+  "Sync with a wallet": "Synchroniser avec un portefeuille",
+  "Take {0} out of {1}": "Retirer {0} de {1}",
+  "Take out": "Retirer",
+  "{0} will show what {1} really {2}, instead of the amounts you typed in.{3}":
+    "{0} montrera ce que {1} {2} vraiment, au lieu des quantités que vous avez saisies.{3}",
+  holds: "contient",
+  hold: "contiennent",
+  "Turn sync on": "Activer la synchronisation",
+  "Use another wallet too": "Utiliser aussi un autre portefeuille",
+  "Not now": "Pas maintenant",
+  "{0} It remembers its wallets, so you can turn sync back on.":
+    "{0} Il se souvient de ses portefeuilles, vous pouvez donc réactiver la synchronisation.",
+  "{0} will show the {1} you typed in again.":
+    "{0} montrera de nouveau ce que vous avez saisi ({1}).",
+  "{0} tokens": "{0} cryptos",
+  "{0} will start empty, and you add the tokens and amounts yourself.":
+    "{0} commencera vide, et vous ajoutez vous-même les cryptos et les quantités.",
+  "Keep it by hand": "Le tenir à la main",
+  "Stay synced": "Rester synchronisé",
+  Rename: "Renommer",
+  "Delete portfolio": "Supprimer le portfolio",
+  "Delete {0}? {1}": "Supprimer {0} ? {1}",
+  "Deleting...": "Suppression...",
+  "Delete {0}": "Supprimer {0}",
+  "1 token": "1 crypto",
+  "A wallet in more than one portfolio counts once in the total.":
+    "Un portefeuille présent dans plusieurs portfolios compte une seule fois dans le total.",
+  Synced: "Synchronisé",
+  "By hand": "À la main",
+  "Choose a portfolio": "Choisissez un portfolio",
+  "Are they still in the {0} you have?": "Sont-elles encore dans les {0} que vous avez ?",
+  "Are these part of the {0} you have, or new?":
+    "Font-elles partie des {0} que vous avez, ou sont-elles nouvelles ?",
+  "Where do you keep them?": "Où les gardez-vous ?",
+  "No, they are out already": "Non, elles en sont déjà sorties",
+  "Part of what I have": "Une partie de ce que j'ai",
+  "Part of what I have ({0})": "Une partie de ce que j'ai ({0})",
+  "only {0} {1} of it has no purchase yet": "seuls {0} {1} n'ont pas encore d'achat",
+  "all of it has a purchase already": "tout a déjà un achat",
+  "Nowhere, only write it down": "Nulle part, seulement le noter",
+  "Yes, take them out of {0}": "Oui, les retirer de {0}",
+  "New, add them to {0}": "Nouvelles, les ajouter à {0}",
+  "({0} {1} there)": "({0} {1} là-bas)",
+  "How much {0} did you {1}?": "Combien de {0} avez-vous {1} ?",
+  sell: "vendu",
+  get: "reçu",
+  buy: "acheté",
+  "These were a reward, for example from staking": "C'était une récompense, par exemple du staking",
+  "Nexus reads what is in your wallets, so this doesn't change how much you have.":
+    "Nexus lit ce qu'il y a dans vos portefeuilles, ceci ne change donc pas ce que vous avez.",
+  "This counts in {0}. Changing or deleting it changes how much you have there.":
+    "Ceci compte dans {0}. Le modifier ou le supprimer change ce que vous y avez.",
+  "Save sale": "Enregistrer la vente",
+  "Save purchase": "Enregistrer l'achat",
+  "Your purchases and sales leave {0} {1}, but you have {2}. What about the other {3}?":
+    "Vos achats et ventes laissent {0} {1}, mais vous avez {2}. Et les {3} autres ?",
+  none: "aucun",
+  "I have them: add to {0}": "Je les ai : les ajouter à {0}",
+  "I sold them": "Je les ai vendus",
+  "If you keep them somewhere else, make a portfolio for that first, and don't sync it.":
+    "Si vous les gardez ailleurs, créez d'abord un portfolio pour cela, et ne le synchronisez pas.",
+  "You have": "Vous avez",
+  "In {0}": "Dans {0}",
+  "Worth now": "Vaut maintenant",
+  "Lent out": "Prêté",
+  "On {0}, where interest is added to it": "Sur {0}, où des intérêts s'y ajoutent",
+  Staked: "En staking",
+  "With {0}": "Avec {0}",
+  "This coin stands for coins that are staked and earn rewards":
+    "Cette crypto représente des cryptos qui sont en staking et gagnent des récompenses",
+  "What they cost": "Ce qu'elles ont coûté",
+  "You paid": "Vous avez payé",
+  "{0} each on average, with rewards for what they were worth":
+    "{0} chacune en moyenne, avec les récompenses pour ce qu'elles valaient",
+  "{0} each on average": "{0} chacune en moyenne",
+  "Gain or loss": "Gain ou perte",
+  "From sales": "Des ventes",
+  "Above or below what those coins cost": "Au-dessus ou en dessous de ce que ces cryptos ont coûté",
+  "Your {0}": "Vos {0}",
+  "You haven't said what {0} {1} of these cost, so the gain or loss leaves them out.":
+    "Vous n'avez pas dit ce qu'ont coûté {0} {1} de ceux-ci, le gain ou la perte ne les compte donc pas.",
+  "You sold {0} {1} more than the purchases before it add up to. What those made can't be known until you add when you bought them.":
+    "Vous avez vendu {0} {1} de plus que le total des achats précédents. On ne peut pas savoir ce qu'ils ont rapporté tant que vous n'ajoutez pas quand vous les avez achetés.",
+  "Nexus can see how much you have, but not when you bought it or what you paid. Add that to see how it did since.":
+    "Nexus voit combien vous avez, mais pas quand vous l'avez acheté ni ce que vous avez payé. Ajoutez-le pour voir l'évolution depuis.",
+  Purchases: "Achats",
+  "{0} {1} {2} for {3}": "{0} : {1} {2} pour {3}",
+  ", {0} each": ", {0} chacune",
+  "from this sale": "de cette vente",
+  "Edit the {0} of {1}": "Modifier : {0} du {1}",
+  "1 reward": "1 récompense",
+  "{0} rewards": "{0} récompenses",
+  "worth {0} when {1} came in": "valaient {0} à leur arrivée",
+  they: "elles",
+  "Edit the reward of {0}": "Modifier la récompense du {0}",
+  "Add a purchase": "Ajouter un achat",
+  "Add a sale": "Ajouter une vente",
+  "When you bought {0}": "Quand vous avez acheté {0}",
+  "When you sold {0}": "Quand vous avez vendu {0}",
+  "Change this {0}": "Modifier : {0}",
+  "When did you {0} it?{1}": "Quand l'avez-vous {0} ?{1}",
+  "What was it worth that day, in dollars?": "Combien cela valait-il ce jour-là, en dollars ?",
+  "What did you {0} in total, in dollars?": "Combien avez-vous {0} au total, en dollars ?",
+  "get for it": "reçu",
+  pay: "payé",
+  "Like 250": "Comme 250",
+  "Like 250, or 0 if it was free": "Comme 250, ou 0 si c'était gratuit",
+  "{0} was about {1} that day.": "{0} était à environ {1} ce jour-là.",
+  "Use {0}": "Utiliser {0}",
+  "Nobody recorded its price that day.": "Personne n'a relevé son prix ce jour-là.",
+  "Alerts show up on this device, also while Nexus is closed.":
+    "Les alertes s'affichent sur cet appareil, même quand Nexus est fermé.",
+  "Get a notification when an alert fires, also while Nexus is closed.":
+    "Recevez une notification quand une alerte se déclenche, même quand Nexus est fermé.",
+  "Notifications from Nexus are blocked in this browser. Allow them in its settings for this site, then open this page again.":
+    "Les notifications de Nexus sont bloquées dans ce navigateur. Autorisez-les dans ses réglages pour ce site, puis rouvrez cette page.",
+  "On an iPhone or iPad, first put Nexus on your home screen: press Share, then Add to Home Screen. Then open Nexus from there and come back to this switch.":
+    "Sur un iPhone ou un iPad, mettez d'abord Nexus sur votre écran d'accueil : appuyez sur Partager, puis sur Sur l'écran d'accueil. Ouvrez ensuite Nexus depuis là et revenez à ce réglage.",
+  "This browser can't show them. It works in Chrome, Edge, Firefox and Safari, outside private windows.":
+    "Ce navigateur ne peut pas les afficher. Cela marche dans Chrome, Edge, Firefox et Safari, hors des fenêtres privées.",
+  "Alerts on this device": "Alertes sur cet appareil",
+  "Your browser may ask whether Nexus can send notifications.":
+    "Votre navigateur peut demander si Nexus peut envoyer des notifications.",
+  "One day": "Un jour",
+  "One week": "Une semaine",
+  "One month": "Un mois",
+  "One year": "Un an",
+  "Time shown": "Période affichée",
+  "Or any wallet in this browser": "Ou tout portefeuille dans ce navigateur",
+  "Scan a code with a wallet on your phone":
+    "Scanner un code avec un portefeuille sur votre téléphone",
+  "WalletConnect code": "Code WalletConnect",
+  "Scan this with the wallet app on your phone.":
+    "Scannez ceci avec l'application de portefeuille de votre téléphone.",
+  "Open a wallet app": "Ouvrir une application de portefeuille",
+  "Copy link": "Copier le lien",
+  "Get the free MetaMask app, then open Nexus inside it.":
+    "Prenez l'application gratuite MetaMask, puis ouvrez Nexus dedans.",
+  "MetaMask is free. Once it's installed and set up, reload this page and connect again.":
+    "MetaMask est gratuit. Une fois installé et configuré, rechargez cette page et connectez-vous de nouveau.",
+  "Get MetaMask": "Télécharger MetaMask",
+  "Install MetaMask": "Installer MetaMask",
+  "Open in MetaMask": "Ouvrir dans MetaMask",
+  "Reload page": "Recharger la page",
+  "The coins are pretend, so you can't lose or spend any money.":
+    "Les cryptos sont fictives, vous ne pouvez donc ni perdre ni dépenser d'argent.",
+  "Nothing to install. No name, email or password needed.":
+    "Rien à installer. Ni nom, ni e-mail, ni mot de passe.",
+  "Press anything you like. The demo is deleted after a day.":
+    "Appuyez sur tout ce que vous voulez. La démonstration est supprimée après un jour.",
+  "Nexus shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
+    "Nexus montre ce que valent les monnaies numériques des gens. Normalement, vous vous connectez avec votre propre <0>portefeuille</0>, une application qui garde vos cryptos. Pour la démonstration, nous vous en prêtons un d'entraînement.",
+  "What happens when I open it?": "Que se passe-t-il quand je l'ouvre ?",
+  "With your own wallet, you'd be asked to approve the message below to sign in. The practice wallet does that for you.":
+    "Avec votre propre portefeuille, vous devriez approuver le message ci-dessous pour vous connecter. Le portefeuille d'entraînement le fait pour vous.",
+  "Demo wallet": "Portefeuille de démonstration",
+  "The demo wallet couldn't be made. Reload the page and try again.":
+    "Impossible de créer le portefeuille de démonstration. Rechargez la page et réessayez.",
+  "Open the demo": "Ouvrir la démonstration",
+  "Try the demo": "Essayer la démonstration",
+  "Connect wallet": "Connecter un portefeuille",
+  "Continue in your wallet...": "Continuez dans votre portefeuille...",
+  "Pretend coins. You don't need a wallet": "Cryptos fictives. Pas besoin de portefeuille",
+  "You'll sign a message to prove the wallet is yours. It's free and moves no funds.":
+    "Vous signez un message pour prouver que le portefeuille est à vous. C'est gratuit et cela ne déplace pas d'argent.",
+  "What is a wallet?": "Qu'est-ce qu'un portefeuille ?",
+  "Leave demo": "Quitter la démo",
+  "Sign out": "Se déconnecter",
+  "Connect your wallet to see this page": "Connectez votre portefeuille pour voir cette page",
+  "Or try everything first with a demo wallet.":
+    "Ou essayez d'abord tout avec un portefeuille de démonstration.",
+  "Nexus reads your balances. It can never move your funds.":
+    "Nexus lit vos soldes. Il ne peut jamais déplacer votre argent.",
+  "Weekly summary": "Résumé de la semaine",
+  "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and to devices with alerts on.":
+    "Chaque lundi à partir de 9 heures du matin : l'évolution de vos cryptos, et lesquelles ont le plus bougé. Il arrive ici, et sur les appareils où les alertes sont activées.",
+  "Sending...": "Envoi...",
+  "Send me one now": "M'en envoyer un maintenant",
+  "Sync failed": "La synchronisation a échoué",
+  "Already up to date. You can sync every 30 seconds.":
+    "Déjà à jour. Vous pouvez synchroniser toutes les 30 secondes.",
+  "Balances and prices are up to date.": "Les soldes et les prix sont à jour.",
+  "Sync now": "Synchroniser maintenant",
+  Normal: "Normal",
+  Large: "Grand",
+  Largest: "Très grand",
+  "Text size": "Taille du texte",
+  "Ethereum's own coin": "La crypto propre à Ethereum",
+  "Its own network": "Son propre réseau",
+  "Not {0}. This is a different token that uses the same name or symbol.":
+    "Pas {0}. C'est une autre crypto qui utilise le même nom ou symbole.",
+  "Not on the list of checked tokens. Make sure the address is the one you mean.":
+    "Pas dans la liste des cryptos vérifiées. Vérifiez que l'adresse est bien celle que vous voulez.",
+  "Unnamed token": "Crypto sans nom",
+  "Name, symbol or contract address": "Nom, symbole ou adresse de contrat",
+  "Paste the whole address, all 42 characters.":
+    "Collez l'adresse entière, avec ses 42 caractères.",
+  "Searching...": "Recherche...",
+  "There's no token at that address on Ethereum.":
+    "Il n'y a pas de crypto à cette adresse sur Ethereum.",
+  "Nothing by that name. Paste a contract address to find any token on Ethereum.":
+    "Rien à ce nom. Collez une adresse de contrat pour trouver n'importe quelle crypto sur Ethereum.",
+  "Add a token": "Ajouter une crypto",
+  "this token": "cette crypto",
+  "Add token": "Ajouter la crypto",
+  "Pick another": "En choisir une autre",
+  "Find a token to add": "Trouver une crypto à ajouter",
+  "Home: what it's all worth": "Accueil : ce que tout vaut",
+  "The big number is the value of all your coins together, in dollars. It goes up and down as prices change.":
+    "Le grand chiffre est la valeur de toutes vos cryptos ensemble, en dollars. Il monte et descend quand les prix changent.",
+  "Green means up. Red means down.": "Le vert veut dire en hausse. Le rouge, en baisse.",
+  "Portfolio: the coins you have": "Portfolio : les cryptos que vous avez",
+  "This is the full list of your coins, and what each one is worth now.":
+    "C'est la liste complète de vos cryptos, et ce que chacune vaut maintenant.",
+  "Press a coin's name to see when it was bought, what it cost, and whether it made or lost money.":
+    "Appuyez sur le nom d'une crypto pour voir quand elle a été achetée, ce qu'elle a coûté, et si elle a gagné ou perdu de l'argent.",
+  "Market: look up any coin": "Marché : cherchez n'importe quelle crypto",
+  "Here are the 1,000 largest coins in the world and their prices, whether you own them or not.":
+    "Voici les 1 000 plus grandes cryptos du monde et leurs prix, que vous en ayez ou non.",
+  "Press the star next to a coin to keep an eye on it.":
+    "Appuyez sur l'étoile à côté d'une crypto pour la garder à l'œil.",
+  "Alerts: let Nexus watch for you": "Alertes : laissez Nexus surveiller pour vous",
+  "Choose a coin and a price. Nexus tells you when the coin gets there, so you don't have to keep checking.":
+    "Choisissez une crypto et un prix. Nexus vous prévient quand la crypto y arrive, vous n'avez donc pas à vérifier sans cesse.",
+  "You get one message when the price passes your number, not a stream of them.":
+    "Vous recevez un seul message quand le prix passe votre chiffre, pas toute une série.",
+  "Wallets: where your coins are kept": "Portefeuilles : où sont gardées vos cryptos",
+  "A wallet is a bit like a bank account for coins. Nexus reads what is in it, and nothing more.":
+    "Un portefeuille est un peu comme un compte en banque pour les cryptos. Nexus lit ce qu'il contient, et rien de plus.",
+  "Nexus can look, but it can never move or spend your coins.":
+    "Nexus peut regarder, mais il ne peut jamais déplacer ni dépenser vos cryptos.",
+  "Dashboard: the details": "Tableau de bord : les détails",
+  "The same coins with more charts: how the value changed over time, and which coins make up most of it.":
+    "Les mêmes cryptos avec plus de graphiques : comment la valeur a changé avec le temps, et quelles cryptos en forment la plus grande part.",
+  "That's everything. These coins are pretend, so press whatever you like.":
+    "C'est tout. Ces cryptos sont fictives, appuyez donc sur ce que vous voulez.",
+  "That's everything. You can take this tour again from the Help page.":
+    "C'est tout. Vous pouvez refaire cette visite depuis la page Aide.",
+  "Welcome to the demo": "Bienvenue dans la démonstration",
+  "Welcome to Nexus": "Bienvenue dans Nexus",
+  "Close the tour": "Fermer la visite",
+  Finish: "Terminer",
+  Back: "Retour",
+  "Step {0} of {1}": "Étape {0} sur {1}",
+  "Nexus shows what your coins are worth, all in one place.{0}":
+    "Nexus montre ce que valent vos cryptos, au même endroit.{0}",
+  "The coins here are pretend, so nothing you press can cost you money.":
+    "Ici, les cryptos sont fictives, donc rien de ce que vous touchez ne peut vous coûter d'argent.",
+  "Would you like a short tour? It takes about a minute.":
+    "Voulez-vous une courte visite ? Elle prend environ une minute.",
+  "No, thanks": "Non, merci",
+  Loading: "Chargement",
+  "This deletes your portfolios, purchases, wallets you follow, alerts and history from Nexus. You can't undo it, unless you downloaded a backup.":
+    "Ceci supprime de Nexus vos portfolios, achats, portefeuilles suivis, alertes et historique. C'est définitif, sauf si vous avez téléchargé une sauvegarde.",
+  "You can start a new demo whenever you like.":
+    "Vous pouvez commencer une nouvelle démonstration quand vous voulez.",
+  "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Nexus.":
+    "Votre portefeuille et vos cryptos ne sont pas touchés. Si vous vous reconnectez, vous commencez avec un Nexus vide.",
+  "Keep my account": "Garder mon compte",
+  "That file is too large to be a Nexus backup":
+    "Ce fichier est trop grand pour être une sauvegarde de Nexus",
+  "This isn't a backup from Nexus": "Ce n'est pas une sauvegarde de Nexus",
+  "Your backup is back in Nexus.": "Votre sauvegarde est de retour dans Nexus.",
+  Done: "Terminé",
+  "This backup is from {0}. It has {1} ({2}), {3}, {4} and {5}.":
+    "Cette sauvegarde date du {0}. Elle contient {1} ({2}), {3}, {4} et {5}.",
+  "It takes the place of everything you have in Nexus now. If you may want that back, download a backup of it first.":
+    "Elle remplace tout ce que vous avez dans Nexus maintenant. Si vous pourriez vouloir le récupérer, téléchargez-en d'abord une sauvegarde.",
+  "Choose the file you downloaded earlier. Its name starts with “nexus-backup”. Nothing changes until you confirm it.":
+    "Choisissez le fichier que vous avez téléchargé. Son nom commence par « nexus-backup ». Rien ne change avant que vous confirmiez.",
+  "Replace what I have now": "Remplacer ce que j'ai maintenant",
+  "Choose the file": "Choisir le fichier",
+  "Your data": "Vos données",
+  "Nexus doesn't know your name, email address or phone number. Read <0>what it does keep</0>.":
+    "Nexus ne connaît ni votre nom, ni votre adresse e-mail, ni votre téléphone. Lisez <0>ce qu'il garde</0>.",
+  Backup: "Sauvegarde",
+  "A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no copy of it, so put it somewhere safe.":
+    "Un fichier avec vos portfolios, achats, portefeuilles suivis et alertes. Nexus n'en garde aucune copie, mettez-le donc en lieu sûr.",
+  "Download a backup": "Télécharger une sauvegarde",
+  "Restore a backup": "Restaurer une sauvegarde",
+  "Delete my account and all data": "Supprimer mon compte et toutes les données",
+  "Delete everything?": "Tout supprimer ?",
+  "{0} dropped {1}%": "{0} a baissé de {1}%",
+  "{0} fell {1}% in 24 hours and is now at {2}.":
+    "{0} a baissé de {1}% en 24 heures et est maintenant à {2}.",
+  "New token in your wallet": "Nouvelle crypto dans votre portefeuille",
+  "New tokens in your wallet": "Nouvelles cryptos dans votre portefeuille",
+  "{0}{1} arrived.": "{0}{1} arrivés.",
+  "and {0} more": "et {0} de plus",
+  "Pick an alert type": "Choisissez un type d'alerte",
+  "Enter a price": "Saisissez un prix",
+  "Enter a number above zero": "Saisissez un nombre supérieur à zéro",
+  "A drop can't be more than 100%": "Une baisse ne peut pas dépasser 100%",
+  "Price goes above": "Le prix passe au-dessus de",
+  "Price goes below": "Le prix passe en dessous de",
+  "New token": "Nouvelle crypto",
+  "This token": "Cette crypto",
+  "{0} goes above {1}": "{0} passe au-dessus de {1}",
+  "{0} goes below {1}": "{0} passe en dessous de {1}",
+  "{0} drops {1}% in 24 hours": "{0} baisse de {1}% en 24 heures",
+  "A new token arrives in a synced wallet":
+    "Une nouvelle crypto arrive dans un portefeuille synchronisé",
+  "Sign in first": "Connectez-vous d'abord",
+  "Your session has ended. Sign in again.": "Votre session est terminée. Reconnectez-vous.",
+  "That's a lot at once. Wait a minute.": "Cela fait beaucoup d'un coup. Attendez une minute.",
+  "This backup file is damaged, so nothing was changed. Try another one.":
+    "Ce fichier de sauvegarde est abîmé, rien n'a donc été changé. Essayez-en un autre.",
+  "This backup was made by a newer Nexus": "Cette sauvegarde vient d'un Nexus plus récent",
+  "This backup is from the demo, so its coins are pretend":
+    "Cette sauvegarde vient de la démonstration, ses cryptos sont donc fictives",
+  "There is no such category": "Cette catégorie n'existe pas",
+  "That category can't be read just now. Try again in a minute.":
+    "Impossible de lire cette catégorie pour l'instant. Réessayez dans une minute.",
+  "Nexus can't be reached. Check your connection.":
+    "Impossible de joindre Nexus. Vérifiez votre connexion.",
+  "What {0} did can't be read just now. Try again in a minute.":
+    "Impossible de lire l'évolution de {0} pour l'instant. Réessayez dans une minute.",
+  "Sync a portfolio with your demo wallet first, so coins can arrive.":
+    "Synchronisez d'abord un portfolio avec votre portefeuille de démonstration, pour que des cryptos puissent arriver.",
+  "Enjin Coin is above {0}": "Enjin Coin est au-dessus de {0}",
+  "Enjin Coin is at {0}. Your alert was set for above {1}.":
+    "Enjin Coin est à {0}. Votre alerte était fixée au-dessus de {1}.",
+  "{0} drifted from your target": "{0} s'est écarté de votre objectif",
+  "{0} {1} instead of {2}": "{0} {1} au lieu de {2}",
+  "{0} coins drifted from your target mix": "{0} cryptos se sont écartées de la répartition voulue",
+  "Not found": "Introuvable",
+  "Pick how it's going first": "Choisissez d'abord comment ça se passe",
+  "Write a few words first": "Écrivez d'abord quelques mots",
+  "Keep it to {0} characters": "Pas plus de {0} caractères",
+  "That's a lot of feedback, thank you. Please try again later.":
+    "Cela fait beaucoup d'avis, merci. Réessayez plus tard.",
+  "Ethereum couldn't be reached to look that token up. Try again.":
+    "Impossible de joindre Ethereum pour chercher cette crypto. Réessayez.",
+  "Pick a token from the search": "Choisissez une crypto dans la recherche",
+  "{0}m ago": "il y a {0} min",
+  "{0}h ago": "il y a {0} h",
+  "{0}d ago": "il y a {0} j",
+  "Prices of those days can't be read just now. Try again in a minute.":
+    "Impossible de lire les prix de ces jours-là pour l'instant. Réessayez dans une minute.",
+  "There are no purchases or sales in that file": "Il n'y a ni achats ni ventes dans ce fichier",
+  "That file has more than {0} purchases and sales. Download a shorter period.":
+    "Ce fichier contient plus de {0} achats et ventes. Téléchargez une période plus courte.",
+  "That's a lot of files. Wait a minute.": "Cela fait beaucoup de fichiers. Attendez une minute.",
+  "The list of coins can't be read just now":
+    "Impossible de lire la liste des cryptos pour l'instant",
+  "You can keep up to {0} purchases and sales": "Vous pouvez garder jusqu'à {0} achats et ventes",
+  "Your purchases just changed. Choose the file again.":
+    "Vos achats viennent de changer. Choisissez le fichier à nouveau.",
+  Stablecoins: "Stablecoins",
+  "Layer 1 networks": "Réseaux de couche 1",
+  "Layer 2 networks": "Réseaux de couche 2",
+  "Meme coins": "Cryptos mèmes",
+  Gaming: "Jeux",
+  "Real-world assets": "Actifs du monde réel",
+  "Exchange coins": "Cryptos de plateformes",
+  "Privacy coins": "Cryptos de confidentialité",
+  "The market can't be read just now. Try again in a minute.":
+    "Impossible de lire le marché pour l'instant. Réessayez dans une minute.",
+  "Extreme fear": "Peur extrême",
+  Fear: "Peur",
+  Greed: "Avidité",
+  "Extreme greed": "Avidité extrême",
+  Name: "Nom",
+  "Circulating supply": "Quantité en circulation",
+  "That coin isn't on the list. You can add it by its contract address.":
+    "Cette crypto n'est pas dans la liste. Vous pouvez l'ajouter avec son adresse de contrat.",
+  "That coin isn't on the list": "Cette crypto n'est pas dans la liste",
+  "You can watch up to {0} coins": "Vous pouvez suivre jusqu'à {0} cryptos",
+  "No coin found at that address. A token too new for CoinGecko has to be on Ethereum.":
+    "Aucune crypto trouvée à cette adresse. Une crypto trop récente pour CoinGecko doit être sur Ethereum.",
+  "Paste the coin's whole contract address": "Collez l'adresse de contrat entière de la crypto",
+  "You can add up to {0} coins{1}": "Vous pouvez ajouter jusqu'à {0} cryptos{1}",
+  "in the demo": "dans la démonstration",
+  "Say where the coins were and where they went":
+    "Dites où étaient les cryptos et où elles sont allées",
+  "Those are the same place": "C'est le même endroit",
+  "There are no moves to write down": "Il n'y a pas de déplacement à noter",
+  "Choose a coin": "Choisissez une crypto",
+  "You can keep up to {0} moves": "Vous pouvez garder jusqu'à {0} déplacements",
+  "Move not found": "Déplacement introuvable",
+  "Synced less than 30 seconds ago": "Synchronisé il y a moins de 30 secondes",
+  "Couldn't reach Ethereum. Your last balances are still shown.":
+    "Impossible de joindre Ethereum. Vos derniers soldes restent affichés.",
+  "{0} on {1}": "{0} sur {1}",
+  "Couldn't reach {0}. What you have there may be out of date.":
+    "Impossible de joindre {0}. Ce que vous y avez n'est peut-être pas à jour.",
+  and: "et",
+  "Something in the background failed": "Quelque chose a échoué en arrière-plan",
+  "Nexus has a problem": "Nexus a un problème",
+  "Choose the day it was": "Choisissez le jour où c'était",
+  "That day is still to come": "Ce jour n'est pas encore arrivé",
+  "There were no coins to buy that long ago":
+    "Il n'y avait pas de cryptos à acheter il y a si longtemps",
+  "Use up to {0} characters for the wallet or exchange":
+    "Pas plus de {0} caractères pour le portefeuille ou la plateforme",
+  "Enter an amount, like 1.5": "Saisissez une quantité, comme 1.5",
+  "Enter what you got for it in dollars, like 250":
+    "Saisissez ce que vous avez reçu en dollars, comme 250",
+  "Enter what you paid in dollars, like 250. Write 0 if it was free.":
+    "Saisissez ce que vous avez payé en dollars, comme 250. Écrivez 0 si c'était gratuit.",
+  "Purchase not found": "Achat introuvable",
+  "These already match": "Ces chiffres correspondent déjà",
+  "Your browser didn't allow notifications, so nothing was switched on.":
+    "Votre navigateur n'a pas autorisé les notifications, rien n'a donc été activé.",
+  "Your browser can't reach its notification service.":
+    "Votre navigateur ne peut pas joindre son service de notifications.",
+  "Nexus can't send notifications to this browser":
+    "Nexus ne peut pas envoyer de notifications à ce navigateur",
+  "This browser's keys are missing. Try again.": "Les clés de ce navigateur manquent. Réessayez.",
+  "Alerts are on": "Les alertes sont activées",
+  "This is how Nexus tells you when an alert fires.":
+    "C'est ainsi que Nexus vous prévient quand une alerte se déclenche.",
+  "The notification service didn't take it. Try again in a minute.":
+    "Le service de notifications n'en a pas voulu. Réessayez dans une minute.",
+  "Portfolio not found": "Portfolio introuvable",
+  "Say how much you want of each coin": "Dites combien vous voulez de chaque crypto",
+  "One of the coins isn't there any more. Open the page again.":
+    "Une des cryptos n'est plus là. Rouvrez la page.",
+  "Enter a percentage from 0 to 100": "Saisissez un pourcentage de 0 à 100",
+  "Together that is {0}%. Keep it to 100%.": "Ensemble, cela fait {0}%. Ne dépassez pas 100%.",
+  "Give the portfolio a name": "Donnez un nom au portfolio",
+  "Keep the name to 40 characters": "Le nom ne peut pas dépasser 40 caractères",
+  "This token has up to {0} decimals": "Cette crypto a jusqu'à {0} décimales",
+  "Enter an amount above zero": "Saisissez une quantité supérieure à zéro",
+  "You already have a portfolio called {0}": "Vous avez déjà un portfolio nommé {0}",
+  "You can have up to {0} portfolios": "Vous pouvez avoir jusqu'à {0} portfolios",
+  "Add a wallet to sync with first": "Ajoutez d'abord un portefeuille avec lequel synchroniser",
+  "You need at least one portfolio": "Il vous faut au moins un portfolio",
+  "That wallet is already in this portfolio": "Ce portefeuille est déjà dans ce portfolio",
+  "You can follow up to {0} wallets": "Vous pouvez suivre jusqu'à {0} portefeuilles",
+  "This portfolio shows your wallets. Turn sync off to add tokens.":
+    "Ce portfolio montre vos portefeuilles. Désactivez la synchronisation pour ajouter des cryptos.",
+  "You already have that here. Say when you bought these to add them, or change its amount.":
+    "Vous l'avez déjà ici. Dites quand vous avez acheté celles-ci pour les ajouter, ou changez la quantité.",
+  "A portfolio holds up to {0} tokens added by hand":
+    "Un portfolio contient jusqu'à {0} cryptos ajoutées à la main",
+  "money paid in or out, or coins moved within the exchange":
+    "argent entré ou sorti, ou cryptos déplacées à l'intérieur de la plateforme",
+  "rewards in dollar coins like USDC, which can count as income too":
+    "récompenses en cryptos en dollars comme USDC, qui peuvent aussi compter comme revenu",
+  "trades, which are in Binance's Trade History instead":
+    "échanges, qui se trouvent dans le Trade History de Binance",
+  "dollar coins like USDC, which count as dollars":
+    "cryptos en dollars comme USDC, qui comptent comme des dollars",
+  "trades that weren't completed": "échanges qui n'ont pas abouti",
+  "trades with borrowed money, which Nexus can't work out":
+    "échanges avec de l'argent emprunté, que Nexus ne peut pas calculer",
+  "neither a purchase nor a sale": "ni un achat ni une vente",
+  "lines that couldn't be read": "lignes qui n'ont pas pu être lues",
+  "That's a zip or an Excel file. Unpack it, or open it and save it as CSV, and choose that.":
+    "C'est un fichier zip ou Excel. Décompressez-le, ou ouvrez-le et enregistrez-le en CSV, puis choisissez celui-là.",
+  "That's Binance's list of every movement. It has no rewards, deposits or withdrawals of coins in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead.":
+    "C'est la liste de tous les mouvements de Binance. Elle ne contient ni récompenses, ni dépôts, ni retraits de cryptos, et ne dit pas ce que les échanges ont coûté. Dans Orders, ouvrez Trade History et exportez cela à la place.",
+  "Nexus doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total.":
+    "Nexus ne connaît pas ce type de fichier. Choisissez les transactions de Coinbase, l'historique des échanges de Binance, les ledgers de Kraken, les transactions de l'application Crypto.com, ou un tableau avec les colonnes Date, Type, Coin, Amount et Total.",
+  "{0} shows what your wallets hold. Choose a portfolio you keep by hand.":
+    "{0} montre ce que contiennent vos portefeuilles. Choisissez un portfolio que vous tenez à la main.",
+  "There is no {0} left in that portfolio to take out":
+    "Il ne reste plus de {0} à retirer dans ce portfolio",
+  "There is only {0} {1} in that portfolio, so more than that can't go out":
+    "Il n'y a que {0} {1} dans ce portfolio, il ne peut donc pas en sortir plus",
+  "Everything in your {0} portfolios": "Tout ce qu'il y a dans vos {0} portfolios",
+  "Your portfolio": "Votre portfolio",
+  "{0}, with amounts you typed in": "{0}, avec des quantités que vous avez saisies",
+  "{0}, synced with {1}": "{0}, synchronisé avec {1}",
+  "{0} wallets": "{0} portefeuilles",
+  "Your wallet didn't share an Ethereum account.":
+    "Votre portefeuille n'a pas partagé de compte Ethereum.",
+  "There's no wallet in this browser yet.":
+    "Il n'y a pas encore de portefeuille dans ce navigateur.",
+  "Your wallet didn't share an account.": "Votre portefeuille n'a pas partagé de compte.",
+  "Sign-in isn't available right now. Try again soon.":
+    "La connexion n'est pas disponible pour l'instant. Réessayez bientôt.",
+  "{0} Try again.": "{0} Réessayez.",
+  "You declined the request in your wallet.":
+    "Vous avez refusé la demande dans votre portefeuille.",
+  "Sign-in failed. Try again.": "La connexion a échoué. Réessayez.",
+  "Your week: no change": "Votre semaine : pas de changement",
+  "Your coins are worth {0}, about the same as a week ago.":
+    "Vos cryptos valent {0}, à peu près comme il y a une semaine.",
+  "Up most: {0}.": "Plus fortes hausses : {0}.",
+  "Down most: {0}.": "Plus fortes baisses : {0}.",
+  "That time zone doesn't exist": "Ce fuseau horaire n'existe pas",
+  "{0} is above {1}": "{0} est au-dessus de {1}",
+  "{0} is below {1}": "{0} est en dessous de {1}",
+  "{0} is at {1}. Your alert was set for above {2}.":
+    "{0} est à {1}. Votre alerte était fixée au-dessus de {2}.",
+  "{0} is at {1}. Your alert was set for below {2}.":
+    "{0} est à {1}. Votre alerte était fixée en dessous de {2}.",
+  "{0} is {1} of your coins now, and you want {2}. Buy {3} to get there.":
+    "{0} représente maintenant {1} de vos cryptos, et vous voulez {2}. Achetez {3} pour y arriver.",
+  "{0} is {1} of your coins now, and you want {2}. Sell {3} to get there.":
+    "{0} représente maintenant {1} de vos cryptos, et vous voulez {2}. Vendez {3} pour y arriver.",
+  "Your week: up {0}%": "Votre semaine : hausse de {0}%",
+  "Your week: down {0}%": "Votre semaine : baisse de {0}%",
+  "Your coins are worth {0}, {1} more than a week ago.":
+    "Vos cryptos valent {0}, {1} de plus qu'il y a une semaine.",
+  "Your coins are worth {0}, {1} less than a week ago.":
+    "Vos cryptos valent {0}, {1} de moins qu'il y a une semaine.",
+  "just now": "à l'instant",
+  "Watch only": "Suivi seulement",
+  "{0} purchase": "{0} achat",
+  "{0} purchases": "{0} achats",
+  "{0} sale": "{0} vente",
+  "{0} sales": "{0} ventes",
+  "{0} reward": "{0} récompense",
+  "{0} move": "{0} déplacement",
+  "{0} moves": "{0} déplacements",
+  "{0} time": "{0} fois",
+  "{0} trade is": "{0} échange est",
+  "{0} trades are": "{0} échanges sont",
+  "{0} trade": "{0} échange",
+  "{0} trades": "{0} échanges",
+  "{0} move is": "{0} déplacement est",
+  "{0} moves are": "{0} déplacements sont",
+  "{0} portfolio": "{0} portfolio",
+  "{0} portfolios": "{0} portfolios",
+  "{0} wallet": "{0} portefeuille",
+  "{0} alert": "{0} alerte",
+  "{0} alerts": "{0} alertes",
+  "1 wallet": "1 portefeuille",
+  purchase: "achat",
+  sale: "vente",
+  "Nexus doesn't speak that language": "Nexus ne parle pas cette langue",
+  "Your name, email address, phone number or home address.":
+    "Votre nom, votre adresse e-mail, votre téléphone ou votre adresse postale.",
+  "A password, or the secret recovery phrase of your wallet.":
+    "Un mot de passe, ou la phrase secrète de récupération de votre portefeuille.",
+  "Permission to move or spend your coins.":
+    "L'autorisation de déplacer ou de dépenser vos cryptos.",
+  "The address of the wallet you sign in with. It's how Nexus knows you when you come back.":
+    "L'adresse du portefeuille avec lequel vous vous connectez. C'est ainsi que Nexus vous reconnaît quand vous revenez.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites et la répartition voulue.",
+  "What your coins were worth over time, for the charts, and the messages Nexus sent you.":
+    "Ce que vos cryptos ont valu au fil du temps, pour les graphiques, et les messages que Nexus vous a envoyés.",
+  "If you switch on the weekly summary: your time zone, so that it comes in the morning.":
+    "Si vous activez le résumé de la semaine : votre fuseau horaire, pour qu'il arrive le matin.",
+  "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose.":
+    "Il n'y a ni publicité ni traceur. Nexus ne vend pas et ne partage pas ce que vous y gardez. Les cookies ne servent qu'à la connexion, et à la taille du texte et à la langue que vous avez choisies.",
+  "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse.":
+    "Vercel fait fonctionner le site, et Neon sa base de données. Comme tout hébergeur de sites, Vercel voit l'adresse internet des visiteurs et la garde peu de temps dans ses journaux. Nexus lui-même n'en garde qu'un code brouillé pendant quelques minutes, pour empêcher les abus.",
+  "Prices are looked up by coin, without your wallet or how much you have.":
+    "Les prix sont cherchés par crypto, sans votre portefeuille ni ce que vous avez.",
+  "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what.":
+    "Quand vous êtes connecté avec votre propre portefeuille, votre navigateur peut rester relié à Ably. Ce service dit seulement que quelque chose a changé, pas quoi.",
+  "Notifications on your device travel through the maker of your browser, such as Google or Apple, written so that only your browser can read them.":
+    "Les notifications sur votre appareil passent par le fabricant de votre navigateur, comme Google ou Apple, écrites de façon que seul votre navigateur puisse les lire.",
+  "{0} and {1} more arrived.": "{0} et {1} de plus sont arrivés.",
+  "{0} arrived.": "{0} arrivés.",
+  "My wallets": "Mes portefeuilles",
+  "Long term": "Long terme",
+  "Nexus reads": "Nexus lit",
+  "Nexus never": "Nexus ne fait jamais ceci",
+  "{0} (sync off)": "{0} (synchronisation désactivée)",
+  Paused: "En pause",
+  "Fired, ready again once the price moves back":
+    "Déclenchée, prête à nouveau quand le prix revient",
+  Coin: "Crypto",
+  "Last hour": "Dernière heure",
+  "Last 24 hours": "Dernières 24 heures",
+  "Last 7 days": "7 derniers jours",
+  "Maximum supply": "Quantité maximale",
+  "Fully diluted value": "Valeur totalement diluée",
+  "Highest ever": "Plus haut historique",
+  "Lowest ever": "Plus bas historique",
+  "No coins match": "Aucune crypto ne correspond",
+  "Try another name, or look in all categories.":
+    "Essayez un autre nom, ou cherchez dans toutes les catégories.",
+  "Try another name, or add the coin by its contract address.":
+    "Essayez un autre nom, ou ajoutez la crypto avec son adresse de contrat.",
+  "Choose another category, or all of them.": "Choisissez une autre catégorie, ou toutes.",
+  "Nothing on your watch list yet": "Rien dans vos favoris pour l'instant",
+  "You haven't added a coin yet": "Vous n'avez pas encore ajouté de crypto",
+  "Press Add a coin and paste its contract address.":
+    "Appuyez sur Ajouter une crypto et collez son adresse de contrat.",
+  "Which coin?": "Quelle crypto ?",
+  "How much?": "Combien ?",
+  "On which day?": "Quel jour ?",
+  "Where was it?": "Où était-elle ?",
+  "Where did it go?": "Où est-elle allée ?",
+  "When a token reaches a price": "Quand une crypto atteint un prix",
+  "When a token falls to a price": "Quand une crypto descend à un prix",
+  "When a token falls by a percentage": "Quand une crypto baisse d'un pourcentage",
+  "When one arrives in a synced wallet": "Quand il en arrive une dans un portefeuille synchronisé",
+  "That's a lot of demos. Wait a minute and try again.":
+    "Cela fait beaucoup de démonstrations. Attendez une minute et réessayez.",
+  "White paper": "Livre blanc",
+  Explorer: "Explorateur",
+  "Source code": "Code source",
+  "Balances are up to date, but prices couldn't be refreshed.":
+    "Les soldes sont à jour, mais les prix n'ont pas pu être actualisés.",
+  "Ethereum didn't answer, so your wallet couldn't be checked. Try again in a minute.":
+    "Ethereum n'a pas répondu, votre portefeuille n'a donc pas pu être vérifié. Réessayez dans une minute.",
+  "That signature wasn't accepted.": "Cette signature n'a pas été acceptée.",
+  "The demo couldn't start.": "La démonstration n'a pas pu démarrer.",
+  "coins sent away, which can be a payment or a move":
+    "cryptos envoyées ailleurs, ce qui peut être un paiement ou un déplacement",
+  "transactions with a token Nexus doesn't know":
+    "transactions avec une crypto que Nexus ne connaît pas",
+  "The coins you bought first count as sold first. Coins kept for more than a year are long-term.":
+    "Les cryptos achetées en premier comptent comme vendues en premier. Les cryptos gardées plus d'un an sont à long terme.",
+  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.":
+    "Depuis 2025, l'IRS (le fisc américain) veut un calcul séparé pour chaque portefeuille ou compte. Nexus le fait avec le portefeuille ou la plateforme noté avec chaque achat et vente. Sans cela, et pour les ventes d'avant 2025, il prend ensemble toutes vos cryptos d'une même sorte.",
+  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.":
+    "Quand vous avez vendu plus à un endroit que vous n'y avez acheté, Nexus prend le reste dans les cryptos achetées en premier ailleurs, comme si vous les aviez déplacées. Le rapport dit où il l'a fait. Notez vos déplacements dans Achats et ventes, et il utilisera ceux-là.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.":
+    "Échanger une crypto contre une autre, ou payer avec, compte aussi comme une vente. Elle n'est ici que si vous l'avez notée ou importée comme telle.",
+  "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.":
+    "Les récompenses et le staking comptent en général comme un revenu l'année où ils arrivent, pour ce qu'ils valaient ce jour-là. C'est aussi ce qu'ils coûtent quand vous les vendez.",
+  "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.":
+    "La case à cocher sur le formulaire 8949 dépend de si vous avez reçu un formulaire 1099-DA de votre plateforme. Comparez les montants avec ce formulaire.",
+  "This is a record to help you, not tax advice.":
+    "Ceci est un relevé pour vous aider, pas un conseil fiscal.",
+  Other: "Autre",
+  "{0} (by hand)": "{0} (à la main)",
+  "What your coins are worth, and alerts when prices move.":
+    "Ce que valent vos cryptos, et des alertes quand les prix bougent.",
+  "Press the Share button: a square with an arrow pointing up.":
+    "Appuyez sur le bouton Partager : un carré avec une flèche vers le haut.",
+  "Scroll down and press “Add to Home Screen”.":
+    "Faites défiler vers le bas et appuyez sur « Sur l'écran d'accueil ».",
+  "Press “Add”. Nexus is now between your other apps.":
+    "Appuyez sur « Ajouter ». Nexus est maintenant parmi vos autres applications.",
+  "Open the browser's menu: the three dots in a corner.":
+    "Ouvrez le menu du navigateur : les trois points dans un coin.",
+  "Press “Add to Home screen” or “Install app”.":
+    "Appuyez sur « Ajouter à l'écran d'accueil » ou « Installer l'application ».",
+  "Press “Install” or “Add”. Nexus is now between your other apps.":
+    "Appuyez sur « Installer » ou « Ajouter ». Nexus est maintenant parmi vos autres applications.",
+  "You're inside a wallet's app, which can't do this.":
+    "Vous êtes dans l'application d'un portefeuille, qui ne peut pas faire cela.",
+  "Open Nexus in Safari or Chrome, and look for this again.":
+    "Ouvrez Nexus dans Safari ou Chrome, et cherchez ceci à nouveau.",
+  "Open the File menu at the top of the screen.": "Ouvrez le menu Fichier en haut de l'écran.",
+  "Choose “Add to Dock”.": "Choisissez « Ajouter au Dock ».",
+  "In Chrome or Edge, look at the right end of the address bar.":
+    "Dans Chrome ou Edge, regardez à droite de la barre d'adresse.",
+  "Press the small icon to install Nexus. Other browsers may not have it.":
+    "Cliquez sur la petite icône pour installer Nexus. D'autres navigateurs ne l'ont peut-être pas.",
+  "Nexus on your home screen": "Nexus sur votre écran d'accueil",
+  "Nexus as an app": "Nexus comme application",
+  "It opens like any other app. It's free, and there's no app store involved.":
+    "Il s'ouvre comme n'importe quelle application. C'est gratuit, et sans passer par un magasin d'applications.",
+  "Nexus is installed. Look for its icon between your other apps.":
+    "Nexus est installé. Cherchez son icône parmi vos autres applications.",
+  "Install Nexus": "Installer Nexus",
+  "For now, this opens the demo only. For your own coins, open Nexus inside your wallet's app.":
+    "Pour l'instant, ceci n'ouvre que la démonstration. Pour vos propres cryptos, ouvrez Nexus dans l'application de votre portefeuille.",
+  "Agree in your wallet's app, then come back here.":
+    "Acceptez dans l'application de votre portefeuille, puis revenez ici.",
+  "Open MetaMask": "Ouvrir MetaMask",
+  "Another wallet app": "Une autre application de portefeuille",
+  "Use a wallet app on your phone": "Utiliser une application de portefeuille sur votre téléphone",
+  "Your account": "Votre compte",
+  "About this demo": "À propos de cette démonstration",
+  "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is.":
+    "Pour lire ce que contient un portefeuille, Nexus interroge sur son adresse des services qui lisent les réseaux Ethereum, Base, Arbitrum, Optimism et Polygon, comme Alchemy. On ne leur dit pas à qui elle est.",
+  "Couldn't reach {0}. Your last balances are still shown.":
+    "Impossible de joindre {0}. Vos derniers soldes restent affichés.",
+  "That is the key to all your addresses. Enter one Bitcoin address.":
+    "C'est la clé de toutes vos adresses. Saisissez une seule adresse Bitcoin.",
+  "Enter an Ethereum, Bitcoin or Solana address, or an ENS name":
+    "Saisissez une adresse Ethereum, Bitcoin ou Solana, ou un nom ENS",
+  "Nexus can only read past transactions on Ethereum and its networks":
+    "Nexus ne peut lire les transactions passées que sur Ethereum et ses réseaux",
+  "0x..., name.eth or bc1...": "0x..., nom.eth ou bc1...",
+  "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time, so add every address that holds coins.":
+    "Marche avec Ethereum, Bitcoin et Solana. La plupart des portefeuilles Bitcoin utilisent une nouvelle adresse à chaque fois, ajoutez donc chaque adresse qui contient des cryptos.",
+  "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service.":
+    "Pour une adresse Bitcoin, il interroge mempool.space ou Blockstream, et pour une adresse Solana, Alchemy ou le service public de Solana.",
+  "Bitcoin only shows coins coming in and going out, not what was paid for them. Nexus lists the times coins came in, and you can count those as bought that day.":
+    "Bitcoin montre seulement les cryptos qui entrent et sortent, pas ce qui a été payé. Nexus liste les fois où des cryptos sont entrées, et vous pouvez les compter comme achetées ce jour-là.",
+  "Tick the box above to count what came in.":
+    "Cochez la case ci-dessus pour compter ce qui est entré.",
+  "No coins came in from outside your wallets.":
+    "Aucune crypto n'est entrée depuis l'extérieur de vos portefeuilles.",
+  "The whole wallet, with all its addresses": "Le portefeuille entier, avec toutes ses adresses",
+  "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time. To follow all of them at once, paste the wallet's public key, which starts with xpub, ypub or zpub.":
+    "Marche avec Ethereum, Bitcoin et Solana. La plupart des portefeuilles Bitcoin utilisent une nouvelle adresse à chaque fois. Pour toutes les suivre d'un coup, collez la clé publique du portefeuille, qui commence par xpub, ypub ou zpub.",
+  "That looks like a secret that can spend your coins. Never paste it anywhere. Nexus only needs a public address.":
+    "Cela ressemble à un secret qui permet de dépenser vos cryptos. Ne le collez jamais nulle part. Nexus n'a besoin que d'une adresse publique.",
+  "Add this whole Bitcoin wallet?": "Ajouter ce portefeuille Bitcoin entier ?",
+  "Nexus will find all its addresses, also the ones it uses later.":
+    "Nexus trouvera toutes ses adresses, y compris celles qu'il utilisera plus tard.",
+  "This key can't move or spend your coins.":
+    "Cette clé ne peut ni déplacer ni dépenser vos cryptos.",
+  "Whoever has it can see everything this wallet has, did and will do. Don't share it with people you don't trust.":
+    "Toute personne qui l'a peut voir tout ce que ce portefeuille contient, a fait et fera. Ne la partagez pas avec des gens en qui vous n'avez pas confiance.",
+  "Nexus keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key.":
+    "Nexus garde la clé jusqu'à ce que vous retiriez le portefeuille. Les services Bitcoin qu'il interroge ne reçoivent que des adresses isolées, jamais la clé.",
+  "Finding its addresses...": "Recherche de ses adresses...",
+  "Add the whole wallet": "Ajouter le portefeuille entier",
+  "Confirm that you want to add a whole Bitcoin wallet":
+    "Confirmez que vous voulez ajouter un portefeuille Bitcoin entier",
+  "Couldn't reach Bitcoin. Try again in a minute.":
+    "Impossible de joindre Bitcoin. Réessayez dans une minute.",
+  "Nothing was ever received in this wallet, so Nexus can't tell which addresses it uses. Add it once something came in.":
+    "Ce portefeuille n'a jamais rien reçu, Nexus ne peut donc pas savoir quelles adresses il utilise. Ajoutez-le quand quelque chose y sera entré.",
+  "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
+    "Si vous ajoutez un portefeuille Bitcoin entier, Nexus garde sa clé publique jusqu'à ce que vous le retiriez. Cette clé ne peut rien dépenser, mais elle montre tout ce que fait le portefeuille. Ces services sont interrogés sur ses adresses une par une, et ne reçoivent jamais la clé.",
+  "Value over time": "Valeur au fil du temps",
+  Permissions: "Autorisations",
+  "Cancel it": "Annuler",
+  "Cancel {0} for {1}": "Annuler {0} pour {1}",
+  "A personal address": "Une adresse personnelle",
+  "An app Nexus doesn't know": "Une application que Nexus ne connaît pas",
+  "May take everything you have of {0} on {1}": "Peut prendre tout ce que vous avez de {0} sur {1}",
+  "May take all your {0} on {1}, without a limit": "Peut prendre tous vos {0} sur {1}, sans limite",
+  "May take up to {0} {1} on {2}": "Peut prendre jusqu'à {0} {1} sur {2}",
+  "Nexus doesn't know what a collection is worth.": "Nexus ne sait pas ce que vaut une collection.",
+  "That is {0} right now.": "Cela fait {0} en ce moment.",
+  "There is nothing to take right now, but there is once you receive some.":
+    "Il n'y a rien à prendre en ce moment, mais il y en aura quand vous en recevrez.",
+  "Apps don't use personal addresses for this, but thieves do. Cancel it if you don't know who this is.":
+    "Les applications n'utilisent pas d'adresses personnelles pour cela, mais les voleurs si. Annulez si vous ne savez pas qui c'est.",
+  "Looking through everything this wallet did. This can take half a minute.":
+    "Examen de tout ce que ce portefeuille a fait. Cela peut prendre une demi-minute.",
+  "To swap or lend a coin, an app asks your wallet for permission to take it. That permission stays after you're done, so if the app is broken into, or was a trick, your coins can be taken later.":
+    "Pour échanger ou prêter une crypto, une application demande à votre portefeuille l'autorisation de la prendre. Cette autorisation reste après coup, donc si l'application est piratée, ou était un piège, vos cryptos peuvent être prises plus tard.",
+  "These are examples, as this is a pretend wallet. The first one is what a trick looks like.":
+    "Ce sont des exemples, car ce portefeuille est fictif. Le premier montre à quoi ressemble un piège.",
+  "Couldn't read {0} just now, so permissions there are missing.":
+    "Impossible de lire {0} pour l'instant, il manque donc les autorisations qui s'y trouvent.",
+  "Nexus found nobody who may take coins out of this wallet.":
+    "Nexus n'a trouvé personne qui puisse prendre des cryptos dans ce portefeuille.",
+  "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Nexus. Connect this wallet there and press “Revoke”. The network asks a small fee. Nexus can't do it for you, because it never moves or changes anything.":
+    "« Annuler » ouvre Revoke.cash, un site connu qui ne fait pas partie de Nexus. Connectez-y ce portefeuille et appuyez sur « Revoke ». Le réseau demande de petits frais. Nexus ne peut pas le faire pour vous, car il ne déplace et ne change jamais rien.",
+  "This wallet did a lot, so Nexus only looked back to {0}.":
+    "Ce portefeuille a fait beaucoup de choses, Nexus n'est donc remonté que jusqu'au {0}.",
+  "Permissions that were given by only signing a message can be missing here. <0>Revoke.cash</0> looks for those too.":
+    "Les autorisations données par la simple signature d'un message peuvent manquer ici. <0>Revoke.cash</0> les cherche aussi.",
+  "Only wallets on Ethereum and its networks have permissions":
+    "Seuls les portefeuilles sur Ethereum et ses réseaux ont des autorisations",
+  "Nexus can't read permissions here yet": "Nexus ne peut pas encore lire les autorisations ici",
+  "The permissions can't be read just now. Try again in a minute.":
+    "Impossible de lire les autorisations pour l'instant. Réessayez dans une minute.",
+  "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.":
+    "De temps en temps, ouvrez Portefeuilles et appuyez sur « Autorisations » pour voir quelles applications peuvent prendre des cryptos dans votre portefeuille. Annulez celles que vous n'utilisez pas.",
+  "Light or dark": "Clair ou sombre",
+  Light: "Clair",
+  Dark: "Sombre",
+  "Same as my device": "Comme mon appareil",
+  "Light is often easier to read outdoors. For all of Nexus, on this device.":
+    "Le clair est souvent plus facile à lire dehors. Pour tout Nexus, sur cet appareil.",
+  Currency: "Devise",
+  "There is no exchange rate just now, so amounts are in US dollars for the moment.":
+    "Il n'y a pas de taux de change en ce moment, les montants sont donc en dollars américains pour l'instant.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. What you type in, alerts, notifications, the tax report and downloads stay in US dollars.":
+    "Les montants sont convertis au taux d'aujourd'hui, y compris ce que vous avez payé dans le passé. Ce que vous saisissez, les alertes, les notifications, le rapport fiscal et les téléchargements restent en dollars américains.",
+  "{0} more, with nothing to take right now": "{0} de plus, sans rien à prendre en ce moment",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, votre objectif et la répartition voulue.",
+  "What should all your coins be worth, in US dollars?":
+    "Combien toutes vos cryptos devraient-elles valoir, en dollars américains ?",
+  "By when?": "Pour quand ?",
+  "Save goal": "Enregistrer l'objectif",
+  "Remove goal": "Retirer l'objectif",
+  "{0} of {1}": "{0} sur {1}",
+  "Your goal": "Votre objectif",
+  "Set a goal": "Fixer un objectif",
+  "You made it.": "Vous avez réussi.",
+  "{0} to go. If prices stayed as they are, that is {1} a month until {2}.":
+    "Encore {0}. Si les prix restaient comme ils sont, cela ferait {1} par mois jusqu'au {2}.",
+  "{0} to go. The day you picked was {1}.":
+    "Encore {0}. Le jour que vous aviez choisi était le {1}.",
+  "{0} to go. Nexus tells you when you get there.":
+    "Encore {0}. Nexus vous prévient quand vous y êtes.",
+  "Pick an amount for all your coins together, and see how far along you are.":
+    "Choisissez un montant pour toutes vos cryptos ensemble, et voyez où vous en êtes.",
+  "Enter an amount of at least $1": "Saisissez un montant d'au moins $1",
+  "Choose a day, or leave it empty": "Choisissez un jour, ou laissez vide",
+  "That day is too far away": "Ce jour est trop lointain",
+  "Choose a day that is still to come": "Choisissez un jour qui n'est pas encore arrivé",
+  "You reached your goal": "Vous avez atteint votre objectif",
+  "Your coins are worth {0}, and your goal was {1}.":
+    "Vos cryptos valent {0}, et votre objectif était de {1}.",
+  "every week": "chaque semaine",
+  "every two weeks": "toutes les deux semaines",
+  "every month": "chaque mois",
+  "Choose how often": "Choisissez la fréquence",
+  "Choose how many years": "Choisissez combien d'années",
+  "Past prices can't be read just now. Try again in a minute.":
+    "Impossible de lire les anciens prix pour l'instant. Réessayez dans une minute.",
+  "Choose a day from tomorrow on, within a year":
+    "Choisissez un jour à partir de demain, dans l'année qui vient",
+  "You can have up to {0} reminders": "Vous pouvez avoir jusqu'à {0} rappels",
+  "Your plan: buy {0} of {1}": "Votre plan : acheter {0} de {1}",
+  "Buying regularly": "Acheter régulièrement",
+  "What if you had bought a coin for the same amount, again and again?":
+    "Et si vous aviez acheté une crypto pour le même montant, encore et encore ?",
+  "What if you had bought it regularly?": "Et si vous l'aviez achetée régulièrement ?",
+  "You would have paid": "Vous auriez payé",
+  "All at once on the first day": "Tout d'un coup le premier jour",
+  "from buying {0} regularly since {1}": "en achetant {0} régulièrement depuis le {1}",
+  "This is what happened in the past, without fees and taxes. It says nothing about what comes next.":
+    "C'est ce qui s'est passé, sans les frais ni les impôts. Cela ne dit rien de la suite.",
+  "Remind me": "Me le rappeler",
+  "Nexus can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Nexus never buys anything by itself.":
+    "Nexus peut vous rappeler le plan ci-dessus, à 9 heures du matin. Le rappel arrive dans <0>Alertes</0>, et sur les appareils où les alertes sont activées. Nexus n'achète jamais rien de lui-même.",
+  "First reminder": "Premier rappel",
+  "{0} of {1}, {2}": "{0} de {1}, {2}",
+  "Next on {0}": "Prochain le {0}",
+  "Stop the reminder for {0}": "Arrêter le rappel pour {0}",
+  Stop: "Arrêter",
+  "The plan": "Le plan",
+  "Amount in US dollars": "Montant en dollars américains",
+  "How often": "À quelle fréquence",
+  "For how long": "Pendant combien de temps",
+  "The last year": "L'année passée",
+  "The last {0} years": "Les {0} dernières années",
+  "Find a coin": "Trouver une crypto",
+  Paid: "Payé",
+  Worth: "Vaut",
+  "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
+    "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, rappels d'achat, votre objectif et la répartition voulue.",
+  "You wanted to be reminded every week. Nexus never buys anything by itself.":
+    "Vous vouliez un rappel chaque semaine. Nexus n'achète jamais rien de lui-même.",
+  "You wanted to be reminded every two weeks. Nexus never buys anything by itself.":
+    "Vous vouliez un rappel toutes les deux semaines. Nexus n'achète jamais rien de lui-même.",
+  "You wanted to be reminded every month. Nexus never buys anything by itself.":
+    "Vous vouliez un rappel chaque mois. Nexus n'achète jamais rien de lui-même.",
+  "Hide amounts": "Masquer les montants",
+  "Show amounts": "Afficher les montants",
+  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
+    "Les prix, et les signes qu'une crypto pourrait être une arnaque, sont cherchés par crypto, sans votre portefeuille ni ce que vous avez.",
+  "People who buy it may not be able to sell it again.":
+    "Ceux qui l'achètent ne pourront peut-être pas la revendre.",
+  "It is known for being sent to strangers to trick them.":
+    "Elle est connue pour être envoyée à des inconnus afin de les piéger.",
+  "It pretends to be another, well-known coin.":
+    "Elle se fait passer pour une autre crypto, bien connue.",
+  "Its makers can change how much of it you have, or take it away.":
+    "Ses créateurs peuvent changer la quantité que vous avez, ou vous la prendre.",
+  "It can't be sent on or sold.": "Elle ne peut être ni renvoyée ni vendue.",
+  "Selling it costs a fee of {0}%, on top of the usual ones.":
+    "La vendre coûte {0}% de frais, en plus des frais habituels.",
+  "Buying it costs a fee of {0}%, on top of the usual ones.":
+    "L'acheter coûte {0}% de frais, en plus des frais habituels.",
+  "You can't sell all of it at once.": "Vous ne pouvez pas tout vendre d'un coup.",
+  "Its makers can stop everyone from sending or selling it.":
+    "Ses créateurs peuvent empêcher tout le monde de l'envoyer ou de la vendre.",
+  "Its makers can block single wallets from sending or selling it.":
+    "Ses créateurs peuvent empêcher certains portefeuilles de l'envoyer ou de la vendre.",
+  "Its makers can raise the fee for buying and selling.":
+    "Ses créateurs peuvent augmenter les frais d'achat et de vente.",
+  "Its makers can create more of it at any time, which can push the price down.":
+    "Ses créateurs peuvent en créer davantage à tout moment, ce qui peut faire baisser le prix.",
+  "Its makers don't show how it works, so nobody can check it.":
+    "Ses créateurs ne montrent pas comment elle marche, personne ne peut donc le vérifier.",
+  "It hides who controls it.": "Elle cache qui la contrôle.",
+  "This coin shows signs of a scam": "Cette crypto montre des signes d'arnaque",
+  "Some things to know before you buy": "Quelques points à connaître avant d'acheter",
+  "No warning signs found": "Aucun signe d'alerte trouvé",
+  "Safety check": "Contrôle de sécurité",
+  "Don't buy it. If it turned up in your wallet by itself, leave it alone and don't open any website it names.":
+    "Ne l'achetez pas. Si elle est apparue toute seule dans votre portefeuille, n'y touchez pas et n'ouvrez aucun site qu'elle mentionne.",
+  "Nobody has checked {0} yet. Be careful with coins that nobody knows.":
+    "Personne n'a encore vérifié {0}. Méfiez-vous des cryptos que personne ne connaît.",
+  "This can't be checked just now. It will appear here once it can.":
+    "Impossible de vérifier ceci pour l'instant. Cela apparaîtra ici dès que possible.",
+  "Looked at on {0}.": "Vérifié le {0}.",
+  NFTs: "NFT",
+  "No picture": "Pas d'image",
+  "Looking for NFTs": "Recherche de NFT",
+  "No NFTs found in this wallet.": "Aucun NFT trouvé dans ce portefeuille.",
+  "{0} couldn't be read just now.": "Impossible de lire {0} pour l'instant.",
+  "This wallet has more than Nexus reads. These are the newest.":
+    "Ce portefeuille en contient plus que Nexus n'en lit. Voici les plus récents.",
+  "Pictures, tickets and other single things in your Ethereum wallets":
+    "Images, billets et autres objets uniques dans vos portefeuilles Ethereum",
+  "Nothing to show yet": "Rien à montrer pour l'instant",
+  "Nexus looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.":
+    "Nexus cherche des NFT dans les portefeuilles Ethereum. Ajoutez-en un dans <0>Portefeuilles</0>.",
+  "They aren't part of your total, because nobody can say what one is worth until it's sold. NFTs that look like junk or a trap are left out. If a stranger sends you one, don't open any website it names.":
+    "Ils ne font pas partie de votre total, car personne ne peut dire ce que vaut l'un d'eux avant qu'il soit vendu. Les NFT qui ressemblent à du déchet ou à un piège sont laissés de côté. Si un inconnu vous en envoie un, n'ouvrez aucun site qu'il mentionne.",
+  "Nexus only finds NFTs on Ethereum and its networks":
+    "Nexus ne trouve des NFT que sur Ethereum et ses réseaux",
+  "Nexus can't look for NFTs here yet": "Nexus ne peut pas encore chercher de NFT ici",
+  "The NFTs can't be read just now. Try again in a minute.":
+    "Impossible de lire les NFT pour l'instant. Réessayez dans une minute.",
+  "Fees paid": "Frais payés",
+  Transactions: "Transactions",
+  Fees: "Frais",
+  "Under a cent": "Moins d'un centime",
+  "No fees found": "Aucuns frais trouvés",
+  "These wallets haven't paid for a transaction yet.":
+    "Ces portefeuilles n'ont encore payé aucune transaction.",
+  "Fees altogether": "Total des frais",
+  "For one transaction, at what the coins were worth that day":
+    "Pour une transaction, à ce que les cryptos valaient ce jour-là",
+  "For {0} transactions, at what the coins were worth on the day":
+    "Pour {0} transactions, à ce que les cryptos valaient chaque jour",
+  "By network": "Par réseau",
+  Network: "Réseau",
+  "By month": "Par mois",
+  Month: "Mois",
+  "Looking through everything your wallets did. This can take up to a minute.":
+    "Examen de tout ce que vos portefeuilles ont fait. Cela peut prendre jusqu'à une minute.",
+  "{0} couldn't be read just now, so some fees are missing.":
+    "Impossible de lire {0} pour l'instant, il manque donc certains frais.",
+  "There is more than Nexus can read at once. The numbers are only complete since {0}.":
+    "Il y en a plus que Nexus ne peut en lire d'un coup. Les chiffres ne sont complets que depuis le {0}.",
+  "Nexus can't look up fees here yet": "Nexus ne peut pas encore chercher les frais ici",
+  "The fees can't be read just now. Try again in a minute.":
+    "Impossible de lire les frais pour l'instant. Réessayez dans une minute.",
+  "My coins": "Mes cryptos",
+  "since I bought them": "depuis que je les ai achetées",
+  "in the last 24 hours": "ces dernières 24 heures",
+  "Up the most": "Plus fortes hausses",
+  "Example from the demo": "Exemple de la démonstration",
+  "A picture to share": "Une image à partager",
+  "Which gain to show": "Quel gain montrer",
+  "Since you bought": "Depuis votre achat",
+  "Name the coins that rose the most": "Nommer les cryptos qui ont le plus monté",
+  "None of your coins rose in that time.": "Aucune de vos cryptos n'a monté pendant cette période.",
+  "It only shows percentages, never amounts or your wallet. It is made on your device, and Nexus doesn't keep it.":
+    "Elle ne montre que des pourcentages, jamais les montants ni votre portefeuille. Elle est faite sur votre appareil, et Nexus ne la garde pas.",
+  "The picture couldn't be made in this browser.":
+    "L'image n'a pas pu être faite dans ce navigateur.",
+  "Save the picture": "Enregistrer l'image",
+  "Make a picture to share": "Faire une image à partager",
+  "Share it": "La partager",
+  "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications have their own switch, under Alerts. The eye next to your total does the same.":
+    "Couvre ce que vous avez et ce que cela vaut, pour quand quelqu'un peut voir votre écran. Les prix et les pourcentages restent. Les notifications ont leur propre réglage, dans Alertes. L'œil à côté de votre total fait la même chose.",
+  "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts.":
+    "Si vous activez les notifications : l'adresse que votre navigateur donne pour elles, la langue dans laquelle les écrire, et si elles peuvent montrer des montants.",
+  "Show amounts in notifications": "Montrer les montants dans les notifications",
+  "Anyone who sees your lock screen can read what you have.":
+    "Toute personne qui voit votre écran verrouillé peut lire ce que vous avez.",
+  "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything.":
+    "Ce que vous avez est couvert, personne ne peut donc le lire sur votre écran verrouillé. Les prix restent, et Nexus lui-même montre tout.",
+  "Choose whether amounts are shown": "Choisissez si les montants sont montrés",
+  "Signs of a scam": "Signes d'arnaque",
+  "Don't buy it. If you already have it, you can still add it to keep track of it.":
+    "Ne l'achetez pas. Si vous l'avez déjà, vous pouvez quand même l'ajouter pour la suivre.",
+  "My total falls": "Mon total baisse",
+  "My total rises": "Mon total monte",
+  "When all your coins together lose a percentage in a day":
+    "Quand toutes vos cryptos ensemble perdent un pourcentage en un jour",
+  "When all your coins together gain a percentage in a day":
+    "Quand toutes vos cryptos ensemble gagnent un pourcentage en un jour",
+  "All your coins together fall {0}% in 24 hours":
+    "Toutes vos cryptos ensemble baissent de {0}% en 24 heures",
+  "All your coins together rise {0}% in 24 hours":
+    "Toutes vos cryptos ensemble montent de {0}% en 24 heures",
+  "Your coins fell {0}% in a day": "Vos cryptos ont baissé de {0}% en un jour",
+  "Your coins rose {0}% in a day": "Vos cryptos ont monté de {0}% en un jour",
+  "Together they are worth {0} now, {1} less than 24 hours ago.":
+    "Ensemble, elles valent {0} maintenant, {1} de moins qu'il y a 24 heures.",
+  "Together they are worth {0} now, {1} more than 24 hours ago.":
+    "Ensemble, elles valent {0} maintenant, {1} de plus qu'il y a 24 heures.",
+  "Rise in percent": "Hausse en pour cent",
+  "Enter a rise of up to 1000%": "Saisissez une hausse de 1000% au plus",
+  "It goes by prices, so buying or selling doesn't set it off.":
+    "Elle suit les prix, donc acheter ou vendre ne la déclenche pas.",
+  "Fired, ready again once your total moves back":
+    "Déclenchée, prête à nouveau quand votre total revient",
+  "What your wallets paid the networks for their transactions":
+    "Ce que vos portefeuilles ont payé aux réseaux pour leurs transactions",
+  "Nexus looks up fees in what your wallets did. Add one under <0>Wallets</0>.":
+    "Nexus cherche les frais dans ce que vos portefeuilles ont fait. Ajoutez-en un dans <0>Portefeuilles</0>.",
+  "A transaction that failed costs a fee too, and those aren't counted here. Neither is what an exchange or app kept for itself.":
+    "Une transaction qui échoue coûte aussi des frais, et ceux-là ne sont pas comptés ici. Ce qu'une plateforme ou une application a gardé pour elle non plus.",
+  "What your staked SOL earned couldn't be read just now. Try again later.":
+    "Impossible de lire ce que vos SOL en staking ont rapporté pour l'instant. Réessayez plus tard.",
+  "Rewards for staked SOL are added up about once a month, at that month's usual price. If you put SOL in or took it out in between, the amount is an estimate.":
+    "Les récompenses des SOL en staking sont additionnées environ une fois par mois, au prix habituel de ce mois. Si vous avez ajouté ou retiré des SOL entre-temps, la quantité est une estimation.",
+  "They go back to {0}.": "Elles remontent jusqu'au {0}.",
+  "Compare two coins": "Comparer deux cryptos",
+  "Compare with another coin": "Comparer avec une autre crypto",
+  "How they moved from the same start, and how large they are":
+    "Leur évolution depuis le même départ, et leur taille",
+  "No coin by that name. You can add it in Market Watch by its contract address.":
+    "Aucune crypto de ce nom. Vous pouvez l'ajouter dans Marché avec son adresse de contrat.",
+  "Place by market cap": "Rang par capitalisation",
+  "Since its highest": "Depuis son plus haut",
+  "How they moved": "Leur évolution",
+  "They did just as well {0}": "Elles ont fait aussi bien l'une que l'autre {0}",
+  "{0} did better {1}": "{0} a fait mieux {1}",
+  "Nobody recorded prices for both coins in that time.":
+    "Personne n'a relevé de prix pour les deux cryptos pendant cette période.",
+  "What a coin did in the past doesn't say what it will do next.":
+    "Ce qu'une crypto a fait dans le passé ne dit pas ce qu'elle fera ensuite.",
+  "{0} moved {1} and {2} moved {3} {4}.": "{0} a bougé de {1} et {2} de {3} {4}.",
+  "An automatic check by <0>GoPlus</0>. When it says that a coin can't be sold, Honeypot.is tries that too. Both can miss things or be wrong, and they don't say whether the price will rise.":
+    "Un contrôle automatique de <0>GoPlus</0>. Quand il dit qu'une crypto ne peut pas être vendue, Honeypot.is essaie aussi. Les deux peuvent manquer des choses ou se tromper, et ils ne disent pas si le prix va monter.",
+  "Coins leave": "Départ de cryptos",
+  "When something is sent out of a synced wallet, so you notice if it wasn't you":
+    "Quand quelque chose est envoyé depuis un portefeuille synchronisé, pour le remarquer si ce n'était pas vous",
+  "Coins leave a synced wallet": "Des cryptos quittent un portefeuille synchronisé",
+  "Less than $1 doesn't set it off, as that is mostly a network fee. Nexus can only tell you. It can't stop or take back a transaction.":
+    "Moins de $1 ne la déclenche pas, car ce sont surtout des frais de réseau. Nexus peut seulement vous prévenir. Il ne peut ni arrêter ni annuler une transaction.",
+  "Coins left {0}": "Des cryptos ont quitté {0}",
+  "Sent: {0}. If this wasn't you, open Help and read “If coins left without you”.":
+    "Envoyé : {0}. Si ce n'était pas vous, ouvrez Aide et lisez « Si des cryptos sont parties sans vous ».",
+  "Sent: {0}. Received: {1}. If this wasn't you, open Help and read “If coins left without you”.":
+    "Envoyé : {0}. Reçu : {1}. Si ce n'était pas vous, ouvrez Aide et lisez « Si des cryptos sont parties sans vous ».",
+  "{0} and {1} more": "{0} et {1} de plus",
+  "If coins left without you": "Si des cryptos sont parties sans vous",
+  "Under <0>Alerts</0>, “Coins leave” tells you when it happens.":
+    "Dans <0>Alertes</0>, « Départ de cryptos » vous prévient quand cela arrive.",
+  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Nexus.":
+    "Regardez d'abord la liste d'activité de votre propre portefeuille. Un échange, des frais ou un paiement oublié ont le même aspect pour Nexus.",
+  "If it wasn't you, someone may have your recovery phrase. Make a new wallet, with a new phrase, and send what is left there right away.":
+    "Si ce n'était pas vous, quelqu'un a peut-être votre phrase de récupération. Créez un nouveau portefeuille, avec une nouvelle phrase, et envoyez-y tout de suite ce qui reste.",
+  "If only one kind of coin is gone, an app you once allowed may have taken it. Open Wallets, press “Permissions” and cancel the ones you don't trust.":
+    "Si une seule sorte de crypto a disparu, une application que vous avez autorisée un jour l'a peut-être prise. Ouvrez Portefeuilles, appuyez sur « Autorisations » et annulez celles des applications en qui vous n'avez pas confiance.",
+  "Coins that were sent can't be called back. Anyone who offers to get them back for a fee is a second thief.":
+    "Les cryptos envoyées ne peuvent pas être rappelées. Toute personne qui propose de les récupérer contre de l'argent est un second voleur.",
+  "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>, or when <2>some leave</2>.":
+    "Vous utilisez un portefeuille de démonstration : les cryptos sont fictives, les prix sont réels. Voyez ce qui se passe quand vous recevez <0>quelques cryptos</0> ou <1>beaucoup</1>, ou quand <2>certaines partent</2>.",
+  "What if I sold today?": "Et si je vendais aujourd'hui ?",
+  "What you'd gain or lose, and how US taxes would count it. Nothing is sold.":
+    "Ce que vous gagneriez ou perdriez, et comment les impôts américains le compteraient. Rien n'est vendu.",
+  "You have no coins with a price yet, so there is nothing to work out.":
+    "Vous n'avez pas encore de crypto avec un prix, il n'y a donc rien à calculer.",
+  "All my coins": "Toutes mes cryptos",
+  "How much to sell": "Combien vendre",
+  "You'd get about": "Vous recevriez environ",
+  "At today's prices": "Aux prix d'aujourd'hui",
+  "Kept for a year or less. Usually taxed like your salary.":
+    "Gardées un an ou moins. En général imposées comme votre salaire.",
+  "Kept for more than a year. Usually taxed less.":
+    "Gardées plus d'un an. En général moins imposées.",
+  "Short-term {0}": "Court terme {0}",
+  "Long-term {0}": "Long terme {0}",
+  "Cost unknown for {0}": "Coût inconnu pour {0}",
+  "{0} {1} become long-term on {2}": "{0} {1} passent à long terme le {2}",
+  "By coin": "Par crypto",
+  "{0} of this is for coins without a purchase written down, so nobody knows what you'd gain on them. Open the coin and add when you bought it.":
+    "{0} de ceci vient de cryptos sans achat noté, personne ne sait donc ce que vous y gagneriez. Ouvrez la crypto et ajoutez quand vous l'avez achetée.",
+  "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.":
+    "Les cryptos achetées en premier comptent comme vendues en premier, où qu'elles soient. Depuis 2025, l'IRS regarde chaque portefeuille ou compte séparément, vendre à un seul endroit peut donc donner un autre résultat. Le rapport fiscal le fait avec les ventes que vous notez.",
+  "Losses count against gains. When you sell at a loss, it lowers what you owe on other sales.":
+    "Les pertes se déduisent des gains. Quand vous vendez à perte, cela réduit ce que vous devez sur d'autres ventes.",
+  "Prices move, and an exchange keeps a fee, so you'd get a little less than this.":
+    "Les prix bougent, et une plateforme prend des frais, vous recevriez donc un peu moins que cela.",
+  "Nexus doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.":
+    "Nexus ne calcule pas l'impôt lui-même, car il dépend de votre revenu et de votre État. Ceci est un relevé pour vous aider, pas un conseil fiscal.",
+  "Only Solana wallets get rewards that Nexus can read by itself":
+    "Seuls les portefeuilles Solana reçoivent des récompenses que Nexus peut lire tout seul",
+  "Staking rewards written down": "Récompenses de staking notées",
+  "{0} SOL, worth {1} when they came in. They are under Purchases and sales.":
+    "{0} SOL, qui valaient {1} à leur arrivée. Elles sont dans Achats et ventes.",
+  "Write down staking rewards every month": "Noter les récompenses de staking chaque mois",
+  "For SOL you staked from this wallet, starting now. For earlier rewards, press “Find purchases” once.":
+    "Pour les SOL mis en staking depuis ce portefeuille, à partir de maintenant. Pour les récompenses plus anciennes, appuyez une fois sur « Chercher les achats ».",
+  "If you switch on writing down staking rewards: what your staked SOL earned each month.":
+    "Si vous activez la notation des récompenses de staking : ce que vos SOL en staking ont rapporté chaque mois.",
+  "Say on or off": "Dites activé ou désactivé",
+  Neutral: "Neutre",
+};

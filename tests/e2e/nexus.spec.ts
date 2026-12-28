@@ -2,6 +2,7 @@ import { expect, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
 import { es } from "@/lib/es";
+import { fr } from "@/lib/fr";
 import { pt } from "@/lib/pt";
 import { OWNER_KEY } from "./owner.mjs";
 
@@ -1197,7 +1198,11 @@ const TRANSLATED = [
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
-const LANGUAGES = { es: ["Spanish", es], pt: ["Portuguese", pt] } as const;
+const LANGUAGES = {
+  es: ["Spanish", es],
+  pt: ["Portuguese", pt],
+  fr: ["French", fr],
+} as const;
 for (const [code, [name, words]] of Object.entries(LANGUAGES)) {
   for (const paths of TRANSLATED) {
     test(`speaks ${name}: ${paths.map((p) => p || "home").join(", ")}`, async ({ page }, {
@@ -1212,10 +1217,10 @@ for (const [code, [name, words]] of Object.entries(LANGUAGES)) {
       const expectNoEnglish = async (where: string) => {
         const lines = (await page.locator("body").innerText()).split("\n");
         const english =
-          /(?<!\p{L})(the|and|your|you|with|this|of|is|are|to|in|on|for|now|ago|add|coins?)(?!\p{L})/iu;
+          /(?<!\p{L})(the|and|your|you|with|this|of|is|are|to|in|for|now|ago|add|coins?)(?!\p{L})/iu;
         // Made for the test, a name, or August.
         const known =
-          /FRED|Sign in to Nexus|Statements|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|^ago\.?( de)? 20\d\d$/;
+          /FRED|Sign in to Nexus|Statements|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|dans un coin\.|^ago\.?( de)? 20\d\d$/;
         // Every page is looked at, so that one run finds all of them.
         expect
           .soft(

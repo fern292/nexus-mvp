@@ -3,18 +3,19 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { es } from "@/lib/es";
+import { fr } from "@/lib/fr";
 import { LANGUAGES, makeTr, readLanguage, translateSentence, type Words } from "@/lib/language";
 import { pt } from "@/lib/pt";
 import { wordsOf } from "@/lib/words";
 
-const OTHERS: Array<[string, Words]> = Object.entries({ es, pt });
+const OTHERS: Array<[string, Words]> = Object.entries({ es, pt, fr });
 
 describe("readLanguage", () => {
   it("takes what was chosen, then what the browser likes best", () => {
     expect(readLanguage("es", "en-US")).toBe("es");
     expect(readLanguage("en", "es-MX")).toBe("en");
     expect(readLanguage(undefined, "es-MX,es;q=0.9,en;q=0.8")).toBe("es");
-    expect(readLanguage(undefined, "fr-FR,en;q=0.7,es;q=0.9")).toBe("es");
+    expect(readLanguage(undefined, "it-IT,en;q=0.7,es;q=0.9")).toBe("es");
     expect(readLanguage(undefined, "pt-BR,pt;q=0.9,en;q=0.8")).toBe("pt");
     expect(readLanguage(undefined, "de,es;q=0")).toBe("en");
     expect(readLanguage("constructor", null)).toBe("en");
@@ -63,6 +64,18 @@ it("speaks Portuguese", () => {
   expect(tr.list(["A", "B", "C"])).toBe("A, B e C");
   expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("há 5 min");
   expect(tr.any("Chainlink is above $10.00")).toBe("Chainlink está acima de $10.00");
+});
+
+it("speaks French", () => {
+  const tr = makeTr("fr", fr);
+  expect(tr("Alerts")).toBe("Alertes");
+  expect(tr.usdShort(992.8e9)).toBe("$992.80\u00a0Md");
+  expect(tr.day("2026-03-14")).toBe("14 mars 2026");
+  expect(tr.list(["A", "B", "C"])).toBe("A, B et C");
+  expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("il y a 5 min");
+  // A hard space, so that a line never starts with a question mark.
+  expect(tr("Delete everything?")).toBe("Tout supprimer\u00a0?");
+  expect(tr.any("Chainlink is above $10.00")).toBe("Chainlink est au-dessus de $10.00");
 });
 
 it("has words for every language there is to choose", () => {

@@ -11,11 +11,11 @@ import {
 import { COVER, coverAmounts } from "@/lib/hidden";
 
 /** The languages Nexus speaks, each by its own name. Every text in the code is in English. */
-export const LANGUAGES = { en: "English", es: "Español", pt: "Português" } as const;
+export const LANGUAGES = { en: "English", es: "Español", pt: "Português", fr: "Français" } as const;
 export type Language = keyof typeof LANGUAGES;
 
 /** Dates and shortened amounts. Spanish as in the Americas, where a point comes before the cents. */
-const LOCALES: Record<Language, string> = { en: "en-US", es: "es-US", pt: "pt-BR" };
+const LOCALES: Record<Language, string> = { en: "en-US", es: "es-US", pt: "pt-BR", fr: "fr-FR" };
 
 /** A cookie, so that the server already sends the right language. */
 export const LANGUAGE_COOKIE = "nexus-language";
