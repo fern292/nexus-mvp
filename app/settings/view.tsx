@@ -1,5 +1,6 @@
 "use client";
 
+import { HideChoice } from "@/components/HideAmounts";
 import { CurrencyChoice } from "@/components/CurrencyChoice";
 import { LanguageChoice, useTr } from "@/components/Language";
 import { InstallApp } from "@/components/InstallApp";
@@ -149,6 +150,7 @@ export function SettingsView({ currency }: { currency: string }) {
         <div className="space-y-5">
           <LanguageChoice />
           <CurrencyChoice asked={currency} />
+          <HideChoice />
           <TextSize />
           <LookChoice />
           <CoinSettings />

@@ -1,5 +1,14 @@
 import { type Currency, DOLLARS } from "@/lib/currency";
-import { formatDay, formatGain, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
+import {
+  formatAmount,
+  formatBalance,
+  formatDay,
+  formatGain,
+  formatRelativeTime,
+  formatUsd,
+  formatUsdShort,
+} from "@/lib/format";
+import { COVER, coverAmounts } from "@/lib/hidden";
 
 /** The languages Nexus speaks, each by its own name. Every text in the code is in English. */
 export const LANGUAGES = { en: "English", es: "Español" } as const;
@@ -114,23 +123,45 @@ export interface Tr {
   day: (day: string) => string;
   /** What the amounts below are shown in. They all take dollars. */
   currency: Currency;
+  /** Whether someone covered their amounts. The next few then only say that there is one. */
+  isHidden: boolean;
   usd: (value: number | null | undefined) => string;
+  /** Always in dollars, as for taxes. */
+  dollars: (value: number | null | undefined) => string;
+  /** How many of a coin someone has. */
+  amount: (value: number) => string;
+  balance: (balance: string, decimals: number) => string;
+  /** A notification, which can have amounts in it. */
+  notice: (text: string) => string;
+  /** What a coin costs or a whole market is worth, which is no secret. */
+  price: (value: number | null | undefined) => string;
   /** Short enough for a column. */
   usdShort: (value: number | null | undefined) => string;
-  /** Which way it went as well. */
+  /** Someone's own, and which way it went as well. */
   gain: (value: number) => string;
   ago: (date: string | Date) => string;
   /** "A, B and C" */
   list: (names: string[]) => string;
 }
 
-export function makeTr(language: Language, words: Words | null, currency = DOLLARS): Tr {
+export function makeTr(
+  language: Language,
+  words: Words | null,
+  currency = DOLLARS,
+  isHidden = false
+): Tr {
   const locale = LOCALES[language];
   const tr = (text: string, ...args: unknown[]) => {
     const found = lookUp(words, text);
     return fill(found ?? text, args);
   };
   const any = (text: string) => translateSentence(words, text);
+  const covered =
+    <T extends unknown[]>(write: (...args: T) => string) =>
+    (...args: T) => {
+      const text = write(...args);
+      return isHidden && text !== "—" ? COVER : text;
+    };
   const joined = new Intl.ListFormat(locale, { type: "conjunction" });
   return Object.assign(tr, {
     language,
@@ -139,9 +170,15 @@ export function makeTr(language: Language, words: Words | null, currency = DOLLA
     any,
     day: (day: string) => formatDay(day, locale),
     currency,
-    usd: (value: number | null | undefined) => formatUsd(value, currency),
+    isHidden,
+    usd: covered((value: number | null | undefined) => formatUsd(value, currency)),
+    dollars: covered((value: number | null | undefined) => formatUsd(value)),
+    amount: covered(formatAmount),
+    balance: covered(formatBalance),
+    notice: (text: string) => any(isHidden ? coverAmounts(text) : text),
+    price: (value: number | null | undefined) => formatUsd(value, currency),
     usdShort: (value: number | null | undefined) => formatUsdShort(value, locale, currency),
-    gain: (value: number) => formatGain(value, currency),
+    gain: covered((value: number) => formatGain(value, currency)),
     ago: (date: string | Date) => any(formatRelativeTime(date)),
     // English lists get no comma before "and" here.
     list: (names: string[]) => joined.format(names).replace(/, and /, " and "),

@@ -14,7 +14,6 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type NamedMove, type Trade, useApi } from "@/lib/client-api";
-import { formatAmount } from "@/lib/format";
 
 const STEP = 20;
 
@@ -142,7 +141,7 @@ export function Moves({ trades }: { trades: Trade[] }) {
             <TokenMark contract={coin.contract} />
             <div className="min-w-0 flex-1">
               <p className="font-semibold">
-                {formatAmount(amount)} {coin.symbol || coin.name}
+                {tr.amount(amount)} {coin.symbol || coin.name}
               </p>
               <p className="break-words text-sm text-mute">
                 {tr("From {0} to {1} on {2}", from, to, tr.day(day))}
@@ -153,7 +152,7 @@ export function Moves({ trades }: { trades: Trade[] }) {
               disabled={remove.isPending}
               aria-label={tr(
                 "Remove the move of {0} {1}",
-                formatAmount(amount),
+                tr.amount(amount),
                 coin.symbol || coin.name
               )}
               className={`${linkClass} -my-2 py-2`}

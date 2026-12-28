@@ -1,5 +1,6 @@
 "use client";
 
+import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
@@ -24,7 +25,6 @@ import {
   refreshHoldings,
 } from "@/lib/client-api";
 import { stakedWith } from "@/lib/earning";
-import { formatAmount } from "@/lib/format";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -53,7 +53,7 @@ function CountChoice({
 }) {
   const tr = useTr();
   const name = useId();
-  const amount = `${formatAmount(held)} ${coin.symbol}`;
+  const amount = `${tr.amount(held)} ${coin.symbol}`;
   const row = "flex cursor-pointer items-start gap-3 py-1.5";
   const radio = "mt-1 h-4 w-4 shrink-0 accent-accent";
   return (
@@ -85,7 +85,7 @@ function CountChoice({
                     unexplained > 0
                       ? tr(
                           "only {0} {1} of it has no purchase yet",
-                          formatAmount(unexplained),
+                          tr.amount(unexplained),
                           coin.symbol
                         )
                       : tr("all of it has a purchase already")
@@ -106,7 +106,7 @@ function CountChoice({
             {isSale ? tr("Yes, take them out of {0}", p.name) : tr("New, add them to {0}", p.name)}
             {p.amount > 0 && (
               <span className="text-mute">
-                {tr("({0} {1} there)", formatAmount(p.amount), coin.symbol)}
+                {tr("({0} {1} there)", tr.amount(p.amount), coin.symbol)}
               </span>
             )}
           </span>
@@ -332,15 +332,15 @@ function Mismatch({
     onSuccess: () => refreshHoldings(queryClient),
   });
   const has = held?.amount ?? 0;
-  const rest = `${formatAmount(missing)} ${coin.symbol}`;
+  const rest = `${tr.amount(missing)} ${coin.symbol}`;
   return (
     <div className="mt-5 rounded-xl border border-warn bg-ground p-4 text-[0.9375rem]">
       <p>
         {tr(
           "Your purchases and sales leave {0} {1}, but you have {2}. What about the other {3}?",
-          formatAmount(has + missing),
+          tr.amount(has + missing),
           coin.symbol,
-          has > 0 ? formatAmount(has) : tr("none"),
+          has > 0 ? tr.amount(has) : tr("none"),
           rest
         )}
       </p>
@@ -391,7 +391,7 @@ export function PositionPanel({
   const facts: Array<[string, React.ReactNode, React.ReactNode?]> = [
     [
       tr("You have"),
-      `${formatAmount(amount)} ${coin.symbol}`,
+      `${tr.amount(amount)} ${coin.symbol}`,
       held && held.places.length > 0 ? tr("In {0}", held.places.join(", ")) : null,
     ],
     [tr("Worth now"), tr.usd(held ? held.valueUsd : 0)],
@@ -399,7 +399,7 @@ export function PositionPanel({
   if (held && held.lent.length > 0) {
     facts.push([
       tr("Lent out"),
-      `${formatAmount(held.lent.reduce((sum, l) => sum + l.amount, 0))} ${coin.symbol}`,
+      `${tr.amount(held.lent.reduce((sum, l) => sum + l.amount, 0))} ${coin.symbol}`,
       tr(
         "On {0}, where interest is added to it",
         tr.list([...new Set(held.lent.map((l) => l.service))])
@@ -456,7 +456,7 @@ export function PositionPanel({
   }
 
   return (
-    <Panel title={tr("Your {0}", coin.name)}>
+    <Panel title={tr("Your {0}", coin.name)} aside={<HideButton className="-m-2" />}>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {facts.map(([label, value, note]) => (
           <div key={label} className="min-w-0">
@@ -472,7 +472,7 @@ export function PositionPanel({
         <p className="mt-4 text-[0.9375rem] text-mute">
           {tr(
             "You haven't said what {0} {1} of these cost, so the gain or loss leaves them out.",
-            formatAmount(position.unexplained),
+            tr.amount(position.unexplained),
             coin.symbol
           )}
         </p>
@@ -492,7 +492,7 @@ export function PositionPanel({
         <p className="mt-4 text-[0.9375rem] text-mute">
           {tr(
             "You sold {0} {1} more than the purchases before it add up to. What those made can't be known until you add when you bought them.",
-            formatAmount(position.unexplainedSales),
+            tr.amount(position.unexplainedSales),
             coin.symbol
           )}
         </p>
@@ -530,7 +530,7 @@ export function PositionPanel({
                       {tr(
                         "{0} {1} {2} for {3}",
                         isSale ? tr("Sold") : tr("Bought"),
-                        formatAmount(p.amount),
+                        tr.amount(p.amount),
                         coin.symbol,
                         tr.usd(p.paidUsd)
                       )}
@@ -580,7 +580,7 @@ export function PositionPanel({
           <summary className="cursor-pointer rounded">
             <span className="font-medium">
               {rewards.length === 1 ? tr("1 reward") : tr("{0} rewards", rewards.length)}:{" "}
-              {formatAmount(rewards.reduce((sum, r) => sum + r.amount, 0))} {coin.symbol}
+              {tr.amount(rewards.reduce((sum, r) => sum + r.amount, 0))} {coin.symbol}
             </span>{" "}
             <span className="text-mute">
               {tr(
@@ -599,7 +599,7 @@ export function PositionPanel({
                 <span className="tabular-nums">
                   {tr.day(r.boughtOn)}
                   <span className="block text-sm text-mute">
-                    {formatAmount(r.amount)} {coin.symbol}, {tr.usd(r.paidUsd)}
+                    {tr.amount(r.amount)} {coin.symbol}, {tr.usd(r.paidUsd)}
                   </span>
                 </span>
                 <button

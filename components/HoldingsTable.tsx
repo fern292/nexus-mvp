@@ -16,7 +16,7 @@ import {
 } from "@/components/ui";
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { api, errorMessage, useApi, type Asset, type HeldCoin } from "@/lib/client-api";
-import { formatAddress, formatBalance, formatPercent } from "@/lib/format";
+import { formatAddress, formatPercent } from "@/lib/format";
 import { stakedWith } from "@/lib/earning";
 import { elsewhere, owedCoin } from "@/lib/networks";
 import type { Tr } from "@/lib/language";
@@ -123,7 +123,7 @@ function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldC
         )}
       </span>
       <span className="shrink-0 text-right font-mono text-sm tabular-nums">
-        {formatBalance(place.balance, place.decimals)} {coin.symbol}
+        {tr.balance(place.balance, place.decimals)} {coin.symbol}
         <span className="block text-mute">
           {place.valueUsd === null ? tr("No price") : tr.usd(place.valueUsd)}
         </span>
@@ -191,7 +191,7 @@ export function HoldingsTable({
                     </Link>
                     <p className="truncate text-sm text-mute">
                       <span className="tabular-nums">
-                        {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
+                        {tr.balance(asset.balance, asset.decimals)} {asset.symbol}
                       </span>
                       {asset.places.length === 1 && (
                         <>
@@ -237,7 +237,7 @@ export function HoldingsTable({
               </td>
               <td className={`${right} hidden sm:table-cell`}>
                 {/* What is owed has a price below zero, so that it is taken off the total. */}
-                {tr.usd(asset.priceUsd === null ? null : Math.abs(asset.priceUsd))}
+                {tr.price(asset.priceUsd === null ? null : Math.abs(asset.priceUsd))}
               </td>
               <td className={`${right} hidden md:table-cell`}>
                 {trends[asset.contract] ? (

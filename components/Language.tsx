@@ -1,8 +1,9 @@
 "use client";
 
-import { createContext, type ReactNode, use, useMemo } from "react";
+import { createContext, type ReactNode, use, useMemo, useState } from "react";
 import { cardClass } from "@/components/ui";
 import type { Currency } from "@/lib/currency";
+import { HIDDEN_COOKIE } from "@/lib/hidden";
 import { isLanguage, type Language, LANGUAGE_COOKIE, LANGUAGES, type Words } from "@/lib/language";
 import { tellLanguage } from "@/lib/push-client";
 import { makeRichTr, type RichTr } from "@/lib/rich-text";
@@ -10,27 +11,55 @@ import { makeRichTr, type RichTr } from "@/lib/rich-text";
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
 const Context = createContext<RichTr | null>(null);
+const HiddenContext = createContext<(isHidden: boolean) => void>(() => undefined);
+
+function keepHidden(isHidden: boolean) {
+  const secure = window.location.protocol === "https:" ? "; secure" : "";
+  document.cookie = `${HIDDEN_COOKIE}=${isHidden ? 1 : 0}; path=/; max-age=${YEAR_SECONDS}; samesite=lax${secure}`;
+}
 
 export function LanguageProvider({
   language,
   words,
   currency,
+  startsHidden,
   children,
 }: {
   language: Language;
   /** Null for English, so that nobody loads more than they need. */
   words: Words | null;
   currency: Currency;
+  startsHidden: boolean;
   children: ReactNode;
 }) {
-  const tr = useMemo(() => makeRichTr(language, words, currency), [language, words, currency]);
-  return <Context value={tr}>{children}</Context>;
+  const [isHidden, setHidden] = useState(startsHidden);
+  const tr = useMemo(
+    () => makeRichTr(language, words, currency, isHidden),
+    [language, words, currency, isHidden]
+  );
+  return (
+    <HiddenContext value={setHidden}>
+      <Context value={tr}>{children}</Context>
+    </HiddenContext>
+  );
 }
 
 export function useTr(): RichTr {
   const tr = use(Context);
   if (!tr) throw new Error("useTr needs a LanguageProvider");
   return tr;
+}
+
+/** Whether amounts are covered on this device, and how to change that. */
+export function useHidden(): [boolean, (isHidden: boolean) => void] {
+  const setHidden = use(HiddenContext);
+  return [
+    useTr().isHidden,
+    (isHidden) => {
+      keepHidden(isHidden);
+      setHidden(isHidden);
+    },
+  ];
 }
 
 /** The choice of language, on this device. */

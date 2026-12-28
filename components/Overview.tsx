@@ -1,5 +1,6 @@
 "use client";
 
+import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
@@ -28,9 +29,12 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
     <section className={`${cardClass} overflow-hidden ${compact ? "" : "pb-3"}`}>
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 pb-0 sm:px-6">
         <div>
-          <h2 className="text-[0.9375rem] font-medium text-mute">
-            {portfolio ? tr("Portfolio value") : tr("Total value")}
-          </h2>
+          <div className="-my-1.5 flex items-center gap-1">
+            <h2 className="text-[0.9375rem] font-medium text-mute">
+              {portfolio ? tr("Portfolio value") : tr("Total value")}
+            </h2>
+            <HideButton />
+          </div>
           {error && !summary ? (
             <div className="mt-2">
               <Notice tone="error">{tr.any(error.message)}</Notice>
@@ -176,7 +180,7 @@ export function LatestAlert() {
         <>
           <p className="flex items-center gap-2.5 font-semibold">
             {!latest.read && <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />}
-            {tr.any(latest.title)}
+            {tr.notice(latest.title)}
           </p>
           <p className="text-sm text-mute">
             {latest.read ? tr("Your alert") : tr("New from your alerts")},{" "}

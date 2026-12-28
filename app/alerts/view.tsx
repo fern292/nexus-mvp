@@ -164,16 +164,16 @@ function Inbox() {
           {data.data.map((n) => (
             <li key={n.id}>
               <SwipeToDelete
-                label={tr("Delete notification: {0}", n.title)}
+                label={tr("Delete notification: {0}", tr.notice(n.title))}
                 onDelete={() => remove.mutate(n)}
               >
                 <div className={`border-l-2 pl-3 ${n.read ? "border-edge" : "border-accent"}`}>
                   <p
                     className={`text-[0.9375rem] font-medium ${n.read ? "text-soft" : "text-ink"}`}
                   >
-                    {tr.any(n.title)}
+                    {tr.notice(n.title)}
                   </p>
-                  <p className="mt-0.5 text-[0.9375rem] text-mute">{tr.any(n.message)}</p>
+                  <p className="mt-0.5 text-[0.9375rem] text-mute">{tr.notice(n.message)}</p>
                   <p className="mt-0.5 text-sm text-mute">{tr.ago(n.createdAt)}</p>
                 </div>
               </SwipeToDelete>

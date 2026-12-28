@@ -15,7 +15,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { type TaxReport, useApi } from "@/lib/client-api";
-import { formatAmount, formatGain, formatUsd } from "@/lib/format";
+import { formatGain } from "@/lib/format";
 import { addUpLots, addUpRewards, TAX_NOTES } from "@/lib/tax-report";
 
 const STEP = 50;
@@ -43,7 +43,7 @@ function LotRow({ lot }: { lot: Lot }) {
           href={`/portfolio/${encodeURIComponent(coin.contract)}`}
           className="block rounded font-semibold hover:underline"
         >
-          {formatAmount(amount)} {coin.symbol || coin.name}
+          {tr.amount(amount)} {coin.symbol || coin.name}
         </Link>
         <p className="text-sm text-mute">
           {boughtOn && <>{tr("Bought {0},", tr.day(boughtOn))} </>}
@@ -65,8 +65,8 @@ function LotRow({ lot }: { lot: Lot }) {
           {gainUsd === null ? "—" : <Change percent={gainUsd} text={formatGain(gainUsd)} />}
         </p>
         <p className="text-sm text-mute">
-          {formatUsd(receivedUsd)}
-          {costUsd !== null && <> − {formatUsd(costUsd)}</>}
+          {tr.dollars(receivedUsd)}
+          {costUsd !== null && <> − {tr.dollars(costUsd)}</>}
         </p>
       </div>
     </li>
@@ -142,7 +142,7 @@ function Report({ report }: { report: TaxReport }) {
                 <span className="mt-1 block text-sm tabular-nums text-mute">
                   {own.length === 0
                     ? note
-                    : tr("Sold for {0}, cost {1}", formatUsd(receivedUsd), formatUsd(costUsd))}
+                    : tr("Sold for {0}, cost {1}", tr.dollars(receivedUsd), tr.dollars(costUsd))}
                 </span>
               </dd>
             </div>
@@ -174,7 +174,7 @@ function Report({ report }: { report: TaxReport }) {
           <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
             {tr(
               "{0} came in as rewards in {1}, counted at what they were worth on the day. The US usually taxes that as income.",
-              formatUsd(income),
+              tr.dollars(income),
               year
             )}
           </p>
@@ -190,13 +190,13 @@ function Report({ report }: { report: TaxReport }) {
                     href={`/portfolio/${encodeURIComponent(coin.contract)}`}
                     className="block rounded font-semibold hover:underline"
                   >
-                    {formatAmount(amount)} {coin.symbol || coin.name}
+                    {tr.amount(amount)} {coin.symbol || coin.name}
                   </Link>
                   <p className="text-sm text-mute">
                     {times === 1 ? tr("Once") : tr("{0} times", times.toLocaleString("en-US"))}
                   </p>
                 </div>
-                <p className="shrink-0 font-medium tabular-nums">{formatUsd(usd)}</p>
+                <p className="shrink-0 font-medium tabular-nums">{tr.dollars(usd)}</p>
               </li>
             ))}
           </ul>

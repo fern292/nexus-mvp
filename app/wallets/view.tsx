@@ -1,5 +1,6 @@
 "use client";
 
+import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
@@ -222,7 +223,9 @@ export function WalletsView() {
       <PageHeader
         title={tr("Wallets")}
         subtitle={tr("The real wallets your portfolios can sync with")}
-      />
+      >
+        <HideButton />
+      </PageHeader>
       <AddWallet />
       {notice}
       {error && !data ? (

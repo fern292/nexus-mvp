@@ -49,7 +49,7 @@ export function TokenDetails({ token }: { token: FoundToken }) {
         )}
       </span>
       <span className="shrink-0 text-[0.9375rem] tabular-nums text-soft">
-        {token.priceUsd === null ? tr("No price") : tr.usd(token.priceUsd)}
+        {token.priceUsd === null ? tr("No price") : tr.price(token.priceUsd)}
       </span>
     </>
   );
@@ -207,7 +207,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
                 className={inputClass}
               />
               {worth > 0 && (
-                <p className="mt-2 text-sm text-mute">{tr("Worth {0} now", tr.usd(worth))}</p>
+                <p className="mt-2 text-sm text-mute">{tr("Worth {0} now", tr.price(worth))}</p>
               )}
             </div>
             <PurchaseFields

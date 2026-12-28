@@ -85,7 +85,7 @@ function PriceChart({
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
         <div>
           <p className="text-[clamp(1.75rem,6vw,2.5rem)] font-medium leading-tight tabular-nums">
-            {coin.price === null ? tr("No price") : tr.usd(coin.price)}
+            {coin.price === null ? tr("No price") : tr.price(coin.price)}
           </p>
           {data && change !== null && (
             <p className="flex items-baseline gap-2 font-medium">
@@ -159,8 +159,8 @@ function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails
       ]);
     }
     if (dilutedValue) facts.push(["Fully diluted value", tr.usdShort(dilutedValue)]);
-    if (high) facts.push(["Highest ever", tr.usd(high.price), since(high.price)]);
-    if (low) facts.push(["Lowest ever", tr.usd(low.price), since(low.price)]);
+    if (high) facts.push(["Highest ever", tr.price(high.price), since(high.price)]);
+    if (low) facts.push(["Lowest ever", tr.price(low.price), since(low.price)]);
   }
   return (
     <Panel title={tr("Key numbers")}>

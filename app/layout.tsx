@@ -7,6 +7,7 @@ import { LanguageProvider } from "@/components/Language";
 import { appUrl } from "@/lib/config";
 import { CURRENCY_COOKIE, readCurrency } from "@/lib/currency";
 import { getCurrency } from "@/lib/exchange-rates";
+import { HIDDEN_COOKIE, readHidden } from "@/lib/hidden";
 import { getLanguage, getTr } from "@/lib/language-server";
 import { wordsOf } from "@/lib/words";
 import { barColors, LOOK_COOKIE, readLook } from "@/lib/look";
@@ -75,7 +76,12 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >
-        <LanguageProvider language={language} words={wordsOf(language)} currency={currency}>
+        <LanguageProvider
+          language={language}
+          words={wordsOf(language)}
+          currency={currency}
+          startsHidden={readHidden((await cookies()).get(HIDDEN_COOKIE)?.value)}
+        >
           <AppShell>{children}</AppShell>
         </LanguageProvider>
       </body>

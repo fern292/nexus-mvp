@@ -1,6 +1,7 @@
 "use client";
 
 import { useTr } from "@/components/Language";
+import { COVER } from "@/lib/hidden";
 import { linkClass, Notice, secondaryButton } from "@/components/ui";
 import { useApi } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
@@ -29,7 +30,9 @@ function Row({ permission, address }: { permission: Permission; address: string 
               ? tr("May take all your {0} on {1}, without a limit", symbol, network)
               : tr(
                   "May take up to {0} {1} on {2}",
-                  amount.toLocaleString(tr.locale, { maximumSignificantDigits: 6 }),
+                  tr.isHidden
+                    ? COVER
+                    : amount.toLocaleString(tr.locale, { maximumSignificantDigits: 6 }),
                   symbol,
                   network
                 )}

@@ -1424,6 +1424,58 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
 });
 
+test("someone can cover their amounts", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/dashboard");
+  await expect(
+    page
+      .getByText(/^\$[\d,]+\.\d\d$/)
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+  await page.getByRole("button", { name: "Hide amounts" }).click();
+  await expect(page.getByRole("button", { name: "Show amounts" })).toBeVisible();
+  const secrets = async () => {
+    await page.waitForLoadState("networkidle");
+    await expect(page.locator(".animate-pulse")).toHaveCount(0);
+    const text = await page.locator("main").innerText();
+    // How many of a coin, and dollars other than the prices on the list.
+    return text.match(/\d[\d,.]* (ETH|BTC|LINK|SOL|ENJ|USDC)\b|[-+]\$[\d,.]+|\$\d+,\d{3}\.\d\d/g);
+  };
+  const pages = ["dashboard", "portfolio/history", "portfolio/native", "portfolio/taxes"];
+  for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
+    await page.goto(`/${path}`);
+    const found = (await secrets()) ?? [];
+    // Prices of a coin aren't secret, nor is the level an alert waits for.
+    const prices = [
+      "$1,597.20",
+      "$1,400.00",
+      "$1,600.00",
+      "$50,100.00",
+      "$50,000.00",
+      "$3,200.00",
+      "$1,500.00",
+    ];
+    expect
+      .soft(
+        found.filter((f) => !prices.includes(f)),
+        path
+      )
+      .toEqual([]);
+    await shot(page, `hidden-${path.replace("/", "-")}`, project.name);
+  }
+  await page.goto("/settings");
+  await page.getByRole("switch", { name: "Hide amounts" }).click();
+  await page.goto("/dashboard");
+  await expect(
+    page
+      .getByText(/^\$[\d,]+\.\d\d$/)
+      .filter({ visible: true })
+      .first()
+  ).toBeVisible();
+});
+
 test("someone can see amounts in their own currency", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

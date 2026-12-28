@@ -11,7 +11,6 @@ import { PortfolioPicker } from "@/components/PortfolioPicker";
 import { SyncButton, useSync } from "@/components/SyncButton";
 import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { useApi, type AssetPage, type Slice, type Summary } from "@/lib/client-api";
-import { formatBalance } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 interface Activity {
@@ -63,7 +62,7 @@ function ActivityFeed() {
             </div>
             {a.action !== "removed" && (
               <span className="shrink-0 text-[0.9375rem] tabular-nums text-soft">
-                {formatBalance(a.balance, a.decimals)} {a.symbol}
+                {tr.balance(a.balance, a.decimals)} {a.symbol}
               </span>
             )}
           </li>

@@ -1,5 +1,6 @@
 "use client";
 
+import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useDeferredValue, useState } from "react";
@@ -108,7 +109,10 @@ export function PortfolioView() {
       {notice}
       {summary ? (
         <div className="flex flex-wrap items-baseline gap-x-6 gap-y-1">
-          <Total value={summary.totalUsd} className="text-5xl" />
+          <div className="flex items-center gap-2">
+            <Total value={summary.totalUsd} className="text-5xl" />
+            <HideButton />
+          </div>
           <p className="text-lg font-medium">
             <Change percent={summary.change24hPercent} />
             <span className="text-[0.9375rem] font-normal text-mute"> {tr("in 24 hours")}</span>

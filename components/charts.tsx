@@ -14,6 +14,7 @@ import {
 import { Change } from "@/components/ui";
 import type { Mark } from "@/lib/chart-marks";
 import type { Mover, Slice } from "@/lib/client-api";
+import { COVER } from "@/lib/hidden";
 import type { Range } from "@/lib/history";
 import type { Tr } from "@/lib/language";
 import { paint, slicePaints } from "@/lib/theme";
@@ -71,7 +72,7 @@ export function ValueChart({
   const tr = useTr();
   // Turned around beforehand, so that the steps along the side are round numbers.
   const { perUsd } = tr.currency;
-  const say = (amount: number) => tr.usd(amount / perUsd);
+  const say = (amount: number) => (isPrice ? tr.price : tr.usd)(amount / perUsd);
   const data = points.map((p) => ({ at: new Date(p.at).getTime(), amount: p.totalUsd * perUsd }));
   const first = data[0];
   const last = data[data.length - 1];
@@ -128,13 +129,15 @@ export function ValueChart({
             hide={compact}
             domain={["auto", "auto"]}
             tickFormatter={(v: number) =>
-              v.toLocaleString("en-US", {
-                style: "currency",
-                currency: tr.currency.code,
-                ...(isPrice && v < 10_000
-                  ? { maximumSignificantDigits: 4 }
-                  : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
-              })
+              !isPrice && tr.isHidden
+                ? COVER
+                : v.toLocaleString("en-US", {
+                    style: "currency",
+                    currency: tr.currency.code,
+                    ...(isPrice && v < 10_000
+                      ? { maximumSignificantDigits: 4 }
+                      : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
+                  })
             }
             tick={{ fill: paint.mute, fontSize: "0.8125rem" }}
             tickLine={false}
@@ -227,7 +230,7 @@ export function PlanChart({
 }) {
   const tr = useTr();
   const { perUsd, code } = tr.currency;
-  const say = (amount: number) => tr.usd(amount / perUsd);
+  const say = (amount: number) => tr.price(amount / perUsd);
   const data = points.map((p) => ({
     at: Date.parse(p.at),
     paid: p.paidUsd * perUsd,

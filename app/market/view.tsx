@@ -201,7 +201,7 @@ function CoinRow({
         </div>
       </th>
       <td className={`${cell} text-[0.9375rem] font-medium`}>
-        {coin.price === null ? tr("No price") : tr.usd(coin.price)}
+        {coin.price === null ? tr("No price") : tr.price(coin.price)}
       </td>
       <td className={cell}>
         <Change percent={coin.change1h} />

@@ -1530,4 +1530,8 @@ export const es: Words = {
     "Querías que te lo recordara cada dos semanas. Nexus nunca compra nada por su cuenta.",
   "You wanted to be reminded every month. Nexus never buys anything by itself.":
     "Querías que te lo recordara cada mes. Nexus nunca compra nada por su cuenta.",
+  "Hide amounts": "Ocultar importes",
+  "Show amounts": "Mostrar importes",
+  "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications on your device still show amounts. The eye next to your total does the same.":
+    "Tapa lo que tienes y lo que vale, para cuando alguien pueda ver tu pantalla. Los precios y los porcentajes se quedan. Las notificaciones en tu dispositivo siguen mostrando importes. El ojo junto a tu total hace lo mismo.",
 };

@@ -123,7 +123,7 @@ export function AddToPortfolio({
             className={inputClass}
           />
           {worth > 0 && (
-            <p className="mt-1 text-sm text-mute">{tr("Worth {0} now", tr.usd(worth))}</p>
+            <p className="mt-1 text-sm text-mute">{tr("Worth {0} now", tr.price(worth))}</p>
           )}
         </div>
         <PurchaseFields

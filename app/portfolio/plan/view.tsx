@@ -23,7 +23,7 @@ import {
 } from "@/components/ui";
 import { EVERY, type Every, type PlanResult, YEARS } from "@/lib/buying-plan";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatPercent } from "@/lib/format";
+import { formatGain, formatPercent } from "@/lib/format";
 
 const KEY = "/api/plans";
 
@@ -52,11 +52,11 @@ function Outcome({ result, name }: { result: PlanResult; name: string }) {
   const { since, times, paidUsd, worthUsd, onceUsd, points } = result;
   const gain = worthUsd - paidUsd;
   const facts = [
-    [tr("You would have paid"), tr.usd(paidUsd), tr("{0} times", times)],
-    [tr("Worth now"), tr.usd(worthUsd), formatPercent((worthUsd / paidUsd - 1) * 100)],
+    [tr("You would have paid"), tr.price(paidUsd), tr("{0} times", times)],
+    [tr("Worth now"), tr.price(worthUsd), formatPercent((worthUsd / paidUsd - 1) * 100)],
     [
       tr("All at once on the first day"),
-      tr.usd(onceUsd),
+      tr.price(onceUsd),
       formatPercent((onceUsd / paidUsd - 1) * 100),
     ],
   ];
@@ -64,7 +64,7 @@ function Outcome({ result, name }: { result: PlanResult; name: string }) {
     <section className={`${cardClass} space-y-5 p-5`}>
       <div>
         <h2 className="text-2xl font-semibold">
-          <Change percent={gain} text={tr.gain(gain)} />
+          <Change percent={gain} text={formatGain(gain, tr.currency)} />
         </h2>
         <p className="text-[0.9375rem] text-mute">
           {tr("from buying {0} regularly since {1}", name, tr.day(since))}

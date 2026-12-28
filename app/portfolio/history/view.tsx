@@ -17,7 +17,6 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { useApi, type Trade } from "@/lib/client-api";
-import { formatAmount } from "@/lib/format";
 
 const STEP = 50;
 
@@ -39,7 +38,7 @@ function TradeRow({ trade }: { trade: Trade }) {
           {tr(
             "{0} {1} {2} on {3}",
             isSale ? tr("Sold") : isReward ? tr("Received") : tr("Bought"),
-            formatAmount(amount),
+            tr.amount(amount),
             coin.symbol,
             tr.day(boughtOn)
           )}

@@ -9,7 +9,6 @@ import { Icon, TokenMark } from "@/components/icons";
 import { api, type Arrival } from "@/lib/client-api";
 import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
 import { coinSize, type CoinSize } from "@/lib/coin-size";
-import { formatBalance } from "@/lib/format";
 import { every, watchUse } from "@/lib/in-use";
 import { hearsWallets } from "@/lib/live-client";
 import { ETH } from "@/lib/tokens";
@@ -95,7 +94,7 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
             <li key={a.id} className="flex items-center gap-2">
               <TokenMark contract={a.contract} className="h-5 w-5" />
               <span className="min-w-0 truncate font-medium tabular-nums">
-                +{formatBalance(a.amount, a.decimals)} {a.symbol || a.name}
+                +{tr.balance(a.amount, a.decimals)} {a.symbol || a.name}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-soft">
                 {tr("in {0}", walletName(a.wallet))}

@@ -119,6 +119,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Currency:** amounts in dollars, or in one of seventy other currencies at today's rate, for each
   device. Nexus counts in dollars, so what people type in, alerts, notifications, the tax report and
   downloads stay in dollars.
+- **Hiding amounts:** an eye next to the total covers what someone has and what it is worth, on that
+  device, also in charts and in the list of notifications. Prices and percentages stay.
 - **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
 - **Light or dark:** next to the text size. Dark unless someone picks light, or what their device
   is set to.

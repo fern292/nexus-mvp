@@ -22,8 +22,13 @@ function build(text: string, parts: Part[]): ReactNode {
   return createElement(Fragment, null, ...pieces, rest);
 }
 
-export function makeRichTr(language: Language, words: Words | null, currency?: Currency): RichTr {
-  const plain = makeTr(language, words, currency);
+export function makeRichTr(
+  language: Language,
+  words: Words | null,
+  currency?: Currency,
+  isHidden?: boolean
+): RichTr {
+  const plain = makeTr(language, words, currency, isHidden);
   // The holes stay as they are, for the parts.
   const holes = Array.from({ length: 10 }, (_, n) => `{${n}}`);
   return Object.assign(plain, {
