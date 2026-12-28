@@ -2,13 +2,17 @@ import { findsEveryToken, peekBalances } from "@/lib/chain";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { walletsIn } from "@/lib/scope";
-import { ETHEREUM, NETWORKS } from "@/lib/networks";
+import { ETHEREUM, NETWORKS, owedCoin } from "@/lib/networks";
 import { NATIVE } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
 const CHECK_INTERVAL_MS = 20_000;
 /** How often to look for tokens that aren't on the list, which takes a full sync. */
 const DISCOVERY_INTERVAL_MS = 10 * 60 * 1000;
+
+/** Interest makes it another amount every second, so that says nothing about a change. */
+const isGrowing = ({ contract, lentOn }: { contract: string; lentOn?: string | null }) =>
+  Boolean(lentOn) || owedCoin(contract) !== null;
 
 /**
  * See whether any synced wallet holds something else than it did, and sync those that do. One
@@ -40,17 +44,22 @@ export async function checkForArrivals(userId: string): Promise<void> {
       address: true,
       lastSyncedAt: true,
       networks: true,
-      assets: { select: { contract: true, balance: true, chainId: true } },
+      assets: { select: { contract: true, balance: true, chainId: true, lentOn: true } },
     },
   });
   if (wallets.length === 0) return;
 
   const looks = await Promise.all(
     NETWORKS.map(async (network) => {
-      const watched = [NATIVE, ...network.tokens.map((t) => t.contract)];
+      const watched = [
+        NATIVE,
+        ...network.tokens.filter((t) => !isGrowing(t)).map((t) => t.contract),
+      ];
       const look = peekBalances(
         wallets.map(({ address, assets }) => {
-          const held = assets.filter((a) => a.chainId === network.id).map((a) => a.contract);
+          const held = assets
+            .filter((a) => a.chainId === network.id && !isGrowing(a))
+            .map((a) => a.contract);
           return { address, contracts: [...new Set([...watched, ...held])] };
         }),
         network
@@ -68,7 +77,7 @@ export async function checkForArrivals(userId: string): Promise<void> {
     const changed = looks.some(({ network, balances }) => {
       if (!balances) return false;
       if (network !== ETHEREUM && !networks.includes(network.id)) return true;
-      const own = assets.filter((a) => a.chainId === network.id);
+      const own = assets.filter((a) => a.chainId === network.id && !isGrowing(a));
       const stored = new Map(own.map((a) => [a.contract, a.balance]));
       return [...balances.get(address)!].some(
         ([contract, balance]) => balance !== (stored.get(contract) ?? "0")

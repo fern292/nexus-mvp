@@ -613,6 +613,14 @@ test("a wallet shows what it holds on other networks", async ({ page }, { projec
   const places = page.getByRole("list", { name: "Where your Ethereum is" });
   await expect(places.getByText("Two places on Base")).toBeVisible();
   await expect(places.getByText("3 ETH")).toBeVisible();
+  // What is lent out and what is owed can be told apart from the rest.
+  await expect(page.getByRole("row", { name: /USD Coin/ })).toContainText(
+    "Partly lent out on Aave"
+  );
+  const owed = page.getByRole("row", { name: /Borrowed on Aave/ });
+  await expect(owed).toContainText("-$400.00");
+  await expect(page.getByText("$1,000.00 is lent out")).toBeVisible();
+  await expect(page.getByText("The $400.00 you borrowed is already taken off.")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "networks", project.name);
 });

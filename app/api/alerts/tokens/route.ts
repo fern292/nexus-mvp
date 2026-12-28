@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
+import { owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
 
@@ -12,5 +13,5 @@ export const GET = withUser(async (user) => {
     select: { name: true, symbol: true, contract: true, priceUsd: true, valueUsd: true },
   });
   tokens.sort((a, b) => (b.valueUsd ?? -1) - (a.valueUsd ?? -1));
-  return NextResponse.json({ data: tokens });
+  return NextResponse.json({ data: tokens.filter((t) => !owedCoin(t.contract)) });
 });

@@ -3,7 +3,7 @@ import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
 import { listMoves } from "@/lib/moves";
-import { elsewhere } from "@/lib/networks";
+import { elsewhere, owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
@@ -27,6 +27,10 @@ const date = (day: string, format: string) => ({
 const plain = (amount: number) =>
   amount.toLocaleString("en-US", { useGrouping: false, maximumSignificantDigits: 15 });
 const widths = (...sizes: number[]) => sizes.map((width) => ({ width }));
+
+/** Said after a place when the coins aren't simply in it. */
+const useNote = ({ contract, lentOn }: { contract: string; lentOn: string | null }) =>
+  owedCoin(contract) ? ", borrowed on Aave" : lentOn ? `, lent out on ${lentOn}` : "";
 
 async function listHoldings(userId: string) {
   await refreshPrices(userId);
@@ -52,7 +56,7 @@ async function listHoldings(userId: string) {
             elsewhere(asset.chainId),
           ]
             .filter(Boolean)
-            .join(" on ")
+            .join(" on ") + useNote(asset)
         : (portfolio?.name ?? ""),
       amount: toAmount(asset.balance, asset.decimals),
       priceUsd: asset.priceUsd,

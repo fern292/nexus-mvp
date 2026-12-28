@@ -12,7 +12,9 @@ it("has every listed token under a coin's key, once", () => {
       expect(t.address, t.symbol).toMatch(/^0x[\da-f]{40}$/);
       expect(t.decimals).toBeGreaterThan(0);
     }
-    expect(new Set(tokens.map((t) => t.contract)).size).toBe(tokens.length);
+    // A coin that is lent out has the key of the coin itself.
+    const spots = tokens.map((t) => `${t.contract} ${t.lentOn ?? ""}`);
+    expect(new Set(spots).size).toBe(tokens.length);
     expect(new Set(tokens.map((t) => t.address)).size).toBe(tokens.length);
   }
 });

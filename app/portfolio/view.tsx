@@ -21,7 +21,7 @@ import {
   Total,
 } from "@/components/ui";
 import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
-import { formatGain, formatPercent } from "@/lib/format";
+import { formatGain, formatPercent, formatUsd } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 const SORTS = [
@@ -32,6 +32,19 @@ const SORTS = [
   { value: "name:asc", label: "Name A to Z" },
   { value: "lastUpdated:desc", label: "Recently changed" },
 ];
+
+/** How much of the total is staked, lent out or owed. Null when nothing is. */
+function describeUses({ stakedUsd, lentUsd, owedUsd }: Summary): string | null {
+  const parts = [
+    stakedUsd > 0 && `${formatUsd(stakedUsd)} is staked`,
+    lentUsd > 0 && `${formatUsd(lentUsd)} is lent out`,
+  ].filter(Boolean);
+  const sentences = [
+    parts.length > 0 && `Of what you have, ${parts.join(" and ")}.`,
+    owedUsd > 0 && `The ${formatUsd(owedUsd)} you borrowed is already taken off.`,
+  ].filter(Boolean);
+  return sentences.length > 0 ? sentences.join(" ") : null;
+}
 
 export function PortfolioView() {
   const [search, setSearch] = useState("");
@@ -60,6 +73,7 @@ export function PortfolioView() {
     setPage(1);
   }
 
+  const uses = summary ? describeUses(summary) : null;
   const shown = portfolio ? [portfolio] : (portfolios ?? []);
   const wallets = new Map(
     shown.filter((p) => p.isSynced).flatMap((p) => p.wallets.map((w) => [w.id, walletName(w)]))
@@ -123,6 +137,7 @@ export function PortfolioView() {
               Compare with Bitcoin
             </Link>
           )}
+          {uses && <p className="w-full text-[0.9375rem] text-mute">{uses}</p>}
         </div>
       ) : summaryError ? (
         <Notice tone="error">{summaryError.message}</Notice>

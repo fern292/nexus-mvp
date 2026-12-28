@@ -254,6 +254,7 @@ describe("a coin's own page", () => {
     expect((await read(readCoin, "chainlink")).data.held).toEqual({
       amount: 2.5,
       valueUsd: 20,
+      lent: [],
       places: ["My portfolio"],
       typed: [{ id: user.portfolioId, name: "My portfolio", amount: 2.5 }],
     });

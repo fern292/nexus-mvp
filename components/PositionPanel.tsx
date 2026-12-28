@@ -22,6 +22,7 @@ import {
   type MarketCoin,
   refreshHoldings,
 } from "@/lib/client-api";
+import { stakedWith } from "@/lib/earning";
 import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
 import { usePortfolio } from "@/lib/use-portfolio";
@@ -372,6 +373,21 @@ export function PositionPanel({
     ],
     ["Worth now", formatUsd(held ? held.valueUsd : 0)],
   ];
+  if (held && held.lent.length > 0) {
+    facts.push([
+      "Lent out",
+      `${formatAmount(held.lent.reduce((sum, l) => sum + l.amount, 0))} ${coin.symbol}`,
+      `On ${[...new Set(held.lent.map((l) => l.service))].join(" and ")}, where interest is added to it`,
+    ]);
+  }
+  const service = stakedWith(coin.contract);
+  if (held && service) {
+    facts.push([
+      "Staked",
+      `With ${service}`,
+      "This coin stands for coins that are staked and earn rewards",
+    ]);
+  }
   if (position && position.averageUsd !== null && held) {
     facts.push(
       [

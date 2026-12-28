@@ -179,6 +179,11 @@ A few choices worth knowing about:
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 
+- **Lent out is still yours.** What Aave or Compound give for coins that are lent out counts as those
+  coins, in another place. What is owed to Aave is taken off the total.
+  [`lib/earning.ts`](lib/earning.ts) lists the tokens that stand for either, and for staked coins.
+  Loans and collateral on Compound aren't seen.
+
 ## Run it
 
 You need Node 22.20 or newer (or 24.5 or newer) and a PostgreSQL database. With Docker, this starts one that matches the settings

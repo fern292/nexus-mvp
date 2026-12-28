@@ -81,6 +81,11 @@ export interface Summary {
   gain: TotalGain | null;
   /** What sales made. Null when nothing was sold, and for a single portfolio. */
   takenUsd: number | null;
+  /** Parts of the total that are staked or lent out. */
+  stakedUsd: number;
+  lentUsd: number;
+  /** What has to be given back, which the total is already without. */
+  owedUsd: number;
 }
 
 export interface Asset {
@@ -94,6 +99,8 @@ export interface Asset {
   valueUsd: number | null;
   change24h: number | null;
   chainId: number;
+  /** The service it is lent out on, such as "Aave". */
+  lentOn: string | null;
   lastUpdated: string;
   /** Where it was read from. Null for a token typed in by hand, which has a portfolio instead. */
   wallet: { id: string; address: string; label: string | null; ensName: string | null } | null;
@@ -189,6 +196,7 @@ export interface CoinPage {
     amount: number;
     valueUsd: number | null;
     places: string[];
+    lent: Array<{ service: string; amount: number }>;
     typed: Array<{ id: string; name: string; amount: number }>;
   } | null;
   purchases: Purchase[];

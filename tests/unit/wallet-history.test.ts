@@ -91,3 +91,29 @@ it("doesn't take moving, wrapping or tokens nobody knows for a purchase", () => 
   expect(moves).toMatchObject([{ symbol: "LINK", amount: 5, from: OTHER, to: ME }]);
   expect(left.map((l) => l.count)).toEqual([1, 2]);
 });
+
+it("takes lending and borrowing for neither a purchase nor a sale", () => {
+  const OWED_USDC = "0x72e95b8931767c79ba4eee721354d6e99a61d004";
+  const NOBODY = "0x0000000000000000000000000000000000000000";
+  const owed = (hash: string, from: string, to: string, amount: number) => {
+    const transfer = move(hash, from, to, USDC, amount);
+    return { ...transfer, rawContract: { ...transfer.rawContract, address: OWED_USDC } };
+  };
+  const { trades, received, left } = find(
+    // Lent out: what Aave gives for it has the coin's own key by now.
+    move("a", ME, POOL, LINK, 10),
+    move("a", NOBODY, ME, LINK, 10),
+    // A little interest that comes with it is too little to be anything.
+    move("b", ME, POOL, LINK, 10),
+    move("b", NOBODY, ME, LINK, 10.000001),
+    // Borrowed, and paid back.
+    move("c", POOL, ME, USDC, 100),
+    owed("c", NOBODY, ME, 100),
+    move("d", ME, POOL, USDC, 100),
+    owed("d", ME, NOBODY, 100)
+  );
+  expect([trades, received, left]).toEqual([[], [], []]);
+  // Borrowed dollars that buy something in the same transaction are a purchase like any other.
+  const bought = find(owed("e", NOBODY, ME, 80), move("e", POOL, ME, LINK, 10));
+  expect(bought.trades).toMatchObject([{ kind: "BUY", contract: LINK, amount: 10, usd: 80 }]);
+});

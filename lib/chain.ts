@@ -24,11 +24,17 @@ import { logError } from "@/lib/log";
 export interface Holding extends Token {
   /** Raw integer balance, as the contract returns it. */
   balance: string;
+  /** The service it is lent out on. */
+  lentOn?: string;
 }
+
+/** Tells a coin that is lent out from the same coin in the wallet itself. */
+export const spotOf = (contract: string, lentOn?: string | null) =>
+  lentOn ? `${contract} ${lentOn}` : contract;
 
 export interface HoldingsResult {
   holdings: Holding[];
-  /** Contracts that did not answer. Their stored balances must be left alone. */
+  /** Coins, as `spotOf` tells them apart, that did not answer. Their stored balances must be left alone. */
   unread: string[];
 }
 
@@ -155,11 +161,12 @@ export async function getHoldings(
 
   if (ethBalance > BigInt(0)) holdings.push({ ...ETH, balance: ethBalance.toString() });
 
-  network.tokens.forEach(({ contract, symbol, name, decimals }, i) => {
+  network.tokens.forEach(({ contract, symbol, name, decimals, lentOn }, i) => {
     const result = knownBalances[i];
-    if (result.status !== "success") unread.push(contract);
+    if (result.status !== "success") unread.push(spotOf(contract, lentOn));
     else if (result.result > BigInt(0)) {
-      holdings.push({ contract, symbol, name, decimals, balance: result.result.toString() });
+      const balance = result.result.toString();
+      holdings.push({ contract, symbol, name, decimals, balance, lentOn });
     }
   });
 

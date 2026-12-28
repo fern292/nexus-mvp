@@ -1,4 +1,5 @@
 import type { Range } from "@/lib/history";
+import { owedCoin } from "@/lib/networks";
 import { NATIVE } from "@/lib/tokens";
 
 export interface Price {
@@ -63,7 +64,9 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
 
       for (const contract of batch) {
         const quote = current.coins[toCoin(contract)];
-        if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) continue;
+        // What someone owes has a price below zero, and nothing else can.
+        const isRight = owedCoin(contract) ? quote?.price < 0 : quote?.price > 0;
+        if (!quote || !Number.isFinite(quote.price) || !isRight) continue;
         if ((quote.confidence ?? 1) < MIN_CONFIDENCE) continue;
         if (quote.timestamp && now - quote.timestamp > MAX_AGE_SECONDS) continue;
         const pct = change.coins[toCoin(contract)];

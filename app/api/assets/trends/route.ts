@@ -11,7 +11,10 @@ const MAX_TOKENS = 60;
 export const GET = withUser(async (user, request: NextRequest) => {
   const scope = await readScope(user.id, request.nextUrl.searchParams);
   const assets = await prisma.asset.findMany({
-    where: { AND: [assetsIn(scope)], balance: { not: "0" } },
+    where: {
+      AND: [assetsIn(scope), { OR: [{ valueUsd: null }, { valueUsd: { gte: 0 } }] }],
+      balance: { not: "0" },
+    },
     orderBy: [{ valueUsd: { sort: "desc", nulls: "last" } }, { id: "asc" }],
     select: { contract: true },
   });

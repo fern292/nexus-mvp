@@ -1,9 +1,12 @@
+import { LENT, OWED } from "@/lib/earning";
 import { COIN_PREFIX, KNOWN_TOKENS, NATIVE, type Token } from "@/lib/tokens";
 
 /** A token as it exists on one network. */
 export interface NetworkToken extends Token {
   /** Its contract there. `contract` is the key Nexus keeps the coin under, wherever it is. */
   address: string;
+  /** The service this coin is lent out on. The coin itself is still whose it was. */
+  lentOn?: string;
 }
 
 export interface Network {
@@ -28,6 +31,8 @@ export interface Network {
 const EXTRA: Token[] = [
   ["0x58d97b57bb95320f9a05dc918aef65434969c2b2", "MORPHO", "Morpho", 18] as const,
   ["0x1abaea1f7c830bd89acc67ec4af516284b1bc33c", "EURC", "EURC", 6] as const,
+  ["0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee", "weETH", "Wrapped eETH", 18] as const,
+  ["0x40d16fc0246ad3160ccc09b8d0d3a2cd28ae6c2f", "GHO", "GHO", 18] as const,
   [`${COIN_PREFIX}aerodrome-finance`, "AERO", "Aerodrome Finance", 18] as const,
   [`${COIN_PREFIX}gmx`, "GMX", "GMX", 18] as const,
 ].map(([contract, symbol, name, decimals]) => ({ contract, symbol, name, decimals }));
@@ -36,13 +41,40 @@ const BY_SYMBOL = new Map([...KNOWN_TOKENS, ...EXTRA].map((token) => [token.symb
 const on = (list: Record<string, string>): NetworkToken[] =>
   Object.entries(list).map(([symbol, address]) => ({ ...BY_SYMBOL.get(symbol)!, address }));
 
+const owedKey = (network: string, address: string) =>
+  network === "ethereum" ? address : `${network}:${address}`;
+
+/** What a network's lending services give for coins that are lent out, and for loans. */
+const lending = (network: string): NetworkToken[] => [
+  ...Object.entries(LENT[network]).flatMap(([lentOn, coins]) =>
+    on(coins).map((token) => ({ ...token, lentOn }))
+  ),
+  ...on(OWED[network]).map((token) => ({ ...token, contract: owedKey(network, token.address) })),
+];
+
+/** The coin that is owed, by the key of the token that counts the debt. */
+const OWED_COINS = new Map(
+  Object.entries(OWED).flatMap(([network, coins]) =>
+    Object.entries(coins).map(([symbol, address]): [string, string] => [
+      owedKey(network, address),
+      BY_SYMBOL.get(symbol)!.contract,
+    ])
+  )
+);
+
+/** The coin someone has to give back, when that is what this key stands for. */
+export const owedCoin = (contract: string): string | null => OWED_COINS.get(contract) ?? null;
+
 export const ETHEREUM: Network = {
   id: 1,
   name: "Ethereum",
   key: "ethereum",
   alchemy: "eth-mainnet",
   rpcs: ["https://ethereum-rpc.publicnode.com", "https://eth.llamarpc.com"],
-  tokens: KNOWN_TOKENS.map((token) => ({ ...token, address: token.contract })),
+  tokens: [
+    ...KNOWN_TOKENS.map((token) => ({ ...token, address: token.contract })),
+    ...lending("ethereum"),
+  ],
   hasInternal: true,
 };
 
@@ -65,7 +97,8 @@ const BASE: Network = {
     AAVE: "0x63706e401c06ac8513145b7687a14804d17f814b",
     MORPHO: "0xbaa5cc21fd487b8fcc2f632f3f4e8d37262a0842",
     AERO: "0x940181a94a35a4569e4529a3cdfb74e38fd98631",
-  }),
+    weETH: "0x04c0599ae5a44757c0af6f9ec3b93da8976c150a",
+  }).concat(lending("base")),
   hasInternal: true,
 };
 
@@ -91,7 +124,8 @@ const ARBITRUM: Network = {
     ARB: "0x912ce59144191c1204e64559fe8253a0e49e6548",
     PENDLE: "0x0c880f6761f1af8d9aa9c466984b80dab9a8c9e8",
     GMX: "0xfc5a1a6eb076a2c7ad06ed22c90d7e710e35ad0a",
-  }),
+    weETH: "0x35751007a407ca6feffe80b3cb397736d2cf4dbe",
+  }).concat(lending("arbitrum")),
   hasInternal: false,
 };
 
@@ -112,7 +146,7 @@ export function keyOf(network: Network, address: string): string {
 
 /** Where a coin's contract is on a network, or null when it isn't known to be there. */
 export function addressOn(network: Network, key: string): string | null {
-  const known = network.tokens.find((t) => t.contract === key);
+  const known = network.tokens.find((t) => t.contract === key && !t.lentOn);
   if (known) return known.address;
   if (network === ETHEREUM) return key.startsWith("0x") ? key : null;
   return key.startsWith(`${network.key}:`) ? key.slice(network.key.length + 1) : null;

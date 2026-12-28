@@ -22,7 +22,12 @@ fake.state.wallets[TWO_NETWORKS] = { eth: units(1), tokens: {} };
 fake.state.elsewhere.base = {
   [TWO_NETWORKS]: {
     eth: units(3),
-    tokens: { "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": 2500n * 10n ** 6n },
+    tokens: {
+      "0x833589fcd6edb6e08f4c7c32d4f71b54bda02913": 2500n * 10n ** 6n,
+      // Lent out on Aave, and borrowed there.
+      "0x4e65fe4dba92790696d040ac24aa414708f5c0ab": 1000n * 10n ** 6n,
+      "0x24e6e0795b3c7c71d965fcc4f371803d1c1dca1e": units(0.25),
+    },
   },
 };
 fake.state.tokenInfo["0x9999999999999999999999999999999999999999"] = {
@@ -39,6 +44,7 @@ fake.state.prices = {
   "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599": { usd: 50000, change24h: 0.9 },
   "0x7fc66500c84a76ad7e9c93437bfc5ac33e2ddae9": { usd: 95, change24h: -12.6 },
   "0x3845badade8e6dff049820680d1f14bd3903a5d0": { usd: 0.03, change24h: -1.7 },
+  "base:0x24e6e0795b3c7c71d965fcc4f371803d1c1dca1e": { usd: -1600, change24h: 2.5 },
   "coingecko:bitcoin": { usd: 50100, change24h: 0.8 },
   "coingecko:solana": { usd: 60, change24h: 3.6 },
   "coingecko:kaspa": { usd: 0.0243, change24h: 9.4 },

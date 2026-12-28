@@ -3,6 +3,7 @@ import { formatPercent, formatUsd, toAmount } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { refreshPrices } from "@/lib/portfolio";
 import { getPricesOn } from "@/lib/prices";
+import { owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
 import { logError } from "@/lib/log";
@@ -90,13 +91,16 @@ async function readWeek(userId: string) {
   });
   const coins = new Map<string, { name: string; amount: number; priceUsd: number }>();
   for (const { contract, symbol, name, balance, decimals, priceUsd } of assets) {
-    const coin = coins.get(contract) ?? {
+    // Coins that have to be given back count against the same coin.
+    const owed = owedCoin(contract);
+    const key = owed ?? contract;
+    const coin = coins.get(key) ?? {
       name: symbol || name || contract,
       amount: 0,
-      priceUsd: priceUsd!,
+      priceUsd: Math.abs(priceUsd!),
     };
-    coin.amount += toAmount(balance, decimals);
-    coins.set(contract, coin);
+    coin.amount += (owed ? -1 : 1) * toAmount(balance, decimals);
+    coins.set(key, coin);
   }
   // The price around noon is asked for, so half a day earlier is exactly a week ago.
   const step = 10 * 60 * 1000;

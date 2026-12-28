@@ -1,5 +1,5 @@
 import { alchemyUrl } from "@/lib/chain";
-import { ETHEREUM, keyOf, NETWORKS, type Network } from "@/lib/networks";
+import { ETHEREUM, keyOf, NETWORKS, owedCoin, type Network } from "@/lib/networks";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 import { DOLLARS, type FoundTrade } from "@/lib/trade-files";
@@ -90,9 +90,16 @@ async function listTransfers(network: Network, side: "fromAddress" | "toAddress"
   return { found, hasMore: pageKey !== undefined };
 }
 
-/** What a transaction did to a wallet, coin by coin. Wrapped ETH is ETH. */
+/** Interest between two steps makes amounts that only come and go differ by a hair. */
+const DUST = 1e-6;
+
+/**
+ * What a transaction did to a wallet, coin by coin. Wrapped ETH is ETH. A coin that is lent out
+ * is still there, and one that is borrowed has to go back, so neither is a purchase or a sale.
+ */
 function netOf(address: string, transfers: Transfer[]) {
   const net = new Map<string, number>();
+  const most = new Map<string, number>();
   for (const { from, to, category, rawContract } of transfers) {
     const [source, target] = [from.toLowerCase(), to?.toLowerCase()];
     const token = category === "erc20" ? rawContract.address?.toLowerCase() : NATIVE;
@@ -102,8 +109,15 @@ function netOf(address: string, transfers: Transfer[]) {
     const decimals = category === "erc20" ? Number(rawContract.decimal ?? NaN) : 18;
     const amount = Number(BigInt(rawContract.value)) / 10 ** decimals;
     if (!Number.isFinite(amount)) continue;
-    const contract = token === WETH ? NATIVE : token;
-    net.set(contract, (net.get(contract) ?? 0) + (source === address ? -amount : amount));
+    const owed = owedCoin(token);
+    const coin = owed ?? token;
+    const contract = coin === WETH ? NATIVE : coin;
+    const isPlus = (source === address) === (owed !== null);
+    net.set(contract, (net.get(contract) ?? 0) + (isPlus ? amount : -amount));
+    most.set(contract, Math.max(most.get(contract) ?? 0, amount));
+  }
+  for (const [contract, amount] of net) {
+    if (Math.abs(amount) < most.get(contract)! * DUST) net.delete(contract);
   }
   return net;
 }

@@ -1,5 +1,5 @@
 import type { Prisma } from "@prisma/client";
-import { getHoldings, type Holding } from "@/lib/chain";
+import { getHoldings, spotOf, type Holding } from "@/lib/chain";
 import { fallbackPrices } from "@/lib/demo";
 import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
@@ -10,7 +10,8 @@ import { prisma } from "@/lib/prisma";
 import { runAfter } from "@/lib/run-after";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
-import { elsewhere, ETHEREUM, NETWORKS } from "@/lib/networks";
+import { stakedWith } from "@/lib/earning";
+import { elsewhere, ETHEREUM, NETWORKS, owedCoin } from "@/lib/networks";
 import { NATIVE } from "@/lib/tokens";
 import { watchWallets } from "@/lib/wallet-events";
 import { logError } from "@/lib/log";
@@ -22,8 +23,13 @@ const SNAPSHOT_INTERVAL_MS = 60 * 60 * 1000;
 const KNOWN = new Set([NATIVE, ...NETWORKS.flatMap((n) => n.tokens.map((t) => t.contract))]);
 
 /** A coin on one network. The same coin on another one is a balance of its own. */
-const slot = (chainId: number, contract: string) =>
-  chainId === ETHEREUM.id ? contract : `${chainId} ${contract}`;
+const slot = (chainId: number, spot: string) =>
+  chainId === ETHEREUM.id ? spot : `${chainId} ${spot}`;
+const slotOf = (a: { chainId: number; contract: string; lentOn?: string | null }) =>
+  slot(a.chainId, spotOf(a.contract, a.lentOn));
+
+/** A day of interest is far less than this part of the coins. More is a deposit. */
+const INTEREST_PARTS = BigInt(1000);
 
 interface NetworkRead {
   chainId: number;
@@ -121,7 +127,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   }
 
   const found = reads.flatMap(({ chainId, holdings }) =>
-    (holdings ?? []).map((h) => ({ ...h, chainId, slot: slot(chainId, h.contract) }))
+    (holdings ?? []).map((h) => ({ ...h, chainId, slot: slotOf({ ...h, chainId }) }))
   );
 
   let prices: PriceMap = new Map();
@@ -171,7 +177,16 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   };
 
   const now = new Date();
-  const existing = new Map(wallet.assets.map((a) => [slot(a.chainId, a.contract), a]));
+  const existing = new Map(wallet.assets.map((a) => [slotOf(a), a]));
+  /** What came back from being lent out, which is no arrival. */
+  const returned = (h: (typeof holdings)[number]) => {
+    const isLent = (a: { chainId: number; contract: string; lentOn?: string | null }) =>
+      a.lentOn && a.chainId === h.chainId && a.contract === h.contract;
+    const sum = (list: Array<{ balance: string }>) =>
+      list.reduce((total, a) => total + BigInt(a.balance), BigInt(0));
+    const less = sum(wallet.assets.filter(isLent)) - sum(holdings.filter(isLent));
+    return less > BigInt(0) ? less : BigInt(0);
+  };
   const added: string[] = [];
   const arrived: Prisma.ArrivalCreateManyInput[] = [];
 
@@ -190,9 +205,12 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
         : { priceUsd: usd, change24h: price?.change24h ?? null, priceUpdatedAt: now }),
     };
 
-    const gained = BigInt(h.balance) - BigInt(before?.balance ?? 0);
+    const grown = BigInt(h.balance) - BigInt(before?.balance ?? 0);
+    const gained = h.lentOn ? grown : grown - returned(h);
+    // Lending a coin or paying back a loan brings nothing new.
+    const isLending = Boolean(h.lentOn) || owedCoin(h.contract) !== null;
     const gainedUsd = usd === null ? 0 : toAmount(gained.toString(), h.decimals) * usd;
-    const isNews = !isFirstLook(h.chainId) && (before || wasAbsent(h));
+    const isNews = !isLending && !isFirstLook(h.chainId) && (before || wasAbsent(h));
     if (gainedUsd >= MIN_ARRIVAL_USD && isNews) {
       arrived.push({
         userId: wallet.userId,
@@ -209,13 +227,22 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
     if (!before) {
       await prisma.asset.create({
-        data: { ...data, walletId, contract: h.contract, chainId: h.chainId, lastUpdated: now },
+        data: {
+          ...data,
+          walletId,
+          contract: h.contract,
+          chainId: h.chainId,
+          lentOn: h.lentOn,
+          lastUpdated: now,
+        },
       });
-      if (!isFirstLook(h.chainId)) added.push(describe(h));
+      if (!isLending && !isFirstLook(h.chainId)) added.push(describe(h));
       result.added++;
     } else {
-      const changed = before.balance !== h.balance;
-      if (changed && before.balance === "0") {
+      const isInterest =
+        isLending && grown >= BigInt(0) && grown * INTEREST_PARTS < BigInt(before.balance);
+      const changed = before.balance !== h.balance && !isInterest;
+      if (changed && !isLending && before.balance === "0") {
         added.push(describe(h));
       }
       await prisma.asset.update({
@@ -228,7 +255,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
 
   for (const asset of wallet.assets) {
     if (unreached.includes(asset.chainId)) continue;
-    const key = slot(asset.chainId, asset.contract);
+    const key = slotOf(asset);
     if (held.has(key) || unread.has(key)) continue;
     if (unread.has(slot(asset.chainId, "*")) && !KNOWN.has(asset.contract)) continue;
     await prisma.asset.delete({ where: { id: asset.id } });
@@ -375,7 +402,7 @@ export function addUp(
     totalUsd,
     change24hUsd: totalUsd - yesterdayUsd,
     change24hPercent: yesterdayUsd > 0 ? (totalUsd / yesterdayUsd - 1) * 100 : 0,
-    tokenCount: new Set(assets.map((a) => a.contract)).size,
+    tokenCount: new Set(assets.map((a) => a.contract).filter((c) => !owedCoin(c))).size,
   };
 }
 
@@ -388,6 +415,11 @@ export interface PortfolioSummary extends Totals {
   gain: TotalGain | null;
   /** What sales made. Null when nothing was sold, and for a single portfolio. */
   takenUsd: number | null;
+  /** Parts of the total that are staked or lent out. */
+  stakedUsd: number;
+  lentUsd: number;
+  /** What has to be given back, which the total is already without. */
+  owedUsd: number;
 }
 
 export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
@@ -402,6 +434,7 @@ export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
         priceUsd: true,
         valueUsd: true,
         change24h: true,
+        lentOn: true,
       },
     }),
     prisma.wallet.findMany({ where: walletsIn(scope), select: { lastSyncedAt: true } }),
@@ -414,8 +447,15 @@ export async function getSummary(scope: Scope): Promise<PortfolioSummary> {
     .map((w) => w.lastSyncedAt?.getTime())
     .filter((t): t is number => t !== undefined);
 
+  const worth = (isPart: (a: (typeof assets)[number]) => unknown) =>
+    assets.filter(isPart).reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
+
   return {
     ...addUp(assets),
+    // A staked coin that is lent out as well is only counted as lent out.
+    stakedUsd: worth((a) => stakedWith(a.contract) && !a.lentOn),
+    lentUsd: worth((a) => a.lentOn),
+    owedUsd: Math.abs(worth((a) => owedCoin(a.contract))),
     walletCount: wallets.length,
     activeAlerts,
     unreadNotifications,

@@ -16,7 +16,8 @@ import {
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { api, errorMessage, useApi, type Asset, type HeldCoin } from "@/lib/client-api";
 import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
-import { elsewhere } from "@/lib/networks";
+import { stakedWith } from "@/lib/earning";
+import { elsewhere, owedCoin } from "@/lib/networks";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 export const walletName = (w: { label: string | null; ensName: string | null; address: string }) =>
@@ -27,7 +28,21 @@ const sourceName = ({ wallet, portfolio }: Omit<Asset, "gain">) =>
   wallet ? walletName(wallet) : `${portfolio?.name}, by hand`;
 
 /** A coin's own page, with when it was bought and how it did since. */
-const coinHref = (asset: Asset) => `/portfolio/${encodeURIComponent(asset.contract)}`;
+const coinHref = ({ contract }: Asset) =>
+  `/portfolio/${encodeURIComponent(owedCoin(contract) ?? contract)}`;
+
+/** What someone does with a coin, when it isn't simply in a wallet. */
+function describeUse({ contract, places }: HeldCoin): string | null {
+  if (owedCoin(contract)) return "Borrowed on Aave";
+  const service = stakedWith(contract);
+  const services = [...new Set(places.flatMap((p) => p.lentOn ?? []))];
+  const isAll = places.every((p) => p.lentOn);
+  const uses = [
+    service && `Staked with ${service}`,
+    services.length > 0 && `${isAll ? "Lent" : "Partly lent"} out on ${services.join(" and ")}`,
+  ].filter(Boolean);
+  return uses.length > 0 ? uses.join(" · ") : null;
+}
 
 /** Change how much of a typed-in token there is, or take it out. */
 function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
@@ -98,6 +113,9 @@ function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldC
       <span className="min-w-0 break-words">
         {sourceName(place)}
         {network && <span className="text-mute"> on {network}</span>}
+        {place.lentOn && (
+          <span className="block text-sm text-mute">Lent out on {place.lentOn}</span>
+        )}
       </span>
       <span className="shrink-0 text-right font-mono text-sm tabular-nums">
         {formatBalance(place.balance, place.decimals)} {coin.symbol}
@@ -157,7 +175,7 @@ export function HoldingsTable({
             >
               <td className="w-full max-w-0 py-3">
                 <div className="flex items-center gap-3">
-                  <TokenMark contract={asset.contract} />
+                  <TokenMark contract={owedCoin(asset.contract) ?? asset.contract} />
                   <div className="min-w-0">
                     <Link
                       href={coinHref(asset)}
@@ -176,6 +194,13 @@ export function HoldingsTable({
                         </>
                       )}
                     </p>
+                    {describeUse(asset) && (
+                      <p
+                        className={`text-sm ${owedCoin(asset.contract) ? "text-loss" : "text-accent"}`}
+                      >
+                        {describeUse(asset)}
+                      </p>
+                    )}
                     {asset.places.length > 1 && (
                       <button
                         onClick={() =>
@@ -199,7 +224,10 @@ export function HoldingsTable({
                   </div>
                 </div>
               </td>
-              <td className={`${right} hidden sm:table-cell`}>{formatUsd(asset.priceUsd)}</td>
+              <td className={`${right} hidden sm:table-cell`}>
+                {/* What is owed has a price below zero, so that it is taken off the total. */}
+                {formatUsd(asset.priceUsd === null ? null : Math.abs(asset.priceUsd))}
+              </td>
               <td className={`${right} hidden md:table-cell`}>
                 {trends[asset.contract] ? (
                   <Trend
@@ -239,7 +267,7 @@ export function HoldingsTable({
                 )}
               </td>
               <td className={`${right} hidden text-mute lg:table-cell`}>
-                {asset.valueUsd !== null && totalUsd > 0
+                {asset.valueUsd !== null && asset.valueUsd >= 0 && totalUsd > 0
                   ? `${((asset.valueUsd / totalUsd) * 100).toFixed(1)}%`
                   : "—"}
               </td>

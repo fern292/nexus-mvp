@@ -166,6 +166,7 @@ export async function readHeld(userId: string, contract: string, price: number |
       balance: true,
       decimals: true,
       chainId: true,
+      lentOn: true,
       wallet: { select: { address: true, label: true, ensName: true } },
       portfolio: { select: { id: true, name: true } },
     },
@@ -182,6 +183,10 @@ export async function readHeld(userId: string, contract: string, price: number |
     amount,
     valueUsd: price === null ? null : amount * price,
     places: [...new Set(places)],
+    /** What is lent out, by the service it is lent out on. */
+    lent: assets.flatMap((a) =>
+      a.lentOn ? [{ service: a.lentOn, amount: toAmount(a.balance, a.decimals) }] : []
+    ),
     /** What is in portfolios kept by hand. The rest is in wallets. */
     typed: assets.flatMap((a) =>
       a.portfolio ? [{ ...a.portfolio, amount: toAmount(a.balance, a.decimals) }] : []

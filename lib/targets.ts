@@ -8,12 +8,14 @@ import type { Mix } from "@/lib/target-mix";
 
 const MAX_TARGETS = 200;
 
-/** Everything someone has by coin, next to the mix they want. Coins without a price are left out. */
+/**
+ * Everything someone has by coin, next to the mix they want. Coins without a price are left
+ * out, and so is what they owe. */
 export async function readMix(userId: string): Promise<Mix> {
   await refreshPrices(userId);
   const [assets, targets] = await Promise.all([
     prisma.asset.findMany({
-      where: { AND: [assetsIn({ userId }), { balance: { not: "0" }, priceUsd: { not: null } }] },
+      where: { AND: [assetsIn({ userId }), { balance: { not: "0" }, priceUsd: { gt: 0 } }] },
       select: { contract: true, balance: true, decimals: true, priceUsd: true },
     }),
     prisma.target.findMany({ where: { userId } }),
