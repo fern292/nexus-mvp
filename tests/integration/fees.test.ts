@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { addUpFees } from "@/lib/fee-totals";
+import { prisma } from "@/lib/prisma";
 import { answer, request } from "../support/http";
 import { createUser, fake, setUpTestWorld, WALLET } from "../support/setup";
 
@@ -77,4 +78,46 @@ it("only looks at someone's own wallets, and finds nothing in an unused one", as
   const other = await createUser("0x4444444444444444444444444444444444444444");
   session.user = { id: other.id, isDemo: false };
   await read(user.walletId, 404);
+});
+
+it("adds up fees on Bitcoin and Solana", async () => {
+  const [btc, sol] = [
+    "1A1zP1eP5QGefi2DMPTfTL5SLmv7DivfNa",
+    "9WzDXwBbmkg8ZTbNMqUxvQRAyrZzDsGYdLVL9zYtAWWM",
+  ];
+  const add = (address: string) =>
+    prisma.wallet.create({ data: { userId: user.id, address, chainId: 1 } });
+  fake.state.prices["coingecko:bitcoin"] = { usd: 50_000, change24h: 0, days: 400 };
+  fake.state.prices["coingecko:solana"] = { usd: 50, change24h: 0, days: 400 };
+  const time = Date.now() / 1000 - 3600;
+  const out = (address: string, value: number) => ({
+    prevout: { scriptpubkey_address: address, value },
+  });
+  const tx = (txid: string, vin: object[]) => ({
+    txid,
+    vin,
+    vout: [],
+    fee: 10_000,
+    status: { block_time: time },
+  });
+  fake.state.bitcoinPast[btc] = [
+    tx("a", [out(btc, 1e8)]),
+    // Somebody else paid three quarters of this one, and all of the next.
+    tx("b", [out(btc, 1e8), out("bc1qother", 3e8)]),
+    tx("c", [out("bc1qother", 1e8)]),
+  ];
+  const { data } = await read((await add(btc)).id);
+  expect(data.fees).toMatchObject([{ network: "Bitcoin", count: 2, usd: expect.closeTo(6.25, 6) }]);
+
+  const solana = (signature: string, payer: string) => ({
+    signature,
+    accounts: [sol],
+    blockTime: time,
+    meta: { err: null, fee: 5_000_000, preBalances: [], postBalances: [] },
+    transaction: { message: { accountKeys: [{ pubkey: payer }], instructions: [] } },
+  });
+  fake.state.solanaPast = [solana("x", sol), solana("y", "somebody")];
+  expect((await read((await add(sol)).id)).data.fees).toMatchObject([
+    { network: "Solana", count: 1, usd: expect.closeTo(0.25, 6) },
+  ]);
 });

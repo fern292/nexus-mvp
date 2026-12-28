@@ -101,7 +101,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **NFTs:** pictures, tickets and other single things in your wallets on Ethereum and its networks,
   with their pictures and a link to OpenSea. Junk is left out, and they don't count in the total,
   as nobody can say what one is worth. This needs an Alchemy key.
-- **Fees paid:** what your wallets on Ethereum and its networks paid for their transactions, by month
+- **Fees paid:** what your wallets on Ethereum and its networks, Bitcoin and Solana paid for their transactions, by month
   and by network, at what the coins were worth on the day. This needs an Alchemy key.
 - **A picture to share:** how your coins did in percent, without amounts or addresses. Your browser
   draws it, and it is never sent to Nexus.
@@ -234,7 +234,10 @@ A few choices worth knowing about:
   there, so open pages keep looking. [`lib/coin-history.ts`](lib/coin-history.ts) reads their past:
   swaps on Solana, without counting fees, staking or dust, and on Bitcoin only what came in, as
   nothing there says what was paid. It goes back 500 transactions of a Bitcoin address and about 500
-  on Solana. Staking rewards on Solana aren't in any transaction, so they aren't found.
+  on Solana. Staking rewards on Solana
+  aren't in any transaction. [`lib/stake-rewards.ts`](lib/stake-rewards.ts) works them out from how
+  staked accounts grew, about once a month and up to two years back. Accounts that were emptied and
+  closed since are not found.
 - **A whole Bitcoin wallet is one key.** [`lib/bitcoin-keys.ts`](lib/bitcoin-keys.ts) works out its
   addresses here, so that the services in [`lib/bitcoin-network.ts`](lib/bitcoin-network.ts) are only
   ever asked about single ones. It says what the key shows before it is added, and private keys and

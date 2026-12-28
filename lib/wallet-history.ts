@@ -38,6 +38,8 @@ export interface WalletHistory {
   since: string | null;
   /** Networks that couldn't be read just now. */
   unread: string[];
+  /** About what staked SOL earned, which is among the trades. Null for wallets without any. */
+  staking: { isUnread: boolean; since: string | null } | null;
 }
 
 const PAGE = 1000;

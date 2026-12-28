@@ -23,15 +23,16 @@ export const GET = withUser(
       if (wallet.address === DEMO_SAVINGS.address) data.fees = [];
       return NextResponse.json({ data });
     }
-    if (!isEthereumAddress(wallet.address)) {
-      throw new ApiError(400, "Nexus only finds fees on Ethereum and its networks");
-    }
-    if (!findsEveryToken()) throw new ApiError(503, "Nexus can't look up fees here yet");
+    const isEthereum = isEthereumAddress(wallet.address);
+    if (isEthereum && !findsEveryToken())
+      throw new ApiError(503, "Nexus can't look up fees here yet");
     if (!(await allowAttempt("fees", user.id, { max: 10 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }
     try {
-      return NextResponse.json({ data: await readFees(wallet.address.toLowerCase()) });
+      return NextResponse.json({
+        data: await readFees(isEthereum ? wallet.address.toLowerCase() : wallet.address),
+      });
     } catch (err) {
       logError("[fees] Failed:", err);
       throw new ApiError(502, "The fees can't be read just now. Try again in a minute.");

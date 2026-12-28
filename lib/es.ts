@@ -1610,14 +1610,6 @@ export const es: Words = {
     "Ahora mismo no se pudo leer {0}, así que faltan algunas comisiones.",
   "There is more than Nexus can read at once. The numbers are only complete since {0}.":
     "Hay más de lo que Nexus puede leer de una vez. Los números solo están completos desde el {0}.",
-  "What your Ethereum wallets paid the networks for their transactions":
-    "Lo que tus billeteras de Ethereum pagaron a las redes por sus transacciones",
-  "Nexus looks up fees for Ethereum wallets. Add one under <0>Wallets</0>.":
-    "Nexus busca las comisiones de billeteras de Ethereum. Agrega una en <0>Billeteras</0>.",
-  "A transaction that failed costs a fee too, and those aren't counted here. Neither are fees on Bitcoin and Solana, or what an exchange or app kept for itself.":
-    "Una transacción fallida también cuesta una comisión, y esas no se cuentan aquí. Tampoco las comisiones de Bitcoin y Solana, ni lo que se quedó una plataforma de intercambio o una app.",
-  "Nexus only finds fees on Ethereum and its networks":
-    "Nexus solo encuentra comisiones en Ethereum y sus redes",
   "Nexus can't look up fees here yet": "Nexus todavía no puede consultar las comisiones aquí",
   "The fees can't be read just now. Try again in a minute.":
     "Las comisiones no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
@@ -1672,4 +1664,15 @@ export const es: Words = {
     "Se guía por los precios, así que comprar o vender no la activa.",
   "Fired, ready again once your total moves back":
     "Activada, lista de nuevo cuando tu total vuelva atrás",
+  "What your wallets paid the networks for their transactions":
+    "Lo que tus billeteras pagaron a las redes por sus transacciones",
+  "Nexus looks up fees in what your wallets did. Add one under <0>Wallets</0>.":
+    "Nexus busca las comisiones en lo que hicieron tus billeteras. Agrega una en <0>Billeteras</0>.",
+  "A transaction that failed costs a fee too, and those aren't counted here. Neither is what an exchange or app kept for itself.":
+    "Una transacción fallida también cuesta una comisión, y esas no se cuentan aquí. Tampoco lo que se quedó una plataforma de intercambio o una app.",
+  "What your staked SOL earned couldn't be read just now. Try again later.":
+    "Ahora no se puede leer lo que ganó tu SOL en staking. Inténtalo más tarde.",
+  "Rewards for staked SOL are added up about once a month, at that month's usual price. If you put SOL in or took it out in between, the amount is an estimate.":
+    "Las recompensas del SOL en staking se suman más o menos una vez al mes, al precio habitual de ese mes. Si metiste o sacaste SOL entretanto, la cantidad es una estimación.",
+  "They go back to {0}.": "Llegan hasta el {0}.",
 };

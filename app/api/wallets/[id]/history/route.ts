@@ -10,8 +10,9 @@ import { BITCOIN, ETHEREUM, isEthereumAddress, SOLANA } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { NATIVE } from "@/lib/tokens";
-import { findTrades, readMovements, type WalletHistory } from "@/lib/wallet-history";
+import { type Step, findTrades, readMovements, type WalletHistory } from "@/lib/wallet-history";
 import { logError } from "@/lib/log";
+import type { FoundTrade } from "@/lib/trade-files";
 
 export const maxDuration = 60;
 
@@ -37,7 +38,12 @@ export const GET = withUser(
     }
     const address = keyOfWallet(wallet.address);
     const own = new Set(wallets.map((w) => keyOfWallet(w.address)));
-    let past;
+    let past: {
+      steps: Step[];
+      since: string | null;
+      unread: string[];
+      rewards?: { rewards: FoundTrade[]; since: string | null } | null;
+    };
     try {
       [past] = await Promise.all([
         place ? readCoinHistory(address, place, own) : readMovements(address),
@@ -48,7 +54,7 @@ export const GET = withUser(
       logError("[wallets] History failed:", err);
       throw new ApiError(502, "The wallet's past can't be read just now. Try again in a minute.");
     }
-    const { steps, since, unread } = past;
+    const { steps, since, unread, rewards } = past;
     const contracts = steps.flatMap((step) => [...step.net.keys()]);
     const coins = await nameCoins(user.id, [NATIVE, ...contracts]);
     const names = new Map([...coins].map(([contract, { symbol }]) => [contract, symbol]));
@@ -62,7 +68,11 @@ export const GET = withUser(
       .map((move) => ({ ...move, from: nameOf(move.from), to: nameOf(move.to) }))
       // Two wallets can have been given one name.
       .filter(({ from, to }) => from.toLowerCase() !== to.toLowerCase());
-    const data: WalletHistory = { ...found, moves, since, unread };
+    const isUnread = rewards === null;
+    const staking =
+      isUnread || rewards?.rewards.length ? { isUnread, since: rewards?.since ?? null } : null;
+    const trades = [...found.trades, ...(rewards?.rewards ?? [])];
+    const data: WalletHistory = { ...found, trades, moves, since, unread, staking };
     return NextResponse.json({ data });
   }
 );

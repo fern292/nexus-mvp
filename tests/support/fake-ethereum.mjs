@@ -170,10 +170,15 @@ export function createFakeEthereum() {
     bitcoinAsked: [],
     /** @type {Array<{ signature: string, accounts: string[], blockTime: number, meta: { err: unknown }, transaction: object }>} transactions as Solana writes them, the latest first */
     solanaPast: [],
+    // The epoch it is now, and what each staked account got in the ones before.
+    solanaEpoch: 1000,
+    /** @type {Record<string, { from: number, until?: number, start: number, each: number, added?: Array<[number, number]> }>} */
+    solanaStakes: {},
     /** @type {string[]} the service and the method of every question */
     solanaAsked: [],
     /** Whether whole pages of transactions can be asked for, as at Alchemy. */
     solanaPages: true,
+    solanaRewardsDown: false,
     /** Networks other than Ethereum that don't answer. */
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
@@ -473,6 +478,36 @@ export function createFakeEthereum() {
       }
       if (method === "getTransaction") {
         return reply(state.solanaPast.find((t) => t.signature === first));
+      }
+      if (method === "getEpochInfo") return reply({ epoch: state.solanaEpoch });
+      // Two days for each epoch, up to today.
+      if (method === "getBlockTime") {
+        return reply(Math.floor(Date.now() / 1000) - (state.solanaEpoch - first) * 2 * 86_400);
+      }
+      if (method === "getMultipleAccounts") {
+        return reply({
+          value: first.map((key) => {
+            const stake = state.solanaStakes[key];
+            const delegation = stake && {
+              activationEpoch: String(stake.from),
+              deactivationEpoch: String(stake.until ?? "18446744073709551615"),
+            };
+            return { data: { parsed: { info: { stake: stake ? { delegation } : null } } } };
+          }),
+        });
+      }
+      if (method === "getInflationReward") {
+        if (state.solanaRewardsDown) return send(503, {});
+        const { epoch } = second;
+        return reply(
+          first.map((key) => {
+            const { from, until = Infinity, start, each, added = [] } = state.solanaStakes[key];
+            if (epoch <= from || epoch > until) return null;
+            const more = added.reduce((sum, [when, sats]) => sum + (when <= epoch ? sats : 0), 0);
+            const postBalance = start + (epoch - from) * each + more;
+            return { amount: each, postBalance, effectiveSlot: epoch, epoch };
+          })
+        );
       }
       if (method === "getProgramAccounts") {
         // As Alchemy does on its free plan.

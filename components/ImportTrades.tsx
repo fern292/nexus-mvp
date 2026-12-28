@@ -269,6 +269,16 @@ function ImportForm({
               )}
             </Notice>
           )}
+          {past?.staking && (
+            <p className="text-sm text-mute">
+              {past.staking.isUnread
+                ? tr("What your staked SOL earned couldn't be read just now. Try again later.")
+                : tr(
+                    "Rewards for staked SOL are added up about once a month, at that month's usual price. If you put SOL in or took it out in between, the amount is an estimate."
+                  )}
+              {past.staking.since && ` ${tr("They go back to {0}.", tr.day(past.staking.since))}`}
+            </p>
+          )}
           {past?.since && (
             <p className="text-sm text-mute">
               {tr(

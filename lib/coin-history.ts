@@ -14,6 +14,7 @@ import { inParallel } from "@/lib/in-parallel";
 import { logError } from "@/lib/log";
 import { keysAt } from "@/lib/market-data";
 import { BITCOIN, SOLANA } from "@/lib/networks";
+import { readStakeRewards } from "@/lib/stake-rewards";
 import type { Step } from "@/lib/wallet-history";
 
 /** What happened in a wallet, and the first day it goes back to when there is more. */
@@ -21,6 +22,8 @@ interface Past {
   steps: Step[];
   since: string | null;
   unread: string[];
+  /** What staked coins earned, which is in no transaction. Null when it couldn't be read. */
+  rewards?: Awaited<ReturnType<typeof readStakeRewards>> | null;
 }
 
 const dayOf = (seconds: number) => new Date(seconds * 1000).toISOString().slice(0, 10);
@@ -28,7 +31,42 @@ const dayOf = (seconds: number) => new Date(seconds * 1000).toISOString().slice(
 /** Reading stops here, in time for an answer within the minute there is for one. */
 const TIME_TO_READ_MS = 40_000;
 
+/** What a wallet outside Ethereum paid for its transactions, each in the network's coin. */
+export async function readCoinFees(address: string, place: typeof BITCOIN | typeof SOLANA) {
+  const until = Date.now() + TIME_TO_READ_MS;
+  if (place === BITCOIN) {
+    const { transactions, mine, hasMore } = await readTransactions(address, until);
+    const last = transactions.at(-1);
+    return {
+      paid: transactions.flatMap((tx) => {
+        const sats = bitcoinFee(mine, tx);
+        return sats > 0 ? [{ day: dayOf(tx.status.block_time), amount: sats / 1e8 }] : [];
+      }),
+      since: hasMore && last ? dayOf(last.status.block_time) : null,
+    };
+  }
+  const { transactions, hasMore } = await askInTurn(solanaUrls(), (url) =>
+    listSolana(url, address, until)
+  );
+  const oldest = Math.min(...transactions.map((t) => t.blockTime));
+  return {
+    // Whoever comes first in a transaction pays for it.
+    paid: transactions
+      .filter((t) => t.transaction.message.accountKeys[0].pubkey === address)
+      .map((t) => ({ day: dayOf(t.blockTime), amount: t.meta.fee / 1e9 })),
+    since: hasMore && transactions.length > 0 ? dayOf(oldest) : null,
+  };
+}
+
 // ---- Bitcoin
+
+/** The part of a transaction's fee this wallet paid, in satoshis. Others can have paid with it. */
+export function bitcoinFee(mine: Set<string>, { vin, fee }: BitcoinTransaction): number {
+  const paid = vin.flatMap((v) => v.prevout ?? []);
+  const sum = (outputs: Output[]) => outputs.reduce((total, o) => total + o.value, 0);
+  const own = sum(paid.filter((o) => mine.has(o.scriptpubkey_address ?? "")));
+  return own > 0 ? (fee * own) / sum(paid) : 0;
+}
 
 /**
  * What a transaction did to a wallet. Bitcoin has no swaps: coins come in, or go out. The ones
@@ -347,9 +385,21 @@ async function readOneByOne(ask: Ask, all: string[], until: number) {
 
 async function readSolanaPast(owner: string): Promise<Past> {
   const until = Date.now() + TIME_TO_READ_MS;
-  const [{ transactions, hasMore }, stakes] = await Promise.all([
+  const asked = askAboutStakes(owner, { tries: RETRIES, until });
+  const [{ transactions, hasMore }, stakes, rewards] = await Promise.all([
     askInTurn(solanaUrls(), (url) => listSolana(url, owner, until)),
-    askAboutStakes(owner, { tries: RETRIES, until }),
+    asked,
+    asked
+      .then((found) =>
+        readStakeRewards(
+          found.map((s) => s.pubkey),
+          until
+        )
+      )
+      .catch((err: unknown) => {
+        logError("[wallets] Reading staking rewards failed:", err);
+        return null;
+      }),
   ]);
   const mints = transactions.flatMap(({ meta }) =>
     [...(meta.preTokenBalances ?? []), ...(meta.postTokenBalances ?? [])].map((b) => b.mint)
@@ -366,6 +416,7 @@ async function readSolanaPast(owner: string): Promise<Past> {
     steps: transactions.map((t) => solanaStep(owner, t, staked, keys)),
     since: hasMore && transactions.length > 0 ? dayOf(oldest) : null,
     unread: [],
+    rewards,
   };
 }
 

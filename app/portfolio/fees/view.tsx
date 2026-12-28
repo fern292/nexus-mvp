@@ -167,7 +167,7 @@ export function FeesView() {
       </Link>
       <PageHeader
         title={tr("Fees paid")}
-        subtitle={tr("What your Ethereum wallets paid the networks for their transactions")}
+        subtitle={tr("What your wallets paid the networks for their transactions")}
       >
         {wallets.length > 1 && (
           <Select
@@ -190,7 +190,7 @@ export function FeesView() {
         <Panel title={tr("Nothing to show yet")}>
           <p className="text-soft">
             {tr.rich(
-              "Nexus looks up fees for Ethereum wallets. Add one under <0>Wallets</0>.",
+              "Nexus looks up fees in what your wallets did. Add one under <0>Wallets</0>.",
               (s) => (
                 <Link href="/wallets" className={linkClass}>
                   {s}
@@ -204,7 +204,7 @@ export function FeesView() {
       {wallets.length > 0 && (
         <p className="max-w-prose text-sm text-mute">
           {tr(
-            "A transaction that failed costs a fee too, and those aren't counted here. Neither are fees on Bitcoin and Solana, or what an exchange or app kept for itself."
+            "A transaction that failed costs a fee too, and those aren't counted here. Neither is what an exchange or app kept for itself."
           )}
         </p>
       )}

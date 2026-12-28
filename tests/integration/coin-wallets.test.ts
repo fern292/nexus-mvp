@@ -325,6 +325,45 @@ it("finds swaps on Solana, and passes over staking, fees and dust", async () => 
   await past(data.id, 502);
 }, 30_000);
 
+it("finds what staked SOL earned, about once a month", async () => {
+  fake.state.solana[SOL] = { sol: 1e9, staked: [2e9, 3e9] };
+  fake.state.prices["coingecko:solana"] = { usd: 50, change24h: 0, days: 900 };
+  fake.state.solanaStakes = {
+    "stake-0": { from: 960, start: 2e9, each: 1e6 },
+    // SOL was put in along the way, which is no reward.
+    "stake-1": { from: 940, until: 990, start: 3e9, each: 2e6, added: [[970, 1e9]] },
+  };
+  const { data } = await follow(SOL);
+  const { data: found } = await past(data.id);
+  // The whole steps of fourteen end at 994, 980, 966 and 952.
+  const day = (epoch: number) =>
+    new Date(Date.now() - (1000 - epoch) * 2 * 86_400_000).toISOString().slice(0, 10);
+  expect(found.staking).toEqual({ isUnread: false, since: null });
+  expect(found.trades).toEqual(
+    [
+      [994, 0.014 + 0.02],
+      [980, 0.014 + 0.028],
+      [966, 0.006 + 0.028],
+      [952, 0.024],
+    ].map(([epoch, amount]) => ({
+      kind: "BUY",
+      isReward: true,
+      symbol: "SOL",
+      contract: "coingecko:solana",
+      day: day(epoch),
+      amount: expect.closeTo(amount, 9),
+      // In the tests, everything cost half as much before today.
+      usd: expect.closeTo(amount * 25, 6),
+    }))
+  );
+  // Later on the same ones have the same day, so that they aren't added twice.
+  fake.state.solanaEpoch = 1005;
+  expect((await past(data.id)).data.trades).toHaveLength(4);
+
+  fake.state.solanaRewardsDown = true;
+  expect((await past(data.id)).data).toMatchObject({ trades: [], staking: { isUnread: true } });
+});
+
 const ZPUB =
   "zpub6rFR7y4Q2AijBEqTUquhVz398htDFrtymD9xYYfG1m4wAcvPhXNfE3EfH1r1ADqtfSdVCToUG868RvUUkgDKf31mGDtKsAYz2oz2AGutZYs";
 

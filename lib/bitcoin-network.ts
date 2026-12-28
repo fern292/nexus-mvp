@@ -16,6 +16,8 @@ export interface BitcoinTransaction {
   txid: string;
   vin: Array<{ prevout: Output | null }>;
   vout: Output[];
+  /** In satoshis. */
+  fee: number;
   status: { block_time: number };
 }
 interface Stats {

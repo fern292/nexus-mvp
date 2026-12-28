@@ -1,4 +1,6 @@
 import { askMany } from "@/lib/ask-many";
+import { readCoinFees } from "@/lib/coin-history";
+import { placeOf } from "@/lib/coin-wallets";
 import { logError } from "@/lib/log";
 import { NETWORKS, type Network } from "@/lib/networks";
 import { getDailyPrices } from "@/lib/prices";
@@ -47,6 +49,25 @@ function priceOn(prices: Map<string, number>, days: string[], day: string): numb
   return prices.get(before)!;
 }
 
+/** Fees in a network's own coin, added up by month at what that coin cost on each day. */
+async function addUpByMonth(
+  paid: Array<{ day: string; amount: number }>,
+  { name, native }: Pick<Network, "name" | "native">
+): Promise<MonthlyFee[]> {
+  const prices = await getDailyPrices(native.contract, [...new Set(paid.map((p) => p.day))]);
+  const priced = [...prices.keys()].sort();
+  if (paid.length > 0 && priced.length === 0) throw new Error("No prices for the fees");
+  const months = new Map<string, MonthlyFee>();
+  for (const { day, amount } of paid) {
+    const month = day.slice(0, 7);
+    const fee = months.get(month) ?? { month, network: name, usd: 0, count: 0 };
+    fee.usd += amount * priceOn(prices, priced, day);
+    fee.count++;
+    months.set(month, fee);
+  }
+  return [...months.values()];
+}
+
 async function readNetwork(owner: string, network: Network, until: number) {
   const { found, hasMore } = await listTransfers(network, "fromAddress", owner, {
     category: ["external"],
@@ -70,28 +91,20 @@ async function readNetwork(owner: string, network: Network, until: number) {
       ? [{ day: days.get(asked[i])!, amount: feeOf(receipt) }]
       : []
   );
-  const prices = await getDailyPrices(network.native.contract, [
-    ...new Set(paid.map((p) => p.day)),
-  ]);
-  const priced = [...prices.keys()].sort();
-  if (paid.length > 0 && priced.length === 0) throw new Error("No prices for the fees");
-  const months = new Map<string, MonthlyFee>();
-  for (const { day, amount } of paid) {
-    const month = day.slice(0, 7);
-    const fee = months.get(month) ?? { month, network: network.name, usd: 0, count: 0 };
-    fee.usd += amount * priceOn(prices, priced, day);
-    fee.count++;
-    months.set(month, fee);
-  }
   const isCut = hasMore || answers.length < hashes.length;
   return {
-    fees: [...months.values()],
+    fees: await addUpByMonth(paid, network),
     since: isCut ? days.get(asked[answers.length - 1])! : null,
   };
 }
 
 /** What a wallet paid in network fees. Nothing is saved. Throws when no network answers. */
 export async function readFees(owner: string): Promise<Fees> {
+  const place = placeOf(owner);
+  if (place) {
+    const { paid, since } = await readCoinFees(owner, place);
+    return { fees: await addUpByMonth(paid, place), since, unread: [], isExample: false };
+  }
   const until = Date.now() + TIME_TO_READ_MS;
   const unread: string[] = [];
   const days: string[] = [];
