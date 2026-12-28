@@ -1,10 +1,11 @@
 "use client";
 
+import Link from "next/link";
 import { ValueChart, MoverBars } from "@/components/charts";
 import { Icon, TokenMark, type IconName } from "@/components/icons";
 import { SyncBadge } from "@/components/PortfolioPicker";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
-import { cardClass, Change, Total } from "@/components/ui";
+import { cardClass, Change, linkClass, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
 
 // Everything pictured here is made up, and the page says so.
@@ -134,6 +135,12 @@ export function Landing() {
           <ConnectButton size="lg" />
           <DemoButton />
         </div>
+        <p className="mt-5 text-soft">
+          New to this?{" "}
+          <Link href="/help" className={linkClass}>
+            Start here, in plain words
+          </Link>
+        </p>
       </div>
       <Preview />
 

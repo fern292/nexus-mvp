@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatAddress } from "@/lib/format";
@@ -18,6 +19,7 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, type IconName } from "@/components/icons";
 import {
   cardClass,
+  linkClass,
   Notice,
   primaryButton,
   quietButton,
@@ -114,7 +116,13 @@ function GetWallet({ message }: { message: string }) {
   );
 }
 
-/** The demo wallet asks what MetaMask would, so a visitor sees how signing in works. */
+const DEMO_FACTS: Array<{ icon: IconName; text: string }> = [
+  { icon: "stack", text: "The coins are pretend, so you can't lose or spend any money." },
+  { icon: "lock", text: "Nothing to install. No name, email or password needed." },
+  { icon: "eye", text: "Press anything you like. The demo is deleted after a day." },
+];
+
+/** What the demo is, for someone who may never have heard of a wallet. */
 function DemoWallet({ onClose }: { onClose: () => void }) {
   const { busy, error, signInToDemo } = useAuth();
   const [wallet, setWallet] = useState<Signer | null>(null);
@@ -133,12 +141,26 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-[15px] text-soft">
-        This stands in for MetaMask. It holds made-up coins at real prices, and you use Nexus with
-        it like with your own wallet.
+      <p className="text-soft">
+        Nexus shows what people&apos;s digital coins are worth. Normally you&apos;d sign in with
+        your own <b className="font-semibold text-ink">wallet</b>, an app that keeps your coins. For
+        the demo, we lend you a practice one.
       </p>
-      <div className="space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[15px]">
-        <div className="flex items-center gap-3">
+      <ul className="space-y-3">
+        {DEMO_FACTS.map(({ icon, text }) => (
+          <li key={text} className="flex gap-3">
+            <Icon name={icon} className="mt-0.5 h-6 w-6 text-accent" />
+            {text}
+          </li>
+        ))}
+      </ul>
+      <details className="rounded-2xl border border-edge bg-ground p-4 text-[15px]">
+        <summary className="cursor-pointer font-medium">What happens when I open it?</summary>
+        <p className="mt-3 text-soft">
+          With your own wallet, you&apos;d be asked to approve the message below to sign in. The
+          practice wallet does that for you.
+        </p>
+        <div className="mt-3 flex items-center gap-3">
           <Icon name="wallet" className="h-7 w-7 text-accent" />
           <div className="min-w-0">
             <p className="font-medium">Demo wallet</p>
@@ -147,11 +169,8 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
             </p>
           </div>
         </div>
-        <div className="border-t border-line pt-3">
-          <p className="text-mute">Nexus asks you to sign:</p>
-          <p className="mt-1">{SIGN_IN_STATEMENT}</p>
-        </div>
-      </div>
+        <p className="mt-3 border-t border-line pt-3">{SIGN_IN_STATEMENT}</p>
+      </details>
       {(failed || error?.from === "demo") && (
         <Notice tone="error">
           {error?.message ?? "The demo wallet couldn't be made. Reload the page and try again."}
@@ -166,15 +185,12 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
           className={primaryButton}
         >
           {busy === "demo" && <Spinner />}
-          Sign and open the demo
+          Open the demo
         </button>
         <button onClick={onClose} className={secondaryButton}>
           Cancel
         </button>
       </div>
-      <p className="text-sm text-mute">
-        You get an account of your own for a day. After that it&apos;s deleted.
-      </p>
     </div>
   );
 }
@@ -195,7 +211,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
   }, []);
 
   return (
-    <Dialog title={showsDemo ? "Demo wallet" : "Connect wallet"} onClose={close}>
+    <Dialog title={showsDemo ? "Try the demo" : "Connect wallet"} onClose={close}>
       {showsDemo ? (
         <DemoWallet onClose={close} />
       ) : (
@@ -229,8 +245,10 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
               >
                 <Icon name="eye" className="h-7 w-7 text-accent" />
                 <span className="flex-1">
-                  <span className="block font-medium text-ink">Demo wallet</span>
-                  <span className="block text-[15px] text-mute">Try Nexus without a wallet</span>
+                  <span className="block font-medium text-ink">Try the demo</span>
+                  <span className="block text-[15px] text-mute">
+                    Pretend coins. You don&apos;t need a wallet
+                  </span>
                 </span>
               </button>
             )}
@@ -244,6 +262,11 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
           <p className="mt-4 text-center text-[15px] text-mute">
             You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
             funds.
+          </p>
+          <p className="mt-2 text-center text-[15px]">
+            <Link href="/help" onClick={close} className={linkClass}>
+              What is a wallet?
+            </Link>
           </p>
         </>
       )}

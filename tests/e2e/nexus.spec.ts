@@ -12,6 +12,7 @@ async function installWallet(page: Page, { declines = false, key = generatePriva
   await page.addInitScript(
     ({ address, declines }) => {
       const w = window as unknown as Record<string, unknown>;
+      localStorage.setItem("nexus:tour:account", "seen");
       w.ethereum = {
         isMetaMask: true,
         request: async ({ method, params }: { method: string; params?: string[] }) => {
@@ -108,11 +109,15 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   }
 
   await page.getByRole("button", { name: "Try the demo" }).click();
-  const signing = page.getByRole("dialog", { name: "Demo wallet" });
-  await expect(signing).toContainText("Sign in to Nexus. This is free and moves no funds.");
-  await expect(signing.getByText(/^0x[0-9a-fA-F]{4}/)).toBeVisible();
+  const signing = page.getByRole("dialog", { name: "Try the demo" });
+  await expect(signing).toContainText("The coins are pretend");
   await expectNoSidewaysScroll(page);
   await shot(page, "demo-wallet", project.name);
+  await signing.getByText("What happens when I open it?").click();
+  await expect(
+    signing.getByText("Sign in to Nexus. This is free and moves no funds.")
+  ).toBeVisible();
+  await expect(signing.getByText(/^0x[0-9a-fA-F]{4}/)).toBeVisible();
   await signing.getByRole("button", { name: "Cancel" }).click();
   await expect(signing).toHaveCount(0);
   await openDemo(page);
@@ -879,6 +884,57 @@ test("declining in the wallet asks once and says what happened", async ({ page }
   await expect(page.getByRole("button", { name: /MetaMask/ })).toBeEnabled();
 });
 
+test("a first-time visitor is shown around", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Start here, in plain words" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
+  await expect(page.getByText("An app that keeps your coins")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "help", project.name);
+  await openDemo(page, { tour: true });
+
+  // The help page explains enough by itself. The tour is offered on the pages it is about.
+  await expect(page.getByRole("heading", { name: "Welcome to the demo" })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Welcome to the demo" })).toBeVisible();
+  await expect(page.locator(".recharts-area-curve")).toBeVisible();
+  await shot(page, "tour-welcome", project.name);
+  await page.getByRole("button", { name: "Show me around" }).click();
+  const pages = [
+    [/^Home/, "/"],
+    [/^Portfolio/, "/portfolio"],
+    [/^Market/, "/market"],
+    [/^Alerts/, "/alerts"],
+    [/^Wallets/, "/wallets"],
+    [/^Dashboard/, "/dashboard"],
+  ] as const;
+  for (const [i, [title, path]] of pages.entries()) {
+    const card = page.getByRole("region", { name: title }).filter({ hasText: "Step" });
+    await expect(card).toContainText(`Step ${i + 1} of ${pages.length}`);
+    await expect(card.getByRole("heading")).toBeFocused();
+    await expect(page).toHaveURL(path);
+    await expectNoSidewaysScroll(page);
+    if (i === 1) {
+      await shot(page, "tour", project.name);
+      await card.getByRole("button", { name: "Back" }).click();
+      await expect(page).toHaveURL("/");
+      await page.getByRole("button", { name: "Next" }).click();
+      await expect(page).toHaveURL("/portfolio");
+    }
+    if (i < pages.length - 1) await page.getByRole("button", { name: "Next", exact: true }).click();
+  }
+  await page.getByRole("button", { name: "Finish" }).click();
+  await expect(page.getByText(/^Step \d of/)).toHaveCount(0);
+
+  // Once is enough, but it can be taken again.
+  await page.goto("/");
+  await expect(page.getByText("Total value")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show me around" })).toHaveCount(0);
+  await page.goto("/help");
+  await page.getByRole("button", { name: "Show me around" }).click();
+  await expect(page.getByText("Step 1 of 6")).toBeVisible();
+});
+
 test("shows where to get a wallet when there is none", async ({ page }, { project }) => {
   await page.goto("/portfolio");
   await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
@@ -916,7 +972,7 @@ test("everything can be reached from the keyboard", async ({ page }) => {
 
   await page.getByRole("button", { name: "Try the demo" }).focus();
   await page.keyboard.press("Enter");
-  const sign = page.getByRole("button", { name: "Sign and open the demo" });
+  const sign = page.getByRole("button", { name: "Open the demo" });
   await expect(sign).toBeEnabled();
   await sign.focus();
   await page.keyboard.press("Enter");

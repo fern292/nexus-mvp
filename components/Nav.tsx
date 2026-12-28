@@ -15,27 +15,33 @@ const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
   { href: "/wallets", label: "Wallets", icon: "wallet" },
 ];
 
-/** The way to the settings, for the bar on the left and for the top of a phone. */
-export function SettingsLink({ stacked = false }: { stacked?: boolean }) {
-  const isCurrent = usePathname() === "/settings";
+const EXTRAS = {
+  help: { href: "/help", label: "Help" },
+  settings: { href: "/settings", label: "Settings" },
+} as const;
+
+/** The way to the help or the settings, for the bar on the left and for the top of a phone. */
+export function ExtraLink({ to, stacked = false }: { to: keyof typeof EXTRAS; stacked?: boolean }) {
+  const { href, label } = EXTRAS[to];
+  const isCurrent = usePathname() === href;
   const ink = isCurrent ? "text-ink" : "text-mute hover:text-ink";
   if (!stacked) {
     return (
-      <Link href="/settings" aria-label="Settings" className={`-m-2 rounded-xl p-2 ${ink}`}>
-        <Icon name="settings" className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
+      <Link href={href} aria-label={label} className={`-m-2 rounded-xl p-2 ${ink}`}>
+        <Icon name={to} className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
       </Link>
     );
   }
   return (
     <Link
-      href="/settings"
+      href={href}
       aria-current={isCurrent ? "page" : undefined}
       className={`mx-auto flex h-16 w-[76px] flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${ink} ${
         isCurrent ? "bg-raised" : "hover:bg-panel"
       }`}
     >
-      <Icon name="settings" className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
-      Settings
+      <Icon name={to} className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
+      {label}
     </Link>
   );
 }
@@ -81,7 +87,10 @@ export function Nav() {
         </ul>
       </nav>
       <div className="mt-auto hidden w-full space-y-3 pt-6 lg:block">
-        <SettingsLink stacked />
+        <div>
+          <ExtraLink to="help" stacked />
+          <ExtraLink to="settings" stacked />
+        </div>
         <AccountMenu stacked />
       </div>
     </div>

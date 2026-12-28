@@ -14,8 +14,9 @@ import { Arrivals } from "@/components/Arrivals";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { Mark } from "@/components/icons";
 import { Live } from "@/components/Live";
-import { Nav, SettingsLink } from "@/components/Nav";
+import { ExtraLink, Nav } from "@/components/Nav";
 import { AccountMenu } from "@/components/SignIn";
+import { Tour } from "@/components/Tour";
 import { api, errorMessage } from "@/lib/client-api";
 import type { CoinSize } from "@/lib/coin-size";
 import { AuthProvider } from "@/lib/wallet";
@@ -34,7 +35,8 @@ function DemoBanner() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
       <p>
-        You&apos;re using a demo wallet: made-up coins, real prices. Receive{" "}
+        You&apos;re using a demo wallet: the coins are pretend, the prices are real. See what
+        happens when you receive{" "}
         <button onClick={() => receive.mutate("few")} disabled={receive.isPending} className={link}>
           a few coins
         </button>{" "}
@@ -85,7 +87,8 @@ function Frame({ children }: { children: React.ReactNode }) {
             Nexus
           </Link>
           <div className="flex min-w-0 items-center gap-5">
-            {signedIn && <SettingsLink />}
+            <ExtraLink to="help" />
+            {signedIn && <ExtraLink to="settings" />}
             <AccountMenu />
           </div>
         </header>
@@ -123,7 +126,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           <ErrorBoundary>
             <Live />
             <Arrivals>
-              <Frame>{children}</Frame>
+              <Tour>
+                <Frame>{children}</Frame>
+              </Tour>
             </Arrivals>
           </ErrorBoundary>
         </PerAccount>

@@ -1,10 +1,11 @@
 import { expect, type Page } from "@playwright/test";
 
 /** Sign in to the demo from the front page, with the wallet it brings along. */
-export async function openDemo(page: Page) {
+export async function openDemo(page: Page, { tour = false } = {}) {
   await page.getByRole("button", { name: "Try the demo" }).click();
-  await page.getByRole("button", { name: "Sign and open the demo" }).click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
   await expect(page.getByText("You're using a demo wallet")).toBeVisible();
+  if (!tour) await page.getByRole("button", { name: "No, thanks" }).click();
 }
 
 export async function shot(page: Page, name: string, project: string) {

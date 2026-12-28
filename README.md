@@ -84,6 +84,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
+- **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
+  of your own, and a Help page that explains wallets, the words Nexus uses and how to stay safe in
+  plain language. The tour can be taken again from there.
 - **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
   to open Nexus inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
