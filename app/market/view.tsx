@@ -388,7 +388,7 @@ export function MarketView() {
           <div
             role="group"
             aria-label={tr("Choose what to list")}
-            className="flex max-w-full self-start rounded-full bg-panel p-1"
+            className="flex max-w-full self-start rounded-3xl bg-panel p-1"
           >
             {VIEWS.map(({ key, label }) => (
               <button
@@ -398,7 +398,7 @@ export function MarketView() {
                   setPage(1);
                 }}
                 aria-pressed={view === key}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors sm:px-4 sm:text-[0.9375rem] ${
+                className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors sm:whitespace-nowrap sm:px-4 sm:text-[0.9375rem] ${
                   view === key ? "bg-raised text-ink" : "text-mute hover:text-ink"
                 }`}
               >

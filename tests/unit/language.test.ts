@@ -3,7 +3,11 @@ import { join } from "node:path";
 import ts from "typescript";
 import { describe, expect, it } from "vitest";
 import { es } from "@/lib/es";
-import { makeTr, readLanguage, translateSentence } from "@/lib/language";
+import { LANGUAGES, makeTr, readLanguage, translateSentence, type Words } from "@/lib/language";
+import { pt } from "@/lib/pt";
+import { wordsOf } from "@/lib/words";
+
+const OTHERS: Array<[string, Words]> = Object.entries({ es, pt });
 
 describe("readLanguage", () => {
   it("takes what was chosen, then what the browser likes best", () => {
@@ -11,6 +15,7 @@ describe("readLanguage", () => {
     expect(readLanguage("en", "es-MX")).toBe("en");
     expect(readLanguage(undefined, "es-MX,es;q=0.9,en;q=0.8")).toBe("es");
     expect(readLanguage(undefined, "fr-FR,en;q=0.7,es;q=0.9")).toBe("es");
+    expect(readLanguage(undefined, "pt-BR,pt;q=0.9,en;q=0.8")).toBe("pt");
     expect(readLanguage(undefined, "de,es;q=0")).toBe("en");
     expect(readLanguage("constructor", null)).toBe("en");
   });
@@ -45,15 +50,43 @@ describe("Spanish", () => {
       "Ya tienes un portafolio llamado Home"
     );
   });
+});
 
-  it("fills in the same things as English", () => {
+it("speaks Portuguese", () => {
+  const tr = makeTr("pt", pt);
+  expect(tr("Alerts")).toBe("Alertas");
+  // The digits are the same as in every other amount.
+  expect(tr.usd(1234.5)).toBe("$1,234.50");
+  expect(tr.usdShort(992.8e9)).toBe("$992.80\u00a0bi");
+  expect(tr.usdShort(-2.3e6)).toBe("-$2.30\u00a0mi");
+  expect(tr.usdShort(5)).toBe("$5.00");
+  expect(tr.list(["A", "B", "C"])).toBe("A, B e C");
+  expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("há 5 min");
+  expect(tr.any("Chainlink is above $10.00")).toBe("Chainlink está acima de $10.00");
+});
+
+it("has words for every language there is to choose", () => {
+  expect(["en", ...OTHERS.map(([code]) => code)].sort()).toEqual(Object.keys(LANGUAGES).sort());
+  for (const [code, words] of OTHERS) expect(wordsOf(code as keyof typeof LANGUAGES)).toBe(words);
+});
+
+describe.each(OTHERS)("the words of %s", (_, words) => {
+  it("fill in the same things as English", () => {
     const holes = (text: string) => [...new Set(text.match(/\{\d\}|<\/?\d>/g))].sort();
-    // These say in Spanish what needs no word of its own.
+    // Some languages say these without a word of their own.
     const less = /^(The file sells more|worth \{0\} when)/;
-    for (const [english, spanish] of Object.entries(es)) {
-      if (!less.test(english)) expect(holes(spanish), english).toEqual(holes(english));
+    for (const [english, other] of Object.entries(words)) {
+      expect(other.trim(), english).not.toBe("");
+      if (!less.test(english)) expect(holes(other), english).toEqual(holes(english));
     }
   });
+
+  it("have what the server says too", () => {
+    // Spanish leaves out what is the same in English.
+    expect(Object.keys(es).filter((english) => !(english in words))).toEqual([]);
+  });
+
+  it("have every text on the pages", () => expect(missingFrom(words)).toEqual([]));
 });
 
 /** Texts that are the same in every language. */
@@ -72,7 +105,7 @@ const SAME = new Set([
 /** Only the owner sees these, in English. */
 const OWNER_ONLY = /problems|feedback.view/;
 
-it("has Spanish for every text on the pages", () => {
+function missingFrom(words: Words) {
   const files = ["app", "components"].flatMap((dir) =>
     readdirSync(dir, { recursive: true, encoding: "utf8" })
       .filter((name) => name.endsWith(".tsx") && !OWNER_ONLY.test(name))
@@ -93,7 +126,7 @@ it("has Spanish for every text on the pages", () => {
         check(text.whenFalse);
       } else if (ts.isStringLiteralLike(text)) {
         const key = text.text.trim();
-        if (!(key in es) && !SAME.has(key) && /\p{L}{2}/u.test(key))
+        if (!(key in words) && !SAME.has(key) && /\p{L}{2}/u.test(key))
           missing.push(`${file}: ${key}`);
       }
     };
@@ -107,5 +140,5 @@ it("has Spanish for every text on the pages", () => {
     };
     visit(source);
   }
-  expect(missing).toEqual([]);
-});
+  return missing;
+}

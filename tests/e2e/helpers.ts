@@ -38,10 +38,18 @@ export async function shot(page: Page, name: string, project: string) {
   await page.setViewportSize(window);
 }
 
-/** The layout must fit: nothing may make the page scroll sideways. */
-export async function expectNoSidewaysScroll(page: Page) {
-  const extra = await page.evaluate(
-    () => document.documentElement.scrollWidth - document.documentElement.clientWidth
-  );
-  expect(extra).toBeLessThanOrEqual(0);
+/** The layout must fit: nothing may make the page scroll sideways. Says what sticks out if it does. */
+export async function expectNoSidewaysScroll(page: Page, where = "") {
+  const tooWide = await page.evaluate(() => {
+    const { scrollWidth, clientWidth } = document.documentElement;
+    if (scrollWidth <= clientWidth) return [];
+    return [
+      `${scrollWidth - clientWidth} too wide`,
+      ...[...document.querySelectorAll("body *")]
+        .filter((e) => e.getBoundingClientRect().right > clientWidth + 1)
+        .slice(0, 6)
+        .map((e) => `${e.tagName} ${e.textContent?.slice(0, 60)}`),
+    ];
+  });
+  expect.soft(tooWide, where || page.url()).toEqual([]);
 }

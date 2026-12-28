@@ -54,12 +54,23 @@ export function formatUsdShort(
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   const amount = value * currency.perUsd;
   if (Math.abs(amount) < 10_000) return formatUsd(value, currency);
-  return amount.toLocaleString(locale, {
+  const style = {
     style: "currency",
     currency: currency.code,
     notation: "compact",
     maximumFractionDigits: 2,
-  });
+  } as const;
+  if (locale === "en-US") return amount.toLocaleString(locale, style);
+  // Amounts look the same in every language, so that a page doesn't mix "$5.00" with "5,00 $".
+  // Only the word for a million or a billion is its own.
+  const parts = new Intl.NumberFormat(locale, style).formatToParts(Math.abs(amount));
+  const part = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
+  const symbol = new Intl.NumberFormat("en-US", style)
+    .formatToParts(1)
+    .find((p) => p.type === "currency")?.value;
+  const cents = part("fraction");
+  const number = `${part("integer")}${cents && `.${cents}`}`;
+  return `${amount < 0 ? "-" : ""}${symbol}${number}\u00a0${part("compact")}`.trimEnd();
 }
 
 export function formatPercent(value: number | null | undefined): string {

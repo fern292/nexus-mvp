@@ -486,8 +486,6 @@ export const es: Words = {
   "Now at {0}": "Ahora a {0}",
   "Creating...": "Creando...",
   "Create alert": "Crear alerta",
-  "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>.":
-    "Estás usando una billetera de demostración: las monedas son de mentira, los precios son reales. Mira qué pasa cuando recibes <0>unas pocas monedas</0> o <1>muchas</1>.",
   "Skip to content": "Ir al contenido",
   "My wallet": "Mi billetera",
   "Coins arrived": "Llegaron monedas",

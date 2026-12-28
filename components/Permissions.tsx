@@ -32,7 +32,7 @@ function Row({ permission, address }: { permission: Permission; address: string 
                   "May take up to {0} {1} on {2}",
                   tr.isHidden
                     ? COVER
-                    : amount.toLocaleString(tr.locale, { maximumSignificantDigits: 6 }),
+                    : amount.toLocaleString("en-US", { maximumSignificantDigits: 6 }),
                   symbol,
                   network
                 )}
