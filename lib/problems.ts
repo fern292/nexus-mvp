@@ -8,7 +8,7 @@ const MINUTE_MS = 60 * 1000;
 const HOUR_MS = 60 * MINUTE_MS;
 /** After this long without it, the same problem counts as a new one. */
 const OVER_AFTER_MS = 6 * HOUR_MS;
-/** A service that Nexus asks is away for a moment now and then. That is only news when it lasts. */
+/** A service that Folioheron asks is away for a moment now and then. That is only news when it lasts. */
 const LASTS_MS = HOUR_MS;
 const LASTS_TIMES = 5;
 const TELL_AGAIN_MS = 24 * HOUR_MS;
@@ -34,7 +34,7 @@ const ABOUT: Record<string, string> = {
   push: "Sending a notification to a device failed",
 };
 
-/** These are mistakes in Nexus and not a service being away, so one is enough to hear about. */
+/** These are mistakes in Folioheron and not a service being away, so one is enough to hear about. */
 const isSerious = (what: string) => /^\[(api|browser|auth)\]|^\[cron\] Run failed/.test(what);
 
 export function explain(what: string): string {
@@ -101,7 +101,7 @@ export async function writeProblem(
   for (const { id } of owners) {
     await notify({
       userId: id,
-      title: "Nexus has a problem",
+      title: "Folioheron has a problem",
       message: `${explain(what)}. Only you, the owner, get this message.`,
       path: "/problems",
       isPublic: true,

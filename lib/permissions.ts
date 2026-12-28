@@ -35,7 +35,7 @@ export interface Permission {
 
 export interface Permissions {
   permissions: Permission[];
-  /** The first day that was looked at, when the wallet did more than Nexus reads. */
+  /** The first day that was looked at, when the wallet did more than Folioheron reads. */
   since: string | null;
   /** Networks that couldn't be read just now. */
   unread: string[];
@@ -43,7 +43,7 @@ export interface Permissions {
   isExample: boolean;
 }
 
-/** What a wallet has of a coin, as Nexus keeps it. */
+/** What a wallet has of a coin, as Folioheron keeps it. */
 export interface Held {
   contract: string;
   chainId: number;

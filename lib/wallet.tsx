@@ -39,7 +39,7 @@ export function useAuth() {
   return ctx;
 }
 
-export const SIGN_IN_STATEMENT = "Sign in to Nexus. This is free and moves no funds.";
+export const SIGN_IN_STATEMENT = "Sign in to Folioheron. This is free and moves no funds.";
 export const walletConnectProjectId = process.env.NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID || "";
 export const isDemoAvailable = process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 

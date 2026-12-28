@@ -31,7 +31,7 @@ function isPushAddress(value: string): boolean {
 }
 
 /**
- * The key pair that proves to a push service that a message is from this Nexus. It is made from
+ * The key pair that proves to a push service that a message is from this Folioheron. It is made from
  * NEXTAUTH_SECRET, so there is nothing more to set up. With a new secret, devices have to be
  * switched on again.
  */
@@ -55,7 +55,7 @@ export function parseDevice(body: Record<string, unknown>) {
     /^[\w-]+$/.test(value) &&
     Buffer.from(value, "base64url").length === bytes;
   if (typeof endpoint !== "string" || !isPushAddress(endpoint)) {
-    throw new ApiError(400, "Nexus can't send notifications to this browser");
+    throw new ApiError(400, "Folioheron can't send notifications to this browser");
   }
   if (!isKey(keys?.p256dh, 65) || !isKey(keys?.auth, 16)) {
     throw new ApiError(400, "This browser's keys are missing. Try again.");
@@ -131,7 +131,7 @@ export async function addDevice(userId: string, body: Record<string, unknown>, l
   });
   const isSent = await sendTo(device, {
     title: "Alerts are on",
-    message: "This is how Nexus tells you when an alert fires.",
+    message: "This is how Folioheron tells you when an alert fires.",
     path: "/alerts",
   });
   if (!isSent) {

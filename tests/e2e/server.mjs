@@ -63,7 +63,7 @@ const upstream = await fake.listen();
 const port = process.env.PORT || "3100";
 fake.state.webhookUrl = `http://localhost:${port}/api/webhooks/alchemy`;
 
-// Lets a test send coins to a wallet: POST /<address> with an amount of ETH. If Nexus asked to be
+// Lets a test send coins to a wallet: POST /<address> with an amount of ETH. If Folioheron asked to be
 // told about that wallet, it is.
 createServer(async (req, res) => {
   let amount = "";

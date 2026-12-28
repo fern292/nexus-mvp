@@ -155,7 +155,7 @@ export function AddWalletForm({
         <div role="alert" className="space-y-3 rounded-2xl bg-raised/50 p-4 text-[0.9375rem]">
           <p className="font-semibold text-ink">{tr("Add this whole Bitcoin wallet?")}</p>
           <ul className="list-disc space-y-1.5 pl-5 text-soft">
-            <li>{tr("Nexus will find all its addresses, also the ones it uses later.")}</li>
+            <li>{tr("Folioheron will find all its addresses, also the ones it uses later.")}</li>
             <li>{tr("This key can't move or spend your coins.")}</li>
             <li>
               {tr(
@@ -164,7 +164,7 @@ export function AddWalletForm({
             </li>
             <li>
               {tr(
-                "Nexus keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key."
+                "Folioheron keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key."
               )}
             </li>
           </ul>

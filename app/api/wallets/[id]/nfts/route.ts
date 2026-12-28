@@ -24,9 +24,9 @@ export const GET = withUser(
       return NextResponse.json({ data });
     }
     if (!isEthereumAddress(wallet.address)) {
-      throw new ApiError(400, "Nexus only finds NFTs on Ethereum and its networks");
+      throw new ApiError(400, "Folioheron only finds NFTs on Ethereum and its networks");
     }
-    if (!findsEveryToken()) throw new ApiError(503, "Nexus can't look for NFTs here yet");
+    if (!findsEveryToken()) throw new ApiError(503, "Folioheron can't look for NFTs here yet");
     if (!(await allowAttempt("nfts", user.id, { max: 25 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }

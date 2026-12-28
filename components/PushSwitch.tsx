@@ -17,12 +17,12 @@ import {
 const KEY = ["/api/push"];
 
 const EXPLANATIONS: Record<PushState, string> = {
-  on: "Alerts show up on this device, also while Nexus is closed.",
-  off: "Get a notification when an alert fires, also while Nexus is closed.",
+  on: "Alerts show up on this device, also while Folioheron is closed.",
+  off: "Get a notification when an alert fires, also while Folioheron is closed.",
   blocked:
-    "Notifications from Nexus are blocked in this browser. Allow them in its settings for this site, then open this page again.",
+    "Notifications from Folioheron are blocked in this browser. Allow them in its settings for this site, then open this page again.",
   "needs-home-screen":
-    "On an iPhone or iPad, first put Nexus on your home screen: press Share, then Add to Home Screen. Then open Nexus from there and come back to this switch.",
+    "On an iPhone or iPad, first put Folioheron on your home screen: press Share, then Add to Home Screen. Then open Folioheron from there and come back to this switch.",
   impossible:
     "This browser can't show them. It works in Chrome, Edge, Firefox and Safari, outside private windows.",
 };
@@ -62,7 +62,7 @@ export function PushSwitch() {
           <p className="text-[0.9375rem] font-medium text-soft">{tr("Alerts on this device")}</p>
           <p className="mt-1 text-[0.9375rem] text-mute">
             {change.isPending
-              ? tr("Your browser may ask whether Nexus can send notifications.")
+              ? tr("Your browser may ask whether Folioheron can send notifications.")
               : tr(EXPLANATIONS[data?.state ?? "off"])}
           </p>
         </div>
@@ -85,7 +85,7 @@ export function PushSwitch() {
               {data.showsAmounts
                 ? tr("Anyone who sees your lock screen can read what you have.")
                 : tr(
-                    "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything."
+                    "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Folioheron itself shows everything."
                   )}
             </p>
           </div>

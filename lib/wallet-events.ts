@@ -1,18 +1,20 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
-import { appUrl } from "@/lib/config";
+import { appUrl, oldUrl } from "@/lib/config";
 import { ETHEREUM, NETWORKS, type Network } from "@/lib/networks";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 
 /**
- * Alchemy calls Nexus when something moves in a wallet that is followed. That only says where to
+ * Alchemy calls Folioheron when something moves in a wallet that is followed. That only says where to
  * look: what a wallet holds is still read from the network, so a wrong message can't change it.
  *
  * Every network has a webhook of its own. The one for Ethereum is made by hand, and its signing key
- * is in the environment. Nexus makes the others, and asks Alchemy for their keys when it needs them.
+ * is in the environment. Folioheron makes the others, and asks Alchemy for their keys when it needs them.
  */
 const PATH = "/api/webhooks/alchemy";
+/** Alchemy can't change the address of a webhook, so after a move they keep calling the old one. */
+const hookUrl = () => `${oldUrl() ?? appUrl()}${PATH}`;
 const PAGE = 100;
 const MAX_PER_CHANGE = 500;
 const MAX_ADDRESSES = 5_000;
@@ -40,7 +42,7 @@ function matches(key: string, body: string, signature: string): boolean {
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
 
-/** The keys of the webhooks Nexus made. Only kept in memory, and never written down. */
+/** The keys of the webhooks Folioheron made. Only kept in memory, and never written down. */
 let otherKeys: { keys: string[]; readAt: number } | null = null;
 
 /** Whether a message was signed with a key that only Alchemy and this server have. */
@@ -156,7 +158,7 @@ interface Webhook {
 /** The webhooks that call this site. The same account can have others. */
 async function ownWebhooks(): Promise<Webhook[]> {
   const { data } = await dashboard<{ data: Webhook[] }>("team-webhooks");
-  return data.filter((w) => w.webhook_url === `${appUrl()}${PATH}`);
+  return data.filter((w) => w.webhook_url === hookUrl());
 }
 
 async function watchedBy(webhook: Webhook): Promise<Set<string>> {
@@ -180,7 +182,7 @@ async function watchOn(network: Network, webhook: Webhook | undefined, wanted: S
   let watched: Set<string>;
   if (webhook) watched = await watchedBy(webhook);
   else {
-    if (network === ETHEREUM) throw new Error(`Alchemy has no webhook for ${appUrl()}${PATH}`);
+    if (network === ETHEREUM) throw new Error(`Alchemy has no webhook for ${hookUrl()}`);
     // Alchemy wants an address to begin with.
     if (wanted.size === 0) return;
     // Two at the same time would each make one.
@@ -192,8 +194,8 @@ async function watchOn(network: Network, webhook: Webhook | undefined, wanted: S
       body: JSON.stringify({
         network: network.webhook,
         webhook_type: "ADDRESS_ACTIVITY",
-        webhook_url: `${appUrl()}${PATH}`,
-        name: `Nexus ${network.name}`,
+        webhook_url: hookUrl(),
+        name: `Folioheron ${network.name}`,
         addresses: first,
       }),
     });

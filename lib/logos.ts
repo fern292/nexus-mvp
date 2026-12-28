@@ -25,7 +25,7 @@ export const readLogo = async (url: string): Promise<Picture | null> =>
   isAllowed(url) ? fetchPicture(url, MAX_BYTES, { next: { revalidate: DAY_SECONDS } }) : null;
 
 /**
- * The logo of a token that doesn't come with Nexus, or null. Only ever looked up by contract
+ * The logo of a token that doesn't come with Folioheron, or null. Only ever looked up by contract
  * address: a symbol or a name can be borrowed, and a look-alike mustn't get the real one's logo.
  */
 export async function findLogo(contract: string): Promise<Picture | null> {

@@ -5,7 +5,7 @@ import { useId, useState } from "react";
 import { tokenTints } from "@/lib/theme";
 import { logoPath } from "@/lib/tokens";
 
-// Drawn for Nexus on a 24-pixel grid with one stroke width.
+// Drawn for Folioheron on a 24-pixel grid with one stroke width.
 const PATHS = {
   home: "M4 11 12 4.5 20 11v8.5h-5.5V14h-5v5.5H4Z",
   chart: "M4 19.5h16M5 15l5-5 3.5 3 6-6.5m-4 0h4v4",
@@ -54,19 +54,26 @@ export function Icon({ name, className = "h-5 w-5" }: { name: IconName; classNam
   );
 }
 
-/** Nexus's own mark: an N made of joined points. */
+/** Folioheron's own mark: a price line that rises into a heron. */
 export function Mark({ className = "h-8 w-8" }: { className?: string }) {
   return (
-    <svg viewBox="0 0 32 32" aria-hidden className={`shrink-0 ${className}`}>
+    <svg viewBox="2 4 44 44" aria-hidden className={`shrink-0 ${className}`}>
       <path
-        d="M7 25V7l18 18V7"
+        d="M6.5 39.5 15 31l6 4.5c5-4 7.5-8 6-12.5C25.6 19 25.5 15.5 28.5 13.5"
         className="fill-none stroke-ink"
-        strokeWidth={4}
+        strokeWidth={4.2}
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx={7} cy={7} r={5} className="fill-accent" />
-      <circle cx={25} cy={25} r={5} className="fill-accent" />
+      <circle cx={29.3} cy={12.8} r={4.3} className="fill-ink" />
+      <path d="M31 8.9 44.5 14.3 31.5 16.5Z" className="fill-accent" />
+      <path
+        d="M26.5 10C23 8 19.5 7.9 16 9.4"
+        className="fill-none stroke-accent"
+        strokeWidth={2.2}
+        strokeLinecap="round"
+      />
+      <circle cx={6.5} cy={39.5} r={3.4} className="fill-accent" />
     </svg>
   );
 }

@@ -84,7 +84,7 @@ function WalletNfts({ wallet }: { wallet: Wallet }) {
         )}
         {found?.hasMore && (
           <p className="text-[0.9375rem] text-mute">
-            {tr("This wallet has more than Nexus reads. These are the newest.")}
+            {tr("This wallet has more than Folioheron reads. These are the newest.")}
           </p>
         )}
       </div>
@@ -112,7 +112,7 @@ export function NftsView() {
         <Panel title={tr("Nothing to show yet")}>
           <p className="text-soft">
             {tr.rich(
-              "Nexus looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.",
+              "Folioheron looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.",
               (s) => (
                 <Link href="/wallets" className={linkClass}>
                   {s}

@@ -17,7 +17,7 @@ function keep(attribute: string, cookie: string, value: string) {
   listeners.forEach((listener) => listener());
 }
 
-/** Something about how Nexus looks that is kept on this device: an attribute now, a cookie later. */
+/** Something about how Folioheron looks that is kept on this device: an attribute now, a cookie later. */
 export function DeviceChoice<T extends string>({
   title,
   hint,

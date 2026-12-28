@@ -23,7 +23,7 @@ export function CurrencyChoice({ asked }: { asked: string }) {
         <span>
           <span className="block text-lg font-semibold">{tr("Currency")}</span>
           <span className="block text-[0.9375rem] text-mute">
-            {tr("For all of Nexus, on this device.")}
+            {tr("For all of Folioheron, on this device.")}
           </span>
         </span>
         <select

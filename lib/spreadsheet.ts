@@ -76,7 +76,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
   ]);
   const notes = [
     "Gains use the average price of all the coins you had of that kind when you sold.",
-    "Some countries want another method for taxes. For the United States, Nexus has a tax report of its own.",
+    "Some countries want another method for taxes. For the United States, Folioheron has a tax report of its own.",
     "A sale only counts towards the gain as far as the purchases before it are written down.",
     "This is a record to help you, not tax advice.",
   ];

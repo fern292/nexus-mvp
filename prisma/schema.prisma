@@ -42,7 +42,7 @@ model User {
   buyingPlans   BuyingPlan[]
 }
 
-// A reminder to buy a coin for the same amount again and again. Nexus itself never buys.
+// A reminder to buy a coin for the same amount again and again. Folioheron itself never buys.
 model BuyingPlan {
   id       String   @id @default(cuid())
   userId   String
@@ -345,7 +345,7 @@ enum TradeKind {
   SELL
 }
 
-// A browser that shows someone's alerts as notifications, also while Nexus is closed. The address
+// A browser that shows someone's alerts as notifications, also while Folioheron is closed. The address
 // is of the browser maker's push service, and the keys are for writing messages only it can read.
 model PushDevice {
   id           String   @id @default(cuid())
@@ -418,7 +418,7 @@ model Target {
   @@id([userId, contract])
 }
 
-// Something that went wrong in Nexus itself, for its owner to read. One row for each kind, without
+// Something that went wrong in Folioheron itself, for its owner to read. One row for each kind, without
 // who it happened to. See lib/problems.ts.
 model Problem {
   key    String    @id

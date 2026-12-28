@@ -117,7 +117,7 @@ function Reminders({ plan }: { plan: { contract: string; usd: string; every: Eve
     <Panel title={tr("Remind me")}>
       <p className="mb-4 text-[0.9375rem] text-mute">
         {tr.rich(
-          "Nexus can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Nexus never buys anything by itself.",
+          "Folioheron can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Folioheron never buys anything by itself.",
           (s) => (
             <Link href="/alerts" className={linkClass}>
               {s}

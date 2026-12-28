@@ -118,7 +118,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await shot(page, "demo-wallet", project.name);
   await signing.getByText("What happens when I open it?").click();
   await expect(
-    signing.getByText("Sign in to Nexus. This is free and moves no funds.")
+    signing.getByText("Sign in to Folioheron. This is free and moves no funds.")
   ).toBeVisible();
   await expect(signing.getByText(/^0x[0-9a-fA-F]{4}/)).toBeVisible();
   await signing.getByRole("button", { name: "Cancel" }).click();
@@ -526,8 +526,8 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expect(page.getByText(/3 LINK.*Coinbase.*Ledger/).first()).toBeVisible();
 
   for (const [link, ending] of [
-    ["everything for Excel", /^nexus-.+\.xlsx$/],
-    ["only this list as CSV", /^nexus-.+\.csv$/],
+    ["everything for Excel", /^folioheron-.+\.xlsx$/],
+    ["only this list as CSV", /^folioheron-.+\.csv$/],
   ] as const) {
     const download = page.waitForEvent("download");
     await page.getByRole("link", { name: link }).click();
@@ -547,7 +547,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await shot(page, "taxes", project.name);
   const report = page.waitForEvent("download");
   await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
-  expect((await report).suggestedFilename()).toMatch(/^nexus-us-taxes-\d+\.xlsx$/);
+  expect((await report).suggestedFilename()).toMatch(/^folioheron-us-taxes-\d+\.xlsx$/);
 
   await page.goto("/portfolio");
   await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
@@ -960,7 +960,7 @@ test("trouble is said in words, with a way on", async ({ page }, { project }) =>
   await page.goto("/no-such-page");
   await expect(page.getByRole("heading", { name: "This page doesn't exist" })).toBeVisible();
   await shot(page, "not-found", project.name);
-  await page.getByRole("link", { name: "Go to Nexus" }).click();
+  await page.getByRole("link", { name: "Go to Folioheron" }).click();
   await openDemo(page);
 
   await page.route("**/api/dashboard/**", (route) =>
@@ -1089,7 +1089,7 @@ test("everything can be reached from the keyboard", async ({ page }) => {
   );
 });
 
-test("a script that isn't Nexus's own doesn't run", async ({ page }) => {
+test("a script that isn't Folioheron's own doesn't run", async ({ page }) => {
   const response = await page.goto("/");
   expect(response!.headers()["content-security-policy"]).toContain("frame-ancestors 'none'");
   await page.evaluate(() => {
@@ -1122,7 +1122,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await expect(form).toHaveCount(0);
 
   await page.goto("/feedback");
-  await expect(page.getByText("Only the owner of this Nexus can read feedback.")).toBeVisible({
+  await expect(page.getByText("Only the owner of this Folioheron can read feedback.")).toBeVisible({
     timeout: 15_000,
   });
   await page.goto("/settings");
@@ -1165,7 +1165,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await context.close();
 });
 
-test("all of Nexus can have larger text", async ({ page }, { project }) => {
+test("all of Folioheron can have larger text", async ({ page }, { project }) => {
   await page.goto("/help");
   const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
   expect(await size()).toBe(16);
@@ -1220,7 +1220,7 @@ for (const [code, [name, words]] of Object.entries(LANGUAGES)) {
           /(?<!\p{L})(the|and|your|you|with|this|of|is|are|to|in|for|now|ago|add|coins?)(?!\p{L})/iu;
         // Made for the test, a name, or August.
         const known =
-          /FRED|Sign in to Nexus|Statements|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|dans un coin\.|^ago\.?( de)? 20\d\d$/;
+          /FRED|Sign in to Folioheron|Statements|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|dans un coin\.|^ago\.?( de)? 20\d\d$/;
         // Every page is looked at, so that one run finds all of them.
         expect
           .soft(
@@ -1272,13 +1272,13 @@ test("a backup brings back what was deleted", async ({ page }, { project }) => {
   await expectNoSidewaysScroll(page);
   await shot(page, "restore", project.name);
   await dialog.getByRole("button", { name: "Replace what I have now" }).click();
-  await expect(dialog.getByText("Your backup is back in Nexus.")).toBeVisible();
+  await expect(dialog.getByText("Your backup is back in Folioheron.")).toBeVisible();
   expect(await names()).toEqual(before);
 });
 
-test("someone can delete everything they have in Nexus", async ({ page }, { project }) => {
+test("someone can delete everything they have in Folioheron", async ({ page }, { project }) => {
   await page.goto("/privacy");
-  await expect(page.getByRole("heading", { name: "What Nexus never asks for" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What Folioheron never asks for" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "privacy", project.name);
 
@@ -1507,7 +1507,7 @@ test("someone can make a picture to share, without amounts", async ({ page }, { 
   const download = page.waitForEvent("download");
   await dialog.getByRole("button", { name: "Save the picture" }).click();
   const file = await download;
-  expect(file.suggestedFilename()).toBe("nexus.png");
+  expect(file.suggestedFilename()).toBe("folioheron.png");
   await file.saveAs(`test-results/screenshots/${project.name}-shared.png`);
   await dialog.getByLabel("Last 24 hours").check();
   await expect(picture).toHaveAccessibleName(/in the last 24 hours/);
@@ -1675,7 +1675,7 @@ test("a visitor sees who may take coins out of a wallet", async ({ page }, { pro
   await shot(page, "permissions", project.name);
   const savings = page.getByRole("listitem").filter({ hasText: "Demo savings" });
   await savings.getByRole("button", { name: "Permissions" }).click();
-  await expect(savings.getByText("Nexus found nobody")).toBeVisible();
+  await expect(savings.getByText("Folioheron found nobody")).toBeVisible();
 });
 
 test("a visitor sees what one wallet was worth over time", async ({ page }, { project }) => {

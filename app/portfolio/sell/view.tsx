@@ -26,7 +26,7 @@ const NOTES = [
   "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
   "Losses count against gains. When you sell at a loss, it lowers what you owe on other sales.",
   "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
-  "Nexus doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.",
+  "Folioheron doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.",
 ];
 
 function CoinRow({ item, outcome }: { item: Coin; outcome: Outcome }) {

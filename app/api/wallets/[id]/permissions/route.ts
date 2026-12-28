@@ -32,7 +32,7 @@ export const GET = withUser(
     if (!isEthereumAddress(wallet.address)) {
       throw new ApiError(400, "Only wallets on Ethereum and its networks have permissions");
     }
-    if (!findsEveryToken()) throw new ApiError(503, "Nexus can't read permissions here yet");
+    if (!findsEveryToken()) throw new ApiError(503, "Folioheron can't read permissions here yet");
     if (!(await allowAttempt("permissions", user.id, { max: 6 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }

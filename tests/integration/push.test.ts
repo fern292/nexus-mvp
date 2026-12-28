@@ -104,7 +104,7 @@ describe("alerts on a device", () => {
       "2.5 ETH arrived.",
       "•••• ETH arrived.",
     ]);
-    // Nexus itself keeps the whole text.
+    // Folioheron itself keeps the whole text.
     expect((await prisma.notification.findFirst())?.title).toBe("You have $1,000.00");
     // The next one to use the device chooses for themselves.
     await answer(switchOn(request("/", device("laptop"))), 201);

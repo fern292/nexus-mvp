@@ -54,7 +54,7 @@ function LotRow({ lot }: { lot: Lot }) {
             {tr(
               "Bought in {0} and moved{1}",
               movedFrom,
-              isAssumed && tr(", as far as Nexus can tell")
+              isAssumed && tr(", as far as Folioheron can tell")
             )}
           </p>
         )}

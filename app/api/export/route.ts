@@ -22,12 +22,12 @@ export const GET = withUser(async (user, request: NextRequest) => {
   const params = request.nextUrl.searchParams;
   const as = params.get("as");
   const today = new Date().toISOString().slice(0, 10);
-  if (as === "csv") return send(writeCsv(await listTrades(user.id)), `nexus-${today}.csv`);
+  if (as === "csv") return send(writeCsv(await listTrades(user.id)), `folioheron-${today}.csv`);
   if (as === "tax") {
     const { year, file } = await writeTaxReport(user.id, readYear(params));
-    return send(new Uint8Array(file), `nexus-us-taxes-${year}.xlsx`);
+    return send(new Uint8Array(file), `folioheron-us-taxes-${year}.xlsx`);
   }
-  return send(new Uint8Array(await writeSpreadsheet(user.id)), `nexus-${today}.xlsx`);
+  return send(new Uint8Array(await writeSpreadsheet(user.id)), `folioheron-${today}.xlsx`);
 });
 
 function send(body: string | Uint8Array<ArrayBuffer>, name: string) {

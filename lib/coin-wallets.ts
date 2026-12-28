@@ -44,7 +44,7 @@ function isBitcoinAddress(text: string): boolean {
 /** A Solana address has no checksum. It is any 32 bytes. */
 const isSolanaAddress = (text: string) => attempt(() => base58.decode(text))?.length === 32;
 
-/** The way Nexus keeps a Bitcoin or Solana address. Null when it is neither. */
+/** The way Folioheron keeps a Bitcoin or Solana address. Null when it is neither. */
 export function readCoinAddress(input: string): { address: string; place: Place } | null {
   const text = input.trim().replace(/^(bitcoin|solana):/i, "");
   if (readWalletKey(text)) return { address: text, place: BITCOIN };

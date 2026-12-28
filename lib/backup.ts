@@ -280,10 +280,10 @@ function readPoint({ at, totalUsd }: Record<string, unknown>) {
 export function readBackup(input: unknown, user: CurrentUser): Backup {
   const file = (input ?? {}) as Fields;
   if (typeof input !== "object" || file.app !== "nexus") {
-    throw new ApiError(400, "This isn't a backup from Nexus");
+    throw new ApiError(400, "This isn't a backup from Folioheron");
   }
   if (typeof file.version !== "number" || file.version > VERSION) {
-    throw new ApiError(400, "This backup was made by a newer Nexus");
+    throw new ApiError(400, "This backup was made by a newer Folioheron");
   }
   if (file.isDemo === true && !user.isDemo) {
     throw new ApiError(400, "This backup is from the demo, so its coins are pretend");

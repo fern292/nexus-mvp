@@ -14,7 +14,7 @@ const DAY_MS = 86_400_000;
 const CHECK_EVERY_MS = 20 * 60 * 60 * 1000;
 const AT_A_TIME = 3;
 const TIME_TO_READ_MS = 15_000;
-/** Nexus counts rewards about once a month, and one more end is needed to know the first. */
+/** Folioheron counts rewards about once a month, and one more end is needed to know the first. */
 const stepsSince = (day: Date) => Math.ceil((Date.now() - day.getTime()) / (25 * DAY_MS)) + 1;
 
 const contract = SOLANA.native.contract;
@@ -32,7 +32,7 @@ export async function setAutoRewards(userId: string, id: string, isOn: boolean):
   const wallet = await prisma.wallet.findFirst({ where: { id, userId } });
   if (!wallet) throw new ApiError(404, "Wallet not found");
   if (isOn && placeOf(wallet.address) !== SOLANA) {
-    throw new ApiError(400, "Only Solana wallets get rewards that Nexus can read by itself");
+    throw new ApiError(400, "Only Solana wallets get rewards that Folioheron can read by itself");
   }
   if (isOn === (wallet.rewardsUntil !== null)) return;
   await prisma.wallet.update({

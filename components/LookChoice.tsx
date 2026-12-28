@@ -37,7 +37,7 @@ export function LookChoice() {
   return (
     <DeviceChoice
       title={tr("Light or dark")}
-      hint={tr("Light is often easier to read outdoors. For all of Nexus, on this device.")}
+      hint={tr("Light is often easier to read outdoors. For all of Folioheron, on this device.")}
       attribute="look"
       cookie={LOOK_COOKIE}
       read={readLook}

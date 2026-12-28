@@ -5,7 +5,7 @@ interface InstallPrompt extends Event {
   prompt: () => Promise<{ outcome: "accepted" | "dismissed" }>;
 }
 
-/** How someone gets Nexus on their home screen or among their programs, where they are now. */
+/** How someone gets Folioheron on their home screen or among their programs, where they are now. */
 export type InstallWay =
   /** This already is the installed one. */
   | "installed"
@@ -93,7 +93,7 @@ export async function install(): Promise<void> {
   changed();
 }
 
-/** The installed Nexus has no browser around it, so it says itself when there is no internet. */
+/** The installed Folioheron has no browser around it, so it says itself when there is no internet. */
 export function prepareForOffline() {
   if (!isInstalled() || !("serviceWorker" in navigator)) return;
   navigator.serviceWorker.register("/sw.js").catch((err) => console.error("[install]", err));

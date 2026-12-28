@@ -46,17 +46,23 @@ export function drawPicture(canvas: HTMLCanvasElement, words: PictureWords, font
   c.translate(EDGE - 20, 84);
   c.scale(2, 2);
   c.strokeStyle = inks.ink;
-  c.lineWidth = 4;
+  c.lineWidth = 4.2;
   c.lineCap = c.lineJoin = "round";
-  c.stroke(new Path2D("M15 33V15l18 18V15"));
-  c.fillStyle = inks.accent;
-  for (const at of [15, 33]) {
+  c.stroke(new Path2D("M6.5 39.5 15 31l6 4.5c5-4 7.5-8 6-12.5C25.6 19 25.5 15.5 28.5 13.5"));
+  const dot = (x: number, y: number, r: number, color: string) => {
+    c.fillStyle = color;
     c.beginPath();
-    c.arc(at, at, 5, 0, 2 * Math.PI);
+    c.arc(x, y, r, 0, 2 * Math.PI);
     c.fill();
-  }
+  };
+  dot(29.3, 12.8, 4.3, inks.ink);
+  dot(6.5, 39.5, 3.4, inks.accent);
+  c.fill(new Path2D("M31 8.9 44.5 14.3 31.5 16.5Z"));
+  c.strokeStyle = inks.accent;
+  c.lineWidth = 2.2;
+  c.stroke(new Path2D("M26.5 10C23 8 19.5 7.9 16 9.4"));
   c.restore();
-  write("Nexus", 148, 48, inks.ink, 600, EDGE + 76);
+  write("Folioheron", 148, 48, inks.ink, 600, EDGE + 76);
 
   const hasBest = words.best.length > 0;
   const top = hasBest ? 340 : 450;

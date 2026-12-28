@@ -1,7 +1,7 @@
 import "next-auth";
 import "next-auth/jwt";
 
-interface NexusUser {
+interface FolioheronUser {
   id: string;
   /** The wallet that signed in, lower-case. */
   address: string;
@@ -10,12 +10,12 @@ interface NexusUser {
 
 declare module "next-auth" {
   interface Session {
-    user: NexusUser;
+    user: FolioheronUser;
   }
 
-  interface User extends NexusUser {}
+  interface User extends FolioheronUser {}
 }
 
 declare module "next-auth/jwt" {
-  interface JWT extends NexusUser {}
+  interface JWT extends FolioheronUser {}
 }

@@ -18,7 +18,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     });
   } catch {
-    throw new Error("Nexus can't be reached. Check your connection.");
+    throw new Error("Folioheron can't be reached. Check your connection.");
   }
   const json = await res.json().catch(() => null);
   if (!res.ok) {
@@ -128,13 +128,13 @@ export interface Wallet {
   portfolios: Array<{ id: string; name: string; isSynced: boolean }>;
   lastSyncedAt: string | null;
   syncError: string | null;
-  /** Whether Nexus can look up what it bought and sold. */
+  /** Whether Folioheron can look up what it bought and sold. */
   hasHistory: boolean;
-  /** Whether Nexus can look up who may take coins out of it. */
+  /** Whether Folioheron can look up who may take coins out of it. */
   hasPermissions: boolean;
-  /** Whether Nexus can look up what it paid in network fees. */
+  /** Whether Folioheron can look up what it paid in network fees. */
   hasFees: boolean;
-  /** Whether Nexus can look up its NFTs. */
+  /** Whether Folioheron can look up its NFTs. */
   hasNfts: boolean;
   /** Where it is, when that isn't Ethereum and the networks that work like it. */
   network: string | null;

@@ -71,7 +71,7 @@ export function LanguageChoice() {
         <span>
           <span className="block text-lg font-semibold">{tr("Language")}</span>
           <span className="block text-[0.9375rem] text-mute">
-            {tr("For all of Nexus, on this device.")}
+            {tr("For all of Folioheron, on this device.")}
           </span>
         </span>
         <LanguageSelect className="py-2.5 text-base" />

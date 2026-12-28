@@ -18,7 +18,7 @@ function Row({ permission, address }: { permission: Permission; address: string 
     <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="min-w-0 space-y-1">
         <p className="text-base font-semibold text-ink">
-          {app ?? (isPerson ? tr("A personal address") : tr("An app Nexus doesn't know"))}{" "}
+          {app ?? (isPerson ? tr("A personal address") : tr("An app Folioheron doesn't know"))}{" "}
           <span className="font-mono text-sm font-normal text-mute" title={spender}>
             {formatAddress(spender)}
           </span>
@@ -39,7 +39,7 @@ function Row({ permission, address }: { permission: Permission; address: string 
         </p>
         <p className="text-sm text-mute">
           {isCollection
-            ? tr("Nexus doesn't know what a collection is worth.")
+            ? tr("Folioheron doesn't know what a collection is worth.")
             : atRiskUsd > 0
               ? tr("That is {0} right now.", tr.usd(atRiskUsd))
               : tr("There is nothing to take right now, but there is once you receive some.")}
@@ -115,7 +115,7 @@ export function Permissions({ id, address }: { id: string; address: string }) {
       )}
       {permissions.length === 0 ? (
         <p className="py-2 text-base font-medium text-ink">
-          {tr("Nexus found nobody who may take coins out of this wallet.")}
+          {tr("Folioheron found nobody who may take coins out of this wallet.")}
         </p>
       ) : (
         <>
@@ -135,7 +135,7 @@ export function Permissions({ id, address }: { id: string; address: string }) {
       {permissions.length > 0 && !isExample && (
         <p className="text-sm text-mute">
           {tr(
-            "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Nexus. Connect this wallet there and press “Revoke”. The network asks a small fee. Nexus can't do it for you, because it never moves or changes anything."
+            "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Folioheron. Connect this wallet there and press “Revoke”. The network asks a small fee. Folioheron can't do it for you, because it never moves or changes anything."
           )}
         </p>
       )}
@@ -144,7 +144,7 @@ export function Permissions({ id, address }: { id: string; address: string }) {
           {since && (
             <>
               {tr(
-                "This wallet did a lot, so Nexus only looked back to {0}.",
+                "This wallet did a lot, so Folioheron only looked back to {0}.",
                 new Date(`${since}T00:00:00Z`).toLocaleDateString(tr.locale, {
                   dateStyle: "long",
                   timeZone: "UTC",

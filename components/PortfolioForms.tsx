@@ -101,7 +101,7 @@ function deletionNotes(tr: Tr, { wallets, typedCount }: Portfolio): string {
     typedCount === 1 && tr("The token you typed in will be gone."),
     typedCount > 1 && tr("The {0} tokens you typed in will be gone.", typedCount),
     going.length > 0 &&
-      tr("Nexus stops following {0}, which no other portfolio has.", tr.list(going)),
+      tr("Folioheron stops following {0}, which no other portfolio has.", tr.list(going)),
     tr("Your alerts stay."),
   ]
     .filter(Boolean)

@@ -38,7 +38,7 @@ export function FeedbackView() {
         <PageHeader title="Feedback" subtitle="What people say about the demo" />
         <Notice tone="info">
           {errorMessage(error) === "Not found"
-            ? "Only the owner of this Nexus can read feedback."
+            ? "Only the owner of this Folioheron can read feedback."
             : errorMessage(error)}
         </Notice>
       </div>

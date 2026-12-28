@@ -23,7 +23,7 @@ const happens = (what: string, hours: number) =>
   writeProblem({ key: what, what, detail: "Error: no", count: 1 }, new Date(start + hours * HOUR));
 const told = (userId: string) => prisma.notification.count({ where: { userId } });
 
-it("tells the owner about a mistake in Nexus once a day, and nobody else", async () => {
+it("tells the owner about a mistake in Folioheron once a day, and nobody else", async () => {
   const owner = await createUser();
   const visitor = await createUser(VISITOR);
   await happens("[api]", 0);

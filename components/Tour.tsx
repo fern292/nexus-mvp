@@ -73,15 +73,15 @@ const steps = (isDemo: boolean): Step[] => [
   },
   {
     href: "/alerts",
-    title: "Alerts: let Nexus watch for you",
-    text: "Choose a coin and a price. Nexus tells you when the coin gets there, so you don't have to keep checking.",
+    title: "Alerts: let Folioheron watch for you",
+    text: "Choose a coin and a price. Folioheron tells you when the coin gets there, so you don't have to keep checking.",
     tip: "You get one message when the price passes your number, not a stream of them.",
   },
   {
     href: "/wallets",
     title: "Wallets: where your coins are kept",
-    text: "A wallet is a bit like a bank account for coins. Nexus reads what is in it, and nothing more.",
-    tip: "Nexus can look, but it can never move or spend your coins.",
+    text: "A wallet is a bit like a bank account for coins. Folioheron reads what is in it, and nothing more.",
+    tip: "Folioheron can look, but it can never move or spend your coins.",
   },
   {
     href: "/dashboard",
@@ -157,7 +157,7 @@ export function Tour({ children }: { children: React.ReactNode }) {
                 className="text-xl font-semibold outline-none"
               >
                 {(current && tr(current.title)) ??
-                  (isDemo ? tr("Welcome to the demo") : tr("Welcome to Nexus"))}
+                  (isDemo ? tr("Welcome to the demo") : tr("Welcome to Folioheron"))}
               </h2>
               <button
                 onClick={end}
@@ -195,7 +195,7 @@ export function Tour({ children }: { children: React.ReactNode }) {
               <>
                 <p className="mt-2 text-lg leading-relaxed">
                   {tr(
-                    "Nexus shows what your coins are worth, all in one place.{0}",
+                    "Folioheron shows what your coins are worth, all in one place.{0}",
                     isDemo &&
                       tr(" The coins here are pretend, so nothing you press can cost you money.")
                   )}

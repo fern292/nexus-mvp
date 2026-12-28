@@ -1,4 +1,4 @@
-// Asset types for the Nexus Enjin NFT Portfolio Tracker
+// Asset types for the Folioheron Enjin NFT Portfolio Tracker
 
 export type AssetType = "TOKEN" | "NFT";
 

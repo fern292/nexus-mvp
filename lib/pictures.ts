@@ -1,4 +1,4 @@
-// Never SVG: opened by itself, one could run scripts as if it were a page of Nexus.
+// Never SVG: opened by itself, one could run scripts as if it were a page of Folioheron.
 const IMAGE_TYPES = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 
 export interface Picture {
@@ -33,7 +33,7 @@ const MAX_NFT_BYTES = 3_000_000;
 
 const isNftPicture = (url: string) => NFT_PLACES.some((place) => place.test(url));
 
-/** The address at which Nexus passes a picture on, so that browsers only ever ask Nexus. */
+/** The address at which Folioheron passes a picture on, so that browsers only ever ask Folioheron. */
 export const nftPicture = (url: string | null | undefined): string | null =>
   url && isNftPicture(url) ? `/api/nfts/picture?of=${encodeURIComponent(url)}` : null;
 

@@ -33,7 +33,7 @@ export interface ComparisonReport extends Comparison {
 /**
  * Each time someone bought a coin they buy the rival for the same dollars instead, and sell that part
  * of it on the day they sold the coin. Coins count as far as purchases explain them, at their
- * average, as everywhere in Nexus. A reward cost nothing, so it brings nothing there. Null when a
+ * average, as everywhere in Folioheron. A reward cost nothing, so it brings nothing there. Null when a
  * price is missing or there is nothing to compare.
  */
 export function compareCoin(

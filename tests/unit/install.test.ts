@@ -22,7 +22,7 @@ const way = (userAgent: string, more: Partial<Surroundings> = {}) =>
     ...more,
   });
 
-describe("how to install Nexus", () => {
+describe("how to install Folioheron", () => {
   it("knows the way on each kind of device", () => {
     expect(way(IPHONE)).toBe("iphone");
     expect(way(ANDROID)).toBe("android");

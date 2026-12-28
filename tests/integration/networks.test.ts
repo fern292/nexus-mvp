@@ -69,7 +69,7 @@ it("reads a wallet on every network, with the same coin under one key", async ()
 it("doesn't announce what was already there when it first reads a network", async () => {
   await prisma.alert.create({ data: { userId: user.id, type: "NEW_ASSET" } });
   const { base, arbitrum } = fake.state.elsewhere;
-  // The way every wallet was before Nexus read more than Ethereum.
+  // The way every wallet was before Folioheron read more than Ethereum.
   fake.state.elsewhere = {};
   await sync();
   await prisma.wallet.updateMany({ data: { networks: [] } });

@@ -94,6 +94,21 @@ const onBase = (id: string) => {
   return message(id, { event: { ...event, network: "BASE_MAINNET" } });
 };
 
+it("keeps the webhooks it has after moving to another address", async () => {
+  const before = process.env.NEXTAUTH_URL;
+  process.env.OLD_URL = before;
+  process.env.NEXTAUTH_URL = "https://moved.test";
+  try {
+    await watchWallets();
+    const made = Object.values(fake.state.madeWebhooks);
+    expect(made.map((w) => w.url)).toEqual([HOOK, HOOK, HOOK, HOOK]);
+    expect([...fake.state.watched]).toEqual([WALLET]);
+  } finally {
+    process.env.NEXTAUTH_URL = before;
+    delete process.env.OLD_URL;
+  }
+});
+
 it("makes a webhook for each other network, and listens to it", async () => {
   await watchWallets();
   const made = fake.state.madeWebhooks;

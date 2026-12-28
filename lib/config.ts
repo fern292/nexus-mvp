@@ -7,6 +7,12 @@ export function appUrl(): string {
   return "http://localhost:3000";
 }
 
+/**
+ * Where Folioheron was before it moved. Its pages lead to the new address, but services that were told
+ * to call the old one, such as Alchemy and a scheduler, can keep doing that.
+ */
+export const oldUrl = () => process.env.OLD_URL?.replace(/\/+$/, "") || null;
+
 /** Demo mode lets visitors try everything with a demo wallet instead of their own. */
 export const demoEnabled = () => process.env.NEXT_PUBLIC_DEMO_MODE === "true";
 

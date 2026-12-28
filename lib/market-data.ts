@@ -7,7 +7,7 @@ import { logError } from "@/lib/log";
 export interface MarketCoin {
   /** CoinGecko's name for it. */
   id: string;
-  /** The key the rest of Nexus stores it under: an Ethereum address, "native" or a coin's id. */
+  /** The key the rest of Folioheron stores it under: an Ethereum address, "native" or a coin's id. */
   contract: string;
   symbol: string;
   name: string;
@@ -47,7 +47,7 @@ export interface Market {
   fetchedAt: number;
 }
 
-/** Which coin an address belongs to. Ethereum's apart, as Nexus stores those by address. */
+/** Which coin an address belongs to. Ethereum's apart, as Folioheron stores those by address. */
 interface Addresses {
   ethereum: Record<string, string>;
   other: Record<string, string>;
@@ -201,7 +201,7 @@ export async function readAddresses(isPatient = false): Promise<Addresses> {
 export const normalAddress = (address: string) =>
   /^0x/i.test(address) ? address.toLowerCase() : address;
 
-/** The coins at some addresses outside Ethereum, with the key Nexus stores each under. */
+/** The coins at some addresses outside Ethereum, with the key Folioheron stores each under. */
 export async function keysAt(addresses: string[]) {
   const found = new Map<string, { id: string; contract: string }>();
   if (addresses.length === 0) return found;
@@ -225,7 +225,7 @@ export async function keysAt(addresses: string[]) {
   return found;
 }
 
-/** Give each quote the key Nexus stores that coin under. */
+/** Give each quote the key Folioheron stores that coin under. */
 async function withKeys(quotes: Quote[], known: MarketCoin[], isTop: boolean) {
   const isPatient = known.length === 0;
   const keys = new Map([...known.map((c) => [c.id, c.contract] as const), ...OWN_KEYS]);

@@ -10,7 +10,7 @@ export interface FoundTrade {
   /** A day, as 2026-03-14. */
   day: string;
   symbol: string;
-  /** Only files that Nexus made say which coin it is beyond doubt. */
+  /** Only files that Folioheron made say which coin it is beyond doubt. */
   contract?: string;
   /** The wallet or exchange it happened in. */
   place?: string;
@@ -72,7 +72,7 @@ const REASONS = {
   elsewhere: "trades, which are in Binance's Trade History instead",
   dollar: "dollar coins like USDC, which count as dollars",
   unfinished: "trades that weren't completed",
-  margin: "trades with borrowed money, which Nexus can't work out",
+  margin: "trades with borrowed money, which Folioheron can't work out",
   other: "neither a purchase nor a sale",
   unreadable: "lines that couldn't be read",
 };
@@ -559,7 +559,7 @@ const cryptoCom: Format = {
   },
 };
 
-/** What Nexus writes, and simple enough to make by hand in any spreadsheet. */
+/** What Folioheron writes, and simple enough to make by hand in any spreadsheet. */
 const plain: Format = {
   source: "your file",
   fits: (has) =>
@@ -661,6 +661,6 @@ export function readTradeFile(text: string): TradeFile {
     };
   }
   throw new FileProblem(
-    "Nexus doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total."
+    "Folioheron doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total."
   );
 }

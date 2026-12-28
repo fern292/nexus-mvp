@@ -119,7 +119,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           <li>
             {tr(
-              "Each time you bought a coin, Nexus buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.",
+              "Each time you bought a coin, Folioheron buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.",
               name
             )}
           </li>
@@ -134,7 +134,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
           {rival === "sp500" && (
             <li>
               {tr(
-                "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API but is not endorsed or certified by that bank."
+                "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Folioheron uses the FRED® API but is not endorsed or certified by that bank."
               )}
             </li>
           )}
@@ -182,7 +182,7 @@ export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
       ) : !data.data || data.data.coins.length === 0 ? (
         <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           {tr.rich(
-            "Nexus needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.",
+            "Folioheron needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.",
             (s) => (
               <Link href="/portfolio/history" className={linkClass}>
                 {s}

@@ -50,7 +50,7 @@ it("reminds someone once each time, until they stop it", async () => {
   expect(await prisma.notification.findMany({ where: { userId } })).toMatchObject([
     {
       title: "Your plan: buy $1,050.00 of Chainlink",
-      message: "You wanted to be reminded every week. Nexus never buys anything by itself.",
+      message: "You wanted to be reminded every week. Folioheron never buys anything by itself.",
     },
   ]);
   const [next] = (await answer(list())).data;

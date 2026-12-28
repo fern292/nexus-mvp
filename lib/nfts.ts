@@ -11,7 +11,7 @@ export interface Nft {
   network: string;
   /** Some exist many times over, and a wallet can have several. */
   amount: number;
-  /** Where Nexus serves its picture, or null when it has none that can be shown. */
+  /** Where Folioheron serves its picture, or null when it has none that can be shown. */
   picture: string | null;
   /** Its page on OpenSea. Null for the demo's own. */
   link: string | null;
@@ -19,7 +19,7 @@ export interface Nft {
 
 export interface Nfts {
   nfts: Nft[];
-  /** There are more than Nexus reads. */
+  /** There are more than Folioheron reads. */
   hasMore: boolean;
   /** Networks that couldn't be read just now. */
   unread: string[];

@@ -34,7 +34,7 @@ export interface WalletHistory {
   /** Coins that went between this person's own wallets. */
   moves: FoundMove[];
   left: Array<{ reason: string; count: number }>;
-  /** The first day it goes back to, when there is more than Nexus reads. */
+  /** The first day it goes back to, when there is more than Folioheron reads. */
   since: string | null;
   /** Networks that couldn't be read just now. */
   unread: string[];
@@ -162,7 +162,7 @@ export function toSteps(address: string, transfers: Transfer[]): Step[] {
 
 /**
  * Work out from what happened in a wallet what was bought and sold. In one transaction something
- * has to go out and something else come in. `names` has the symbols of the coins Nexus knows, and
+ * has to go out and something else come in. `names` has the symbols of the coins Folioheron knows, and
  * `own` the addresses of this person's wallets, between which coins are only moved.
  */
 export function findTrades(
@@ -220,13 +220,13 @@ export function findTrades(
   }
   const left = [
     { reason: "coins sent away, which can be a payment or a move", count: counts.sent },
-    { reason: "transactions with a token Nexus doesn't know", count: counts.unknown },
+    { reason: "transactions with a token Folioheron doesn't know", count: counts.unknown },
   ].filter((l) => l.count > 0);
   return { trades, received, moves, left };
 }
 
 /**
- * A transfer with its coin by the key Nexus knows it under. The contract that wraps the network's
+ * A transfer with its coin by the key Folioheron knows it under. The contract that wraps the network's
  * own coin is always called WETH here, and what it wraps is that coin.
  */
 function withKeys(network: Network, transfer: Transfer): Transfer {

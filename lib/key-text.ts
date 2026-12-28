@@ -19,4 +19,4 @@ export function looksSecret(text: string): boolean {
 }
 
 export const SECRET_MESSAGE =
-  "That looks like a secret that can spend your coins. Never paste it anywhere. Nexus only needs a public address.";
+  "That looks like a secret that can spend your coins. Never paste it anywhere. Folioheron only needs a public address.";

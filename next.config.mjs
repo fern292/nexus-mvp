@@ -19,7 +19,7 @@ const nextConfig = {
           { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-          // Nexus uses none of these, so nothing that sneaks in can either.
+          // Folioheron uses none of these, so nothing that sneaks in can either.
           {
             key: "Permissions-Policy",
             value:

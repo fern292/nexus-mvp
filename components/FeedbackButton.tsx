@@ -39,7 +39,7 @@ function FeedbackForm({ close }: { close: () => void }) {
     return (
       <div role="status" className="space-y-5">
         <p className="text-soft">
-          {tr("Thank you. It goes straight to the person who makes Nexus.")}
+          {tr("Thank you. It goes straight to the person who makes Folioheron.")}
         </p>
         <button onClick={close} className={primaryButton}>
           {tr("Back to the demo")}
@@ -57,7 +57,9 @@ function FeedbackForm({ close }: { close: () => void }) {
       className="space-y-5"
     >
       <fieldset>
-        <legend className="mb-2 text-[0.9375rem] text-soft">{tr("How is Nexus so far?")}</legend>
+        <legend className="mb-2 text-[0.9375rem] text-soft">
+          {tr("How is Folioheron so far?")}
+        </legend>
         <div className="grid grid-cols-3 gap-2">
           {MOODS.map(({ mood: value, label }) => (
             <label

@@ -19,7 +19,7 @@ export function SyncBadge({ isSynced, detail }: { isSynced: boolean; detail?: st
   );
 }
 
-/** A dropdown that looks like the rest of Nexus and still opens the phone's own list. */
+/** A dropdown that looks like the rest of Folioheron and still opens the phone's own list. */
 export function Select({ className = "", ...props }: React.ComponentProps<"select">) {
   return (
     <span className={`relative inline-flex min-w-0 ${className}`}>

@@ -10,13 +10,13 @@ const SIZES: Record<TextSize, { label: string; sample: string }> = {
   largest: { label: "Largest", sample: "text-2xl" },
 };
 
-/** Makes everything in Nexus larger, on this device. */
+/** Makes everything in Folioheron larger, on this device. */
 export function TextSize() {
   const tr = useTr();
   return (
     <DeviceChoice
       title={tr("Text size")}
-      hint={tr("For all of Nexus, on this device.")}
+      hint={tr("For all of Folioheron, on this device.")}
       attribute="text"
       cookie={TEXT_SIZE_COOKIE}
       read={readTextSize}

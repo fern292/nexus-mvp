@@ -76,7 +76,7 @@ beforeEach(async () => {
 });
 
 describe("the list", () => {
-  it("has the thousand largest, under the keys the rest of Nexus uses", async () => {
+  it("has the thousand largest, under the keys the rest of Folioheron uses", async () => {
     const { data } = await answer(list());
     expect(data).toHaveLength(1000);
     const key = (id: string) => data.find((c: { id: string }) => c.id === id).contract;
@@ -630,7 +630,7 @@ describe("purchases", () => {
     await answer(buy(request("/", sale)), 201);
     const csv = await download(request("/?as=csv"));
     expect(csv.headers.get("content-disposition")).toMatch(
-      /^attachment; filename="nexus-.+\.csv"$/
+      /^attachment; filename="folioheron-.+\.csv"$/
     );
     const { trades } = readTradeFile(await csv.text());
     expect(trades).toMatchObject([
@@ -737,7 +737,7 @@ describe("purchases", () => {
     expect(await read("?year=2024")).toMatchObject({ year: 2024, lots: [{ gainUsd: 4 }] });
 
     const file = await download(request("/?as=tax&year=2024"));
-    expect(file.headers.get("content-disposition")).toContain("nexus-us-taxes-2024.xlsx");
+    expect(file.headers.get("content-disposition")).toContain("folioheron-us-taxes-2024.xlsx");
     expect(
       Buffer.from(await file.arrayBuffer())
         .subarray(0, 2)
@@ -885,7 +885,7 @@ describe("categories", () => {
   });
 });
 
-describe("from the market to the rest of Nexus", () => {
+describe("from the market to the rest of Folioheron", () => {
   const add = (portfolioId: string, contract: string) =>
     answer(
       addToken(request("/", { contract, amount: "100" }), {

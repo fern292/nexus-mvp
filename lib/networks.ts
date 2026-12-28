@@ -3,7 +3,7 @@ import { COIN_PREFIX, COINS, ETH, KNOWN_TOKENS, NATIVE, type Token } from "@/lib
 
 /** A token as it exists on one network. */
 export interface NetworkToken extends Token {
-  /** Its contract there. `contract` is the key Nexus keeps the coin under, wherever it is. */
+  /** Its contract there. `contract` is the key Folioheron keeps the coin under, wherever it is. */
   address: string;
   /** The service this coin is lent out on. The coin itself is still whose it was. */
   lentOn?: string;
@@ -243,7 +243,7 @@ export function elsewhere(chainId: number, contract?: string): string | null {
   return chainId < 0 && contract === place.native.contract ? null : place.name;
 }
 
-/** The key Nexus keeps a network's token under. */
+/** The key Folioheron keeps a network's token under. */
 export function keyOf(network: Network, address: string): string {
   const lower = address.toLowerCase();
   if (lower === network.nativeAddress) return network.native.contract;

@@ -1,4 +1,4 @@
-// Runs in the browser beside Nexus. It shows notifications while Nexus is closed (see lib/push.ts),
+// Runs in the browser beside Folioheron. It shows notifications while Folioheron is closed (see lib/push.ts),
 // and a page of its own when there is no internet. It keeps nothing else, so prices are never old.
 
 const CACHE = "nexus-offline-1";

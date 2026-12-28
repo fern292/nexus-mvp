@@ -21,7 +21,7 @@ export async function initWalletConnect(projectId: string): Promise<Provider> {
   return UniversalProvider.init({
     projectId,
     metadata: {
-      name: "Nexus Portfolio",
+      name: "Folioheron",
       description: "Ethereum portfolio tracker",
       url: window.location.origin,
       icons: [],

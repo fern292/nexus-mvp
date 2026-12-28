@@ -5,7 +5,7 @@ import { useTr } from "@/components/Language";
 import { Notice, Switch } from "@/components/ui";
 import { api, errorMessage, type Wallet } from "@/lib/client-api";
 
-/** Whether Nexus writes down what this wallet's staked SOL earns, about once a month. */
+/** Whether Folioheron writes down what this wallet's staked SOL earns, about once a month. */
 export function AutoRewards({ wallet }: { wallet: Wallet }) {
   const tr = useTr();
   const queryClient = useQueryClient();

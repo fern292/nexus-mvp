@@ -108,7 +108,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         >
           <Link href="/" className="flex items-center gap-2.5 rounded-lg text-xl font-semibold">
             <Mark />
-            {tr("Nexus")}
+            {tr("Folioheron")}
           </Link>
           <div className="ml-auto flex min-w-0 items-center gap-4 sm:gap-5">
             {!signedIn && <LanguageSelect className="py-2 text-[0.9375rem]" />}

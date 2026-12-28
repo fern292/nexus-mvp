@@ -45,17 +45,17 @@ const plexExtended = localFont({
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getTr();
-  const title = tr("Nexus Portfolio: Ethereum portfolio tracker");
+  const title = tr("Folioheron: Ethereum portfolio tracker");
   const description = tr(
     "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move."
   );
   return {
     metadataBase: new URL(appUrl()),
-    title: { default: title, template: "%s | Nexus" },
+    title: { default: title, template: "%s | Folioheron" },
     description,
-    openGraph: { title, description, type: "website", siteName: "Nexus Portfolio" },
+    openGraph: { title, description, type: "website", siteName: "Folioheron" },
     twitter: { card: "summary", title, description },
-    appleWebApp: { capable: true, title: "Nexus", statusBarStyle: "black" },
+    appleWebApp: { capable: true, title: "Folioheron", statusBarStyle: "black" },
   };
 }
 

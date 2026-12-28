@@ -1,4 +1,4 @@
-/** What amounts are shown in. Nexus counts in dollars, and turns them into this at the end. */
+/** What amounts are shown in. Folioheron counts in dollars, and turns them into this at the end. */
 export interface Currency {
   /** Such as "EUR". */
   code: string;

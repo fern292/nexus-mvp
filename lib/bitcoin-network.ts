@@ -137,7 +137,7 @@ export async function scanWallet(text: string, until: number): Promise<UsedAddre
 const FIRST_ONES = 5;
 
 /**
- * The key as Nexus keeps it, with the kind of address the wallet uses. Null when it was never
+ * The key as Folioheron keeps it, with the kind of address the wallet uses. Null when it was never
  * used, so that nobody can tell.
  */
 export async function settleKey(text: string, until: number): Promise<string | null> {

@@ -3,8 +3,8 @@ import { runAfter } from "@/lib/run-after";
 import { logError } from "@/lib/log";
 
 /**
- * Telling open pages that something changed, through Ably, as the servers Nexus runs on can't keep
- * a connection open. An event only says what kind of thing it was. The page then asks Nexus for
+ * Telling open pages that something changed, through Ably, as the servers Folioheron runs on can't keep
+ * a connection open. An event only says what kind of thing it was. The page then asks Folioheron for
  * the rest, signed in as always, so nothing private passes through the service.
  */
 export type LiveTopic = "holdings" | "notifications";

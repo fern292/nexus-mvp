@@ -14,7 +14,7 @@ import { hearsWallets } from "@/lib/live-client";
 import { ETH } from "@/lib/tokens";
 
 const look = every(60_000, 10 * 60_000);
-/** Only to be sure, when Nexus is told about coins that move. */
+/** Only to be sure, when Folioheron is told about coins that move. */
 const lookAnyway = every(10 * 60_000, 60 * 60_000);
 const SHOWN_FOR_MS = 15_000;
 const MAX_LINES = 3;

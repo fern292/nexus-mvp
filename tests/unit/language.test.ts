@@ -107,12 +107,12 @@ const SAME = new Set([
   "Aa",
   "Normal",
   "Neutral",
-  "Nexus",
+  "Folioheron",
   "Coinbase:",
   "Binance:",
   "Kraken:",
   "ErrorBoundary caught:",
-  "Nexus Portfolio",
+  "Folioheron",
   "Enjin Coin",
 ]);
 /** Only the owner sees these, in English. */

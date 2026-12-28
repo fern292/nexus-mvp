@@ -1,7 +1,7 @@
 import type { Words } from "@/lib/language";
 
 /**
- * Nexus in Spanish, by the English text it stands for. {0} is filled in, and <0> is around a link.
+ * Folioheron in Spanish, by the English text it stands for. {0} is filled in, and <0> is around a link.
  * The tests say which texts are missing here.
  */
 export const es: Words = {
@@ -26,8 +26,8 @@ export const es: Words = {
   "Check now": "Revisar ahora",
   "New alert": "Nueva alerta",
   "No alerts yet": "Todavía no hay alertas",
-  "Pick a token and a price, and Nexus keeps watch for you.":
-    "Elige una moneda y un precio, y Nexus la vigila por ti.",
+  "Pick a token and a price, and Folioheron keeps watch for you.":
+    "Elige una moneda y un precio, y Folioheron la vigila por ti.",
   "Notifications on this device": "Notificaciones en este dispositivo",
   "Confirm that everything should be deleted": "Confirma que se debe eliminar todo",
   "Prices couldn't be read just now. Try again in a minute.":
@@ -62,8 +62,8 @@ export const es: Words = {
   "That's a lot of searching. Wait a minute.": "Son muchas búsquedas. Espera un minuto.",
   "Ethereum couldn't be reached to look that address up. Try again.":
     "No se pudo contactar con Ethereum para buscar esa dirección. Inténtalo de nuevo.",
-  "Nexus can't read past transactions here yet":
-    "Nexus todavía no puede leer aquí transacciones pasadas",
+  "Folioheron can't read past transactions here yet":
+    "Folioheron todavía no puede leer aquí transacciones pasadas",
   "That's a lot of reading. Wait a minute.": "Son muchas lecturas. Espera un minuto.",
   "The wallet's past can't be read just now. Try again in a minute.":
     "No se puede leer el pasado de la billetera ahora mismo. Inténtalo de nuevo en un minuto.",
@@ -99,57 +99,57 @@ export const es: Words = {
   "The long code that starts with 0x. It's like an account number: others can use it to send you coins or see what you have, but not to take anything.":
     "El código largo que empieza con 0x. Es como un número de cuenta: otros pueden usarlo para enviarte monedas o ver lo que tienes, pero no para quitarte nada.",
   Connect: "Conectar",
-  "Letting Nexus know which wallet is yours, so it can show what's in it.":
-    "Decirle a Nexus cuál es tu billetera, para que pueda mostrar lo que contiene.",
+  "Letting Folioheron know which wallet is yours, so it can show what's in it.":
+    "Decirle a Folioheron cuál es tu billetera, para que pueda mostrar lo que contiene.",
   Sign: "Firmar",
-  "Pressing a button in your wallet to prove it's yours. Nexus uses this in place of a password. It's free and moves no money.":
-    "Pulsar un botón en tu billetera para demostrar que es tuya. Nexus lo usa en lugar de una contraseña. Es gratis y no mueve dinero.",
+  "Pressing a button in your wallet to prove it's yours. Folioheron uses this in place of a password. It's free and moves no money.":
+    "Pulsar un botón en tu billetera para demostrar que es tuya. Folioheron lo usa en lugar de una contraseña. Es gratis y no mueve dinero.",
   Portfolio: "Portafolio",
   "Your list of coins, with what they're worth together.":
     "Tu lista de monedas, con lo que valen en total.",
   Sync: "Sincronizar",
-  "Nexus looks in your wallet again and updates your list.":
-    "Nexus vuelve a mirar en tu billetera y actualiza tu lista.",
+  "Folioheron looks in your wallet again and updates your list.":
+    "Folioheron vuelve a mirar en tu billetera y actualiza tu lista.",
   Alert: "Alerta",
-  "A message from Nexus when a coin reaches a price you chose.":
-    "Un mensaje de Nexus cuando una moneda llega al precio que elegiste.",
+  "A message from Folioheron when a coin reaches a price you chose.":
+    "Un mensaje de Folioheron cuando una moneda llega al precio que elegiste.",
   "Get a wallet, if you don't have one": "Consigue una billetera, si no tienes una",
   "MetaMask is free. Get it from <0>metamask.io</0>, and follow the steps it shows you.":
     "MetaMask es gratis. Descárgala de <0>metamask.io</0> y sigue los pasos que te muestra.",
   "Write down your recovery phrase": "Anota tu frase de recuperación",
   "MetaMask gives you a list of secret words. Write them on paper and keep them somewhere safe. Anyone who has them can take your coins.":
     "MetaMask te da una lista de palabras secretas. Escríbelas en papel y guárdalas en un lugar seguro. Quien las tenga puede llevarse tus monedas.",
-  "Press “Connect wallet” in Nexus": "Pulsa “Conectar billetera” en Nexus",
-  "Your wallet opens and asks you to sign in. The message says “Sign in to Nexus. This is free and moves no funds.”":
-    "Se abre tu billetera y te pide que inicies sesión. El mensaje, en inglés, dice “Sign in to Nexus. This is free and moves no funds.” (Inicia sesión en Nexus. Es gratis y no mueve fondos.)",
+  "Press “Connect wallet” in Folioheron": "Pulsa “Conectar billetera” en Folioheron",
+  "Your wallet opens and asks you to sign in. The message says “Sign in to Folioheron. This is free and moves no funds.”":
+    "Se abre tu billetera y te pide que inicies sesión. El mensaje, en inglés, dice “Sign in to Folioheron. This is free and moves no funds.” (Inicia sesión en Folioheron. Es gratis y no mueve fondos.)",
   "See your coins": "Mira tus monedas",
-  "Nexus reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand.":
-    "Nexus lee lo que hay en tu billetera y muestra cuánto vale. Las monedas que guardas en otro lugar, como Coinbase, se pueden escribir a mano.",
-  "Never tell anyone your recovery phrase, and never type it into a website. Nexus will never ask for it.":
-    "Nunca le digas a nadie tu frase de recuperación, y nunca la escribas en un sitio web. Nexus nunca te la pedirá.",
-  "Nexus only looks. It can't move, spend or sell your coins.":
-    "Nexus solo mira. No puede mover, gastar ni vender tus monedas.",
+  "Folioheron reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand.":
+    "Folioheron lee lo que hay en tu billetera y muestra cuánto vale. Las monedas que guardas en otro lugar, como Coinbase, se pueden escribir a mano.",
+  "Never tell anyone your recovery phrase, and never type it into a website. Folioheron will never ask for it.":
+    "Nunca le digas a nadie tu frase de recuperación, y nunca la escribas en un sitio web. Folioheron nunca te la pedirá.",
+  "Folioheron only looks. It can't move, spend or sell your coins.":
+    "Folioheron solo mira. No puede mover, gastar ni vender tus monedas.",
   "If your wallet ever asks you to send coins or approve spending when you only wanted to sign in, say no.":
     "Si tu billetera te pide enviar monedas o aprobar un gasto cuando solo querías iniciar sesión, di que no.",
   "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.":
     "Ten cuidado con las monedas que no esperabas. Hay desconocidos que las envían para atraer a la gente a sitios web falsos.",
-  "Nexus in plain words, for your first time": "Nexus en palabras sencillas, para tu primera vez",
-  "What Nexus does": "Qué hace Nexus",
-  "Nexus shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here.":
-    "Nexus muestra cuánto valen tus monedas digitales, todo en un solo lugar. También puede avisarte cuando un precio sube o baja. Aquí no compras ni vendes nada.",
+  "Folioheron in plain words, for your first time":
+    "Folioheron en palabras sencillas, para tu primera vez",
+  "What Folioheron does": "Qué hace Folioheron",
+  "Folioheron shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here.":
+    "Folioheron muestra cuánto valen tus monedas digitales, todo en un solo lugar. También puede avisarte cuando un precio sube o baja. Aquí no compras ni vendes nada.",
   "Show me around": "Enséñame",
   "The easiest way to start. The coins are pretend, and there's nothing to install.":
     "La forma más fácil de empezar. Las monedas son de mentira y no hay que instalar nada.",
   "Words you'll see": "Palabras que verás",
-  "Use Nexus with your own coins": "Usa Nexus con tus propias monedas",
+  "Use Folioheron with your own coins": "Usa Folioheron con tus propias monedas",
   "Stay safe": "Cuídate",
-  "Nexus doesn't know your name or email address. Read <0>what it does keep</0>.":
-    "Nexus no sabe tu nombre ni tu correo electrónico. Lee <0>lo que sí guarda</0>.",
-  "Nexus Portfolio: Ethereum portfolio tracker":
-    "Nexus Portfolio: seguimiento de portafolios de Ethereum",
+  "Folioheron doesn't know your name or email address. Read <0>what it does keep</0>.":
+    "Folioheron no sabe tu nombre ni tu correo electrónico. Lee <0>lo que sí guarda</0>.",
+  "Folioheron: Ethereum portfolio tracker": "Folioheron: seguimiento de portafolios de Ethereum",
   "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move.":
     "Todas las monedas de tus billeteras de Ethereum, lo que valen ahora mismo y alertas cuando los precios se mueven.",
-  "%s | Nexus": "%s | Nexus",
+  "%s | Folioheron": "%s | Folioheron",
   "in a day": "en un día",
   "in a week": "en una semana",
   "in a month": "en un mes",
@@ -238,7 +238,7 @@ export const es: Words = {
   "This page doesn't exist": "Esta página no existe",
   "The address may be mistyped, or the page has moved.":
     "Puede que la dirección esté mal escrita o que la página se haya movido.",
-  "Go to Nexus": "Ir a Nexus",
+  "Go to Folioheron": "Ir a Folioheron",
   "{0} is empty": "{0} está vacío",
   "How do you want to fill it? You can change later.":
     "¿Cómo quieres llenarlo? Puedes cambiarlo después.",
@@ -268,20 +268,20 @@ export const es: Words = {
   "Left out, as a price or the purchase is missing: {0}.":
     "No se cuentan, porque falta un precio o la compra: {0}.",
   "How this works": "Cómo funciona",
-  "Each time you bought a coin, Nexus buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.":
-    "Cada vez que compraste una moneda, Nexus compra {0} por los mismos dólares al precio de ese día. Cuando vendiste, vende esa parte el mismo día.",
+  "Each time you bought a coin, Folioheron buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.":
+    "Cada vez que compraste una moneda, Folioheron compra {0} por los mismos dólares al precio de ese día. Cuando vendiste, vende esa parte el mismo día.",
   "Coins without a purchase written down don't count on either side.":
     "Las monedas sin una compra anotada no cuentan en ningún lado.",
   "Rewards and staking cost you nothing, so all they are worth counts as a gain here. That makes your gain higher than on the portfolio page, where they count at what they were worth when they came in.":
     "Las recompensas y el staking no te costaron nada, así que aquí todo lo que valen cuenta como ganancia. Por eso tu ganancia es mayor que en la página del portafolio, donde cuentan por lo que valían al llegar.",
-  "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API but is not endorsed or certified by that bank.":
-    "El S&P 500 sigue a 500 grandes empresas estadounidenses. Las cifras son del cierre de cada día de bolsa, de S&P Dow Jones Indices a través del Banco de la Reserva Federal de St. Louis, y no incluyen dividendos. Llegan hasta diez años atrás. Nexus usa la API FRED®, pero ese banco no lo respalda ni lo certifica.",
+  "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Folioheron uses the FRED® API but is not endorsed or certified by that bank.":
+    "El S&P 500 sigue a 500 grandes empresas estadounidenses. Las cifras son del cierre de cada día de bolsa, de S&P Dow Jones Indices a través del Banco de la Reserva Federal de St. Louis, y no incluyen dividendos. Llegan hasta diez años atrás. Folioheron usa la API FRED®, pero ese banco no lo respalda ni lo certifica.",
   "Taxes and what buying {0} would have cost in fees are left out.":
     "No se cuentan los impuestos ni lo que habría costado en comisiones comprar {0}.",
   "What if you had bought {0} each time instead?": "¿Y si cada vez hubieras comprado {0}?",
   "Compare with": "Comparar con",
-  "Nexus needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.":
-    "Nexus necesita saber cuándo compraste tus monedas y por cuánto. Abre una moneda en tu portafolio para anotarlo, o <0>impórtalo de un archivo</0>.",
+  "Folioheron needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.":
+    "Folioheron necesita saber cuándo compraste tus monedas y por cuánto. Abre una moneda en tu portafolio para anotarlo, o <0>impórtalo de un archivo</0>.",
   "Purchases and sales": "Compras y ventas",
   "{0} {1} {2} on {3}": "{0} {1} {2} el {3}",
   Sold: "Vendiste",
@@ -329,15 +329,15 @@ export const es: Words = {
   "Good to know": "Bueno saberlo",
   "This looks at all your portfolios together. Coins without a price are left out.":
     "Esto mira todos tus portafolios juntos. Las monedas sin precio no se cuentan.",
-  "Nexus only works it out. It never buys or sells anything.":
-    "Nexus solo hace las cuentas. Nunca compra ni vende nada.",
+  "Folioheron only works it out. It never buys or sells anything.":
+    "Folioheron solo hace las cuentas. Nunca compra ni vende nada.",
   "Selling can cost fees and taxes, so small differences are often best left alone.":
     "Vender puede costar comisiones e impuestos, así que muchas veces es mejor dejar las diferencias pequeñas como están.",
   "US tax report": "Informe fiscal de EE. UU.",
   "Bought {0},": "Compradas el {0},",
   sold: "vendidas",
   "Bought in {0} and moved{1}": "Compradas en {0} y movidas{1}",
-  ", as far as Nexus can tell": ", hasta donde Nexus sabe",
+  ", as far as Folioheron can tell": ", hasta donde Folioheron sabe",
   "Short-term": "Corto plazo",
   "Kept for a year or less": "Las tuviste un año o menos",
   "Long-term": "Largo plazo",
@@ -392,11 +392,12 @@ export const es: Words = {
   "All sources": "Todos los lugares",
   "All wallets": "Todas las billeteras",
   Privacy: "Privacidad",
-  "What Nexus knows about you, in plain words": "Lo que Nexus sabe de ti, en palabras sencillas",
-  "What Nexus never asks for": "Lo que Nexus nunca pide",
+  "What Folioheron knows about you, in plain words":
+    "Lo que Folioheron sabe de ti, en palabras sencillas",
+  "What Folioheron never asks for": "Lo que Folioheron nunca pide",
   "What it keeps, so that it can work": "Lo que guarda para poder funcionar",
-  "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Nexus too.":
-    "Una dirección de billetera no es un nombre, pero cualquiera puede ver lo que contiene. Quien sepa que una dirección es tuya puede hacerlo también sin Nexus.",
+  "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Folioheron too.":
+    "Una dirección de billetera no es un nombre, pero cualquiera puede ver lo que contiene. Quien sepa que una dirección es tuya puede hacerlo también sin Folioheron.",
   "In the demo": "En la demostración",
   "The demo uses a pretend wallet, and everything in it is deleted after about a day. Feedback you send is kept without your name.":
     "La demostración usa una billetera de mentira, y todo lo que contiene se elimina después de un día más o menos. Las opiniones que envías se guardan sin tu nombre.",
@@ -407,8 +408,8 @@ export const es: Words = {
   Problems: "Problemas",
   Settings: "Ajustes",
   "When coins arrive": "Cuando llegan monedas",
-  "Nexus usually notices within a minute while it's open. In the background it can take longer.":
-    "Nexus suele notarlo en menos de un minuto mientras está abierto. En segundo plano puede tardar más.",
+  "Folioheron usually notices within a minute while it's open. In the background it can take longer.":
+    "Folioheron suele notarlo en menos de un minuto mientras está abierto. En segundo plano puede tardar más.",
   "Coin sound": "Sonido de monedas",
   "A handful of coins, or a longer shower when ${0} or more arrives at once.":
     "Un puñado de monedas, o una lluvia más larga cuando llegan ${0} o más de una vez.",
@@ -424,13 +425,13 @@ export const es: Words = {
   "Nothing new.": "Nada nuevo.",
   "{0} new.": "{0} nuevas.",
   Read: "Leer",
-  "Problems in Nexus": "Problemas en Nexus",
+  "Problems in Folioheron": "Problemas en Folioheron",
   "None lately.": "Ninguno últimamente.",
   "{0} to look at.": "{0} por revisar.",
   Look: "Ver",
   "{0} Only you can see this.": "{0} Solo tú puedes ver esto.",
-  "How Nexus looks, gets your attention, and what it keeps":
-    "Cómo se ve Nexus, cómo te avisa y qué guarda",
+  "How Folioheron looks, gets your attention, and what it keeps":
+    "Cómo se ve Folioheron, cómo te avisa y qué guarda",
   Wallets: "Billeteras",
   "Add a wallet": "Agregar una billetera",
   "Signs in": "Inicia sesión",
@@ -478,8 +479,8 @@ export const es: Words = {
   "Tell me when": "Avísame cuando",
   Token: "Moneda",
   Change: "Cambiar",
-  "Nexus has no price for this token now. The alert can only fire once there is one.":
-    "Nexus no tiene precio para esta moneda ahora. La alerta solo puede saltar cuando lo haya.",
+  "Folioheron has no price for this token now. The alert can only fire once there is one.":
+    "Folioheron no tiene precio para esta moneda ahora. La alerta solo puede saltar cuando lo haya.",
   "Find a token to watch": "Busca una moneda para vigilar",
   "Drop in percent": "Caída en porcentaje",
   "Price in dollars": "Precio en dólares",
@@ -515,10 +516,10 @@ export const es: Words = {
   Good: "Bien",
   Okay: "Regular",
   "Not good": "Mal",
-  "Thank you. It goes straight to the person who makes Nexus.":
-    "Gracias. Le llega directamente a quien hace Nexus.",
+  "Thank you. It goes straight to the person who makes Folioheron.":
+    "Gracias. Le llega directamente a quien hace Folioheron.",
   "Back to the demo": "Volver a la demostración",
-  "How is Nexus so far?": "¿Qué te parece Nexus hasta ahora?",
+  "How is Folioheron so far?": "¿Qué te parece Folioheron hasta ahora?",
   "What should be better, or stay?": "¿Qué debería mejorar, o quedarse igual?",
   Website: "Sitio web",
   "Send feedback": "Enviar opinión",
@@ -565,10 +566,10 @@ export const es: Words = {
     "No hay compras, ventas ni recompensas de monedas en ese archivo",
   "{0} × lines with a day or an amount that can't be right":
     "{0} × líneas con un día o una cantidad que no puede ser correcta",
-  "Coins Nexus doesn't know: {0}": "Monedas que Nexus no conoce: {0}",
+  "Coins Folioheron doesn't know: {0}": "Monedas que Folioheron no conoce: {0}",
   "Trades without a known price that day: {0}": "Operaciones sin precio conocido ese día: {0}",
-  "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it.":
-    "Nexus busca monedas que esta billetera cambió por otras o por monedas de dólar como USDC. El precio es lo que costaban ese día, a menos que hubiera dólares de por medio.",
+  "Folioheron looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it.":
+    "Folioheron busca monedas que esta billetera cambió por otras o por monedas de dólar como USDC. El precio es lo que costaban ese día, a menos que hubiera dólares de por medio.",
   "Reading...": "Leyendo...",
   "Read its history": "Leer su historial",
   "Also count coins that were sent here as bought that day ({0})":
@@ -577,8 +578,8 @@ export const es: Words = {
     "Déjalo sin marcar para las monedas que compraste en una plataforma e importas de allí, o contarán dos veces.",
   "{0} couldn't be read just now, so what happened there isn't in this list. Try again later.":
     "No se pudo leer {0} ahora mismo, así que lo que pasó allí no está en esta lista. Inténtalo más tarde.",
-  "This wallet has done a lot, so Nexus only looked back to {0}.":
-    "Esta billetera tiene mucha actividad, así que Nexus solo miró hasta el {0}.",
+  "This wallet has done a lot, so Folioheron only looked back to {0}.":
+    "Esta billetera tiene mucha actividad, así que Folioheron solo miró hasta el {0}.",
   "Choose a CSV file from:": "Elige un archivo CSV de:",
   "your transaction history, under Statements or Documents.":
     "tu historial de transacciones, en Statements o Documents.",
@@ -592,8 +593,8 @@ export const es: Words = {
   "Anywhere else:": "Cualquier otro lugar:",
   "a table with the columns Date (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in dollars.":
     "una tabla con las columnas Date (como 2026-03-14), Type (Buy, Sell o Reward), Coin (como BTC), Amount y Total en dólares.",
-  "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Nexus, without names or addresses.":
-    "El archivo se queda en tu dispositivo. A Nexus solo se envían las compras, ventas, recompensas, depósitos y retiros de monedas que contiene, sin nombres ni direcciones.",
+  "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Folioheron, without names or addresses.":
+    "El archivo se queda en tu dispositivo. A Folioheron solo se envían las compras, ventas, recompensas, depósitos y retiros de monedas que contiene, sin nombres ni direcciones.",
   "Choose another file": "Elegir otro archivo",
   "Choose a file": "Elegir un archivo",
   "Found in {0}. Check that these are the right coins:":
@@ -602,11 +603,11 @@ export const es: Words = {
   "No swaps found.": "No se encontraron intercambios.",
   "Nothing in this file can be added.": "No se puede agregar nada de este archivo.",
   "{0} already here and left out.": "{0} aquí y no se cuentan otra vez.",
-  "There are no dollar amounts for {0}. Nexus uses what the coin cost that day, so check those if you need them to the cent.":
-    "No hay importes en dólares para {0}. Nexus usa lo que costaba la moneda ese día, así que revísalas si las necesitas al centavo.",
+  "There are no dollar amounts for {0}. Folioheron uses what the coin cost that day, so check those if you need them to the cent.":
+    "No hay importes en dólares para {0}. Folioheron usa lo que costaba la moneda ese día, así que revísalas si las necesitas al centavo.",
   "What is left out": "Lo que no se incluye",
-  "Does Nexus already count these coins in what you have?":
-    "¿Nexus ya cuenta estas monedas en lo que tienes?",
+  "Does Folioheron already count these coins in what you have?":
+    "¿Folioheron ya cuenta estas monedas en lo que tienes?",
   "Yes, or they are in my wallets. Only add the history.":
     "Sí, o están en mis billeteras. Agregar solo el historial.",
   "No, add them to {0}": "No, agrégalas a {0}",
@@ -648,14 +649,14 @@ export const es: Words = {
     "Lleva varios portafolios. Sincroniza uno con tus billeteras, o escribe lo que quieras.",
   "All portfolios": "Todos los portafolios",
   "Alerts that reach you": "Alertas que te llegan",
-  "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed.":
-    "Pon un precio o una caída en 24 horas. Entérate en la aplicación, o en tu teléfono mientras Nexus está cerrado.",
+  "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Folioheron is closed.":
+    "Pon un precio o una caída en 24 horas. Entérate en la aplicación, o en tu teléfono mientras Folioheron está cerrado.",
   "Enjin Coin is above $0.015": "Enjin Coin está por encima de $0.015",
   "Read-only by design": "Diseñado solo para leer",
-  "You sign one free message to log in. Nexus never asks to move your funds.":
-    "Firmas un mensaje gratuito para entrar. Nexus nunca pide mover tus fondos.",
+  "You sign one free message to log in. Folioheron never asks to move your funds.":
+    "Firmas un mensaje gratuito para entrar. Folioheron nunca pide mover tus fondos.",
   Language: "Idioma",
-  "For all of Nexus, on this device.": "Para todo Nexus, en este dispositivo.",
+  "For all of Folioheron, on this device.": "Para todo Folioheron, en este dispositivo.",
   "None right now.": "Ninguna por ahora.",
   "The market today": "El mercado hoy",
   "Whole market": "Mercado entero",
@@ -673,8 +674,8 @@ export const es: Words = {
     "Esto es solo una nota para el informe fiscal. No cambia cuánto tienes.",
   "Like Coinbase": "Como Coinbase",
   "Like Ledger": "Como Ledger",
-  "Use the same names as with your purchases and sales, so that Nexus can match them.":
-    "Usa los mismos nombres que en tus compras y ventas, para que Nexus pueda relacionarlos.",
+  "Use the same names as with your purchases and sales, so that Folioheron can match them.":
+    "Usa los mismos nombres que en tus compras y ventas, para que Folioheron pueda relacionarlos.",
   "Save move": "Guardar movimiento",
   "Moved between wallets and exchanges": "Movido entre billeteras y plataformas",
   "Moving coins isn't selling them. Write a move down and the tax report knows when those coins were bought and what they cost, also after they went to another place.":
@@ -686,8 +687,8 @@ export const es: Words = {
   Pages: "Páginas",
   "Portfolio value": "Valor del portafolio",
   "{0} in 24 hours": "{0} en 24 horas",
-  "No history yet. Nexus records your value about once an hour while you use it, and the chart starts with the second point.":
-    "Todavía no hay historial. Nexus registra tu valor más o menos una vez por hora mientras lo usas, y el gráfico empieza con el segundo punto.",
+  "No history yet. Folioheron records your value about once an hour while you use it, and the chart starts with the second point.":
+    "Todavía no hay historial. Folioheron registra tu valor más o menos una vez por hora mientras lo usas, y el gráfico empieza con el segundo punto.",
   "Recorded since {0}. Longer views appear as the history grows.":
     "Registrado desde el {0}. Los periodos más largos aparecen a medida que crece el historial.",
   "Nothing moved in the last 24 hours, or there are no prices yet.":
@@ -714,8 +715,8 @@ export const es: Words = {
   Create: "Crear",
   "The token you typed in will be gone.": "La moneda que escribiste desaparecerá.",
   "The {0} tokens you typed in will be gone.": "Las {0} monedas que escribiste desaparecerán.",
-  "Nexus stops following {0}, which no other portfolio has.":
-    "Nexus deja de seguir {0}, que no está en ningún otro portafolio.",
+  "Folioheron stops following {0}, which no other portfolio has.":
+    "Folioheron deja de seguir {0}, que no está en ningún otro portafolio.",
   "Your alerts stay.": "Tus alertas se quedan.",
   "This portfolio shows the real tokens and amounts in its wallets.":
     "Este portafolio muestra las monedas y cantidades reales de sus billeteras.",
@@ -768,8 +769,8 @@ export const es: Words = {
   get: "recibiste",
   buy: "compraste",
   "These were a reward, for example from staking": "Fueron una recompensa, por ejemplo de staking",
-  "Nexus reads what is in your wallets, so this doesn't change how much you have.":
-    "Nexus lee lo que hay en tus billeteras, así que esto no cambia cuánto tienes.",
+  "Folioheron reads what is in your wallets, so this doesn't change how much you have.":
+    "Folioheron lee lo que hay en tus billeteras, así que esto no cambia cuánto tienes.",
   "This counts in {0}. Changing or deleting it changes how much you have there.":
     "Esto cuenta en {0}. Si lo cambias o lo eliminas, cambia cuánto tienes allí.",
   "Save sale": "Guardar venta",
@@ -803,8 +804,8 @@ export const es: Words = {
     "No has dicho cuánto costaron {0} {1} de estas, así que la ganancia o pérdida no las cuenta.",
   "You sold {0} {1} more than the purchases before it add up to. What those made can't be known until you add when you bought them.":
     "Vendiste {0} {1} más de lo que suman las compras anteriores. Lo que ganaste con ellas no se puede saber hasta que anotes cuándo las compraste.",
-  "Nexus can see how much you have, but not when you bought it or what you paid. Add that to see how it did since.":
-    "Nexus puede ver cuánto tienes, pero no cuándo lo compraste ni cuánto pagaste. Anótalo para ver cómo te ha ido desde entonces.",
+  "Folioheron can see how much you have, but not when you bought it or what you paid. Add that to see how it did since.":
+    "Folioheron puede ver cuánto tienes, pero no cuándo lo compraste ni cuánto pagaste. Anótalo para ver cómo te ha ido desde entonces.",
   Purchases: "Compras",
   "{0} {1} {2} for {3}": "{0} {1} {2} por {3}",
   ", {0} each": ", {0} cada una",
@@ -830,19 +831,19 @@ export const es: Words = {
   "{0} was about {1} that day.": "{0} estaba a unos {1} ese día.",
   "Use {0}": "Usar {0}",
   "Nobody recorded its price that day.": "Nadie registró su precio ese día.",
-  "Alerts show up on this device, also while Nexus is closed.":
-    "Las alertas aparecen en este dispositivo, también con Nexus cerrado.",
-  "Get a notification when an alert fires, also while Nexus is closed.":
-    "Recibe una notificación cuando salte una alerta, también con Nexus cerrado.",
-  "Notifications from Nexus are blocked in this browser. Allow them in its settings for this site, then open this page again.":
-    "Las notificaciones de Nexus están bloqueadas en este navegador. Permítelas en sus ajustes para este sitio y vuelve a abrir esta página.",
-  "On an iPhone or iPad, first put Nexus on your home screen: press Share, then Add to Home Screen. Then open Nexus from there and come back to this switch.":
-    "En un iPhone o iPad, primero pon Nexus en tu pantalla de inicio: pulsa Compartir y luego Agregar a inicio. Después abre Nexus desde allí y vuelve a este interruptor.",
+  "Alerts show up on this device, also while Folioheron is closed.":
+    "Las alertas aparecen en este dispositivo, también con Folioheron cerrado.",
+  "Get a notification when an alert fires, also while Folioheron is closed.":
+    "Recibe una notificación cuando salte una alerta, también con Folioheron cerrado.",
+  "Notifications from Folioheron are blocked in this browser. Allow them in its settings for this site, then open this page again.":
+    "Las notificaciones de Folioheron están bloqueadas en este navegador. Permítelas en sus ajustes para este sitio y vuelve a abrir esta página.",
+  "On an iPhone or iPad, first put Folioheron on your home screen: press Share, then Add to Home Screen. Then open Folioheron from there and come back to this switch.":
+    "En un iPhone o iPad, primero pon Folioheron en tu pantalla de inicio: pulsa Compartir y luego Agregar a inicio. Después abre Folioheron desde allí y vuelve a este interruptor.",
   "This browser can't show them. It works in Chrome, Edge, Firefox and Safari, outside private windows.":
     "Este navegador no puede mostrarlas. Funciona en Chrome, Edge, Firefox y Safari, fuera de las ventanas privadas.",
   "Alerts on this device": "Alertas en este dispositivo",
-  "Your browser may ask whether Nexus can send notifications.":
-    "Tu navegador puede preguntar si Nexus puede enviar notificaciones.",
+  "Your browser may ask whether Folioheron can send notifications.":
+    "Tu navegador puede preguntar si Folioheron puede enviar notificaciones.",
   "One day": "Un día",
   "One week": "Una semana",
   "One month": "Un mes",
@@ -855,8 +856,8 @@ export const es: Words = {
     "Escanéalo con la aplicación de billetera de tu teléfono.",
   "Open a wallet app": "Abrir una aplicación de billetera",
   "Copy link": "Copiar enlace",
-  "Get the free MetaMask app, then open Nexus inside it.":
-    "Descarga gratis la aplicación MetaMask y abre Nexus dentro de ella.",
+  "Get the free MetaMask app, then open Folioheron inside it.":
+    "Descarga gratis la aplicación MetaMask y abre Folioheron dentro de ella.",
   "MetaMask is free. Once it's installed and set up, reload this page and connect again.":
     "MetaMask es gratis. Cuando esté instalada y lista, recarga esta página y conecta de nuevo.",
   "Get MetaMask": "Descargar MetaMask",
@@ -869,8 +870,8 @@ export const es: Words = {
     "No hay que instalar nada. No hace falta nombre, correo ni contraseña.",
   "Press anything you like. The demo is deleted after a day.":
     "Pulsa lo que quieras. La demostración se elimina después de un día.",
-  "Nexus shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
-    "Nexus muestra cuánto valen las monedas digitales de la gente. Normalmente entrarías con tu propia <0>billetera</0>, una aplicación que guarda tus monedas. Para la demostración te prestamos una de práctica.",
+  "Folioheron shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
+    "Folioheron muestra cuánto valen las monedas digitales de la gente. Normalmente entrarías con tu propia <0>billetera</0>, una aplicación que guarda tus monedas. Para la demostración te prestamos una de práctica.",
   "What happens when I open it?": "¿Qué pasa cuando la abro?",
   "With your own wallet, you'd be asked to approve the message below to sign in. The practice wallet does that for you.":
     "Con tu propia billetera, tendrías que aprobar el mensaje de abajo para entrar. La billetera de práctica lo hace por ti.",
@@ -890,8 +891,8 @@ export const es: Words = {
   "Connect your wallet to see this page": "Conecta tu billetera para ver esta página",
   "Or try everything first with a demo wallet.":
     "O prueba todo primero con una billetera de demostración.",
-  "Nexus reads your balances. It can never move your funds.":
-    "Nexus lee tus saldos. Nunca puede mover tus fondos.",
+  "Folioheron reads your balances. It can never move your funds.":
+    "Folioheron lee tus saldos. Nunca puede mover tus fondos.",
   "Weekly summary": "Resumen semanal",
   "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and to devices with alerts on.":
     "Todos los lunes desde las 9 de la mañana: cómo les fue a tus monedas y cuáles se movieron más. Llega aquí, y a los dispositivos con alertas activadas.",
@@ -939,16 +940,16 @@ export const es: Words = {
     "Aquí están las 1,000 monedas más grandes del mundo y sus precios, las tengas o no.",
   "Press the star next to a coin to keep an eye on it.":
     "Pulsa la estrella junto a una moneda para seguirla de cerca.",
-  "Alerts: let Nexus watch for you": "Alertas: deja que Nexus vigile por ti",
-  "Choose a coin and a price. Nexus tells you when the coin gets there, so you don't have to keep checking.":
-    "Elige una moneda y un precio. Nexus te avisa cuando la moneda llega ahí, para que no tengas que estar mirando.",
+  "Alerts: let Folioheron watch for you": "Alertas: deja que Folioheron vigile por ti",
+  "Choose a coin and a price. Folioheron tells you when the coin gets there, so you don't have to keep checking.":
+    "Elige una moneda y un precio. Folioheron te avisa cuando la moneda llega ahí, para que no tengas que estar mirando.",
   "You get one message when the price passes your number, not a stream of them.":
     "Recibes un solo mensaje cuando el precio pasa tu número, no un montón.",
   "Wallets: where your coins are kept": "Billeteras: donde se guardan tus monedas",
-  "A wallet is a bit like a bank account for coins. Nexus reads what is in it, and nothing more.":
-    "Una billetera es un poco como una cuenta bancaria para monedas. Nexus lee lo que contiene, y nada más.",
-  "Nexus can look, but it can never move or spend your coins.":
-    "Nexus puede mirar, pero nunca puede mover ni gastar tus monedas.",
+  "A wallet is a bit like a bank account for coins. Folioheron reads what is in it, and nothing more.":
+    "Una billetera es un poco como una cuenta bancaria para monedas. Folioheron lee lo que contiene, y nada más.",
+  "Folioheron can look, but it can never move or spend your coins.":
+    "Folioheron puede mirar, pero nunca puede mover ni gastar tus monedas.",
   "Dashboard: the details": "Panel: los detalles",
   "The same coins with more charts: how the value changed over time, and which coins make up most of it.":
     "Las mismas monedas con más gráficos: cómo cambió el valor con el tiempo y qué monedas forman la mayor parte.",
@@ -957,45 +958,45 @@ export const es: Words = {
   "That's everything. You can take this tour again from the Help page.":
     "Eso es todo. Puedes repetir este recorrido desde la página de Ayuda.",
   "Welcome to the demo": "Te damos la bienvenida a la demostración",
-  "Welcome to Nexus": "Te damos la bienvenida a Nexus",
+  "Welcome to Folioheron": "Te damos la bienvenida a Folioheron",
   "Close the tour": "Cerrar el recorrido",
   Finish: "Terminar",
   Back: "Atrás",
   "Step {0} of {1}": "Paso {0} de {1}",
-  "Nexus shows what your coins are worth, all in one place.{0}":
-    "Nexus muestra cuánto valen tus monedas, todo en un solo lugar.{0}",
+  "Folioheron shows what your coins are worth, all in one place.{0}":
+    "Folioheron muestra cuánto valen tus monedas, todo en un solo lugar.{0}",
   "The coins here are pretend, so nothing you press can cost you money.":
     "Las monedas de aquí son de mentira, así que nada de lo que pulses puede costarte dinero.",
   "Would you like a short tour? It takes about a minute.":
     "¿Quieres un recorrido corto? Dura más o menos un minuto.",
   "No, thanks": "No, gracias",
   Loading: "Cargando",
-  "This deletes your portfolios, purchases, wallets you follow, alerts and history from Nexus. You can't undo it, unless you downloaded a backup.":
-    "Esto elimina de Nexus tus portafolios, compras, billeteras que sigues, alertas e historial. No se puede deshacer, a menos que hayas descargado una copia de seguridad.",
+  "This deletes your portfolios, purchases, wallets you follow, alerts and history from Folioheron. You can't undo it, unless you downloaded a backup.":
+    "Esto elimina de Folioheron tus portafolios, compras, billeteras que sigues, alertas e historial. No se puede deshacer, a menos que hayas descargado una copia de seguridad.",
   "You can start a new demo whenever you like.":
     "Puedes empezar una demostración nueva cuando quieras.",
-  "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Nexus.":
-    "Tu billetera y tus monedas no se tocan. Si vuelves a iniciar sesión, empiezas con un Nexus vacío.",
+  "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Folioheron.":
+    "Tu billetera y tus monedas no se tocan. Si vuelves a iniciar sesión, empiezas con un Folioheron vacío.",
   "Keep my account": "Conservar mi cuenta",
-  "That file is too large to be a Nexus backup":
-    "Ese archivo es demasiado grande para ser una copia de seguridad de Nexus",
-  "This isn't a backup from Nexus": "Esto no es una copia de seguridad de Nexus",
-  "Your backup is back in Nexus.": "Tu copia de seguridad está de vuelta en Nexus.",
+  "That file is too large to be a Folioheron backup":
+    "Ese archivo es demasiado grande para ser una copia de seguridad de Folioheron",
+  "This isn't a backup from Folioheron": "Esto no es una copia de seguridad de Folioheron",
+  "Your backup is back in Folioheron.": "Tu copia de seguridad está de vuelta en Folioheron.",
   Done: "Listo",
   "This backup is from {0}. It has {1} ({2}), {3}, {4} and {5}.":
     "Esta copia de seguridad es del {0}. Contiene {1} ({2}), {3}, {4} y {5}.",
-  "It takes the place of everything you have in Nexus now. If you may want that back, download a backup of it first.":
-    "Reemplaza todo lo que tienes ahora en Nexus. Si quizás quieras recuperarlo, descarga antes una copia de seguridad.",
-  "Choose the file you downloaded earlier. Its name starts with “nexus-backup”. Nothing changes until you confirm it.":
-    "Elige el archivo que descargaste antes. Su nombre empieza con “nexus-backup”. Nada cambia hasta que lo confirmes.",
+  "It takes the place of everything you have in Folioheron now. If you may want that back, download a backup of it first.":
+    "Reemplaza todo lo que tienes ahora en Folioheron. Si quizás quieras recuperarlo, descarga antes una copia de seguridad.",
+  "Choose the file you downloaded earlier. Its name starts with “folioheron-backup”. Nothing changes until you confirm it.":
+    "Elige el archivo que descargaste antes. Su nombre empieza con “folioheron-backup”. Nada cambia hasta que lo confirmes.",
   "Replace what I have now": "Reemplazar lo que tengo ahora",
   "Choose the file": "Elegir el archivo",
   "Your data": "Tus datos",
-  "Nexus doesn't know your name, email address or phone number. Read <0>what it does keep</0>.":
-    "Nexus no sabe tu nombre, correo electrónico ni número de teléfono. Lee <0>lo que sí guarda</0>.",
+  "Folioheron doesn't know your name, email address or phone number. Read <0>what it does keep</0>.":
+    "Folioheron no sabe tu nombre, correo electrónico ni número de teléfono. Lee <0>lo que sí guarda</0>.",
   Backup: "Copia de seguridad",
-  "A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no copy of it, so put it somewhere safe.":
-    "Un archivo con tus portafolios, compras, billeteras que sigues y alertas. Nexus no guarda ninguna copia, así que ponlo en un lugar seguro.",
+  "A file with your portfolios, purchases, wallets to follow and alerts. Folioheron keeps no copy of it, so put it somewhere safe.":
+    "Un archivo con tus portafolios, compras, billeteras que sigues y alertas. Folioheron no guarda ninguna copia, así que ponlo en un lugar seguro.",
   "Download a backup": "Descargar una copia",
   "Restore a backup": "Restaurar una copia",
   "Delete my account and all data": "Eliminar mi cuenta y todos los datos",
@@ -1023,14 +1024,15 @@ export const es: Words = {
   "That's a lot at once. Wait a minute.": "Es mucho de una vez. Espera un minuto.",
   "This backup file is damaged, so nothing was changed. Try another one.":
     "Este archivo de copia de seguridad está dañado, así que no se cambió nada. Prueba con otro.",
-  "This backup was made by a newer Nexus": "Esta copia de seguridad la hizo un Nexus más nuevo",
+  "This backup was made by a newer Folioheron":
+    "Esta copia de seguridad la hizo un Folioheron más nuevo",
   "This backup is from the demo, so its coins are pretend":
     "Esta copia de seguridad es de la demostración, así que sus monedas son de mentira",
   "There is no such category": "No existe esa categoría",
   "That category can't be read just now. Try again in a minute.":
     "No se puede leer esa categoría ahora mismo. Inténtalo de nuevo en un minuto.",
-  "Nexus can't be reached. Check your connection.":
-    "No se puede contactar con Nexus. Revisa tu conexión.",
+  "Folioheron can't be reached. Check your connection.":
+    "No se puede contactar con Folioheron. Revisa tu conexión.",
   "What {0} did can't be read just now. Try again in a minute.":
     "No se puede leer lo que hizo {0} ahora mismo. Inténtalo de nuevo en un minuto.",
   "Sync a portfolio with your demo wallet first, so coins can arrive.":
@@ -1102,7 +1104,7 @@ export const es: Words = {
     "No se pudo contactar con {0}. Lo que tienes allí puede no estar al día.",
   and: "y",
   "Something in the background failed": "Algo falló en segundo plano",
-  "Nexus has a problem": "Nexus tiene un problema",
+  "Folioheron has a problem": "Folioheron tiene un problema",
   "Choose the day it was": "Elige qué día fue",
   "That day is still to come": "Ese día todavía no ha llegado",
   "There were no coins to buy that long ago": "Hace tanto tiempo no había monedas que comprar",
@@ -1118,12 +1120,13 @@ export const es: Words = {
     "Tu navegador no permitió las notificaciones, así que no se activó nada.",
   "Your browser can't reach its notification service.":
     "Tu navegador no puede contactar con su servicio de notificaciones.",
-  "Nexus can't send notifications to this browser":
-    "Nexus no puede enviar notificaciones a este navegador",
+  "Folioheron can't send notifications to this browser":
+    "Folioheron no puede enviar notificaciones a este navegador",
   "This browser's keys are missing. Try again.":
     "Faltan las claves de este navegador. Inténtalo de nuevo.",
   "Alerts are on": "Las alertas están activadas",
-  "This is how Nexus tells you when an alert fires.": "Así te avisa Nexus cuando salta una alerta.",
+  "This is how Folioheron tells you when an alert fires.":
+    "Así te avisa Folioheron cuando salta una alerta.",
   "The notification service didn't take it. Try again in a minute.":
     "El servicio de notificaciones no lo aceptó. Inténtalo de nuevo en un minuto.",
   "Portfolio not found": "No se encontró el portafolio",
@@ -1157,16 +1160,16 @@ export const es: Words = {
   "dollar coins like USDC, which count as dollars":
     "monedas de dólar como USDC, que cuentan como dólares",
   "trades that weren't completed": "operaciones que no se completaron",
-  "trades with borrowed money, which Nexus can't work out":
-    "operaciones con dinero prestado, que Nexus no puede calcular",
+  "trades with borrowed money, which Folioheron can't work out":
+    "operaciones con dinero prestado, que Folioheron no puede calcular",
   "neither a purchase nor a sale": "ni compra ni venta",
   "lines that couldn't be read": "líneas que no se pudieron leer",
   "That's a zip or an Excel file. Unpack it, or open it and save it as CSV, and choose that.":
     "Eso es un archivo zip o de Excel. Descomprímelo, o ábrelo y guárdalo como CSV, y elige ese.",
   "That's Binance's list of every movement. It has no rewards, deposits or withdrawals of coins in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead.":
     "Esa es la lista de todos los movimientos de Binance. No tiene recompensas, depósitos ni retiros de monedas, y no dice cuánto costaron las operaciones. En Orders, abre Trade History y exporta eso.",
-  "Nexus doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total.":
-    "Nexus no conoce este tipo de archivo. Elige las transacciones de Coinbase, el Trade History de Binance, los Ledgers de Kraken, las transacciones de la aplicación de Crypto.com, o una tabla con las columnas Date, Type, Coin, Amount y Total.",
+  "Folioheron doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total.":
+    "Folioheron no conoce este tipo de archivo. Elige las transacciones de Coinbase, el Trade History de Binance, los Ledgers de Kraken, las transacciones de la aplicación de Crypto.com, o una tabla con las columnas Date, Type, Coin, Amount y Total.",
   "{0} shows what your wallets hold. Choose a portfolio you keep by hand.":
     "{0} muestra lo que hay en tus billeteras. Elige un portafolio que lleves a mano.",
   "There is no {0} left in that portfolio to take out": "No queda {0} en ese portafolio que sacar",
@@ -1232,24 +1235,24 @@ export const es: Words = {
   "1 wallet": "1 billetera",
   purchase: "compra",
   sale: "venta",
-  "Nexus doesn't speak that language": "Nexus no habla ese idioma",
+  "Folioheron doesn't speak that language": "Folioheron no habla ese idioma",
   "Your name, email address, phone number or home address.":
     "Tu nombre, correo electrónico, número de teléfono o domicilio.",
   "A password, or the secret recovery phrase of your wallet.":
     "Una contraseña, o la frase secreta de recuperación de tu billetera.",
   "Permission to move or spend your coins.": "Permiso para mover o gastar tus monedas.",
-  "The address of the wallet you sign in with. It's how Nexus knows you when you come back.":
-    "La dirección de la billetera con la que inicias sesión. Así te reconoce Nexus cuando vuelves.",
+  "The address of the wallet you sign in with. It's how Folioheron knows you when you come back.":
+    "La dirección de la billetera con la que inicias sesión. Así te reconoce Folioheron cuando vuelves.",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins and the mix you want.":
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella y el reparto que quieres.",
-  "What your coins were worth over time, for the charts, and the messages Nexus sent you.":
-    "Lo que valieron tus monedas con el tiempo, para los gráficos, y los mensajes que Nexus te envió.",
+  "What your coins were worth over time, for the charts, and the messages Folioheron sent you.":
+    "Lo que valieron tus monedas con el tiempo, para los gráficos, y los mensajes que Folioheron te envió.",
   "If you switch on the weekly summary: your time zone, so that it comes in the morning.":
     "Si activas el resumen semanal: tu zona horaria, para que llegue por la mañana.",
-  "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose.":
-    "No hay anuncios ni rastreadores. Nexus no vende ni comparte lo que guardas en él. Las cookies son solo para iniciar sesión, y para el tamaño del texto y el idioma que elegiste.",
-  "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse.":
-    "Vercel aloja el sitio web, y Neon su base de datos. Como cualquier servicio de alojamiento, Vercel ve la dirección de internet de los visitantes y la anota en sus registros por poco tiempo. Nexus solo guarda un código cifrado de ella durante unos minutos, para evitar abusos.",
+  "There are no ads and no trackers. Folioheron doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose.":
+    "No hay anuncios ni rastreadores. Folioheron no vende ni comparte lo que guardas en él. Las cookies son solo para iniciar sesión, y para el tamaño del texto y el idioma que elegiste.",
+  "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Folioheron itself only keeps a scrambled code of it for a few minutes, to stop abuse.":
+    "Vercel aloja el sitio web, y Neon su base de datos. Como cualquier servicio de alojamiento, Vercel ve la dirección de internet de los visitantes y la anota en sus registros por poco tiempo. Folioheron solo guarda un código cifrado de ella durante unos minutos, para evitar abusos.",
   "Prices are looked up by coin, without your wallet or how much you have.":
     "Los precios se consultan por moneda, sin tu billetera ni cuánto tienes.",
   "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what.":
@@ -1260,8 +1263,8 @@ export const es: Words = {
   "{0} arrived.": "Llegó: {0}.",
   "My wallets": "Mis billeteras",
   "Long term": "Largo plazo",
-  "Nexus reads": "Nexus lee",
-  "Nexus never": "Nexus nunca va a",
+  "Folioheron reads": "Folioheron lee",
+  "Folioheron never": "Folioheron nunca va a",
   "{0} (sync off)": "{0} (sincronización apagada)",
   Paused: "En pausa",
   "Fired, ready again once the price moves back":
@@ -1306,14 +1309,14 @@ export const es: Words = {
   "The demo couldn't start.": "La demostración no pudo empezar.",
   "coins sent away, which can be a payment or a move":
     "monedas enviadas, que pueden ser un pago o un traslado",
-  "transactions with a token Nexus doesn't know":
-    "transacciones con una moneda que Nexus no conoce",
+  "transactions with a token Folioheron doesn't know":
+    "transacciones con una moneda que Folioheron no conoce",
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.":
     "Las monedas que compraste primero cuentan como vendidas primero. Las que tuviste más de un año son de largo plazo.",
-  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.":
-    "Desde 2025, el IRS pide calcular esto por separado para cada billetera o cuenta. Nexus lo hace con la billetera o casa de cambio anotada en cada compra y venta. Si no hay ninguna, y para las ventas anteriores a 2025, junta todas tus monedas del mismo tipo.",
-  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.":
-    "Si vendiste en un lugar más de lo que compraste allí, Nexus toma el resto de las monedas que compraste primero en otros lugares, como si las hubieras trasladado. El informe indica dónde lo hizo. Anota tus traslados en Compras y ventas, y usará esos.",
+  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Folioheron does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.":
+    "Desde 2025, el IRS pide calcular esto por separado para cada billetera o cuenta. Folioheron lo hace con la billetera o casa de cambio anotada en cada compra y venta. Si no hay ninguna, y para las ventas anteriores a 2025, junta todas tus monedas del mismo tipo.",
+  "When you sold more in a place than you bought there, Folioheron takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.":
+    "Si vendiste en un lugar más de lo que compraste allí, Folioheron toma el resto de las monedas que compraste primero en otros lugares, como si las hubieras trasladado. El informe indica dónde lo hizo. Anota tus traslados en Compras y ventas, y usará esos.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.":
     "Cambiar una moneda por otra, o pagar con una, también cuenta como venta. Solo aparece aquí si la anotaste o la importaste como tal.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.":
@@ -1329,33 +1332,33 @@ export const es: Words = {
   "Press the Share button: a square with an arrow pointing up.":
     "Pulsa el botón Compartir: un cuadrado con una flecha hacia arriba.",
   "Scroll down and press “Add to Home Screen”.": "Baja y pulsa “Agregar a inicio”.",
-  "Press “Add”. Nexus is now between your other apps.":
-    "Pulsa “Agregar”. Nexus ya está entre tus otras aplicaciones.",
+  "Press “Add”. Folioheron is now between your other apps.":
+    "Pulsa “Agregar”. Folioheron ya está entre tus otras aplicaciones.",
   "Open the browser's menu: the three dots in a corner.":
     "Abre el menú del navegador: los tres puntos en una esquina.",
   "Press “Add to Home screen” or “Install app”.":
     "Pulsa “Agregar a la pantalla principal” o “Instalar aplicación”.",
-  "Press “Install” or “Add”. Nexus is now between your other apps.":
-    "Pulsa “Instalar” o “Agregar”. Nexus ya está entre tus otras aplicaciones.",
+  "Press “Install” or “Add”. Folioheron is now between your other apps.":
+    "Pulsa “Instalar” o “Agregar”. Folioheron ya está entre tus otras aplicaciones.",
   "You're inside a wallet's app, which can't do this.":
     "Estás dentro de la aplicación de una billetera, que no puede hacer esto.",
-  "Open Nexus in Safari or Chrome, and look for this again.":
-    "Abre Nexus en Safari o Chrome, y busca esto otra vez.",
+  "Open Folioheron in Safari or Chrome, and look for this again.":
+    "Abre Folioheron en Safari o Chrome, y busca esto otra vez.",
   "Open the File menu at the top of the screen.": "Abre el menú Archivo, arriba en la pantalla.",
   "Choose “Add to Dock”.": "Elige “Agregar al Dock”.",
   "In Chrome or Edge, look at the right end of the address bar.":
     "En Chrome o Edge, mira el extremo derecho de la barra de direcciones.",
-  "Press the small icon to install Nexus. Other browsers may not have it.":
-    "Pulsa el pequeño icono para instalar Nexus. Otros navegadores pueden no tenerlo.",
-  "Nexus on your home screen": "Nexus en tu pantalla de inicio",
-  "Nexus as an app": "Nexus como aplicación",
+  "Press the small icon to install Folioheron. Other browsers may not have it.":
+    "Pulsa el pequeño icono para instalar Folioheron. Otros navegadores pueden no tenerlo.",
+  "Folioheron on your home screen": "Folioheron en tu pantalla de inicio",
+  "Folioheron as an app": "Folioheron como aplicación",
   "It opens like any other app. It's free, and there's no app store involved.":
     "Se abre como cualquier otra aplicación. Es gratis, y sin pasar por una tienda de aplicaciones.",
-  "Nexus is installed. Look for its icon between your other apps.":
-    "Nexus está instalado. Busca su icono entre tus otras aplicaciones.",
-  "Install Nexus": "Instalar Nexus",
-  "For now, this opens the demo only. For your own coins, open Nexus inside your wallet's app.":
-    "Por ahora, esto solo abre la demostración. Para tus propias monedas, abre Nexus dentro de la aplicación de tu billetera.",
+  "Folioheron is installed. Look for its icon between your other apps.":
+    "Folioheron está instalado. Busca su icono entre tus otras aplicaciones.",
+  "Install Folioheron": "Instalar Folioheron",
+  "For now, this opens the demo only. For your own coins, open Folioheron inside your wallet's app.":
+    "Por ahora, esto solo abre la demostración. Para tus propias monedas, abre Folioheron dentro de la aplicación de tu billetera.",
   "Agree in your wallet's app, then come back here.":
     "Acepta en la aplicación de tu billetera y vuelve aquí.",
   "Open MetaMask": "Abrir MetaMask",
@@ -1363,59 +1366,60 @@ export const es: Words = {
   "Use a wallet app on your phone": "Usa la billetera de tu teléfono",
   "Your account": "Tu cuenta",
   "About this demo": "Sobre esta demostración",
-  "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is.":
-    "Para leer lo que hay en una billetera, Nexus consulta su dirección a servicios que leen las redes Ethereum, Base, Arbitrum, Optimism y Polygon, como Alchemy. No se les dice de quién es.",
+  "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is.":
+    "Para leer lo que hay en una billetera, Folioheron consulta su dirección a servicios que leen las redes Ethereum, Base, Arbitrum, Optimism y Polygon, como Alchemy. No se les dice de quién es.",
   "Couldn't reach {0}. Your last balances are still shown.":
     "No se pudo conectar con {0}. Se siguen mostrando tus últimos saldos.",
   "That is the key to all your addresses. Enter one Bitcoin address.":
     "Esa es la clave de todas tus direcciones. Escribe una sola dirección de Bitcoin.",
   "Enter an Ethereum, Bitcoin or Solana address, or an ENS name":
     "Escribe una dirección de Ethereum, Bitcoin o Solana, o un nombre ENS",
-  "Nexus can only read past transactions on Ethereum and its networks":
-    "Nexus solo puede leer transacciones pasadas en Ethereum y sus redes",
+  "Folioheron can only read past transactions on Ethereum and its networks":
+    "Folioheron solo puede leer transacciones pasadas en Ethereum y sus redes",
   "0x..., name.eth or bc1...": "0x..., nombre.eth o bc1...",
   "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time, so add every address that holds coins.":
     "Funciona con Ethereum, Bitcoin y Solana. La mayoría de las billeteras de Bitcoin usan una dirección nueva cada vez, así que agrega cada dirección que tenga monedas.",
   "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service.":
     "Para una dirección de Bitcoin consulta a mempool.space o Blockstream, y para una de Solana, a Alchemy o al servicio público de Solana.",
-  "Bitcoin only shows coins coming in and going out, not what was paid for them. Nexus lists the times coins came in, and you can count those as bought that day.":
-    "Bitcoin solo muestra las monedas que entran y salen, no lo que se pagó por ellas. Nexus muestra cuándo entraron monedas, y puedes contarlas como compradas ese día.",
+  "Bitcoin only shows coins coming in and going out, not what was paid for them. Folioheron lists the times coins came in, and you can count those as bought that day.":
+    "Bitcoin solo muestra las monedas que entran y salen, no lo que se pagó por ellas. Folioheron muestra cuándo entraron monedas, y puedes contarlas como compradas ese día.",
   "Tick the box above to count what came in.":
     "Marca la casilla de arriba para contar lo que entró.",
   "No coins came in from outside your wallets.": "No entraron monedas de fuera de tus billeteras.",
   "The whole wallet, with all its addresses": "La billetera completa, con todas sus direcciones",
   "Works with Ethereum, Bitcoin and Solana. Most Bitcoin wallets use a new address each time. To follow all of them at once, paste the wallet's public key, which starts with xpub, ypub or zpub.":
     "Funciona con Ethereum, Bitcoin y Solana. La mayoría de las billeteras de Bitcoin usan una dirección nueva cada vez. Para seguirlas todas a la vez, pega la clave pública de la billetera, que empieza por xpub, ypub o zpub.",
-  "That looks like a secret that can spend your coins. Never paste it anywhere. Nexus only needs a public address.":
-    "Eso parece un secreto con el que se pueden gastar tus monedas. No lo pegues nunca en ningún sitio. Nexus solo necesita una dirección pública.",
+  "That looks like a secret that can spend your coins. Never paste it anywhere. Folioheron only needs a public address.":
+    "Eso parece un secreto con el que se pueden gastar tus monedas. No lo pegues nunca en ningún sitio. Folioheron solo necesita una dirección pública.",
   "Add this whole Bitcoin wallet?": "¿Añadir esta billetera de Bitcoin completa?",
-  "Nexus will find all its addresses, also the ones it uses later.":
-    "Nexus encontrará todas sus direcciones, también las que use más adelante.",
+  "Folioheron will find all its addresses, also the ones it uses later.":
+    "Folioheron encontrará todas sus direcciones, también las que use más adelante.",
   "This key can't move or spend your coins.": "Esta clave no puede mover ni gastar tus monedas.",
   "Whoever has it can see everything this wallet has, did and will do. Don't share it with people you don't trust.":
     "Quien la tenga puede ver todo lo que esta billetera tiene, ha hecho y hará. No la compartas con personas en las que no confíes.",
-  "Nexus keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key.":
-    "Nexus guarda la clave hasta que quites la billetera. Los servicios de Bitcoin que consulta solo reciben direcciones sueltas, nunca la clave.",
+  "Folioheron keeps the key until you remove the wallet. The Bitcoin services it asks only get single addresses, never the key.":
+    "Folioheron guarda la clave hasta que quites la billetera. Los servicios de Bitcoin que consulta solo reciben direcciones sueltas, nunca la clave.",
   "Finding its addresses...": "Buscando sus direcciones...",
   "Add the whole wallet": "Añadir la billetera completa",
   "Confirm that you want to add a whole Bitcoin wallet":
     "Confirma que quieres añadir una billetera de Bitcoin completa",
   "Couldn't reach Bitcoin. Try again in a minute.":
     "No se pudo conectar con Bitcoin. Inténtalo de nuevo en un minuto.",
-  "Nothing was ever received in this wallet, so Nexus can't tell which addresses it uses. Add it once something came in.":
-    "Esta billetera nunca ha recibido nada, así que Nexus no puede saber qué direcciones usa. Añádela cuando haya entrado algo.",
-  "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
-    "Si añades una billetera de Bitcoin completa, Nexus guarda su clave pública hasta que la quites. Esa clave no puede gastar nada, pero muestra todo lo que hace la billetera. A esos servicios se les pregunta por sus direcciones una a una, y nunca reciben la clave.",
+  "Nothing was ever received in this wallet, so Folioheron can't tell which addresses it uses. Add it once something came in.":
+    "Esta billetera nunca ha recibido nada, así que Folioheron no puede saber qué direcciones usa. Añádela cuando haya entrado algo.",
+  "If you add a whole Bitcoin wallet, Folioheron keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
+    "Si añades una billetera de Bitcoin completa, Folioheron guarda su clave pública hasta que la quites. Esa clave no puede gastar nada, pero muestra todo lo que hace la billetera. A esos servicios se les pregunta por sus direcciones una a una, y nunca reciben la clave.",
   "Value over time": "Valor a lo largo del tiempo",
   Permissions: "Permisos",
   "Cancel it": "Cancelarlo",
   "Cancel {0} for {1}": "Cancelar {0} para {1}",
   "A personal address": "Una dirección personal",
-  "An app Nexus doesn't know": "Una aplicación que Nexus no conoce",
+  "An app Folioheron doesn't know": "Una aplicación que Folioheron no conoce",
   "May take everything you have of {0} on {1}": "Puede tomar todo lo que tengas de {0} en {1}",
   "May take all your {0} on {1}, without a limit": "Puede tomar todos tus {0} en {1}, sin límite",
   "May take up to {0} {1} on {2}": "Puede tomar hasta {0} {1} en {2}",
-  "Nexus doesn't know what a collection is worth.": "Nexus no sabe cuánto vale una colección.",
+  "Folioheron doesn't know what a collection is worth.":
+    "Folioheron no sabe cuánto vale una colección.",
   "That is {0} right now.": "Ahora mismo son {0}.",
   "There is nothing to take right now, but there is once you receive some.":
     "Ahora mismo no hay nada que tomar, pero lo habrá en cuanto recibas algo.",
@@ -1429,17 +1433,17 @@ export const es: Words = {
     "Son ejemplos, porque esta billetera es ficticia. El primero muestra cómo se ve un engaño.",
   "Couldn't read {0} just now, so permissions there are missing.":
     "No se pudo leer {0} ahora mismo, así que faltan los permisos de ahí.",
-  "Nexus found nobody who may take coins out of this wallet.":
-    "Nexus no encontró a nadie que pueda sacar monedas de esta billetera.",
-  "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Nexus. Connect this wallet there and press “Revoke”. The network asks a small fee. Nexus can't do it for you, because it never moves or changes anything.":
-    "“Cancelarlo” abre Revoke.cash, un sitio conocido que no es parte de Nexus. Conecta allí esta billetera y pulsa “Revoke”. La red cobra una pequeña comisión. Nexus no puede hacerlo por ti, porque nunca mueve ni cambia nada.",
-  "This wallet did a lot, so Nexus only looked back to {0}.":
-    "Esta billetera tiene mucha actividad, así que Nexus solo revisó hasta el {0}.",
+  "Folioheron found nobody who may take coins out of this wallet.":
+    "Folioheron no encontró a nadie que pueda sacar monedas de esta billetera.",
+  "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Folioheron. Connect this wallet there and press “Revoke”. The network asks a small fee. Folioheron can't do it for you, because it never moves or changes anything.":
+    "“Cancelarlo” abre Revoke.cash, un sitio conocido que no es parte de Folioheron. Conecta allí esta billetera y pulsa “Revoke”. La red cobra una pequeña comisión. Folioheron no puede hacerlo por ti, porque nunca mueve ni cambia nada.",
+  "This wallet did a lot, so Folioheron only looked back to {0}.":
+    "Esta billetera tiene mucha actividad, así que Folioheron solo revisó hasta el {0}.",
   "Permissions that were given by only signing a message can be missing here. <0>Revoke.cash</0> looks for those too.":
     "Aquí pueden faltar permisos que se dieron con solo firmar un mensaje. <0>Revoke.cash</0> también busca esos.",
   "Only wallets on Ethereum and its networks have permissions":
     "Solo las billeteras de Ethereum y sus redes tienen permisos",
-  "Nexus can't read permissions here yet": "Nexus todavía no puede leer permisos aquí",
+  "Folioheron can't read permissions here yet": "Folioheron todavía no puede leer permisos aquí",
   "The permissions can't be read just now. Try again in a minute.":
     "No se pueden leer los permisos ahora mismo. Inténtalo de nuevo en un minuto.",
   "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.":
@@ -1448,8 +1452,8 @@ export const es: Words = {
   Light: "Claro",
   Dark: "Oscuro",
   "Same as my device": "Igual que mi dispositivo",
-  "Light is often easier to read outdoors. For all of Nexus, on this device.":
-    "El claro suele leerse mejor al aire libre. Para todo Nexus, en este dispositivo.",
+  "Light is often easier to read outdoors. For all of Folioheron, on this device.":
+    "El claro suele leerse mejor al aire libre. Para todo Folioheron, en este dispositivo.",
   Currency: "Moneda para los importes",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Ahora mismo no hay tipo de cambio, así que por el momento los importes están en dólares estadounidenses.",
@@ -1470,7 +1474,8 @@ export const es: Words = {
   "{0} to go. If prices stayed as they are, that is {1} a month until {2}.":
     "Faltan {0}. Si los precios se quedaran como están, serían {1} al mes hasta el {2}.",
   "{0} to go. The day you picked was {1}.": "Faltan {0}. El día que elegiste era el {1}.",
-  "{0} to go. Nexus tells you when you get there.": "Faltan {0}. Nexus te avisa cuando llegues.",
+  "{0} to go. Folioheron tells you when you get there.":
+    "Faltan {0}. Folioheron te avisa cuando llegues.",
   "Pick an amount for all your coins together, and see how far along you are.":
     "Elige una cantidad para todas tus monedas juntas y mira cuánto llevas.",
   "Enter an amount of at least $1": "Escribe una cantidad de al menos $1",
@@ -1500,8 +1505,8 @@ export const es: Words = {
   "This is what happened in the past, without fees and taxes. It says nothing about what comes next.":
     "Esto es lo que pasó antes, sin comisiones ni impuestos. No dice nada sobre lo que vendrá.",
   "Remind me": "Recuérdamelo",
-  "Nexus can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Nexus never buys anything by itself.":
-    "Nexus puede recordarte el plan de arriba, a las 9 de la mañana. Llega a <0>Alertas</0> y a los dispositivos con alertas activadas. Nexus nunca compra nada por su cuenta.",
+  "Folioheron can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Folioheron never buys anything by itself.":
+    "Folioheron puede recordarte el plan de arriba, a las 9 de la mañana. Llega a <0>Alertas</0> y a los dispositivos con alertas activadas. Folioheron nunca compra nada por su cuenta.",
   "First reminder": "Primer recordatorio",
   "{0} of {1}, {2}": "{0} de {1}, {2}",
   "Next on {0}": "El próximo, el {0}",
@@ -1520,12 +1525,12 @@ export const es: Words = {
     "Desde {0} hasta ahora se pagaron {1}, que llegaron a valer {2}. Lo mínimo que valió fue {3} y lo máximo {4}.",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want.":
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, recordatorios de compra, tu meta y el reparto que quieres.",
-  "You wanted to be reminded every week. Nexus never buys anything by itself.":
-    "Querías que te lo recordara cada semana. Nexus nunca compra nada por su cuenta.",
-  "You wanted to be reminded every two weeks. Nexus never buys anything by itself.":
-    "Querías que te lo recordara cada dos semanas. Nexus nunca compra nada por su cuenta.",
-  "You wanted to be reminded every month. Nexus never buys anything by itself.":
-    "Querías que te lo recordara cada mes. Nexus nunca compra nada por su cuenta.",
+  "You wanted to be reminded every week. Folioheron never buys anything by itself.":
+    "Querías que te lo recordara cada semana. Folioheron nunca compra nada por su cuenta.",
+  "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
+    "Querías que te lo recordara cada dos semanas. Folioheron nunca compra nada por su cuenta.",
+  "You wanted to be reminded every month. Folioheron never buys anything by itself.":
+    "Querías que te lo recordara cada mes. Folioheron nunca compra nada por su cuenta.",
   "Hide amounts": "Ocultar importes",
   "Show amounts": "Mostrar importes",
   "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
@@ -1570,18 +1575,18 @@ export const es: Words = {
   "Looking for NFTs": "Buscando NFT",
   "No NFTs found in this wallet.": "No se encontraron NFT en esta billetera.",
   "{0} couldn't be read just now.": "Ahora mismo no se pudo leer {0}.",
-  "This wallet has more than Nexus reads. These are the newest.":
-    "Esta billetera tiene más de lo que Nexus lee. Estos son los más nuevos.",
+  "This wallet has more than Folioheron reads. These are the newest.":
+    "Esta billetera tiene más de lo que Folioheron lee. Estos son los más nuevos.",
   "Pictures, tickets and other single things in your Ethereum wallets":
     "Imágenes, entradas y otras cosas únicas en tus billeteras de Ethereum",
   "Nothing to show yet": "Nada que mostrar todavía",
-  "Nexus looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.":
-    "Nexus busca NFT en billeteras de Ethereum. Agrega una en <0>Billeteras</0>.",
+  "Folioheron looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.":
+    "Folioheron busca NFT en billeteras de Ethereum. Agrega una en <0>Billeteras</0>.",
   "They aren't part of your total, because nobody can say what one is worth until it's sold. NFTs that look like junk or a trap are left out. If a stranger sends you one, don't open any website it names.":
     "No forman parte de tu total, porque nadie puede decir cuánto vale uno hasta que se vende. Los NFT que parecen basura o una trampa no se muestran. Si un desconocido te envía uno, no abras ningún sitio web que mencione.",
-  "Nexus only finds NFTs on Ethereum and its networks":
-    "Nexus solo encuentra NFT en Ethereum y sus redes",
-  "Nexus can't look for NFTs here yet": "Nexus todavía no puede buscar NFT aquí",
+  "Folioheron only finds NFTs on Ethereum and its networks":
+    "Folioheron solo encuentra NFT en Ethereum y sus redes",
+  "Folioheron can't look for NFTs here yet": "Folioheron todavía no puede buscar NFT aquí",
   "The NFTs can't be read just now. Try again in a minute.":
     "Los NFT no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
   "Fees paid": "Comisiones pagadas",
@@ -1604,9 +1609,10 @@ export const es: Words = {
     "Revisando todo lo que hicieron tus billeteras. Puede tardar hasta un minuto.",
   "{0} couldn't be read just now, so some fees are missing.":
     "Ahora mismo no se pudo leer {0}, así que faltan algunas comisiones.",
-  "There is more than Nexus can read at once. The numbers are only complete since {0}.":
-    "Hay más de lo que Nexus puede leer de una vez. Los números solo están completos desde el {0}.",
-  "Nexus can't look up fees here yet": "Nexus todavía no puede consultar las comisiones aquí",
+  "There is more than Folioheron can read at once. The numbers are only complete since {0}.":
+    "Hay más de lo que Folioheron puede leer de una vez. Los números solo están completos desde el {0}.",
+  "Folioheron can't look up fees here yet":
+    "Folioheron todavía no puede consultar las comisiones aquí",
   "The fees can't be read just now. Try again in a minute.":
     "Las comisiones no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
   "My coins": "Mis monedas",
@@ -1619,8 +1625,8 @@ export const es: Words = {
   "Since you bought": "Desde que compraste",
   "Name the coins that rose the most": "Nombrar las monedas que más subieron",
   "None of your coins rose in that time.": "Ninguna de tus monedas subió en ese tiempo.",
-  "It only shows percentages, never amounts or your wallet. It is made on your device, and Nexus doesn't keep it.":
-    "Solo muestra porcentajes, nunca importes ni tu billetera. Se crea en tu dispositivo y Nexus no la guarda.",
+  "It only shows percentages, never amounts or your wallet. It is made on your device, and Folioheron doesn't keep it.":
+    "Solo muestra porcentajes, nunca importes ni tu billetera. Se crea en tu dispositivo y Folioheron no la guarda.",
   "The picture couldn't be made in this browser.": "No se pudo crear la imagen en este navegador.",
   "Save the picture": "Guardar la imagen",
   "Make a picture to share": "Crear una imagen para compartir",
@@ -1632,8 +1638,8 @@ export const es: Words = {
   "Show amounts in notifications": "Mostrar importes en las notificaciones",
   "Anyone who sees your lock screen can read what you have.":
     "Quien vea tu pantalla de bloqueo puede leer lo que tienes.",
-  "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything.":
-    "Lo que tienes va tapado, para que nadie lo lea en tu pantalla de bloqueo. Los precios se quedan, y Nexus lo muestra todo.",
+  "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Folioheron itself shows everything.":
+    "Lo que tienes va tapado, para que nadie lo lea en tu pantalla de bloqueo. Los precios se quedan, y Folioheron lo muestra todo.",
   "Choose whether amounts are shown": "Elige si se muestran los importes",
   "Signs of a scam": "Señales de estafa",
   "Don't buy it. If you already have it, you can still add it to keep track of it.":
@@ -1662,8 +1668,8 @@ export const es: Words = {
     "Activada, lista de nuevo cuando tu total vuelva atrás",
   "What your wallets paid the networks for their transactions":
     "Lo que tus billeteras pagaron a las redes por sus transacciones",
-  "Nexus looks up fees in what your wallets did. Add one under <0>Wallets</0>.":
-    "Nexus busca las comisiones en lo que hicieron tus billeteras. Agrega una en <0>Billeteras</0>.",
+  "Folioheron looks up fees in what your wallets did. Add one under <0>Wallets</0>.":
+    "Folioheron busca las comisiones en lo que hicieron tus billeteras. Agrega una en <0>Billeteras</0>.",
   "A transaction that failed costs a fee too, and those aren't counted here. Neither is what an exchange or app kept for itself.":
     "Una transacción fallida también cuesta una comisión, y esas no se cuentan aquí. Tampoco lo que se quedó una plataforma de intercambio o una app.",
   "What your staked SOL earned couldn't be read just now. Try again later.":
@@ -1693,8 +1699,8 @@ export const es: Words = {
   "When something is sent out of a synced wallet, so you notice if it wasn't you":
     "Cuando algo sale de una billetera sincronizada, para que notes si no fuiste tú",
   "Coins leave a synced wallet": "Salen monedas de una billetera sincronizada",
-  "Less than $1 doesn't set it off, as that is mostly a network fee. Nexus can only tell you. It can't stop or take back a transaction.":
-    "Menos de $1 no la activa, porque casi siempre es una comisión de la red. Nexus solo puede avisarte. No puede detener ni deshacer una transacción.",
+  "Less than $1 doesn't set it off, as that is mostly a network fee. Folioheron can only tell you. It can't stop or take back a transaction.":
+    "Menos de $1 no la activa, porque casi siempre es una comisión de la red. Folioheron solo puede avisarte. No puede detener ni deshacer una transacción.",
   "Coins left {0}": "Salieron monedas de {0}",
   "Sent: {0}. If this wasn't you, open Help and read “If coins left without you”.":
     "Salió: {0}. Si no fuiste tú, abre Ayuda y lee “Si salieron monedas sin ti”.",
@@ -1704,8 +1710,8 @@ export const es: Words = {
   "If coins left without you": "Si salieron monedas sin ti",
   "Under <0>Alerts</0>, “Coins leave” tells you when it happens.":
     "En <0>Alertas</0>, “Salen monedas” te avisa cuando ocurre.",
-  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Nexus.":
-    "Mira primero la lista de actividad de tu billetera. Un cambio, una comisión o un pago que olvidaste se ven igual para Nexus.",
+  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Folioheron.":
+    "Mira primero la lista de actividad de tu billetera. Un cambio, una comisión o un pago que olvidaste se ven igual para Folioheron.",
   "If it wasn't you, someone may have your recovery phrase. Make a new wallet, with a new phrase, and send what is left there right away.":
     "Si no fuiste tú, puede que alguien tenga tu frase de recuperación. Crea una billetera nueva, con una frase nueva, y envía allí enseguida lo que queda.",
   "If only one kind of coin is gone, an app you once allowed may have taken it. Open Wallets, press “Permissions” and cancel the ones you don't trust.":
@@ -1740,10 +1746,10 @@ export const es: Words = {
     "Las pérdidas se restan de las ganancias. Si vendes con pérdida, baja lo que debes por otras ventas.",
   "Prices move, and an exchange keeps a fee, so you'd get a little less than this.":
     "Los precios cambian y una plataforma de intercambio cobra una comisión, así que recibirías un poco menos.",
-  "Nexus doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.":
-    "Nexus no calcula el impuesto en sí, porque depende de tus ingresos y de tu estado. Esto es un registro para ayudarte, no asesoría fiscal.",
-  "Only Solana wallets get rewards that Nexus can read by itself":
-    "Solo las billeteras de Solana reciben recompensas que Nexus puede leer por su cuenta",
+  "Folioheron doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.":
+    "Folioheron no calcula el impuesto en sí, porque depende de tus ingresos y de tu estado. Esto es un registro para ayudarte, no asesoría fiscal.",
+  "Only Solana wallets get rewards that Folioheron can read by itself":
+    "Solo las billeteras de Solana reciben recompensas que Folioheron puede leer por su cuenta",
   "Staking rewards written down": "Recompensas de staking anotadas",
   "{0} SOL, worth {1} when they came in. They are under Purchases and sales.":
     "{0} SOL, que valían {1} al llegar. Están en Compras y ventas.",

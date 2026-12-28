@@ -32,7 +32,7 @@ it("counts a year from the day after buying", () => {
 });
 
 it("sells the coins that were bought first", () => {
-  // Listed the latest first, as everywhere in Nexus.
+  // Listed the latest first, as everywhere in Folioheron.
   const lots = matchSales("LINK", [
     sell("2025-06-01", 15, 300),
     buy("2025-02-01", 10, 150),
@@ -181,7 +181,7 @@ it("takes a purchase's day and cost along when its coins are moved", () => {
       l.movedFrom,
       l.isAssumed,
     ]);
-  // Without a note the Ledger sells its own first, and Nexus guesses the rest.
+  // Without a note the Ledger sells its own first, and Folioheron guesses the rest.
   expect(short([])).toEqual([
     ["2025-03-01", 10, 500, undefined, undefined],
     ["2023-01-01", 2, 20, "Coinbase", true],

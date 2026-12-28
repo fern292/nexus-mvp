@@ -10,7 +10,7 @@ import {
 } from "@/lib/format";
 import { COVER, coverAmounts } from "@/lib/hidden";
 
-/** The languages Nexus speaks, each by its own name. Every text in the code is in English. */
+/** The languages Folioheron speaks, each by its own name. Every text in the code is in English. */
 export const LANGUAGES = { en: "English", es: "Español", pt: "Português", fr: "Français" } as const;
 export type Language = keyof typeof LANGUAGES;
 
@@ -23,7 +23,7 @@ export const LANGUAGE_COOKIE = "nexus-language";
 export const isLanguage = (value: unknown): value is Language =>
   typeof value === "string" && Object.hasOwn(LANGUAGES, value);
 
-/** What someone chose, or else the first language of their browser that Nexus speaks. */
+/** What someone chose, or else the first language of their browser that Folioheron speaks. */
 export function readLanguage(chosen: string | undefined, accepted?: string | null): Language {
   if (isLanguage(chosen)) return chosen;
   const wanted = (accepted ?? "").split(",").map((part) => {
@@ -89,7 +89,7 @@ function patternsOf(words: Words): Pattern[] {
 
 /**
  * Translate a text that was already filled in, such as an error or a notification from the server.
- * What Nexus doesn't know stays as it is.
+ * What Folioheron doesn't know stays as it is.
  */
 export function translateSentence(words: Words | null, text: string, depth = 0): string {
   const whole = lookUp(words, text);

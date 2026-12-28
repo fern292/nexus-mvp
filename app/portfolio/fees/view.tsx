@@ -141,7 +141,7 @@ function WalletFees({ wallets }: { wallets: Wallet[] }) {
       {since && (
         <Notice tone="info">
           {tr(
-            "There is more than Nexus can read at once. The numbers are only complete since {0}.",
+            "There is more than Folioheron can read at once. The numbers are only complete since {0}.",
             tr.day(since)
           )}
         </Notice>
@@ -190,7 +190,7 @@ export function FeesView() {
         <Panel title={tr("Nothing to show yet")}>
           <p className="text-soft">
             {tr.rich(
-              "Nexus looks up fees in what your wallets did. Add one under <0>Wallets</0>.",
+              "Folioheron looks up fees in what your wallets did. Add one under <0>Wallets</0>.",
               (s) => (
                 <Link href="/wallets" className={linkClass}>
                   {s}

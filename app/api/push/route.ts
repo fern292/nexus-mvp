@@ -40,7 +40,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
 export const PATCH = withUser(async (user, request: NextRequest) => {
   const { endpoint, language, showsAmounts } = await readJson(request);
   if (language !== undefined && !isLanguage(language)) {
-    throw new ApiError(400, "Nexus doesn't speak that language");
+    throw new ApiError(400, "Folioheron doesn't speak that language");
   }
   if (showsAmounts !== undefined && typeof showsAmounts !== "boolean") {
     throw new ApiError(400, "Choose whether amounts are shown");

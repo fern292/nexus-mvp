@@ -2,13 +2,13 @@ import type { MetadataRoute } from "next";
 import { getTr } from "@/lib/language-server";
 import { looks } from "@/lib/theme";
 
-/** Lets a phone keep Nexus on its home screen. An iPhone only shows notifications then. */
+/** Lets a phone keep Folioheron on its home screen. An iPhone only shows notifications then. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
   const tr = await getTr();
   return {
     id: "/",
-    name: "Nexus Portfolio",
-    short_name: "Nexus",
+    name: "Folioheron",
+    short_name: "Folioheron",
     description: tr("What your coins are worth, and alerts when prices move."),
     lang: tr.language,
     start_url: "/",

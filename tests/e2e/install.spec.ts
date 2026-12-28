@@ -1,7 +1,7 @@
 import { expect } from "@playwright/test";
 import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
 
-test("Nexus can be installed", async ({ page, request }, { project }) => {
+test("Folioheron can be installed", async ({ page, request }, { project }) => {
   const manifest = await (await request.get("/manifest.webmanifest")).json();
   expect(manifest).toMatchObject({ start_url: "/", display: "standalone", lang: "en" });
   for (const { src } of manifest.icons) expect((await request.get(src)).ok(), src).toBe(true);
@@ -28,11 +28,14 @@ test("Nexus can be installed", async ({ page, request }, { project }) => {
     });
     window.dispatchEvent(offer);
   });
-  await page.getByRole("button", { name: "Install Nexus" }).click();
-  await expect(page.getByText("Nexus is installed.")).toBeVisible();
+  await page.getByRole("button", { name: "Install Folioheron" }).click();
+  await expect(page.getByText("Folioheron is installed.")).toBeVisible();
 });
 
-test("the installed Nexus says so when there is no internet", async ({ page, context }, info) => {
+test("the installed Folioheron says so when there is no internet", async ({
+  page,
+  context,
+}, info) => {
   // Only what is installed opens without a browser around it.
   await page.addInitScript(() => {
     const real = window.matchMedia.bind(window);

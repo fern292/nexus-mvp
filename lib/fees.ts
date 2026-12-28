@@ -18,7 +18,7 @@ export interface MonthlyFee {
 
 export interface Fees {
   fees: MonthlyFee[];
-  /** The first day that was looked at everywhere, when the wallet did more than Nexus reads. */
+  /** The first day that was looked at everywhere, when the wallet did more than Folioheron reads. */
   since: string | null;
   /** Networks that couldn't be read just now. */
   unread: string[];

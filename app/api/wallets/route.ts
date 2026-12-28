@@ -87,7 +87,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
       if (!settled) {
         throw new ApiError(
           400,
-          "Nothing was ever received in this wallet, so Nexus can't tell which addresses it uses. Add it once something came in."
+          "Nothing was ever received in this wallet, so Folioheron can't tell which addresses it uses. Add it once something came in."
         );
       }
       resolved = { address: settled, ensName: null };

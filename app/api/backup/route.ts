@@ -5,7 +5,7 @@ import { allowAttempt } from "@/lib/rate-limit";
 
 export const maxDuration = 60;
 
-/** GET /api/backup: everything someone put in, as a file. Nexus keeps no copy of it. */
+/** GET /api/backup: everything someone put in, as a file. Folioheron keeps no copy of it. */
 export const GET = withUser(async (user) => {
   if (!(await allowAttempt("export", user.id))) {
     throw new ApiError(429, "That's a lot of downloads. Wait a minute.");
@@ -14,7 +14,7 @@ export const GET = withUser(async (user) => {
   return new Response(JSON.stringify(backup), {
     headers: {
       "Content-Type": "application/json",
-      "Content-Disposition": `attachment; filename="nexus-backup-${backup.madeAt.slice(0, 10)}.json"`,
+      "Content-Disposition": `attachment; filename="folioheron-backup-${backup.madeAt.slice(0, 10)}.json"`,
       "Cache-Control": "no-store",
     },
   });

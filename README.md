@@ -1,8 +1,8 @@
-# Nexus
+# Folioheron
 
-Nexus shows what your wallets on Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana are worth and tells you when a token's price moves.
+Folioheron shows what your wallets on Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana are worth and tells you when a token's price moves.
 Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
-tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Nexus only
+tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Folioheron only
 reads balances: it never asks to move funds.
 
 ![The dashboard, with sample data](docs/screenshots/desktop-dashboard.png)
@@ -42,16 +42,16 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   change because of a wallet. Turning sync on hides them, and turning it off brings them back.
 - **Holdings:** one line for each coin, which opens to show where it is, with price, the last seven days, 24-hour change, value and share of the total. Search,
   sort, or look at one wallet. Press a coin for its own page, where you can write down when you
-  bought or sold it and for how much. Nexus suggests what it cost that day, and shows your average price
+  bought or sold it and for how much. Folioheron suggests what it cost that day, and shows your average price
   and what you gained or lost since, for each coin and for the whole portfolio, and what your sales made. The
   coin's price chart marks both. In a portfolio kept by hand a purchase adds to
-  what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Nexus points
+  what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Folioheron points
   out when the two don't match. Purchases and sales can also be brought in from the files Coinbase,
   Binance, Kraken and the Crypto.com app let you download, or from a simple table. Your browser reads
-  the file, and only the trades, deposits and withdrawals in it are sent to Nexus. If you say where
+  the file, and only the trades, deposits and withdrawals in it are sent to Folioheron. If you say where
   coins were sent or came from, those are written down as moves. Rewards and staking come along, counted at
   what they were worth that day. A switch on a Solana wallet writes down what its staked SOL earns
-  about once a month, without importing it. Nexus also
+  about once a month, without importing it. Folioheron also
   reads what a wallet swapped in the past, and fills in those purchases and sales. On Ethereum and its
   networks that needs an Alchemy key. Everything can be
   downloaded as an Excel file, with holdings,
@@ -61,7 +61,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
   the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
-  were bought and what they cost: write a move down, or let Nexus find those between your own wallets.
+  were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. Nothing is sold.
@@ -73,7 +73,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   notification says when it is reached, within a day at the latest for whoever isn't looking.
 - **Buying regularly:** what buying a coin for the same amount every week, two weeks or month would have
   made over one to five years, next to spending it all on the first day. A reminder for such a plan
-  comes at nine in the morning. Nexus itself never buys anything.
+  comes at nine in the morning. Folioheron itself never buys anything.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
@@ -90,15 +90,15 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   came in its place if it was a trade. Help says what to do if it wasn't you. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or
   press its cross.
-  A switch on the Alerts page shows them as notifications on a phone or computer, also while Nexus
+  A switch on the Alerts page shows them as notifications on a phone or computer, also while Folioheron
   is closed. They go through the push service of whoever made the browser, written so that only that
-  browser can read them. An iPhone or iPad wants Nexus on its home screen first. A second switch adds
+  browser can read them. An iPhone or iPad wants Folioheron on its home screen first. A second switch adds
   a summary of the week on Monday mornings: what your coins are worth, and which moved most.
-- **Installing:** Settings and Help say how to put Nexus on the home screen of a phone or among the
+- **Installing:** Settings and Help say how to put Folioheron on the home screen of a phone or among the
   programs of a computer, with a button where the browser allows one. It is the same site, so there
   is nothing to update. Without internet it says so. It keeps no old prices to show instead. On a
   phone, signing in there with a wallet's app needs WalletConnect (see `.env.example`).
-- **Coins arriving:** when a synced wallet receives something while Nexus is open, it says so on
+- **Coins arriving:** when a synced wallet receives something while Folioheron is open, it says so on
   screen with the sound of a handful of coins, or a longer shower from $100 up, and a short
   vibration on phones that allow it. Sound, volume and vibration can be changed or turned off in
   Settings, for each device.
@@ -110,43 +110,43 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Fees paid:** what your wallets on Ethereum and its networks, Bitcoin and Solana paid for their transactions, by month
   and by network, at what the coins were worth on the day. This needs an Alchemy key.
 - **A picture to share:** how your coins did in percent, without amounts or addresses. Your browser
-  draws it, and it is never sent to Nexus.
+  draws it, and it is never sent to Folioheron.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
   out of it, how much that is, and whether one of them is a person and not an app, which is what a
-  trick looks like. Canceling is done at Revoke.cash, as Nexus never moves or changes anything.
+  trick looks like. Canceling is done at Revoke.cash, as Folioheron never moves or changes anything.
 - **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
-  of your own, and a Help page that explains wallets, the words Nexus uses and how to stay safe in
+  of your own, and a Help page that explains wallets, the words Folioheron uses and how to stay safe in
   plain language. The tour can be taken again from there.
 - **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
-  to open Nexus inside the MetaMask app.
+  to open Folioheron inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
   account that is deleted after a day. Its coins are made up. Everything else is what a real
   account gets: today's prices, every token, following real wallets, and coins that arrive
   or leave.
-- **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
+- **Privacy:** Folioheron never asks for a name, an email address or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.
-- **Languages:** English, Spanish, Brazilian Portuguese and French. Nexus starts in the language of the browser, and Settings and the
+- **Languages:** English, Spanish, Brazilian Portuguese and French. Folioheron starts in the language of the browser, and Settings and the
   front page let people choose. Notifications come in the language of the device they go to. Every
   text in the code is English and goes through `tr("...")`; `lib/es.ts`, `lib/pt.ts` and `lib/fr.ts` have the
   others, and a test says which texts are missing there. Amounts are written the same way in all of
   them, as $1,234.50. Downloaded files stay in English, so that they can be read back
   in and handed to a US tax office.
 - **Currency:** amounts in dollars, or in one of seventy other currencies at today's rate, for each
-  device. Nexus counts in dollars, so what people type in, alerts, notifications, the tax report and
+  device. Folioheron counts in dollars, so what people type in, alerts, notifications, the tax report and
   downloads stay in dollars.
 - **Hiding amounts:** an eye next to the total covers what someone has and what it is worth, on that
   device, also in charts and in the list of notifications. Prices and percentages stay.
 - **Private notifications:** on a phone or computer, notifications don't say how much someone has,
   as a lock screen is there for everyone to read. A switch shows the amounts, for each device.
-- **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
+- **Text size:** three sizes for all of Folioheron, in Settings and on the Help page, for each device.
 - **Light or dark:** next to the text size. Dark unless someone picks light, or what their device
   is set to.
 - **Backup:** Settings gives you a file with everything you put in, and can put one back in place of
-  what is there. Nexus keeps no copy of it.
+  what is there. Folioheron keeps no copy of it.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
   email or an IP address. Only the wallets in `OWNER_ADDRESS` can read it, from Settings.
-- **Problems:** when Nexus itself breaks, or a service it needs stays away for an hour, the owner
+- **Problems:** when Folioheron itself breaks, or a service it needs stays away for an hour, the owner
   gets a notification. A page for them lists what went wrong, without who it happened to, and says
   when the regular check last ran.
 
@@ -176,15 +176,15 @@ A few choices worth knowing about:
 - **Following a wallet is not owning it.** Any address can be followed, so sign-in only ever
   matches the wallet that created the account.
 - **A retired key stops working here too.** Ethereum plans to let an account swap its original key
-  for a quantum-resistant one. The old key can still sign a login message, so Nexus asks Ethereum
+  for a quantum-resistant one. The old key can still sign a login message, so Folioheron asks Ethereum
   how the account is controlled today, and lets the account's own contract decide when it has one
   (ERC-1271). That also lets contract wallets sign in.
-- **Charts only show what was recorded.** Nexus saves the value about once an hour while it is
+- **Charts only show what was recorded.** Folioheron saves the value about once an hour while it is
   used, and offers a longer range once there is enough history to fill it. Each wallet has a chart
   of its own, with one point a day once they are a month old. A token's seven-day line comes from
   the price service, and is left out when the week isn't complete.
-- **Pages are told, and hardly ask.** Alchemy calls Nexus when something moves in a followed
-  wallet, and Nexus tells the open pages through Ably that something changed, never what. Messages
+- **Pages are told, and hardly ask.** Alchemy calls Folioheron when something moves in a followed
+  wallet, and Folioheron tells the open pages through Ably that something changed, never what. Messages
   from Alchemy are signed and count once, and what a wallet holds is still read from the network. A
   browser's pass lasts an hour and can only listen to its own account. Both are optional: without
   them a page in use asks once a minute, and one that was left open every ten minutes. Only prices
@@ -217,8 +217,8 @@ A few choices worth knowing about:
 - **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
   when the portfolio or wallet that held the token goes.
 - **A coin's page warns of scams.** GoPlus looks at the coin's contract, for example whether people
-  can sell it again. It gets that wrong for some good coins, such as SAND, so Nexus only believes it when
-  Honeypot.is couldn't sell the coin either. That goes for every coin alike. Nexus puts that in plain words, and never calls a coin safe: only that nothing
+  can sell it again. It gets that wrong for some good coins, such as SAND, so Folioheron only believes it when
+  Honeypot.is couldn't sell the coin either. That goes for every coin alike. Folioheron puts that in plain words, and never calls a coin safe: only that nothing
   was found, or that nobody checked. Powers the makers of well-known coins openly have, such as
   freezing stolen USDC, aren't held against them. The list of coins marks the ones that look like
   scams, and adding one by hand comes with the same warning.
@@ -229,16 +229,16 @@ A few choices worth knowing about:
 - **An alert about the total goes by prices.** It compares what someone has now at today's prices
   and at yesterday's, so buying more or sending some away doesn't set it off.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
-- **Only Nexus's own scripts run on a page.** A fresh script nonce per visit keeps an injected
-  script from asking a visitor's wallet for something Nexus never would.
+- **Only Folioheron's own scripts run on a page.** A fresh script nonce per visit keeps an injected
+  script from asking a visitor's wallet for something Folioheron never would.
 - **A coin is the same coin on every network.** 1 ETH on Base and 1 ETH on Ethereum share a price, a
   cost and their alerts. [`lib/networks.ts`](lib/networks.ts) lists which token is which. Alchemy
-  tells about moves on each of them. The webhook for Ethereum is made by hand; Nexus makes the
+  tells about moves on each of them. The webhook for Ethereum is made by hand; Folioheron makes the
   others itself, and asks Alchemy for their signing keys instead of keeping them. Polygon runs on POL
   and not on ETH, so every network says which coin is its own.
 - **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts)
   reads one Bitcoin address, or a whole wallet by its public key, and SOL together with what is
-  staked. Solana's tokens count when CoinGecko knows them. Nobody tells Nexus when something moves
+  staked. Solana's tokens count when CoinGecko knows them. Nobody tells Folioheron when something moves
   there, so open pages keep looking. [`lib/coin-history.ts`](lib/coin-history.ts) reads their past:
   swaps on Solana, without counting fees, staking or dust, and on Bitcoin only what came in, as
   nothing there says what was paid. It goes back 500 transactions of a Bitcoin address and about 500
@@ -317,6 +317,9 @@ It runs anywhere Next.js does. On Vercel:
    to read the feedback people leave there.
 3. Run `npm run db:migrate` against that database, then deploy.
 
+To move to another address later, put it in `NEXTAUTH_URL` and the one from before in `OLD_URL`. The
+old pages then lead to the new ones, and Alchemy and a scheduler can keep calling the old address.
+
 `vercel.json` checks alerts once a day, which is all Vercel's free plan allows. To check every
 15 minutes instead, let a scheduler such as [cron-job.org](https://cron-job.org) call
 `/api/cron/alerts` with the header `Authorization: Bearer <SCHEDULER_SECRET>`, after setting
@@ -324,14 +327,14 @@ It runs anywhere Next.js does. On Vercel:
 itself. GitHub can do it too, with the two values described in
 [`check-alerts.yml`](.github/workflows/check-alerts.yml), but it often runs hours late.
 
-Write the encryption into `DATABASE_URL` (`?sslmode=verify-full`). Nexus won't connect to a
+Write the encryption into `DATABASE_URL` (`?sslmode=verify-full`). Folioheron won't connect to a
 database on another machine without `sslmode`, because the driver would quietly skip encryption.
 
 ## Encryption and quantum computers
 
 Traffic recorded today could be decrypted by a future quantum computer, unless both ends agreed on
 a key with a post-quantum method. The supported Node versions offer one (X25519MLKEM768) on every
-connection Nexus opens. Whether it is used depends on the other end, and this shows which services
+connection Folioheron opens. Whether it is used depends on the other end, and this shows which services
 accept it:
 
 ```bash
@@ -341,7 +344,7 @@ npm run check:tls
 Signing in is different. It relies on the signatures of today's Ethereum accounts, which a large
 quantum computer could forge, and only Ethereum and the wallets can change that. A forged sign-in
 would open someone's portfolios and followed wallets. It could not move funds through
-Nexus, because Nexus never asks a wallet for a transaction.
+Folioheron, because Folioheron never asks a wallet for a transaction.
 
 ## Not in it yet
 

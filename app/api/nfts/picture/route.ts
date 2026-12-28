@@ -2,7 +2,7 @@ import { NextRequest } from "next/server";
 import { withUser } from "@/lib/api";
 import { readNftPicture } from "@/lib/pictures";
 
-/** GET /api/nfts/picture?of=: an NFT's picture, passed on so that browsers only ever ask Nexus. */
+/** GET /api/nfts/picture?of=: an NFT's picture, passed on so that browsers only ever ask Folioheron. */
 export const GET = withUser(async (_user, request: NextRequest) => {
   const url = request.nextUrl.searchParams.get("of") ?? "";
   const picture = await readNftPicture(url).catch(() => null);

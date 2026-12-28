@@ -1,7 +1,7 @@
 import { withUser } from "@/lib/api";
 import { findLogo } from "@/lib/logos";
 
-/** GET /api/logos/:contract: a token's logo, passed on so that browsers only ever ask Nexus. */
+/** GET /api/logos/:contract: a token's logo, passed on so that browsers only ever ask Folioheron. */
 export const GET = withUser(
   async (_user, _request: Request, { params }: { params: Promise<{ contract: string }> }) => {
     const logo = await findLogo((await params).contract);

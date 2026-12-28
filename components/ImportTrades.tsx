@@ -206,7 +206,7 @@ function ImportForm({
         found.answer.unreadable > 0 &&
           tr("{0} × lines with a day or an amount that can't be right", found.answer.unreadable),
         found.answer.unknownSymbols.length > 0 &&
-          tr("Coins Nexus doesn't know: {0}", found.answer.unknownSymbols.join(", ")),
+          tr("Coins Folioheron doesn't know: {0}", found.answer.unknownSymbols.join(", ")),
         found.answer.unpriced.length > 0 &&
           tr("Trades without a known price that day: {0}", found.answer.unpriced.join(", ")),
       ].filter((text) => typeof text === "string")
@@ -220,10 +220,10 @@ function ImportForm({
           <p className="text-soft">
             {isBitcoin
               ? tr(
-                  "Bitcoin only shows coins coming in and going out, not what was paid for them. Nexus lists the times coins came in, and you can count those as bought that day."
+                  "Bitcoin only shows coins coming in and going out, not what was paid for them. Folioheron lists the times coins came in, and you can count those as bought that day."
                 )
               : tr(
-                  "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it."
+                  "Folioheron looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it."
                 )}
           </p>
           {!past && (
@@ -282,7 +282,7 @@ function ImportForm({
           {past?.since && (
             <p className="text-sm text-mute">
               {tr(
-                "This wallet has done a lot, so Nexus only looked back to {0}.",
+                "This wallet has done a lot, so Folioheron only looked back to {0}.",
                 tr.day(past.since)
               )}
             </p>
@@ -324,7 +324,7 @@ function ImportForm({
           </ul>
           <p className="text-mute">
             {tr(
-              "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Nexus, without names or addresses."
+              "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Folioheron, without names or addresses."
             )}
           </p>
         </div>
@@ -413,7 +413,7 @@ function ImportForm({
           {sum("estimated") > 0 && (
             <p>
               {tr(
-                "There are no dollar amounts for {0}. Nexus uses what the coin cost that day, so check those if you need them to the cent.",
+                "There are no dollar amounts for {0}. Folioheron uses what the coin cost that day, so check those if you need them to the cent.",
                 count(tr, sum("estimated"), "trade")
               )}
             </p>
@@ -437,7 +437,7 @@ function ImportForm({
       {!wallet && coins.length > 0 && (
         <fieldset disabled={save.isPending}>
           <legend className="mb-1 font-medium text-ink">
-            {tr("Does Nexus already count these coins in what you have?")}
+            {tr("Does Folioheron already count these coins in what you have?")}
           </legend>
           {[
             { portfolioId: null, text: "Yes, or they are in my wallets. Only add the history." },

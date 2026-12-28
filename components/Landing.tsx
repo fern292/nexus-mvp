@@ -172,7 +172,7 @@ export function Landing() {
           icon="bell"
           title={tr("Alerts that reach you")}
           text={tr(
-            "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed."
+            "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Folioheron is closed."
           )}
         >
           <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">
@@ -183,12 +183,14 @@ export function Landing() {
         <Feature
           icon="lock"
           title={tr("Read-only by design")}
-          text={tr("You sign one free message to log in. Nexus never asks to move your funds.")}
+          text={tr(
+            "You sign one free message to log in. Folioheron never asks to move your funds."
+          )}
         >
           <div className="grid gap-5 text-[0.9375rem] sm:grid-cols-2">
             {[
-              { heading: "Nexus reads", list: READS },
-              { heading: "Nexus never", list: NEVER },
+              { heading: "Folioheron reads", list: READS },
+              { heading: "Folioheron never", list: NEVER },
             ].map(({ heading, list }) => (
               <div key={heading}>
                 <h3 className="font-semibold">{tr(heading)}</h3>

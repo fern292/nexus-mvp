@@ -2,7 +2,7 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Every size is in rem, so this makes the whole of Nexus larger. See components/TextSize.tsx. */
+/* Every size is in rem, so this makes the whole of Folioheron larger. See components/TextSize.tsx. */
 :root[data-text="large"] {
   font-size: 112.5%;
 }

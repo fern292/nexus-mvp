@@ -10,7 +10,7 @@ import { formatPercent } from "@/lib/format";
 import { drawPicture, pickBest } from "@/lib/share-picture";
 import { usePortfolio } from "@/lib/use-portfolio";
 
-const NAME = "nexus.png";
+const NAME = "folioheron.png";
 
 function canShare(file: File) {
   try {
@@ -125,7 +125,7 @@ export function SharePicture({ summary, onClose }: { summary: Summary; onClose: 
         )}
         <p className="text-sm text-mute">
           {tr(
-            "It only shows percentages, never amounts or your wallet. It is made on your device, and Nexus doesn't keep it."
+            "It only shows percentages, never amounts or your wallet. It is made on your device, and Folioheron doesn't keep it."
           )}
         </p>
         {failed && (

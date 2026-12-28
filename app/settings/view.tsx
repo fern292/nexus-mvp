@@ -28,7 +28,7 @@ function CoinSettings() {
         <h2 className="text-lg font-semibold">{tr("When coins arrive")}</h2>
         <p className="text-mute">
           {tr(
-            "Nexus usually notices within a minute while it's open. In the background it can take longer."
+            "Folioheron usually notices within a minute while it's open. In the background it can take longer."
           )}
         </p>
       </div>
@@ -114,7 +114,7 @@ function ForTheOwner() {
       action: tr("Read"),
     },
     {
-      title: tr("Problems in Nexus"),
+      title: tr("Problems in Folioheron"),
       text: count === 0 ? tr("None lately.") : tr("{0} to look at.", count),
       href: "/problems",
       action: tr("Look"),
@@ -144,7 +144,7 @@ export function SettingsView({ currency }: { currency: string }) {
     <div className="space-y-5">
       <PageHeader
         title={tr("Settings")}
-        subtitle={tr("How Nexus looks, gets your attention, and what it keeps")}
+        subtitle={tr("How Folioheron looks, gets your attention, and what it keeps")}
       />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-5">

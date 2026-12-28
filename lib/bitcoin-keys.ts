@@ -33,7 +33,7 @@ export function readWalletKey(input: string): WalletKey | null {
   }
 }
 
-/** The way Nexus keeps a key: one that says itself which kind of address goes with it. */
+/** The way Folioheron keeps a key: one that says itself which kind of address goes with it. */
 export function writeWalletKey(key: HDKey, kind: Kind): string {
   if (kind === "tr") return `tr(${key.publicExtendedKey})`;
   const bytes = base58check.decode(key.publicExtendedKey);

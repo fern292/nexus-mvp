@@ -335,7 +335,7 @@ export function PlanChart({
 }
 
 /** Shares of the total as labeled bars, which stay readable with tiny slices. */
-/** Names of coins and portfolios stay as they are, only what Nexus says about them changes. */
+/** Names of coins and portfolios stay as they are, only what Folioheron says about them changes. */
 function sliceName(name: string, tr: Tr): string {
   const byHand = " (by hand)";
   if (name.endsWith(byHand)) return tr("{0} (by hand)", name.slice(0, -byHand.length));

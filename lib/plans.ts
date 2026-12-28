@@ -128,7 +128,7 @@ export async function sendPlanReminders(now = new Date()): Promise<number> {
         userId,
         path: "/portfolio/plan",
         title: `Your plan: buy ${formatUsd(usd)} of ${name}`,
-        message: `You wanted to be reminded ${EVERY[every]}. Nexus never buys anything by itself.`,
+        message: `You wanted to be reminded ${EVERY[every]}. Folioheron never buys anything by itself.`,
       });
       sent++;
     } catch (err) {

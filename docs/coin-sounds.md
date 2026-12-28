@@ -15,5 +15,5 @@ used, changed and sold without asking or crediting. The license was read on each
 - ["Coins Being Poured" by TheWoodlandNomad](https://freesound.org/people/TheWoodlandNomad/sounds/363089/):
   lots of coins poured out of a jar.
 
-For Nexus the recordings were trimmed, cleaned of room noise and evened out, and got a few quiet
+For Folioheron the recordings were trimmed, cleaned of room noise and evened out, and got a few quiet
 chimes that were made for this app.

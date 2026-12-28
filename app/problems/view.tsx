@@ -20,7 +20,7 @@ interface Problems {
 /** The regular check runs every 15 minutes, so after an hour something is wrong with it. */
 const LATE_MS = 60 * 60 * 1000;
 
-/** What went wrong in Nexus itself. The server only answers the owner. */
+/** What went wrong in Folioheron itself. The server only answers the owner. */
 export function ProblemsView() {
   const queryClient = useQueryClient();
   const { data, error, dataUpdatedAt } = useApi<Problems>("/api/problems");
@@ -33,7 +33,10 @@ export function ProblemsView() {
 
   return (
     <div className="space-y-5">
-      <PageHeader title="Problems" subtitle="What went wrong in Nexus. Only its owner can see it.">
+      <PageHeader
+        title="Problems"
+        subtitle="What went wrong in Folioheron. Only its owner can see it."
+      >
         {Boolean(data?.data.length) && (
           <button
             onClick={() => clear.mutate()}
@@ -47,7 +50,7 @@ export function ProblemsView() {
       {error && !data && (
         <Notice tone="info">
           {errorMessage(error) === "Not found"
-            ? "Only the owner of this Nexus can see its problems."
+            ? "Only the owner of this Folioheron can see its problems."
             : errorMessage(error)}
         </Notice>
       )}

@@ -274,7 +274,9 @@ function PurchaseForm({
       )}
       {!purchase && target === "" && inWallets && (
         <p className="text-sm text-mute">
-          {tr("Nexus reads what is in your wallets, so this doesn't change how much you have.")}
+          {tr(
+            "Folioheron reads what is in your wallets, so this doesn't change how much you have."
+          )}
         </p>
       )}
       {countedIn && (
@@ -509,7 +511,7 @@ export function PositionPanel({
       {purchases.length === 0 && (
         <p className="mt-4 max-w-prose text-[0.9375rem] text-mute">
           {tr(
-            "Nexus can see how much you have, but not when you bought it or what you paid. Add that to see how it did since."
+            "Folioheron can see how much you have, but not when you bought it or what you paid. Add that to see how it did since."
           )}
         </p>
       )}

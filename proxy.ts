@@ -1,11 +1,19 @@
 import { NextResponse, type NextRequest } from "next/server";
+import { appUrl, oldUrl } from "@/lib/config";
 import { contentSecurityPolicy } from "@/lib/content-security-policy";
 
 /**
- * Give every page a policy that only lets Nexus's own scripts run. A script someone slipped in
- * could ask the visitor's wallet for something Nexus never would.
+ * Give every page a policy that only lets Folioheron's own scripts run. A script someone slipped in
+ * could ask the visitor's wallet for something Folioheron never would.
  */
 export function proxy(request: NextRequest) {
+  const old = oldUrl();
+  if (old && old !== appUrl() && request.headers.get("host") === new URL(old).host) {
+    const { pathname, search } = request.nextUrl;
+    // Not forever, so that a browser doesn't hold on to it if this is ever undone.
+    return NextResponse.redirect(`${appUrl()}${pathname}${search}`, 307);
+  }
+
   const nonce = Buffer.from(crypto.randomUUID()).toString("base64");
   const policy = contentSecurityPolicy(nonce);
 

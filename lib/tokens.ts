@@ -79,7 +79,7 @@ export const COIN_PREFIX = "coingecko:";
 const coin = (id: string, symbol: string, name: string, decimals: number): Token =>
   t(`${COIN_PREFIX}${id}`, symbol, name, decimals);
 
-/** Well-known coins that don't live on Ethereum. Nexus can price them, but not read a balance. */
+/** Well-known coins that don't live on Ethereum. Folioheron can price them, but not read a balance. */
 export const COINS: Token[] = [
   coin("bitcoin", "BTC", "Bitcoin", 8),
   coin("solana", "SOL", "Solana", 9),

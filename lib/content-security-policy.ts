@@ -18,7 +18,7 @@ export function contentSecurityPolicy(nonce: string): string {
     "default-src 'self'",
     // React needs eval in development only, for its error messages.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${dev ? " 'unsafe-eval'" : ""}`,
-    // Shows notifications while Nexus is closed.
+    // Shows notifications while Folioheron is closed.
     "worker-src 'self'",
     // Charts set sizes in style attributes, which nonces don't cover.
     "style-src 'self' 'unsafe-inline'",

@@ -230,7 +230,7 @@ export function createFakeEthereum() {
     /** The addresses Alchemy tells about, and where to. */
     watched: /** @type {Set<string>} */ (new Set()),
     webhookUrl: "https://nexus.test/api/webhooks/alchemy",
-    /** The webhooks Nexus made itself, by network. */
+    /** The webhooks Folioheron made itself, by network. */
     madeWebhooks: /** @type {Record<string, { url: string, watched: Set<string> }>} */ ({}),
     /** Networks for which Alchemy refuses to make a webhook. */
     refusedWebhooks: /** @type {string[]} */ ([]),

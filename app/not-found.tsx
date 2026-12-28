@@ -9,7 +9,7 @@ export default async function NotFound() {
       <h1 className="text-xl font-semibold">{tr("This page doesn't exist")}</h1>
       <p className="text-mute">{tr("The address may be mistyped, or the page has moved.")}</p>
       <Link href="/" className={primaryButton}>
-        {tr("Go to Nexus")}
+        {tr("Go to Folioheron")}
       </Link>
     </div>
   );

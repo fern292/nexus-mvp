@@ -31,12 +31,12 @@ const WORDS = [
   },
   {
     word: "Connect",
-    means: "Letting Nexus know which wallet is yours, so it can show what's in it.",
+    means: "Letting Folioheron know which wallet is yours, so it can show what's in it.",
   },
   {
     word: "Sign",
     means:
-      "Pressing a button in your wallet to prove it's yours. Nexus uses this in place of a password. It's free and moves no money.",
+      "Pressing a button in your wallet to prove it's yours. Folioheron uses this in place of a password. It's free and moves no money.",
   },
   {
     word: "Portfolio",
@@ -44,11 +44,11 @@ const WORDS = [
   },
   {
     word: "Sync",
-    means: "Nexus looks in your wallet again and updates your list.",
+    means: "Folioheron looks in your wallet again and updates your list.",
   },
   {
     word: "Alert",
-    means: "A message from Nexus when a coin reaches a price you chose.",
+    means: "A message from Folioheron when a coin reaches a price you chose.",
   },
 ];
 
@@ -76,29 +76,29 @@ const ownSteps = (tr: RichTr) => [
     ),
   },
   {
-    title: tr("Press “Connect wallet” in Nexus"),
+    title: tr("Press “Connect wallet” in Folioheron"),
     text: tr(
-      "Your wallet opens and asks you to sign in. The message says “Sign in to Nexus. This is free and moves no funds.”"
+      "Your wallet opens and asks you to sign in. The message says “Sign in to Folioheron. This is free and moves no funds.”"
     ),
   },
   {
     title: tr("See your coins"),
     text: tr(
-      "Nexus reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand."
+      "Folioheron reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand."
     ),
   },
 ];
 
 const SAFETY = [
-  "Never tell anyone your recovery phrase, and never type it into a website. Nexus will never ask for it.",
-  "Nexus only looks. It can't move, spend or sell your coins.",
+  "Never tell anyone your recovery phrase, and never type it into a website. Folioheron will never ask for it.",
+  "Folioheron only looks. It can't move, spend or sell your coins.",
   "If your wallet ever asks you to send coins or approve spending when you only wanted to sign in, say no.",
   "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.",
   "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.",
 ];
 
 const GONE = [
-  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Nexus.",
+  "Look in your wallet's own list of activity first. A trade, a fee or a payment you forgot looks the same to Folioheron.",
   "If it wasn't you, someone may have your recovery phrase. Make a new wallet, with a new phrase, and send what is left there right away.",
   "If only one kind of coin is gone, an app you once allowed may have taken it. Open Wallets, press “Permissions” and cancel the ones you don't trust.",
   "Coins that were sent can't be called back. Anyone who offers to get them back for a fee is a second thief.",
@@ -112,13 +112,16 @@ export function HelpView() {
   const isSignedIn = status === "authenticated";
   return (
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
-      <PageHeader title={tr("Help")} subtitle={tr("Nexus in plain words, for your first time")} />
+      <PageHeader
+        title={tr("Help")}
+        subtitle={tr("Folioheron in plain words, for your first time")}
+      />
       <TextSize />
       <LookChoice />
-      <PlainSection id="nexus" icon="home" title={tr("What Nexus does")}>
+      <PlainSection id="nexus" icon="home" title={tr("What Folioheron does")}>
         <p>
           {tr(
-            "Nexus shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here."
+            "Folioheron shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here."
           )}
         </p>
         {status !== "loading" && (
@@ -152,7 +155,7 @@ export function HelpView() {
           ))}
         </dl>
       </PlainSection>
-      <PlainSection id="start" icon="wallet" title={tr("Use Nexus with your own coins")}>
+      <PlainSection id="start" icon="wallet" title={tr("Use Folioheron with your own coins")}>
         <ol className="space-y-4">
           {ownSteps(tr).map(({ title, text }, i) => (
             <li key={title} className="flex gap-4">
@@ -190,7 +193,7 @@ export function HelpView() {
         <PlainList items={SAFETY.map((text) => tr(text))} />
         <p className="mt-5">
           {tr.rich(
-            "Nexus doesn't know your name or email address. Read <0>what it does keep</0>.",
+            "Folioheron doesn't know your name or email address. Read <0>what it does keep</0>.",
             (s) => (
               <Link href="/privacy" className={linkClass}>
                 {s}

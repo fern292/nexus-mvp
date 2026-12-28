@@ -220,7 +220,7 @@ describe("Kraken", () => {
     ]);
     expect(left).toEqual([
       { reason: "money paid in or out, or coins moved within the exchange", count: 2 },
-      { reason: "trades with borrowed money, which Nexus can't work out", count: 1 },
+      { reason: "trades with borrowed money, which Folioheron can't work out", count: 1 },
     ]);
   });
 

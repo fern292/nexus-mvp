@@ -125,7 +125,7 @@ function GoalProgress({ goal, totalUsd }: { goal: Goal; totalUsd: number }) {
               )
             : isLate
               ? tr("{0} to go. The day you picked was {1}.", tr.usd(missingUsd), tr.day(goal.by!))
-              : tr("{0} to go. Nexus tells you when you get there.", tr.usd(missingUsd))}
+              : tr("{0} to go. Folioheron tells you when you get there.", tr.usd(missingUsd))}
       </p>
     </>
   );

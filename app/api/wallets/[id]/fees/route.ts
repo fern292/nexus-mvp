@@ -25,7 +25,7 @@ export const GET = withUser(
     }
     const isEthereum = isEthereumAddress(wallet.address);
     if (isEthereum && !findsEveryToken())
-      throw new ApiError(503, "Nexus can't look up fees here yet");
+      throw new ApiError(503, "Folioheron can't look up fees here yet");
     if (!(await allowAttempt("fees", user.id, { max: 10 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }

@@ -96,7 +96,9 @@ function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void })
         ))}
       </datalist>
       <p className="text-sm text-mute">
-        {tr("Use the same names as with your purchases and sales, so that Nexus can match them.")}
+        {tr(
+          "Use the same names as with your purchases and sales, so that Folioheron can match them."
+        )}
       </p>
       {save.error && <Notice tone="error">{tr.any(errorMessage(save.error))}</Notice>}
       <div className="flex flex-wrap gap-2">

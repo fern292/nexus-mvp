@@ -32,7 +32,7 @@ export const GET = withUser(
     if (!wallet) throw new ApiError(404, "Wallet not found");
     const place = placeOf(wallet.address);
     if (!place && !findsEveryToken())
-      throw new ApiError(503, "Nexus can't read past transactions here yet");
+      throw new ApiError(503, "Folioheron can't read past transactions here yet");
     if (!(await allowAttempt("wallet-history", user.id, { max: 6 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }

@@ -16,7 +16,7 @@ export interface SoldLot<Coin> {
   place?: string;
   /** Where they were bought, when that was somewhere else. They must have been moved. */
   movedFrom?: string;
-  /** Nobody wrote that move down. Nexus only concludes it from the sale. */
+  /** Nobody wrote that move down. Folioheron only concludes it from the sale. */
   isAssumed?: boolean;
 }
 
@@ -232,8 +232,8 @@ export function reportYear<Coin>(
 
 export const TAX_NOTES = [
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.",
-  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.",
-  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.",
+  "Since 2025 the IRS wants this worked out for each wallet or account on its own. Folioheron does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.",
+  "When you sold more in a place than you bought there, Folioheron takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",

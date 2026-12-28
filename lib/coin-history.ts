@@ -200,7 +200,7 @@ export function stakeAccounts(owner: string, transactions: SolanaTransaction[], 
 
 /**
  * What a transaction did to someone's wallet. SOL that went into their own staking or token
- * accounts is still theirs, which also takes care of wrapped SOL. `keys` has what Nexus stores
+ * accounts is still theirs, which also takes care of wrapped SOL. `keys` has what Folioheron stores
  * each token under.
  */
 export function solanaStep(

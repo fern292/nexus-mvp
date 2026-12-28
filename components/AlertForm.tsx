@@ -94,7 +94,7 @@ export function AlertForm({
       {type === "COINS_LEFT" && (
         <p className="text-sm text-mute">
           {tr(
-            "Less than $1 doesn't set it off, as that is mostly a network fee. Nexus can only tell you. It can't stop or take back a transaction."
+            "Less than $1 doesn't set it off, as that is mostly a network fee. Folioheron can only tell you. It can't stop or take back a transaction."
           )}
         </p>
       )}
@@ -116,7 +116,7 @@ export function AlertForm({
                   {token.priceUsd === null && (
                     <Notice tone="warning">
                       {tr(
-                        "Nexus has no price for this token now. The alert can only fire once there is one."
+                        "Folioheron has no price for this token now. The alert can only fire once there is one."
                       )}
                     </Notice>
                   )}

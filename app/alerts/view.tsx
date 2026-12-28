@@ -252,7 +252,7 @@ export function AlertsView() {
               <Icon name="bell" className="mx-auto h-9 w-9 text-accent" />
               <p className="mt-3 font-semibold text-ink">{tr("No alerts yet")}</p>
               <p className="mt-1 text-[0.9375rem] text-mute">
-                {tr("Pick a token and a price, and Nexus keeps watch for you.")}
+                {tr("Pick a token and a price, and Folioheron keeps watch for you.")}
               </p>
             </div>
           ) : (

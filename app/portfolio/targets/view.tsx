@@ -230,7 +230,7 @@ export function TargetsView() {
           <li>
             {tr("This looks at all your portfolios together. Coins without a price are left out.")}
           </li>
-          <li>{tr("Nexus only works it out. It never buys or sells anything.")}</li>
+          <li>{tr("Folioheron only works it out. It never buys or sells anything.")}</li>
           <li>
             {tr("Selling can cost fees and taxes, so small differences are often best left alone.")}
           </li>

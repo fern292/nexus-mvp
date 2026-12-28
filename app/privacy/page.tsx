@@ -12,9 +12,9 @@ export default async function PrivacyPage() {
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader
         title={tr("Privacy")}
-        subtitle={tr("What Nexus knows about you, in plain words")}
+        subtitle={tr("What Folioheron knows about you, in plain words")}
       />
-      <PlainSection id="never" icon="lock" title={tr("What Nexus never asks for")}>
+      <PlainSection id="never" icon="lock" title={tr("What Folioheron never asks for")}>
         <PlainList
           items={[
             tr("Your name, email address, phone number or home address."),
@@ -27,13 +27,13 @@ export default async function PrivacyPage() {
         <PlainList
           items={[
             tr(
-              "The address of the wallet you sign in with. It's how Nexus knows you when you come back."
+              "The address of the wallet you sign in with. It's how Folioheron knows you when you come back."
             ),
             tr(
               "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want."
             ),
             tr(
-              "What your coins were worth over time, for the charts, and the messages Nexus sent you."
+              "What your coins were worth over time, for the charts, and the messages Folioheron sent you."
             ),
             tr(
               "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts."
@@ -48,7 +48,7 @@ export default async function PrivacyPage() {
         />
         <p className="mt-4 text-soft">
           {tr(
-            "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Nexus too."
+            "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Folioheron too."
           )}
         </p>
       </PlainSection>
@@ -63,19 +63,19 @@ export default async function PrivacyPage() {
         <PlainList
           items={[
             tr(
-              "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose."
+              "There are no ads and no trackers. Folioheron doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose."
             ),
             tr(
-              "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse."
+              "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Folioheron itself only keeps a scrambled code of it for a few minutes, to stop abuse."
             ),
             tr(
-              "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is."
+              "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is."
             ),
             tr(
               "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service."
             ),
             tr(
-              "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key."
+              "If you add a whole Bitcoin wallet, Folioheron keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key."
             ),
             tr(
               "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have."

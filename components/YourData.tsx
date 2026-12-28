@@ -48,14 +48,14 @@ function DeleteEverything({ close }: { close: () => void }) {
     <div className="space-y-5">
       <p className="text-soft">
         {tr(
-          "This deletes your portfolios, purchases, wallets you follow, alerts and history from Nexus. You can't undo it, unless you downloaded a backup."
+          "This deletes your portfolios, purchases, wallets you follow, alerts and history from Folioheron. You can't undo it, unless you downloaded a backup."
         )}
       </p>
       <p className="text-soft">
         {session?.user.isDemo
           ? tr("You can start a new demo whenever you like.")
           : tr(
-              "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Nexus."
+              "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Folioheron."
             )}
       </p>
       {remove.error && <Notice tone="error">{tr.any(errorMessage(remove.error))}</Notice>}
@@ -97,12 +97,13 @@ function Restore({ close }: { close: () => void }) {
     api<{ data: Restored }>("/api/backup", "POST", { backup, replace }).then(({ data }) => data);
   const read = useMutation({
     mutationFn: async (file: File) => {
-      if (file.size > MAX_BYTES) throw new Error("That file is too large to be a Nexus backup");
+      if (file.size > MAX_BYTES)
+        throw new Error("That file is too large to be a Folioheron backup");
       let backup: unknown;
       try {
         backup = JSON.parse(await file.text());
       } catch {
-        throw new Error("This isn't a backup from Nexus");
+        throw new Error("This isn't a backup from Folioheron");
       }
       return { backup, inside: await send(backup, false) };
     },
@@ -121,7 +122,7 @@ function Restore({ close }: { close: () => void }) {
   if (restore.isSuccess) {
     return (
       <div role="status" className="space-y-5">
-        <p className="text-soft">{tr("Your backup is back in Nexus.")}</p>
+        <p className="text-soft">{tr("Your backup is back in Folioheron.")}</p>
         <button onClick={close} className={primaryButton}>
           {tr("Done")}
         </button>
@@ -147,14 +148,14 @@ function Restore({ close }: { close: () => void }) {
           </p>
           <Notice tone="warning">
             {tr(
-              "It takes the place of everything you have in Nexus now. If you may want that back, download a backup of it first."
+              "It takes the place of everything you have in Folioheron now. If you may want that back, download a backup of it first."
             )}
           </Notice>
         </>
       ) : (
         <p className="text-soft">
           {tr(
-            "Choose the file you downloaded earlier. Its name starts with “nexus-backup”. Nothing changes until you confirm it."
+            "Choose the file you downloaded earlier. Its name starts with “folioheron-backup”. Nothing changes until you confirm it."
           )}
         </p>
       )}
@@ -204,7 +205,7 @@ export function YourData() {
       <h2 className="text-lg font-semibold">{tr("Your data")}</h2>
       <p className="text-[0.9375rem] text-mute">
         {tr.rich(
-          "Nexus doesn't know your name, email address or phone number. Read <0>what it does keep</0>.",
+          "Folioheron doesn't know your name, email address or phone number. Read <0>what it does keep</0>.",
           (s) => (
             <Link href="/privacy" className={linkClass}>
               {s}
@@ -217,7 +218,7 @@ export function YourData() {
           <h3 className="font-medium">{tr("Backup")}</h3>
           <p className="text-[0.9375rem] text-mute">
             {tr(
-              "A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no copy of it, so put it somewhere safe."
+              "A file with your portfolios, purchases, wallets to follow and alerts. Folioheron keeps no copy of it, so put it somewhere safe."
             )}
           </p>
         </div>

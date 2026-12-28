@@ -1,4 +1,4 @@
-// Every color Nexus uses, in one place. Change them here and the pages, charts and token marks all
+// Every color Folioheron uses, in one place. Change them here and the pages, charts and token marks all
 // follow; only app/icon.svg and public/offline.html have their own copy.
 // tests/unit/colors.test.ts keeps text readable.
 

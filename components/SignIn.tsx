@@ -113,7 +113,7 @@ function GetWallet({ message }: { message: string }) {
       </p>
       <p className="text-soft">
         {isPhone
-          ? tr("Get the free MetaMask app, then open Nexus inside it.")
+          ? tr("Get the free MetaMask app, then open Folioheron inside it.")
           : tr(
               "MetaMask is free. Once it's installed and set up, reload this page and connect again."
             )}
@@ -169,7 +169,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
     <div className="space-y-4">
       <p className="text-soft">
         {tr.rich(
-          "Nexus shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.",
+          "Folioheron shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.",
           (s) => (
             <b className="font-semibold text-ink">{s}</b>
           )
@@ -401,7 +401,7 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
         <p className="mt-2 text-mute">
           {isDemoAvailable
             ? tr("Or try everything first with a demo wallet.")
-            : tr("Nexus reads your balances. It can never move your funds.")}
+            : tr("Folioheron reads your balances. It can never move your funds.")}
         </p>
         <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
           <ConnectButton size="lg" />

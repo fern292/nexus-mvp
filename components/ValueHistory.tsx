@@ -42,7 +42,7 @@ export function HistoryChart({
     return (
       <p className={`px-5 text-mute sm:px-6 ${compact ? "pb-6" : "py-16 text-center"}`}>
         {tr(
-          "No history yet. Nexus records your value about once an hour while you use it, and the chart starts with the second point."
+          "No history yet. Folioheron records your value about once an hour while you use it, and the chart starts with the second point."
         )}
       </p>
     );
