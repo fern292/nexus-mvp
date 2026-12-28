@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { grounds, inks, theme, tokenTints } from "@/lib/theme";
+import { looks, tokenTints } from "@/lib/theme";
 
 function luminance(hex: string) {
   const [r, g, b] = [1, 3, 5].map((i) => {
@@ -14,10 +14,10 @@ function contrast(a: string, b: string) {
   return (light + 0.05) / (dark + 0.05);
 }
 
-describe("colors", () => {
+describe.each(Object.entries(looks))("%s colors", (_, { grounds, inks, others, slices }) => {
   // 4.5 is what WCAG asks of normal text.
   it("keeps every text color readable on every ground", () => {
-    for (const [ground, dark] of Object.entries({ ...grounds, glow: theme.glow })) {
+    for (const [ground, dark] of Object.entries({ ...grounds, glow: others.glow })) {
       for (const [ink, light] of Object.entries(inks)) {
         expect(contrast(light, dark), `${ink} on ${ground}`).toBeGreaterThanOrEqual(4.5);
       }
@@ -26,10 +26,11 @@ describe("colors", () => {
 
   it("keeps what is written on a button, or drawn in a token mark, readable", () => {
     const pairs = [
-      [theme["on-accent"], theme.accent],
-      [theme["on-accent"], theme.ink],
-      [theme["on-accent"], theme.soft],
-      [theme["on-loss"], theme.loss],
+      [others["on-accent"], inks.accent],
+      [others["on-accent"], inks.ink],
+      [others["on-accent"], inks.soft],
+      [others["on-loss"], inks.loss],
+      [others["on-loss"], others["loss-strong"]],
       ...tokenTints,
     ];
     for (const [a, b] of pairs) expect(contrast(a, b)).toBeGreaterThanOrEqual(4.5);
@@ -37,7 +38,13 @@ describe("colors", () => {
 
   it("shows the outline of a button or a field", () => {
     for (const ground of [grounds.rail, grounds.ground, grounds.panel, grounds.raised]) {
-      expect(contrast(theme.edge, ground)).toBeGreaterThanOrEqual(3);
+      expect(contrast(others.edge, ground)).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("tells the bars of a total from what they lie on", () => {
+    for (const slice of slices) {
+      expect(contrast(slice, grounds.raised), slice).toBeGreaterThanOrEqual(3);
     }
   });
 });

@@ -1,15 +1,19 @@
 import type { Config } from "tailwindcss";
-import { theme } from "./lib/theme";
+import plugin from "tailwindcss/plugin";
+import { classColors, looks, paint, variablesOf } from "./lib/theme";
+
+const dark = { ...variablesOf(looks.dark), "color-scheme": "dark" };
+const light = { ...variablesOf(looks.light), "color-scheme": "light" };
 
 const config: Config = {
   content: ["./components/**/*.{ts,tsx}", "./app/**/*.{ts,tsx}"],
   theme: {
     extend: {
-      colors: theme,
+      colors: classColors,
       backgroundImage: {
         sheen: "linear-gradient(180deg, rgb(150 185 255 / 0.07), transparent 9rem)",
-        aura: `radial-gradient(62rem 40rem at 50% 3rem, ${theme.glow}, transparent 75%)`,
-        "aura-soft": `radial-gradient(60rem 26rem at 60% -12rem, ${theme.glow}, transparent 75%)`,
+        aura: `radial-gradient(62rem 40rem at 50% 3rem, ${paint.glow}, transparent 75%)`,
+        "aura-soft": `radial-gradient(60rem 26rem at 60% -12rem, ${paint.glow}, transparent 75%)`,
       },
       keyframes: {
         "coin-drop": {
@@ -26,6 +30,14 @@ const config: Config = {
       },
     },
   },
-  plugins: [],
+  plugins: [
+    plugin(({ addBase }) =>
+      addBase({
+        ":root": dark,
+        ':root[data-look="light"]': light,
+        "@media (prefers-color-scheme: light)": { ':root[data-look="device"]': light },
+      })
+    ),
+  ],
 };
 export default config;

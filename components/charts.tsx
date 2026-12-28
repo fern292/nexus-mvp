@@ -17,7 +17,7 @@ import type { Mover, Slice } from "@/lib/client-api";
 import { formatGain, formatUsd } from "@/lib/format";
 import type { Range } from "@/lib/history";
 import type { Tr } from "@/lib/language";
-import { sliceColors, theme } from "@/lib/theme";
+import { paint, slicePaints } from "@/lib/theme";
 
 export interface Point {
   at: string;
@@ -30,8 +30,8 @@ const hourIn = (locale: string) => (at: number) =>
   new Date(at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 
 const MARKS = {
-  BUY: { color: theme.gain, path: "M0-8 8 6H-8Z", word: "Bought" },
-  SELL: { color: theme.loss, path: "M0 8-8-6H8Z", word: "Sold" },
+  BUY: { color: paint.gain, path: "M0-8 8 6H-8Z", word: "Bought" },
+  SELL: { color: paint.loss, path: "M0 8-8-6H8Z", word: "Sold" },
 };
 
 /** What the triangles on a line mean. Up is bought and down is sold, also without the colors. */
@@ -105,11 +105,11 @@ export function ValueChart({
         >
           <defs>
             <linearGradient id="value-fill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor={theme.accent} stopOpacity={0.32} />
-              <stop offset="100%" stopColor={theme.accent} stopOpacity={0} />
+              <stop offset="0%" stopColor={paint.accent} stopOpacity={0.32} />
+              <stop offset="100%" stopColor={paint.accent} stopOpacity={0} />
             </linearGradient>
           </defs>
-          {!compact && <CartesianGrid stroke={theme.line} strokeDasharray="2 6" vertical={false} />}
+          {!compact && <CartesianGrid stroke={paint.line} strokeDasharray="2 6" vertical={false} />}
           <XAxis
             dataKey="at"
             type="number"
@@ -117,7 +117,7 @@ export function ValueChart({
             hide={compact}
             domain={["dataMin", "dataMax"]}
             tickFormatter={when}
-            tick={{ fill: theme.mute, fontSize: "0.8125rem" }}
+            tick={{ fill: paint.mute, fontSize: "0.8125rem" }}
             tickLine={false}
             axisLine={false}
             minTickGap={56}
@@ -134,17 +134,17 @@ export function ValueChart({
                   : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
               })
             }
-            tick={{ fill: theme.mute, fontSize: "0.8125rem" }}
+            tick={{ fill: paint.mute, fontSize: "0.8125rem" }}
             tickLine={false}
             axisLine={false}
             width={axisWidth}
           />
           {!compact && (
             <Tooltip
-              contentStyle={{ background: theme.rail, border: "none", borderRadius: 12 }}
-              labelStyle={{ color: theme.mute }}
-              itemStyle={{ color: theme.ink }}
-              cursor={{ stroke: theme.mute, strokeDasharray: "2 4" }}
+              contentStyle={{ background: paint.rail, border: "none", borderRadius: 12 }}
+              labelStyle={{ color: paint.mute }}
+              itemStyle={{ color: paint.ink }}
+              cursor={{ stroke: paint.mute, strokeDasharray: "2 4" }}
               labelFormatter={(at) =>
                 range === "1D" || range === "1W"
                   ? `${day(Number(at))}, ${hour(Number(at))}`
@@ -156,13 +156,13 @@ export function ValueChart({
           <Area
             type="monotone"
             dataKey="totalUsd"
-            stroke={theme.accent}
+            stroke={paint.accent}
             strokeWidth={2.5}
             fill="url(#value-fill)"
             isAnimationActive={false}
           />
           {!compact && (
-            <ReferenceDot x={last.at} y={last.totalUsd} r={5} fill={theme.accent} stroke="none" />
+            <ReferenceDot x={last.at} y={last.totalUsd} r={5} fill={paint.accent} stroke="none" />
           )}
           {marks.map((mark) => (
             <ReferenceDot
@@ -174,7 +174,7 @@ export function ValueChart({
                   d={MARKS[mark.kind].path}
                   transform={`translate(${cx} ${cy})`}
                   fill={MARKS[mark.kind].color}
-                  stroke={theme.rail}
+                  stroke={paint.rail}
                   strokeWidth={2}
                   paintOrder="stroke"
                   data-mark={mark.kind}
@@ -245,7 +245,7 @@ export function AllocationBars({ slices }: { slices: Slice[] }) {
                 className="h-full rounded-full"
                 style={{
                   width: `${Math.max(percent, 0.5)}%`,
-                  backgroundColor: sliceColors[i % sliceColors.length],
+                  backgroundColor: slicePaints[i % slicePaints.length],
                 }}
               />
             </div>

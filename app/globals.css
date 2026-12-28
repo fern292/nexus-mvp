@@ -2,10 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  color-scheme: dark;
-}
-
 /* Every size is in rem, so this makes the whole of Nexus larger. See components/TextSize.tsx. */
 :root[data-text="large"] {
   font-size: 112.5%;
@@ -16,7 +12,7 @@
 
 /* Whoever moves around with the keyboard always sees where they are. */
 :focus-visible {
-  outline: 2px solid theme("colors.accent");
+  outline: 2px solid rgb(var(--c-accent));
   outline-offset: 2px;
 }
 

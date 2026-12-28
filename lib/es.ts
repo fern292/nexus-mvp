@@ -1448,4 +1448,10 @@ export const es: Words = {
     "No se pueden leer los permisos ahora mismo. Inténtalo de nuevo en un minuto.",
   "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.":
     "De vez en cuando, abre Billeteras y pulsa “Permisos” para ver qué aplicaciones pueden sacar monedas de tu billetera. Cancela las que no uses.",
+  "Light or dark": "Claro u oscuro",
+  Light: "Claro",
+  Dark: "Oscuro",
+  "Same as my device": "Igual que mi dispositivo",
+  "Light is often easier to read outdoors. For all of Nexus, on this device.":
+    "El claro suele leerse mejor al aire libre. Para todo Nexus, en este dispositivo.",
 };

@@ -1,5 +1,4 @@
 import type { Metadata, Viewport } from "next";
-import { theme } from "@/lib/theme";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
@@ -8,6 +7,7 @@ import { LanguageProvider } from "@/components/Language";
 import { appUrl } from "@/lib/config";
 import { getLanguage, getTr } from "@/lib/language-server";
 import { wordsOf } from "@/lib/words";
+import { barColors, LOOK_COOKIE, readLook } from "@/lib/look";
 import { readTextSize, TEXT_SIZE_COOKIE } from "@/lib/text-size";
 import "./globals.css";
 
@@ -56,7 +56,11 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-export const viewport: Viewport = { themeColor: theme.rail };
+const getLook = async () => readLook((await cookies()).get(LOOK_COOKIE)?.value);
+
+export async function generateViewport(): Promise<Viewport> {
+  return { themeColor: barColors(await getLook()) };
+}
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
@@ -64,7 +68,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const language = await getLanguage();
   const textSize = readTextSize((await cookies()).get(TEXT_SIZE_COOKIE)?.value);
   return (
-    <html lang={language} data-text={textSize}>
+    <html lang={language} data-text={textSize} data-look={await getLook()}>
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >

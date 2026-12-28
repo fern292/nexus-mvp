@@ -7,6 +7,7 @@ import Link from "next/link";
 import { InstallApp } from "@/components/InstallApp";
 import { PlainList, PlainSection } from "@/components/PlainSection";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
+import { LookChoice } from "@/components/LookChoice";
 import { TextSize } from "@/components/TextSize";
 import { useTour } from "@/components/Tour";
 import { linkClass, PageHeader, primaryButton } from "@/components/ui";
@@ -106,6 +107,7 @@ export function HelpView() {
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader title={tr("Help")} subtitle={tr("Nexus in plain words, for your first time")} />
       <TextSize />
+      <LookChoice />
       <PlainSection id="nexus" icon="home" title={tr("What Nexus does")}>
         <p>
           {tr(

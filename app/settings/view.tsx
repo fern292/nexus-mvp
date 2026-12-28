@@ -7,6 +7,7 @@ import { useSampleArrival } from "@/components/Arrivals";
 import { Icon } from "@/components/icons";
 import { PushSwitch } from "@/components/PushSwitch";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
+import { LookChoice } from "@/components/LookChoice";
 import { TextSize } from "@/components/TextSize";
 import { YourData } from "@/components/YourData";
 import { useApi, type Settings } from "@/lib/client-api";
@@ -146,6 +147,7 @@ export function SettingsView() {
         <div className="space-y-5">
           <LanguageChoice />
           <TextSize />
+          <LookChoice />
           <CoinSettings />
           <InstallApp />
         </div>

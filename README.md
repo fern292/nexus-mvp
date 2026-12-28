@@ -111,6 +111,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   says which texts are missing there. Downloaded files stay in English, so that they can be read back
   in and handed to a US tax office.
 - **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
+- **Light or dark:** next to the text size. Dark unless someone picks light, or what their device
+  is set to.
 - **Backup:** Settings gives you a file with everything you put in, and can put one back in place of
   what is there. Nexus keeps no copy of it.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
@@ -164,7 +166,8 @@ A few choices worth knowing about:
   `lib/coin-size.ts` sets when the longer one plays, by the total that arrived together.
   Browsers allow sound and vibration only after a first tap or click, and iPhones don't let web
   pages vibrate.
-- **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
+- **Every color is in one file.** Change `lib/theme.ts`, which has a light and a dark set, and the
+  pages, charts and token marks follow.
 - **Up and down never rely on color.** Every change has a sign and an arrow too, text colors are
   tested for contrast, and the fonts and icons are served from the app.
 - **Everyone can use it.** A test looks at every page and window with axe, the usual checker for

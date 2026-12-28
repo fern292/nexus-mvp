@@ -1,6 +1,6 @@
 import type { MetadataRoute } from "next";
 import { getTr } from "@/lib/language-server";
-import { theme } from "@/lib/theme";
+import { looks } from "@/lib/theme";
 
 /** Lets a phone keep Nexus on its home screen. An iPhone only shows notifications then. */
 export default async function manifest(): Promise<MetadataRoute.Manifest> {
@@ -14,8 +14,8 @@ export default async function manifest(): Promise<MetadataRoute.Manifest> {
     start_url: "/",
     scope: "/",
     display: "standalone",
-    background_color: theme.ground,
-    theme_color: theme.rail,
+    background_color: looks.dark.grounds.ground,
+    theme_color: looks.dark.grounds.rail,
     categories: ["finance"],
     icons: [
       ...[192, 512].map((size) => ({

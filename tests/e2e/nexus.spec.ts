@@ -1338,6 +1338,35 @@ test("someone adds a whole Bitcoin wallet, after reading what that shows", async
   await expect(page.locator("main")).not.toContainText("zpub6rFR7y4Q2AijBEqTU");
 });
 
+test("someone can pick light, dark or what their device is set to", async ({ page }, {
+  project,
+}) => {
+  const ground = () => page.evaluate(() => getComputedStyle(document.body).backgroundColor);
+  const [DARK, LIGHT] = ["rgb(8, 15, 36)", "rgb(237, 242, 251)"];
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.goto("/");
+  expect(await ground()).toBe(DARK);
+  await openDemo(page);
+  await page.goto("/settings");
+  // The circle itself is hidden, and what is around it is what people press.
+  const pick = (name: string) =>
+    page.getByRole("radio", { name, exact: true }).locator("..").click();
+  await pick("Light");
+  expect(await ground()).toBe(LIGHT);
+  await expect(page.locator('meta[name="theme-color"]')).toHaveAttribute("content", "#f8faff");
+  // The server sends it like that from now on, on every page.
+  for (const path of ["", "dashboard", "portfolio", "market", "wallets", "settings"]) {
+    await page.goto(`/${path}`);
+    expect(await ground()).toBe(LIGHT);
+    await page.waitForLoadState("networkidle");
+    await shot(page, `light-${path || "home"}`, project.name);
+  }
+  await pick("Same as my device");
+  expect(await ground()).toBe(LIGHT);
+  await page.emulateMedia({ colorScheme: "dark" });
+  expect(await ground()).toBe(DARK);
+});
+
 test("a visitor sees who may take coins out of a wallet", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

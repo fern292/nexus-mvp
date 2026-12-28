@@ -27,11 +27,16 @@ const PAGES = [
   ["portfolio/taxes", "portfolio/targets", "portfolio/compare", "market", "market/bitcoin"],
   ["alerts", "wallets", "settings", "help", "privacy", "nowhere"],
 ];
-for (const paths of PAGES) {
-  test(`works with a screen reader: ${paths.map((p) => p || "home").join(", ")}`, async ({
+const LOOKS = ["dark", "light"];
+for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {
+  test(`works with a screen reader, in ${look}: ${paths.map((p) => p || "home").join(", ")}`, async ({
     page,
+    context,
+    baseURL,
   }) => {
+    await context.addCookies([{ name: "nexus-look", value: look, url: baseURL! }]);
     await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("data-look", look);
     await openDemo(page);
     for (const path of paths) {
       await page.goto(`/${path}`);
