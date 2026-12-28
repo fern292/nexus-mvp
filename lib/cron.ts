@@ -3,9 +3,10 @@ import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
-import { getMarket, refreshTotals } from "@/lib/market-data";
+import { getMarket, refreshTotals, save } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
+import { deleteOldProblems } from "@/lib/problems";
 import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
 import { logError } from "@/lib/log";
@@ -24,6 +25,9 @@ export function isCronRequest(authorization: string | null): boolean {
     return expected.length === actual.length && timingSafeEqual(expected, actual);
   });
 }
+
+/** Where the time of the last run is kept, for the owner. */
+export const LAST_CHECK = "last-check";
 
 export interface CronResult {
   walletsSynced: number;
@@ -61,6 +65,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     where: { createdAt: { lt: new Date(started - 7 * 24 * HOUR_MS) } },
   });
   await deleteExpiredDemoUsers();
+  await deleteOldProblems();
 
   const olderThan = (hours: number) => [
     { syncStartedAt: null },
@@ -122,5 +127,6 @@ export async function runScheduledCheck(): Promise<CronResult> {
       .then(getMarket)
       .catch((err) => logError("[cron] Market failed:", err)),
   ]);
+  await save(LAST_CHECK, {});
   return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent };
 }

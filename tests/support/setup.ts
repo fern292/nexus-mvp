@@ -34,6 +34,7 @@ export function setUpTestWorld() {
     await prisma.marketData.deleteMany();
     forgetMarket();
     await prisma.feedback.deleteMany();
+    await prisma.problem.deleteMany();
     Object.assign(fake.state, {
       wallets: {},
       accounts: {},

@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { describeError } from "@/lib/log";
+import { describeError } from "@/lib/describe-error";
 
 it("says what went wrong without who it was about, or a service's key", () => {
   const address = "0x1111111111111111111111111111111111111111";

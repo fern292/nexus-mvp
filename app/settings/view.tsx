@@ -89,23 +89,38 @@ function CoinSettings() {
 }
 
 /** Only the owner's own account gets an answer here, so nobody else sees this. */
-function FeedbackLink() {
+function ForTheOwner() {
   const { data } = useApi<Settings>("/api/settings");
-  if (!data?.feedback) return null;
+  if (!data?.feedback || !data.problems) return null;
   const { unread } = data.feedback;
+  const { count } = data.problems;
+  const rows = [
+    {
+      title: "Feedback from the demo",
+      text: unread === 0 ? "Nothing new." : `${unread} new.`,
+      href: "/feedback",
+      action: "Read",
+    },
+    {
+      title: "Problems in Nexus",
+      text: count === 0 ? "None lately." : `${count} to look at.`,
+      href: "/problems",
+      action: "Look",
+    },
+  ];
   return (
-    <section className={`${cardClass} flex items-center justify-between gap-4 p-5`}>
-      <div>
-        <h2 className="text-lg font-semibold">Feedback from the demo</h2>
-        <p className="text-[15px] text-mute">
-          {unread === 0
-            ? "Nothing new. Only you can see this."
-            : `${unread} new. Only you can see this.`}
-        </p>
-      </div>
-      <Link href="/feedback" className={secondaryButton}>
-        Read
-      </Link>
+    <section className={`${cardClass} space-y-4 p-5`}>
+      {rows.map(({ title, text, href, action }) => (
+        <div key={href} className="flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-lg font-semibold">{title}</h2>
+            <p className="text-[15px] text-mute">{text} Only you can see this.</p>
+          </div>
+          <Link href={href} className={secondaryButton}>
+            {action}
+          </Link>
+        </div>
+      ))}
     </section>
   );
 }
@@ -121,7 +136,7 @@ export function SettingsView() {
             <h2 className="mb-4 text-lg font-semibold">Alerts</h2>
             <PushSwitch />
           </section>
-          <FeedbackLink />
+          <ForTheOwner />
           <YourData />
         </div>
       </div>

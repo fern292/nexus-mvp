@@ -97,6 +97,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Errors are logged without wallet addresses.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
   email or an IP address. Only the wallets in `OWNER_ADDRESS` can read it, from Settings.
+- **Problems:** when Nexus itself breaks, or a service it needs stays away for an hour, the owner
+  gets a notification. A page for them lists what went wrong, without who it happened to, and says
+  when the regular check last ran.
 
 ## How it works
 

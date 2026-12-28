@@ -349,3 +349,18 @@ model Target {
 
   @@id([userId, contract])
 }
+
+// Something that went wrong in Nexus itself, for its owner to read. One row for each kind, without
+// who it happened to. See lib/problems.ts.
+model Problem {
+  key    String    @id
+  what   String
+  // The latest one, without addresses.
+  detail String
+  count  Int       @default(0)
+  // When it started, unless it had stopped for hours in between.
+  since  DateTime
+  lastAt DateTime
+  // When the owner was last told.
+  toldAt DateTime?
+}

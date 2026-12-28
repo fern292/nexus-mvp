@@ -1048,6 +1048,11 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await owner.goto("/settings");
   await expect(owner.getByText("Feedback from the demo")).toBeVisible();
   await shot(owner, "settings-owner", project.name);
+  await owner.getByRole("link", { name: "Look", exact: true }).click();
+  await expect(owner.getByText("The regular check of prices and alerts")).toBeVisible();
+  await expectNoSidewaysScroll(owner);
+  await shot(owner, "problems", project.name);
+  await owner.goto("/settings");
   await owner.getByRole("link", { name: "Read", exact: true }).click();
   const item = owner.getByRole("listitem").filter({ hasText: words });
   await expect(item).toContainText(

@@ -30,7 +30,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 
 /** What only changes when something happens. The rest has prices in it, which always move. */
 const NO_PRICES =
-  /^\/api\/(alerts|notifications|summary|settings|feedback|targets\/alert|tax-report)($|[/?])/;
+  /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert|tax-report)($|[/?])/;
 
 /** Load something and keep it fresh while the page is in use: by being told, or once a minute. */
 export function useApi<T>(path: string) {
@@ -227,6 +227,8 @@ export interface SyncResponse {
 export interface Settings {
   /** How much demo feedback is waiting. Null for everyone but the owner. */
   feedback: { unread: number } | null;
+  /** How many kinds of things went wrong lately. Null for everyone but the owner. */
+  problems: { count: number } | null;
 }
 
 export type Mood = "GOOD" | "OKAY" | "BAD";

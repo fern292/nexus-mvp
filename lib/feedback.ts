@@ -1,5 +1,5 @@
-import { isAddress } from "viem";
 import { ApiError, type CurrentUser } from "@/lib/api";
+import { ownerAddresses } from "@/lib/owner";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 
@@ -17,11 +17,7 @@ export type Mood = (typeof MOODS)[number];
  * send is kept until there is someone.
  */
 export function isOwner({ address, isDemo }: CurrentUser): boolean {
-  const owners = (process.env.OWNER_ADDRESS ?? "")
-    .split(",")
-    .map((a) => a.trim().toLowerCase())
-    .filter((a) => isAddress(a, { strict: false })) as string[];
-  return !isDemo && owners.includes(address?.toLowerCase());
+  return !isDemo && ownerAddresses().includes(address?.toLowerCase());
 }
 
 export function requireOwner(user: CurrentUser) {
