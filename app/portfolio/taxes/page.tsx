@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { TaxView } from "./view";
 
-export const metadata: Metadata = { title: "US tax report" };
+export const generateMetadata = pageTitle("US tax report");
 
 export default function TaxPage() {
   return (

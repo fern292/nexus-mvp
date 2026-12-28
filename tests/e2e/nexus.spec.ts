@@ -1156,6 +1156,48 @@ test("all of Nexus can have larger text", async ({ page }, { project }) => {
   expect(await size()).toBe(16);
 });
 
+test("all of Nexus speaks Spanish", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("combobox", { name: "Language" }).selectOption("es");
+  await expect(page.locator("html")).toHaveAttribute("lang", "es");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "es-front", project.name);
+  /** Words that no Spanish text has, but nearly every English one does. */
+  const expectNoEnglish = async (where: string) => {
+    const lines = (await page.locator("body").innerText()).split("\n");
+    const english = /\b(the|and|your|you|with|this|of|is|are|to|in|on|for|now|ago|add|coins?)\b/i;
+    // Made for the test, or a name.
+    const known =
+      /FRED|Sign in to Nexus|Statements or|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$/;
+    // Every page is looked at, so that one run finds all of them.
+    expect
+      .soft(
+        lines.filter((line) => english.test(line) && !known.test(line)),
+        where
+      )
+      .toEqual([]);
+  };
+  await expectNoEnglish("front");
+  await page.getByRole("button", { name: "Probar la demostración" }).click();
+  await expectNoEnglish("demo window");
+  await page.getByRole("button", { name: "Abrir la demostración" }).click();
+  await page.getByRole("button", { name: "No, gracias" }).click();
+  const paths =
+    " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
+    "portfolio/compare market alerts wallets settings help privacy";
+  for (const path of paths.split(" ").filter((p, i) => p || i === 0)) {
+    await page.goto(`/${path}`);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expectNoSidewaysScroll(page);
+    await shot(page, `es-${path.replace("/", "-") || "home"}`, project.name);
+    await expectNoEnglish(path || "home");
+  }
+  await page.goto("/settings");
+  await page.getByRole("combobox", { name: "Idioma" }).selectOption("en");
+  await expect(page.getByRole("heading", { name: "Settings", level: 1 })).toBeVisible();
+});
+
 test("a backup brings back what was deleted", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

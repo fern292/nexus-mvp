@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon, Mark, type IconName } from "@/components/icons";
@@ -22,12 +23,13 @@ const EXTRAS = {
 
 /** The way to the help or the settings, for the bar on the left and for the top of a phone. */
 export function ExtraLink({ to, stacked = false }: { to: keyof typeof EXTRAS; stacked?: boolean }) {
+  const tr = useTr();
   const { href, label } = EXTRAS[to];
   const isCurrent = usePathname() === href;
   const ink = isCurrent ? "text-ink" : "text-mute hover:text-ink";
   if (!stacked) {
     return (
-      <Link href={href} aria-label={label} className={`-m-2 rounded-xl p-2 ${ink}`}>
+      <Link href={href} aria-label={tr(label)} className={`-m-2 rounded-xl p-2 ${ink}`}>
         <Icon name={to} className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
       </Link>
     );
@@ -41,13 +43,14 @@ export function ExtraLink({ to, stacked = false }: { to: keyof typeof EXTRAS; st
       }`}
     >
       <Icon name={to} className={`h-6 w-6 ${isCurrent ? "text-accent" : ""}`} />
-      {label}
+      {tr(label)}
     </Link>
   );
 }
 
 /** A bar on the left of a wide screen, and within reach of a thumb on a phone. */
 export function Nav() {
+  const tr = useTr();
   const pathname = usePathname();
   const { data } = useApi<{ unreadCount: number }>("/api/notifications?limit=1");
   const unread = data?.unreadCount ?? 0;
@@ -55,7 +58,7 @@ export function Nav() {
   return (
     <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-[5.75rem] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-t-0 lg:py-5">
       <Mark className="hidden h-9 w-9 lg:block" />
-      <nav aria-label="Pages" className="lg:mt-7">
+      <nav aria-label={tr("Pages")} className="lg:mt-7">
         <ul className="flex justify-around px-1 py-1.5 lg:flex-col lg:gap-2 lg:p-0">
           {ITEMS.map(({ href, label, icon }) => {
             const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
@@ -76,9 +79,9 @@ export function Nav() {
                       <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full bg-accent ring-2 ring-rail" />
                     )}
                   </span>
-                  {label}
+                  {tr(label)}
                   {href === "/alerts" && unread > 0 && (
-                    <span className="sr-only">{unread} new</span>
+                    <span className="sr-only">{tr("{0} new", unread)}</span>
                   )}
                 </Link>
               </li>

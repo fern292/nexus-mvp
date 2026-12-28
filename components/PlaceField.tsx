@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useId } from "react";
 import { inputClass } from "@/components/ui";
 
@@ -7,7 +8,7 @@ const EXCHANGES = ["Coinbase", "Binance", "Kraken", "Crypto.com"];
 
 /** The wallet or exchange that coins were bought or sold in, with the ones they likely mean. */
 export function PlaceField({
-  label = "In which wallet or exchange?",
+  label,
   usual,
   hint,
   known = [],
@@ -24,17 +25,18 @@ export function PlaceField({
   value: string;
   onChange: (place: string) => void;
 }) {
+  const tr = useTr();
   const id = useId();
   return (
     <div>
       <label htmlFor={id} className="mb-2 block text-[0.9375rem] font-medium text-soft">
-        {label}
-        <span className="font-normal text-mute"> (optional)</span>
+        {label ?? tr("In which wallet or exchange?")}
+        <span className="font-normal text-mute"> {tr("(optional)")}</span>
       </label>
       <input
         id={id}
         list={`${id}-places`}
-        placeholder={usual ?? "Like Coinbase or Ledger"}
+        placeholder={usual ?? tr("Like Coinbase or Ledger")}
         maxLength={60}
         autoComplete="off"
         value={value}
@@ -50,8 +52,8 @@ export function PlaceField({
         {hint
           ? hint
           : usual
-            ? `Without one it counts as ${usual}.`
-            : "US taxes are worked out for each one on its own."}
+            ? tr("Without one it counts as {0}.", usual)
+            : tr("US taxes are worked out for each one on its own.")}
       </p>
     </div>
   );

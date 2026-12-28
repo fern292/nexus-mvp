@@ -309,6 +309,8 @@ model PushDevice {
   endpoint  String   @unique
   p256dh    String
   auth      String
+  /// The language its notifications are in
+  language  String   @default("en")
   createdAt DateTime @default(now())
 
   @@index([userId])

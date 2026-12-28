@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useSyncExternalStore } from "react";
 import { cardClass } from "@/components/ui";
 import { readTextSize, TEXT_SIZE_COOKIE, TEXT_SIZES, type TextSize } from "@/lib/text-size";
@@ -27,12 +28,13 @@ function choose(size: TextSize) {
 
 /** Makes everything in Nexus larger, on this device. */
 export function TextSize() {
+  const tr = useTr();
   const chosen = useSyncExternalStore(subscribe, current, () => "normal" as const);
   return (
     <section className={`${cardClass} p-5 sm:p-6`}>
       <fieldset>
-        <legend className="text-lg font-semibold">Text size</legend>
-        <p className="text-[0.9375rem] text-mute">For all of Nexus, on this device.</p>
+        <legend className="text-lg font-semibold">{tr("Text size")}</legend>
+        <p className="text-[0.9375rem] text-mute">{tr("For all of Nexus, on this device.")}</p>
         <div className="mt-4 grid grid-cols-3 gap-2">
           {TEXT_SIZES.map((size) => (
             <label
@@ -47,9 +49,9 @@ export function TextSize() {
                 className="sr-only"
               />
               <span aria-hidden className={`font-semibold ${LOOKS[size].sample}`}>
-                Aa
+                {tr("Aa")}
               </span>
-              {LOOKS[size].label}
+              {tr(LOOKS[size].label)}
             </label>
           ))}
         </div>

@@ -97,6 +97,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.
+- **Languages:** English and Spanish. Nexus starts in the language of the browser, and Settings and the
+  front page let people choose. Notifications come in the language of the device they go to. Every
+  text in the code is English and goes through `tr("...")`; `lib/es.ts` has the Spanish, and a test
+  says which texts are missing there. Downloaded files stay in English, so that they can be read back
+  in and handed to a US tax office.
 - **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
 - **Backup:** Settings gives you a file with everything you put in, and can put one back in place of
   what is there. Nexus keeps no copy of it.

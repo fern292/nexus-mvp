@@ -2,6 +2,7 @@
 
 import React, { Component, ReactNode } from "react";
 import { Icon } from "@/components/icons";
+import { useTr } from "@/components/Language";
 import { cardClass, primaryButton, secondaryButton } from "@/components/ui";
 
 interface Props {
@@ -12,6 +13,32 @@ interface Props {
 interface State {
   hasError: boolean;
   error: Error | null;
+}
+
+function Broken({ message, onRetry }: { message?: string; onRetry: () => void }) {
+  const tr = useTr();
+  return (
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <div className={`${cardClass} max-w-md p-8 text-center`}>
+        <Icon name="warning" className="mx-auto h-10 w-10 text-accent" />
+        <h1 className="mt-4 text-xl font-semibold text-ink">{tr("Something went wrong")}</h1>
+        <p className="mt-2 text-mute">
+          {tr("This page ran into a problem. Your portfolios are safe, so try it again.")}
+        </p>
+        {message && (
+          <p className="mt-4 break-words rounded-xl bg-ground p-3 text-sm text-soft">{message}</p>
+        )}
+        <div className="mt-6 flex justify-center gap-2.5">
+          <button onClick={onRetry} className={primaryButton}>
+            {tr("Try again")}
+          </button>
+          <button onClick={() => window.location.reload()} className={secondaryButton}>
+            {tr("Reload the page")}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export class ErrorBoundary extends Component<Props, State> {
@@ -39,31 +66,10 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback;
 
       return (
-        <div className="flex min-h-screen items-center justify-center p-4">
-          <div className={`${cardClass} max-w-md p-8 text-center`}>
-            <Icon name="warning" className="mx-auto h-10 w-10 text-accent" />
-            <h1 className="mt-4 text-xl font-semibold text-ink">Something went wrong</h1>
-            <p className="mt-2 text-mute">
-              This page ran into a problem. Your portfolios are safe, so try it again.
-            </p>
-            {this.state.error && (
-              <p className="mt-4 break-words rounded-xl bg-ground p-3 text-sm text-soft">
-                {this.state.error.message}
-              </p>
-            )}
-            <div className="mt-6 flex justify-center gap-2.5">
-              <button
-                onClick={() => this.setState({ hasError: false, error: null })}
-                className={primaryButton}
-              >
-                Try again
-              </button>
-              <button onClick={() => window.location.reload()} className={secondaryButton}>
-                Reload the page
-              </button>
-            </div>
-          </div>
-        </div>
+        <Broken
+          message={this.state.error?.message}
+          onRetry={() => this.setState({ hasError: false, error: null })}
+        />
       );
     }
 

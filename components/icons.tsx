@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useId, useState } from "react";
 import { tokenTints } from "@/lib/theme";
 import { logoPath } from "@/lib/tokens";
@@ -140,6 +141,7 @@ function TokenShape({ contract, className }: { contract: string; className: stri
 
 /** A small line of prices. Not drawn at all without real ones. */
 export function Trend({ prices, className }: { prices: number[]; className?: string }) {
+  const tr = useTr();
   const low = Math.min(...prices);
   const range = Math.max(...prices) - low;
   const isFlat = range / low < 0.005;
@@ -154,8 +156,12 @@ export function Trend({ prices, className }: { prices: number[]; className?: str
     <svg viewBox="0 0 84 26" role="img" aria-labelledby={id} className={className}>
       <title id={id}>
         {isFlat
-          ? "About the same as 7 days ago"
-          : `${change >= 0 ? "Up" : "Down"} ${Math.abs(change).toFixed(1)}% in 7 days`}
+          ? tr("About the same as 7 days ago")
+          : tr(
+              "{0} {1}% in 7 days",
+              change >= 0 ? tr("Up") : tr("Down"),
+              Math.abs(change).toFixed(1)
+            )}
       </title>
       <polyline
         points={points.join(" ")}

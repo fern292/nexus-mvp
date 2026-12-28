@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
 import {
@@ -20,7 +21,7 @@ import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
 import { describe, type Alert } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatRelativeTime, formatUsd } from "@/lib/format";
+import { formatUsd } from "@/lib/format";
 
 interface Notification {
   id: string;
@@ -31,6 +32,7 @@ interface Notification {
 }
 
 function AlertRow({ alert }: { alert: Alert }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const refresh = () => queryClient.invalidateQueries();
   const toggle = useMutation({
@@ -57,34 +59,34 @@ function AlertRow({ alert }: { alert: Alert }) {
         )}
         <div className="min-w-0 flex-1">
           <p className={`font-medium ${alert.isActive ? "text-ink" : "text-mute"}`}>
-            {describe(alert)}
+            {tr.any(describe(alert))}
           </p>
           <p className="mt-1 text-sm text-mute">
-            {status}
-            {alert.priceUsd !== null && ` · Now at ${formatUsd(alert.priceUsd)}`}
-            {alert.triggeredAt && ` · Last fired ${formatRelativeTime(alert.triggeredAt)}`}
+            {tr(status)}
+            {alert.priceUsd !== null && tr(" · Now at {0}", formatUsd(alert.priceUsd))}
+            {alert.triggeredAt && tr(" · Last fired {0}", tr.ago(alert.triggeredAt))}
           </p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Switch
             checked={alert.isActive}
-            label={`Watch: ${describe(alert)}`}
+            label={tr("Watch: {0}", tr.any(describe(alert)))}
             onChange={() => toggle.mutate()}
             disabled={toggle.isPending}
           />
           <button
             onClick={() => remove.mutate()}
             disabled={remove.isPending}
-            aria-label={`Delete: ${describe(alert)}`}
+            aria-label={tr("Delete: {0}", tr.any(describe(alert)))}
             className={quietButton}
           >
-            Delete
+            {tr("Delete")}
           </button>
         </div>
       </div>
       {error && (
         <div className="mt-3">
-          <Notice tone="error">{errorMessage(error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(error))}</Notice>
         </div>
       )}
     </li>
@@ -98,6 +100,7 @@ interface InboxData {
 }
 
 function Inbox() {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const heading = useRef<HTMLHeadingElement>(null);
   const { data, error } = useApi<InboxData>(INBOX);
@@ -128,10 +131,10 @@ function Inbox() {
     <section className={`${cardClass} p-5`}>
       <div className="mb-4 flex items-center justify-between">
         <h2 ref={heading} tabIndex={-1} className="font-semibold text-ink outline-none">
-          Notifications
+          {tr("Notifications")}
           {data && data.unreadCount > 0 && (
-            <span className="ml-2 rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-on-accent">
-              {data.unreadCount} new
+            <span className="ml-2 inline-block whitespace-nowrap rounded-full bg-accent px-2.5 py-0.5 text-sm font-semibold text-on-accent">
+              {tr("{0} new", data.unreadCount)}
             </span>
           )}
         </h2>
@@ -141,37 +144,37 @@ function Inbox() {
             disabled={markAll.isPending}
             className={linkClass}
           >
-            Mark all read
+            {tr("Mark all read")}
           </button>
         )}
       </div>
       {remove.error && (
         <div className="mb-4">
-          <Notice tone="error">{errorMessage(remove.error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(remove.error))}</Notice>
         </div>
       )}
       {error && !data ? (
-        <Notice tone="error">{error.message}</Notice>
+        <Notice tone="error">{tr.any(error.message)}</Notice>
       ) : !data ? (
         <Skeleton className="h-32" />
       ) : data.data.length === 0 ? (
-        <p className="text-[0.9375rem] text-mute">When an alert fires, it shows up here.</p>
+        <p className="text-[0.9375rem] text-mute">{tr("When an alert fires, it shows up here.")}</p>
       ) : (
         <ul className="space-y-4">
           {data.data.map((n) => (
             <li key={n.id}>
               <SwipeToDelete
-                label={`Delete notification: ${n.title}`}
+                label={tr("Delete notification: {0}", n.title)}
                 onDelete={() => remove.mutate(n)}
               >
                 <div className={`border-l-2 pl-3 ${n.read ? "border-edge" : "border-accent"}`}>
                   <p
                     className={`text-[0.9375rem] font-medium ${n.read ? "text-soft" : "text-ink"}`}
                   >
-                    {n.title}
+                    {tr.any(n.title)}
                   </p>
-                  <p className="mt-0.5 text-[0.9375rem] text-mute">{n.message}</p>
-                  <p className="mt-0.5 text-sm text-mute">{formatRelativeTime(n.createdAt)}</p>
+                  <p className="mt-0.5 text-[0.9375rem] text-mute">{tr.any(n.message)}</p>
+                  <p className="mt-0.5 text-sm text-mute">{tr.ago(n.createdAt)}</p>
                 </div>
               </SwipeToDelete>
             </li>
@@ -183,6 +186,7 @@ function Inbox() {
 }
 
 export function AlertsView() {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data, error } = useApi<{ data: Alert[] }>("/api/alerts");
   const [adding, setAdding] = useState(false);
@@ -196,49 +200,47 @@ export function AlertsView() {
   let checkMessage = "";
   if (check.data) {
     const { checked, triggered, unknown } = check.data;
-    if (checked === 0) checkMessage = "There are no price alerts to check.";
-    else if (triggered.length === 0) checkMessage = `Checked ${checked}. Nothing new fired.`;
-    else checkMessage = `Checked ${checked}. ${triggered.length} fired.`;
-    if (unknown > 0) checkMessage += ` ${unknown} had no price to go by.`;
+    if (checked === 0) checkMessage = tr("There are no price alerts to check.");
+    else if (triggered.length === 0) checkMessage = tr("Checked {0}. Nothing new fired.", checked);
+    else checkMessage = tr("Checked {0}. {1} fired.", checked, triggered.length);
+    if (unknown > 0) checkMessage += " " + tr("{0} had no price to go by.", unknown);
   }
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Alerts" subtitle="Hear about it when something moves">
+      <PageHeader title={tr("Alerts")} subtitle={tr("Hear about it when something moves")}>
         <button
           onClick={() => check.mutate()}
           disabled={check.isPending}
           className={secondaryButton}
         >
-          {check.isPending ? "Checking..." : "Check now"}
+          {check.isPending ? tr("Checking...") : tr("Check now")}
         </button>
         <button onClick={() => setAdding(true)} className={primaryButton}>
           <Icon name="plus" />
-          New alert
+          {tr("New alert")}
         </button>
       </PageHeader>
-
-      {check.error && <Notice tone="error">{errorMessage(check.error)}</Notice>}
+      {check.error && <Notice tone="error">{tr.any(errorMessage(check.error))}</Notice>}
       {checkMessage && <Notice tone="info">{checkMessage}</Notice>}
       {adding && (
         <section className={`${cardClass} p-5`}>
-          <h2 className="mb-5 text-lg font-semibold text-ink">New alert</h2>
+          <h2 className="mb-5 text-lg font-semibold text-ink">{tr("New alert")}</h2>
           <AlertForm onClose={() => setAdding(false)} />
         </section>
       )}
-
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
         <div>
           {error && !data ? (
-            <Notice tone="error">{error.message}</Notice>
+            <Notice tone="error">{tr.any(error.message)}</Notice>
           ) : !data ? (
             <Skeleton className="h-48" />
           ) : data.data.length === 0 ? (
             <div className={`${cardClass} p-10 text-center`}>
               <Icon name="bell" className="mx-auto h-9 w-9 text-accent" />
-              <p className="mt-3 font-semibold text-ink">No alerts yet</p>
+              <p className="mt-3 font-semibold text-ink">{tr("No alerts yet")}</p>
               <p className="mt-1 text-[0.9375rem] text-mute">
-                Pick a token and a price, and Nexus keeps watch for you.
+                {tr("Pick a token and a price, and Nexus keeps watch for you.")}
               </p>
             </div>
           ) : (
@@ -251,7 +253,7 @@ export function AlertsView() {
         </div>
         <div className="space-y-6">
           <section
-            aria-label="Notifications on this device"
+            aria-label={tr("Notifications on this device")}
             className={`${cardClass} space-y-5 p-5`}
           >
             <PushSwitch />

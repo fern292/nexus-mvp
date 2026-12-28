@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
 import { ImportTrades } from "@/components/ImportTrades";
@@ -16,11 +17,12 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { useApi, type Trade } from "@/lib/client-api";
-import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
+import { formatAmount, formatGain, formatUsd } from "@/lib/format";
 
 const STEP = 50;
 
 function TradeRow({ trade }: { trade: Trade }) {
+  const tr = useTr();
   const { coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place } = trade;
   const isSale = kind === "SELL";
   return (
@@ -34,18 +36,23 @@ function TradeRow({ trade }: { trade: Trade }) {
           {coin.name}
         </Link>
         <p className="text-sm tabular-nums text-mute">
-          {isSale ? "Sold" : isReward ? "Received" : "Bought"} {formatAmount(amount)} {coin.symbol}{" "}
-          on {formatDay(boughtOn)}
-          {place && <> in {place}</>}
+          {tr(
+            "{0} {1} {2} on {3}",
+            isSale ? tr("Sold") : isReward ? tr("Received") : tr("Bought"),
+            formatAmount(amount),
+            coin.symbol,
+            tr.day(boughtOn)
+          )}
+          {place && <> {tr("in {0}", place)}</>}
         </p>
       </div>
       <div className="shrink-0 text-right">
         <p className="font-medium tabular-nums">{formatUsd(paidUsd)}</p>
-        {isReward && <p className="text-sm text-mute">reward</p>}
+        {isReward && <p className="text-sm text-mute">{tr("reward")}</p>}
         {isSale && (
           <p className="text-sm">
             {gainUsd === null ? (
-              <span className="text-mute">cost unknown</span>
+              <span className="text-mute">{tr("cost unknown")}</span>
             ) : (
               <Change percent={gainUsd} text={formatGain(gainUsd)} />
             )}
@@ -58,6 +65,7 @@ function TradeRow({ trade }: { trade: Trade }) {
 
 /** Everything someone bought and sold, also of coins that are gone. */
 export function HistoryView() {
+  const tr = useTr();
   const { data, error } = useApi<{ data: Trade[] }>("/api/purchases");
   const [search, setSearch] = useState("");
   const [shown, setShown] = useState(STEP);
@@ -70,45 +78,51 @@ export function HistoryView() {
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
         <Icon name="down" className="h-4 w-4 rotate-90" />
-        Portfolio
+        {tr("Portfolio")}
       </Link>
       <PageHeader
-        title="Purchases and sales"
-        subtitle="Everything you wrote down or imported. Open a coin to change one."
+        title={tr("Purchases and sales")}
+        subtitle={tr("Everything you wrote down or imported. Open a coin to change one.")}
       >
         <ImportTrades />
       </PageHeader>
       <p className="text-[0.9375rem] text-mute">
-        Download{" "}
-        <a href="/api/export?as=xlsx" download className={linkClass}>
-          everything for Excel
-        </a>{" "}
-        with your holdings and what your sales made each year, or{" "}
-        <a href="/api/export?as=csv" download className={linkClass}>
-          only this list as CSV
-        </a>
-        . For taxes in the United States, see the{" "}
-        <Link href="/portfolio/taxes" className={linkClass}>
-          tax report
-        </Link>
-        .
+        {tr.rich(
+          "Download <0>everything for Excel</0> with your holdings and what your sales made each year, or <1>only this list as CSV</1>. For taxes in the United States, see the <2>tax report</2>.",
+          (s) => (
+            <a href="/api/export?as=xlsx" download className={linkClass}>
+              {s}
+            </a>
+          ),
+          (s) => (
+            <a href="/api/export?as=csv" download className={linkClass}>
+              {s}
+            </a>
+          ),
+          (s) => (
+            <Link href="/portfolio/taxes" className={linkClass}>
+              {s}
+            </Link>
+          )
+        )}
       </p>
       {error && !trades ? (
-        <Notice tone="error">{error.message}</Notice>
+        <Notice tone="error">{tr.any(error.message)}</Notice>
       ) : !trades ? (
         <Skeleton className="h-96" />
       ) : trades.length === 0 ? (
         <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
-          Nothing here yet. Import a file from an exchange such as Coinbase or Kraken, or open a
-          coin in your portfolio to add when you bought it.
+          {tr(
+            "Nothing here yet. Import a file from an exchange such as Coinbase or Kraken, or open a coin in your portfolio to add when you bought it."
+          )}
         </p>
       ) : (
-        <section aria-label="All purchases and sales" className={`${cardClass} p-4 sm:p-5`}>
+        <section aria-label={tr("All purchases and sales")} className={`${cardClass} p-4 sm:p-5`}>
           {trades.length > 10 && (
             <input
               type="search"
-              aria-label="Search coins"
-              placeholder="Search by coin"
+              aria-label={tr("Search coins")}
+              placeholder={tr("Search by coin")}
               value={search}
               onChange={(e) => {
                 setSearch(e.target.value);
@@ -118,7 +132,9 @@ export function HistoryView() {
             />
           )}
           {matching.length === 0 && (
-            <p className="py-6 text-center text-[0.9375rem] text-mute">No coin matches that.</p>
+            <p className="py-6 text-center text-[0.9375rem] text-mute">
+              {tr("No coin matches that.")}
+            </p>
           )}
           <ul>
             {matching.slice(0, shown).map((trade) => (
@@ -130,7 +146,7 @@ export function HistoryView() {
               onClick={() => setShown(shown + STEP)}
               className={`${secondaryButton} mt-3 w-full`}
             >
-              Show more
+              {tr("Show more")}
             </button>
           )}
         </section>

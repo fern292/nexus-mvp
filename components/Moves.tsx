@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
@@ -13,11 +14,12 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type NamedMove, type Trade, useApi } from "@/lib/client-api";
-import { formatAmount, formatDay } from "@/lib/format";
+import { formatAmount } from "@/lib/format";
 
 const STEP = 20;
 
 function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const id = useId();
   const coins = [...new Map(trades.map((t) => [t.coin.contract, t.coin])).values()].sort((a, b) =>
@@ -61,7 +63,7 @@ function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void })
       className="space-y-4"
     >
       <p className="text-[0.9375rem] text-mute">
-        This is only a note for the tax report. It doesn&apos;t change how much you have.
+        {tr("This is only a note for the tax report. It doesn't change how much you have.")}
       </p>
       <div>
         {label("contract", "Which coin?")}
@@ -83,11 +85,11 @@ function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void })
       </div>
       <div>
         {label("from", "Where was it?")}
-        <input placeholder="Like Coinbase" {...place} {...field("from")} />
+        <input placeholder={tr("Like Coinbase")} {...place} {...field("from")} />
       </div>
       <div>
         {label("to", "Where did it go?")}
-        <input placeholder="Like Ledger" {...place} {...field("to")} />
+        <input placeholder={tr("Like Ledger")} {...place} {...field("to")} />
       </div>
       <datalist id={`${id}-places`}>
         {places.map((p) => (
@@ -95,15 +97,15 @@ function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void })
         ))}
       </datalist>
       <p className="text-sm text-mute">
-        Use the same names as with your purchases and sales, so that Nexus can match them.
+        {tr("Use the same names as with your purchases and sales, so that Nexus can match them.")}
       </p>
-      {save.error && <Notice tone="error">{errorMessage(save.error)}</Notice>}
+      {save.error && <Notice tone="error">{tr.any(errorMessage(save.error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={save.isPending} className={primaryButton}>
-          {save.isPending ? "Saving..." : "Save move"}
+          {save.isPending ? tr("Saving...") : tr("Save move")}
         </button>
         <button type="button" onClick={onClose} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </form>
@@ -112,6 +114,7 @@ function MoveForm({ trades, onClose }: { trades: Trade[]; onClose: () => void })
 
 /** Coins that went from one wallet or exchange to another, with a way to write one down. */
 export function Moves({ trades }: { trades: Trade[] }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data, error } = useApi<{ data: NamedMove[] }>("/api/moves");
   const [open, setOpen] = useState(false);
@@ -123,12 +126,13 @@ export function Moves({ trades }: { trades: Trade[] }) {
   const moves = data?.data ?? [];
   const problem = remove.error ?? (data ? null : error);
   return (
-    <Panel title="Moved between wallets and exchanges">
+    <Panel title={tr("Moved between wallets and exchanges")}>
       <p className="max-w-prose text-[0.9375rem] text-mute">
-        Moving coins isn&apos;t selling them. Write a move down and the tax report knows when those
-        coins were bought and what they cost, also after they went to another place.
+        {tr(
+          "Moving coins isn't selling them. Write a move down and the tax report knows when those coins were bought and what they cost, also after they went to another place."
+        )}
       </p>
-      {problem && <Notice tone="error">{errorMessage(problem)}</Notice>}
+      {problem && <Notice tone="error">{tr.any(errorMessage(problem))}</Notice>}
       <ul className="my-2">
         {moves.slice(0, shown).map(({ id, coin, amount, day, from, to }) => (
           <li
@@ -141,32 +145,36 @@ export function Moves({ trades }: { trades: Trade[] }) {
                 {formatAmount(amount)} {coin.symbol || coin.name}
               </p>
               <p className="break-words text-sm text-mute">
-                From {from} to {to} on {formatDay(day)}
+                {tr("From {0} to {1} on {2}", from, to, tr.day(day))}
               </p>
             </div>
             <button
               onClick={() => remove.mutate(id)}
               disabled={remove.isPending}
-              aria-label={`Remove the move of ${formatAmount(amount)} ${coin.symbol || coin.name}`}
+              aria-label={tr(
+                "Remove the move of {0} {1}",
+                formatAmount(amount),
+                coin.symbol || coin.name
+              )}
               className={`${linkClass} -my-2 py-2`}
             >
-              Remove
+              {tr("Remove")}
             </button>
           </li>
         ))}
       </ul>
       <div className="flex flex-wrap gap-2">
         <button onClick={() => setOpen(true)} className={secondaryButton}>
-          Write down a move
+          {tr("Write down a move")}
         </button>
         {moves.length > shown && (
           <button onClick={() => setShown(shown + STEP)} className={secondaryButton}>
-            Show more
+            {tr("Show more")}
           </button>
         )}
       </div>
       {open && (
-        <Dialog title="Write down a move" onClose={() => setOpen(false)}>
+        <Dialog title={tr("Write down a move")} onClose={() => setOpen(false)}>
           <MoveForm trades={trades} onClose={() => setOpen(false)} />
         </Dialog>
       )}

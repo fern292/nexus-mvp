@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { AlertsView } from "./view";
 
-export const metadata: Metadata = { title: "Alerts" };
+export const generateMetadata = pageTitle("Alerts");
 
 export default function AlertsPage() {
   return (

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Notice, Switch } from "@/components/ui";
 import { api, errorMessage } from "@/lib/client-api";
@@ -26,6 +27,7 @@ const EXPLANATIONS: Record<PushState, string> = {
 
 /** Alerts as notifications on the phone or computer someone is using. */
 export function PushSwitch() {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data, error } = useQuery({
     queryKey: KEY,
@@ -47,16 +49,16 @@ export function PushSwitch() {
     <div>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-[0.9375rem] font-medium text-soft">Alerts on this device</p>
+          <p className="text-[0.9375rem] font-medium text-soft">{tr("Alerts on this device")}</p>
           <p className="mt-1 text-[0.9375rem] text-mute">
             {change.isPending
-              ? "Your browser may ask whether Nexus can send notifications."
-              : EXPLANATIONS[data?.state ?? "off"]}
+              ? tr("Your browser may ask whether Nexus can send notifications.")
+              : tr(EXPLANATIONS[data?.state ?? "off"])}
           </p>
         </div>
         {(!data || canSwitch) && (
           <Switch
-            label="Alerts on this device"
+            label={tr("Alerts on this device")}
             checked={data?.state === "on"}
             onChange={() => change.mutate()}
             disabled={!data || change.isPending}
@@ -65,7 +67,7 @@ export function PushSwitch() {
       </div>
       {failure && (
         <div className="mt-3">
-          <Notice tone="error">{errorMessage(failure)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(failure))}</Notice>
         </div>
       )}
     </div>

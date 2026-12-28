@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
@@ -22,6 +23,7 @@ export function AddToPortfolio({
   onClose: () => void;
   onAdded: (portfolio: string) => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { portfolios } = usePortfolio();
   // A synced portfolio shows what its wallets hold, so nothing can be typed into it.
@@ -95,25 +97,24 @@ export function AddToPortfolio({
         <div className="flex items-center gap-3">
           <TokenMark contract={coin.contract} coinId={coin.id} />
           <h2 id={`${id}-title`} className="min-w-0 flex-1 text-xl font-semibold">
-            Add {coin.name}
+            {tr("Add {0}", coin.name)}
           </h2>
           <button
             type="button"
             onClick={close}
-            aria-label="Close"
+            aria-label={tr("Close")}
             className="rounded-xl p-2 hover:bg-raised"
           >
             <Icon name="close" />
           </button>
         </div>
-
         <div>
           <label htmlFor={`${id}-amount`} className={label}>
-            How much {coin.symbol} do you have?
+            {tr("How much {0} do you have?", coin.symbol)}
           </label>
           <input
             id={`${id}-amount`}
-            placeholder="Amount, like 1.5"
+            placeholder={tr("Amount, like 1.5")}
             inputMode="decimal"
             autoComplete="off"
             autoFocus
@@ -122,7 +123,9 @@ export function AddToPortfolio({
             onChange={(e) => setAmount(e.target.value)}
             className={inputClass}
           />
-          {worth > 0 && <p className="mt-1 text-sm text-mute">Worth {formatUsd(worth)} now</p>}
+          {worth > 0 && (
+            <p className="mt-1 text-sm text-mute">{tr("Worth {0} now", formatUsd(worth))}</p>
+          )}
         </div>
         <PurchaseFields
           symbol={coin.symbol}
@@ -134,11 +137,10 @@ export function AddToPortfolio({
           onPaid={setPaid}
           isOptional
         />
-
         {typed.length > 0 && (
           <div>
             <label htmlFor={`${id}-portfolio`} className={label}>
-              Portfolio
+              {tr("Portfolio")}
             </label>
             <Select
               id={`${id}-portfolio`}
@@ -151,18 +153,18 @@ export function AddToPortfolio({
                   {p.name}
                 </option>
               ))}
-              <option value={NEW}>A new portfolio</option>
+              <option value={NEW}>{tr("A new portfolio")}</option>
             </Select>
           </div>
         )}
         {target === NEW && (
           <div>
             <label htmlFor={`${id}-name`} className={label}>
-              Name of the new portfolio
+              {tr("Name of the new portfolio")}
             </label>
             <input
               id={`${id}-name`}
-              placeholder="Name, like Long term"
+              placeholder={tr("Name, like Long term")}
               autoComplete="off"
               required
               maxLength={40}
@@ -172,20 +174,20 @@ export function AddToPortfolio({
             />
             {typed.length === 0 && (
               <p className="mt-1 text-sm text-mute">
-                Your synced portfolios only show what is in your wallets, so this goes in one you
-                keep by hand.
+                {tr(
+                  "Your synced portfolios only show what is in your wallets, so this goes in one you keep by hand."
+                )}
               </p>
             )}
           </div>
         )}
-
-        {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
+        {add.error && <Notice tone="error">{tr.any(errorMessage(add.error))}</Notice>}
         <div className="flex gap-2">
           <button type="submit" disabled={add.isPending || !portfolios} className={primaryButton}>
-            {add.isPending ? "Adding..." : "Add to portfolio"}
+            {add.isPending ? tr("Adding...") : tr("Add to portfolio")}
           </button>
           <button type="button" onClick={close} className={secondaryButton}>
-            Cancel
+            {tr("Cancel")}
           </button>
         </div>
       </form>

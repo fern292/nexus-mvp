@@ -4,7 +4,10 @@ import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { AppShell } from "@/components/AppShell";
+import { LanguageProvider } from "@/components/Language";
 import { appUrl } from "@/lib/config";
+import { getLanguage, getTr } from "@/lib/language-server";
+import { wordsOf } from "@/lib/words";
 import { readTextSize, TEXT_SIZE_COOKIE } from "@/lib/text-size";
 import "./globals.css";
 
@@ -37,30 +40,36 @@ const plexExtended = localFont({
   adjustFontFallback: false,
 });
 
-const title = "Nexus Portfolio: Ethereum portfolio tracker";
-const description =
-  "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move.";
-
-export const metadata: Metadata = {
-  metadataBase: new URL(appUrl()),
-  title: { default: title, template: "%s | Nexus" },
-  description,
-  openGraph: { title, description, type: "website", siteName: "Nexus Portfolio" },
-  twitter: { card: "summary", title, description },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const tr = await getTr();
+  const title = tr("Nexus Portfolio: Ethereum portfolio tracker");
+  const description = tr(
+    "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move."
+  );
+  return {
+    metadataBase: new URL(appUrl()),
+    title: { default: title, template: "%s | Nexus" },
+    description,
+    openGraph: { title, description, type: "website", siteName: "Nexus Portfolio" },
+    twitter: { card: "summary", title, description },
+  };
+}
 
 export const viewport: Viewport = { themeColor: theme.rail };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
   await connection();
+  const language = await getLanguage();
   const textSize = readTextSize((await cookies()).get(TEXT_SIZE_COOKIE)?.value);
   return (
-    <html lang="en" data-text={textSize}>
+    <html lang={language} data-text={textSize}>
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >
-        <AppShell>{children}</AppShell>
+        <LanguageProvider language={language} words={wordsOf(language)}>
+          <AppShell>{children}</AppShell>
+        </LanguageProvider>
       </body>
     </html>
   );

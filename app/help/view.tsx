@@ -1,5 +1,7 @@
 "use client";
 
+import { useTr } from "@/components/Language";
+import type { RichTr } from "@/lib/rich-text";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { PlainList, PlainSection } from "@/components/PlainSection";
@@ -48,35 +50,40 @@ const WORDS = [
   },
 ];
 
-const OWN_STEPS = [
+const ownSteps = (tr: RichTr) => [
   {
-    title: "Get a wallet, if you don't have one",
-    text: (
-      <>
-        MetaMask is free. Get it from{" "}
+    title: tr("Get a wallet, if you don't have one"),
+    text: tr.rich(
+      "MetaMask is free. Get it from <0>metamask.io</0>, and follow the steps it shows you.",
+      (s) => (
         <a
           href="https://metamask.io/download"
           target="_blank"
           rel="noreferrer"
           className={linkClass}
         >
-          metamask.io
+          {s}
         </a>
-        , and follow the steps it shows you.
-      </>
+      )
     ),
   },
   {
-    title: "Write down your recovery phrase",
-    text: "MetaMask gives you a list of secret words. Write them on paper and keep them somewhere safe. Anyone who has them can take your coins.",
+    title: tr("Write down your recovery phrase"),
+    text: tr(
+      "MetaMask gives you a list of secret words. Write them on paper and keep them somewhere safe. Anyone who has them can take your coins."
+    ),
   },
   {
-    title: "Press “Connect wallet” in Nexus",
-    text: "Your wallet opens and asks you to sign in. The message says “Sign in to Nexus. This is free and moves no funds.”",
+    title: tr("Press “Connect wallet” in Nexus"),
+    text: tr(
+      "Your wallet opens and asks you to sign in. The message says “Sign in to Nexus. This is free and moves no funds.”"
+    ),
   },
   {
-    title: "See your coins",
-    text: "Nexus reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand.",
+    title: tr("See your coins"),
+    text: tr(
+      "Nexus reads what's in your wallet and shows what it's worth. Coins you keep somewhere else, such as Coinbase, can be typed in by hand."
+    ),
   },
 ];
 
@@ -89,33 +96,34 @@ const SAFETY = [
 
 /** For someone who has never done this before, so in plain words and a larger size. */
 export function HelpView() {
+  const tr = useTr();
   const { status } = useSession();
   const startTour = useTour();
   const isSignedIn = status === "authenticated";
   return (
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
-      <PageHeader title="Help" subtitle="Nexus in plain words, for your first time" />
-
+      <PageHeader title={tr("Help")} subtitle={tr("Nexus in plain words, for your first time")} />
       <TextSize />
-
-      <PlainSection id="nexus" icon="home" title="What Nexus does">
+      <PlainSection id="nexus" icon="home" title={tr("What Nexus does")}>
         <p>
-          Nexus shows what your digital coins are worth, all in one place. It can also tell you when
-          a price goes up or down. You don&apos;t buy or sell anything here.
+          {tr(
+            "Nexus shows what your digital coins are worth, all in one place. It can also tell you when a price goes up or down. You don't buy or sell anything here."
+          )}
         </p>
         {status !== "loading" && (
           <div className="mt-5 flex flex-wrap items-center gap-3">
             {isSignedIn ? (
               <button onClick={startTour} className={primaryButton}>
-                Show me around
+                {tr("Show me around")}
               </button>
             ) : (
               <>
                 <DemoButton />
                 {isDemoAvailable && (
                   <p className="text-base text-soft">
-                    The easiest way to start. The coins are pretend, and there&apos;s nothing to
-                    install.
+                    {tr(
+                      "The easiest way to start. The coins are pretend, and there's nothing to install."
+                    )}
                   </p>
                 )}
               </>
@@ -123,21 +131,19 @@ export function HelpView() {
           </div>
         )}
       </PlainSection>
-
-      <PlainSection id="words" icon="talk" title="Words you'll see">
+      <PlainSection id="words" icon="talk" title={tr("Words you'll see")}>
         <dl className="space-y-4">
           {WORDS.map(({ word, means }) => (
             <div key={word}>
-              <dt className="font-semibold">{word}</dt>
-              <dd className="text-soft">{means}</dd>
+              <dt className="font-semibold">{tr(word)}</dt>
+              <dd className="text-soft">{tr(means)}</dd>
             </div>
           ))}
         </dl>
       </PlainSection>
-
-      <PlainSection id="start" icon="wallet" title="Use Nexus with your own coins">
+      <PlainSection id="start" icon="wallet" title={tr("Use Nexus with your own coins")}>
         <ol className="space-y-4">
-          {OWN_STEPS.map(({ title, text }, i) => (
+          {ownSteps(tr).map(({ title, text }, i) => (
             <li key={title} className="flex gap-4">
               <span
                 aria-hidden
@@ -158,15 +164,17 @@ export function HelpView() {
           </div>
         )}
       </PlainSection>
-
-      <PlainSection id="safety" icon="lock" title="Stay safe">
-        <PlainList items={SAFETY} />
+      <PlainSection id="safety" icon="lock" title={tr("Stay safe")}>
+        <PlainList items={SAFETY.map((text) => tr(text))} />
         <p className="mt-5">
-          Nexus doesn&apos;t know your name or email address. Read{" "}
-          <Link href="/privacy" className={linkClass}>
-            what it does keep
-          </Link>
-          .
+          {tr.rich(
+            "Nexus doesn't know your name or email address. Read <0>what it does keep</0>.",
+            (s) => (
+              <Link href="/privacy" className={linkClass}>
+                {s}
+              </Link>
+            )
+          )}
         </p>
       </PlainSection>
     </div>

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { TargetsView } from "./view";
 
-export const metadata: Metadata = { title: "Target mix" };
+export const generateMetadata = pageTitle("Target mix");
 
 export default function TargetsPage() {
   return (

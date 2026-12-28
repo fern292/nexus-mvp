@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
@@ -15,9 +16,10 @@ import {
 } from "@/components/ui";
 import { type Rival, RIVALS } from "@/lib/compare";
 import { type ComparisonReport, useApi } from "@/lib/client-api";
-import { formatDay, formatGain, formatPercent, formatUsd } from "@/lib/format";
+import { formatGain, formatPercent, formatUsd } from "@/lib/format";
 
 function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; paidUsd: number }) {
+  const tr = useTr();
   return (
     <div className={`${cardClass} p-5`}>
       <dt className="font-medium text-soft">{label}</dt>
@@ -26,8 +28,12 @@ function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; pai
           <Change percent={gainUsd} text={formatGain(gainUsd)} />
         </span>
         <span className="mt-1 block text-[0.9375rem] tabular-nums text-mute">
-          {formatUsd(paidUsd)} became {formatUsd(paidUsd + gainUsd)}
-          {paidUsd > 0 && ` (${formatPercent((gainUsd / paidUsd) * 100)})`}
+          {tr(
+            "{0} became {1}{2}",
+            formatUsd(paidUsd),
+            formatUsd(paidUsd + gainUsd),
+            paidUsd > 0 && ` (${formatPercent((gainUsd / paidUsd) * 100)})`
+          )}
         </span>
       </dd>
     </div>
@@ -35,6 +41,7 @@ function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; pai
 }
 
 function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
+  const tr = useTr();
   const name = RIVALS[rival];
   const { paidUsd, gainUsd, otherGainUsd, rewardsUsd, since, coins, left } = report;
   const lead = gainUsd - otherGainUsd;
@@ -43,27 +50,33 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
     <>
       <p className="text-2xl font-semibold">
         {isEven ? (
-          `You did just as well as ${name}`
+          tr("You did just as well as {0}", name)
         ) : (
           <>
-            You did{" "}
-            <span className={lead > 0 ? "text-gain" : "text-loss"}>
-              {formatUsd(Math.abs(lead))} {lead > 0 ? "better" : "worse"}
-            </span>{" "}
-            than {name}
+            {tr.rich(
+              "You did {0} than {1}",
+              <span className={lead > 0 ? "text-gain" : "text-loss"}>
+                {formatUsd(Math.abs(lead))} {lead > 0 ? tr("better") : tr("worse")}
+              </span>,
+              name
+            )}
           </>
         )}
         <span className="block text-[0.9375rem] font-normal text-mute">
-          since {formatDay(since)}
+          {tr("since {0}", tr.day(since))}
         </span>
       </p>
       <dl className="grid gap-4 sm:grid-cols-2">
-        <Side label="Your coins" gainUsd={gainUsd} paidUsd={paidUsd} />
-        <Side label={`The same dollars in ${name}`} gainUsd={otherGainUsd} paidUsd={paidUsd} />
+        <Side label={tr("Your coins")} gainUsd={gainUsd} paidUsd={paidUsd} />
+        <Side
+          label={tr("The same dollars in {0}", name)}
+          gainUsd={otherGainUsd}
+          paidUsd={paidUsd}
+        />
       </dl>
-      <Panel title="Coin by coin">
+      <Panel title={tr("Coin by coin")}>
         <p className="mb-2 text-[0.9375rem] text-mute">
-          How far each coin is ahead of {name}, or behind.
+          {tr("How far each coin is ahead of {0}, or behind.", name)}
         </p>
         <ul>
           {coins.map((c) => {
@@ -87,7 +100,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
                 </div>
                 <p className="shrink-0 font-medium">
                   {Math.abs(ahead) < 0.01 ? (
-                    <span className="text-mute">Even</span>
+                    <span className="text-mute">{tr("Even")}</span>
                   ) : (
                     <Change percent={ahead} text={formatGain(ahead)} />
                   )}
@@ -98,33 +111,34 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
         </ul>
         {left.length > 0 && (
           <p className="mt-3 text-sm text-mute">
-            Left out, as a price or the purchase is missing: {left.join(", ")}.
+            {tr("Left out, as a price or the purchase is missing: {0}.", left.join(", "))}
           </p>
         )}
       </Panel>
-      <Panel title="How this works">
+      <Panel title={tr("How this works")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           <li>
-            Each time you bought a coin, Nexus buys {name} for the same dollars at that day&apos;s
-            price. When you sold, it sells that part on the same day.
+            {tr(
+              "Each time you bought a coin, Nexus buys {0} for the same dollars at that day's price. When you sold, it sells that part on the same day.",
+              name
+            )}
           </li>
-          <li>Coins without a purchase written down don&apos;t count on either side.</li>
+          <li>{tr("Coins without a purchase written down don't count on either side.")}</li>
           {rewardsUsd > 0 && (
             <li>
-              Rewards and staking cost you nothing, so all they are worth counts as a gain here.
-              That makes your gain higher than on the portfolio page, where they count at what they
-              were worth when they came in.
+              {tr(
+                "Rewards and staking cost you nothing, so all they are worth counts as a gain here. That makes your gain higher than on the portfolio page, where they count at what they were worth when they came in."
+              )}
             </li>
           )}
           {rival === "sp500" && (
             <li>
-              The S&amp;P 500 follows 500 large American companies. The numbers are from the end of
-              each trading day, from S&amp;P Dow Jones Indices through the Federal Reserve Bank of
-              St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API
-              but is not endorsed or certified by that bank.
+              {tr(
+                "The S&P 500 follows 500 large American companies. The numbers are from the end of each trading day, from S&P Dow Jones Indices through the Federal Reserve Bank of St. Louis, and leave out dividends. They go back ten years. Nexus uses the FRED® API but is not endorsed or certified by that bank."
+              )}
             </li>
           )}
-          <li>Taxes and what buying {name} would have cost in fees are left out.</li>
+          <li>{tr("Taxes and what buying {0} would have cost in fees are left out.", name)}</li>
         </ul>
       </Panel>
     </>
@@ -133,6 +147,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
 
 /** Whether someone would have done better by just buying something else. */
 export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
+  const tr = useTr();
   const [rival, setRival] = useState<Rival>("bitcoin");
   const { data, error, isPlaceholderData } = useApi<{ data: ComparisonReport | null }>(
     `/api/compare?with=${rival}`
@@ -142,13 +157,13 @@ export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
         <Icon name="down" className="h-4 w-4 rotate-90" />
-        Portfolio
+        {tr("Portfolio")}
       </Link>
       <PageHeader
-        title="How you compare"
-        subtitle={`What if you had bought ${RIVALS[rival]} each time instead?`}
+        title={tr("How you compare")}
+        subtitle={tr("What if you had bought {0} each time instead?", RIVALS[rival])}
       />
-      <div role="group" aria-label="Compare with" className="flex flex-wrap gap-2">
+      <div role="group" aria-label={tr("Compare with")} className="flex flex-wrap gap-2">
         {rivals.map((r) => (
           <button
             key={r}
@@ -161,17 +176,19 @@ export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
         ))}
       </div>
       {error && !data ? (
-        <Notice tone="error">{error.message}</Notice>
-      ) : !data || isPlaceholderData ? ( // The numbers of the one before mustn't stand under this name.
+        <Notice tone="error">{tr.any(error.message)}</Notice>
+      ) : !data || isPlaceholderData ? (
         <Skeleton className="h-96" />
       ) : !data.data || data.data.coins.length === 0 ? (
         <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
-          Nexus needs to know when you bought your coins and for how much. Open a coin in your
-          portfolio to add that, or{" "}
-          <Link href="/portfolio/history" className={linkClass}>
-            import it from a file
-          </Link>
-          .
+          {tr.rich(
+            "Nexus needs to know when you bought your coins and for how much. Open a coin in your portfolio to add that, or <0>import it from a file</0>.",
+            (s) => (
+              <Link href="/portfolio/history" className={linkClass}>
+                {s}
+              </Link>
+            )
+          )}
         </p>
       ) : (
         <Report report={data.data} rival={rival} />

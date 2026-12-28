@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { RANGES, type Range } from "@/lib/history";
 
 const RANGE_NAMES: Record<Range, string> = {
@@ -19,8 +20,9 @@ export function RangePicker({
   chosen: Range;
   onChoose: (range: Range) => void;
 }) {
+  const tr = useTr();
   return (
-    <div role="group" aria-label="Time shown" className="flex gap-1">
+    <div role="group" aria-label={tr("Time shown")} className="flex gap-1">
       {(Object.keys(RANGES) as Range[])
         .filter((range) => ranges.includes(range))
         .map((range) => (
@@ -28,7 +30,7 @@ export function RangePicker({
             key={range}
             onClick={() => onChoose(range)}
             aria-pressed={range === chosen}
-            aria-label={RANGE_NAMES[range]}
+            aria-label={tr(RANGE_NAMES[range])}
             className={`rounded-full px-3.5 py-1.5 text-[0.9375rem] font-medium transition-colors ${
               range === chosen ? "bg-raised text-ink" : "text-mute hover:text-ink"
             }`}

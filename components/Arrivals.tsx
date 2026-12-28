@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { createContext, useContext, useEffect, useRef, useState } from "react";
@@ -74,6 +75,7 @@ function CoinPile() {
 }
 
 function Toast({ news, onClose }: { news: News; onClose: () => void }) {
+  const tr = useTr();
   const { arrivals, isSample } = news;
   const total = arrivals.reduce((sum, a) => sum + a.valueUsd, 0);
   return (
@@ -81,10 +83,10 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
       <CoinPile />
       <div className="min-w-0 flex-1 pt-0.5">
         <p className="font-semibold">
-          {arrivals.length === 1 ? "Coins arrived" : `${arrivals.length} tokens arrived`}
+          {arrivals.length === 1 ? tr("Coins arrived") : tr("{0} tokens arrived", arrivals.length)}
           {isSample && (
             <span className="ml-2 rounded-lg bg-panel px-2 py-0.5 text-sm font-normal text-warn">
-              Sample
+              {tr("Sample")}
             </span>
           )}
         </p>
@@ -96,19 +98,22 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
                 +{formatBalance(a.amount, a.decimals)} {a.symbol || a.name}
               </span>
               <span className="min-w-0 flex-1 truncate text-sm text-soft">
-                in {walletName(a.wallet)}
+                {tr("in {0}", walletName(a.wallet))}
               </span>
             </li>
           ))}
         </ul>
         <p className="mt-1.5 text-sm text-soft">
-          {arrivals.length > MAX_LINES && `And ${arrivals.length - MAX_LINES} more. `}
-          Worth {formatUsd(total)}
+          {tr(
+            "{0}Worth {1}",
+            arrivals.length > MAX_LINES && tr("And {0} more. ", arrivals.length - MAX_LINES),
+            formatUsd(total)
+          )}
         </p>
       </div>
       <button
         onClick={onClose}
-        aria-label="Close this message"
+        aria-label={tr("Close this message")}
         className="-m-1 rounded-xl p-2 text-soft hover:bg-panel hover:text-ink"
       >
         <Icon name="close" className="h-4 w-4" />
@@ -119,6 +124,7 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
 
 /** Looks for coins while a page is open, and says so on screen, by sound and by vibration. */
 export function Arrivals({ children }: { children: React.ReactNode }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data: session } = useSession();
   const [news, setNews] = useState<News[]>([]);
@@ -191,7 +197,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
       {children}
       <div
         role="status"
-        aria-label="Coins that arrived"
+        aria-label={tr("Coins that arrived")}
         className="pointer-events-none fixed inset-x-4 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-50 flex flex-col items-center gap-3 sm:left-auto sm:right-6 sm:items-end lg:bottom-6"
       >
         {news.map((item) => (

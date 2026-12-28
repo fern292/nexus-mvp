@@ -3,8 +3,10 @@ import type { PushDevice } from "@prisma/client";
 import { sendNotification, WebPushError } from "web-push";
 import { ApiError } from "@/lib/api";
 import { appUrl } from "@/lib/config";
+import { type Language, readLanguage, translateSentence } from "@/lib/language";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
+import { wordsOf } from "@/lib/words";
 
 export const MAX_DEVICES = 10;
 
@@ -72,9 +74,15 @@ interface Push {
 
 async function sendTo(device: PushDevice, push: Push): Promise<boolean> {
   const { endpoint, p256dh, auth } = device;
+  const words = wordsOf(readLanguage(device.language));
+  const own = {
+    ...push,
+    title: translateSentence(words, push.title),
+    message: translateSentence(words, push.message),
+  };
   const url = appUrl();
   try {
-    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(push), {
+    await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(own), {
       vapidDetails: {
         // Where the push service can find out who is sending. It takes no address without https.
         subject: url.startsWith("https:") ? url : "https://example.com",
@@ -108,13 +116,13 @@ export async function pushToDevices(userId: string, push: Push): Promise<void> {
 }
 
 /** Switch a device on, and show right away that it works. */
-export async function addDevice(userId: string, body: Record<string, unknown>) {
+export async function addDevice(userId: string, body: Record<string, unknown>, language: Language) {
   const { endpoint, ...keys } = parseDevice(body);
   // Whoever uses the browser now gets its notifications, and nobody who used it before.
   const device = await prisma.pushDevice.upsert({
     where: { endpoint },
-    create: { userId, endpoint, ...keys },
-    update: { userId, ...keys },
+    create: { userId, endpoint, language, ...keys },
+    update: { userId, language, ...keys },
   });
   const isSent = await sendTo(device, {
     title: "Alerts are on",

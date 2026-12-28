@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
@@ -23,7 +24,7 @@ import {
   refreshHoldings,
 } from "@/lib/client-api";
 import { stakedWith } from "@/lib/earning";
-import { formatAmount, formatDay, formatGain, formatUsd } from "@/lib/format";
+import { formatAmount, formatGain, formatUsd } from "@/lib/format";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
 import { usePortfolio } from "@/lib/use-portfolio";
 
@@ -50,6 +51,7 @@ function CountChoice({
   unexplained: number;
   onChange: (value: string) => void;
 }) {
+  const tr = useTr();
   const name = useId();
   const amount = `${formatAmount(held)} ${coin.symbol}`;
   const row = "flex cursor-pointer items-start gap-3 py-1.5";
@@ -58,10 +60,10 @@ function CountChoice({
     <fieldset className="text-[0.9375rem]">
       <legend className="mb-1 font-medium text-soft">
         {isSale
-          ? `Are they still in the ${amount} you have?`
+          ? tr("Are they still in the {0} you have?", amount)
           : held > 0
-            ? `Are these part of the ${amount} you have, or new?`
-            : "Where do you keep them?"}
+            ? tr("Are these part of the {0} you have, or new?", amount)
+            : tr("Where do you keep them?")}
       </legend>
       {(canBeCounted || held > 0) && (
         <label className={canBeCounted ? row : `${row} cursor-default text-mute`}>
@@ -74,16 +76,21 @@ function CountChoice({
             className={radio}
           />
           {isSale
-            ? "No, they are out already"
+            ? tr("No, they are out already")
             : held > 0
               ? canBeCounted
-                ? "Part of what I have"
-                : `Part of what I have (${
+                ? tr("Part of what I have")
+                : tr(
+                    "Part of what I have ({0})",
                     unexplained > 0
-                      ? `only ${formatAmount(unexplained)} ${coin.symbol} of it has no purchase yet`
-                      : "all of it has a purchase already"
-                  })`
-              : "Nowhere, only write it down"}
+                      ? tr(
+                          "only {0} {1} of it has no purchase yet",
+                          formatAmount(unexplained),
+                          coin.symbol
+                        )
+                      : tr("all of it has a purchase already")
+                  )
+              : tr("Nowhere, only write it down")}
         </label>
       )}
       {options.map((p) => (
@@ -96,11 +103,10 @@ function CountChoice({
             className={radio}
           />
           <span>
-            {isSale ? `Yes, take them out of ${p.name}` : `New, add them to ${p.name}`}
+            {isSale ? tr("Yes, take them out of {0}", p.name) : tr("New, add them to {0}", p.name)}
             {p.amount > 0 && (
               <span className="text-mute">
-                {" "}
-                ({formatAmount(p.amount)} {coin.symbol} there)
+                {tr("({0} {1} there)", formatAmount(p.amount), coin.symbol)}
               </span>
             )}
           </span>
@@ -133,6 +139,7 @@ function PurchaseForm({
   places: string[];
   onClose: () => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { portfolios } = usePortfolio();
   const isSale = kind === "SELL";
@@ -207,11 +214,15 @@ function PurchaseForm({
           htmlFor={`${id}-amount`}
           className="mb-2 block text-[0.9375rem] font-medium text-soft"
         >
-          How much {coin.symbol} did you {isSale ? "sell" : isReward ? "get" : "buy"}?
+          {tr(
+            "How much {0} did you {1}?",
+            coin.symbol,
+            isSale ? tr("sell") : isReward ? tr("get") : tr("buy")
+          )}
         </label>
         <input
           id={`${id}-amount`}
-          placeholder="Amount, like 1.5"
+          placeholder={tr("Amount, like 1.5")}
           inputMode="decimal"
           autoComplete="off"
           required
@@ -245,7 +256,7 @@ function PurchaseForm({
             onChange={(e) => setIsReward(e.target.checked)}
             className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
           />
-          These were a reward, for example from staking
+          {tr("These were a reward, for example from staking")}
         </label>
       )}
       {!purchase && options.length > 0 && (
@@ -262,18 +273,21 @@ function PurchaseForm({
       )}
       {!purchase && target === "" && inWallets && (
         <p className="text-sm text-mute">
-          Nexus reads what is in your wallets, so this doesn&apos;t change how much you have.
+          {tr("Nexus reads what is in your wallets, so this doesn't change how much you have.")}
         </p>
       )}
       {countedIn && (
         <p className="text-sm text-mute">
-          This counts in {countedIn}. Changing or deleting it changes how much you have there.
+          {tr(
+            "This counts in {0}. Changing or deleting it changes how much you have there.",
+            countedIn
+          )}
         </p>
       )}
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy || !portfolios} className={primaryButton}>
-          {save.isPending ? "Saving..." : isSale ? "Save sale" : "Save purchase"}
+          {save.isPending ? tr("Saving...") : isSale ? tr("Save sale") : tr("Save purchase")}
         </button>
         {purchase && (
           <button
@@ -282,11 +296,11 @@ function PurchaseForm({
             onClick={() => remove.mutate()}
             className={secondaryButton}
           >
-            Delete
+            {tr("Delete")}
           </button>
         )}
         <button type="button" onClick={onClose} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </form>
@@ -305,6 +319,7 @@ function Mismatch({
   missing: number;
   onSell: () => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { portfolios } = usePortfolio();
   const amountIn = (id: string) => held?.typed.find((t) => t.id === id)?.amount ?? 0;
@@ -321,8 +336,13 @@ function Mismatch({
   return (
     <div className="mt-5 rounded-xl border border-warn bg-ground p-4 text-[0.9375rem]">
       <p>
-        Your purchases and sales leave {formatAmount(has + missing)} {coin.symbol}, but you have{" "}
-        {has > 0 ? formatAmount(has) : "none"}. What about the other {rest}?
+        {tr(
+          "Your purchases and sales leave {0} {1}, but you have {2}. What about the other {3}?",
+          formatAmount(has + missing),
+          coin.symbol,
+          has > 0 ? formatAmount(has) : tr("none"),
+          rest
+        )}
       </p>
       <div className="mt-3 flex flex-wrap gap-2">
         {typed.slice(0, 3).map((p) => (
@@ -332,19 +352,21 @@ function Mismatch({
             disabled={count.isPending}
             className={secondaryButton}
           >
-            I have them: add to {p.name}
+            {tr("I have them: add to {0}", p.name)}
           </button>
         ))}
         <button onClick={onSell} className={secondaryButton}>
-          I sold them
+          {tr("I sold them")}
         </button>
       </div>
       {typed.length === 0 && (
         <p className="mt-2 text-sm text-mute">
-          If you keep them somewhere else, make a portfolio for that first, and don&apos;t sync it.
+          {tr(
+            "If you keep them somewhere else, make a portfolio for that first, and don't sync it."
+          )}
         </p>
       )}
-      {count.error && <Notice tone="error">{errorMessage(count.error)}</Notice>}
+      {count.error && <Notice tone="error">{tr.any(errorMessage(count.error))}</Notice>}
     </div>
   );
 }
@@ -355,6 +377,7 @@ export function PositionPanel({
   held,
   purchases,
 }: Pick<CoinPage, "coin" | "held" | "purchases">) {
+  const tr = useTr();
   const [open, setOpen] = useState<Purchase | "BUY" | "SELL" | null>(null);
   /** How many coins the form for a sale starts with. */
   const [sold, setSold] = useState(0);
@@ -367,38 +390,44 @@ export function PositionPanel({
 
   const facts: Array<[string, React.ReactNode, React.ReactNode?]> = [
     [
-      "You have",
+      tr("You have"),
       `${formatAmount(amount)} ${coin.symbol}`,
-      held && held.places.length > 0 ? `In ${held.places.join(", ")}` : null,
+      held && held.places.length > 0 ? tr("In {0}", held.places.join(", ")) : null,
     ],
-    ["Worth now", formatUsd(held ? held.valueUsd : 0)],
+    [tr("Worth now"), formatUsd(held ? held.valueUsd : 0)],
   ];
   if (held && held.lent.length > 0) {
     facts.push([
-      "Lent out",
+      tr("Lent out"),
       `${formatAmount(held.lent.reduce((sum, l) => sum + l.amount, 0))} ${coin.symbol}`,
-      `On ${[...new Set(held.lent.map((l) => l.service))].join(" and ")}, where interest is added to it`,
+      tr(
+        "On {0}, where interest is added to it",
+        tr.list([...new Set(held.lent.map((l) => l.service))])
+      ),
     ]);
   }
   const service = stakedWith(coin.contract);
   if (held && service) {
     facts.push([
-      "Staked",
-      `With ${service}`,
-      "This coin stands for coins that are staked and earn rewards",
+      tr("Staked"),
+      tr("With {0}", service),
+      tr("This coin stands for coins that are staked and earn rewards"),
     ]);
   }
   if (position && position.averageUsd !== null && held) {
     facts.push(
       [
-        rewards.length > 0 ? "What they cost" : "You paid",
+        rewards.length > 0 ? tr("What they cost") : tr("You paid"),
         formatUsd(position.costUsd),
-        `${formatUsd(position.averageUsd)} each on average${
-          rewards.length > 0 ? ", with rewards for what they were worth" : ""
-        }`,
+        tr(
+          rewards.length > 0
+            ? "{0} each on average, with rewards for what they were worth"
+            : "{0} each on average",
+          formatUsd(position.averageUsd)
+        ),
       ],
       [
-        "Gain or loss",
+        tr("Gain or loss"),
         position.gainUsd === null ? (
           "—"
         ) : (
@@ -410,7 +439,8 @@ export function PositionPanel({
         ),
         position.gainPercent !== null && (
           <>
-            <Change percent={position.gainPercent} /> since {first && formatDay(first.boughtOn)}
+            <Change percent={position.gainPercent} />{" "}
+            {tr("since {0}", first && tr.day(first.boughtOn))}
           </>
         ),
       ]
@@ -419,14 +449,14 @@ export function PositionPanel({
 
   if (position && position.takenUsd !== null) {
     facts.push([
-      "From sales",
+      tr("From sales"),
       <Change key="taken" percent={position.takenUsd} text={formatGain(position.takenUsd)} />,
-      "Above or below what those coins cost",
+      tr("Above or below what those coins cost"),
     ]);
   }
 
   return (
-    <Panel title={`Your ${coin.name}`}>
+    <Panel title={tr("Your {0}", coin.name)}>
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {facts.map(([label, value, note]) => (
           <div key={label} className="min-w-0">
@@ -438,11 +468,13 @@ export function PositionPanel({
           </div>
         ))}
       </dl>
-
       {position && position.unexplained > 0 && (
         <p className="mt-4 text-[0.9375rem] text-mute">
-          You haven&apos;t said what {formatAmount(position.unexplained)} {coin.symbol} of these
-          cost, so the gain or loss leaves them out.
+          {tr(
+            "You haven't said what {0} {1} of these cost, so the gain or loss leaves them out.",
+            formatAmount(position.unexplained),
+            coin.symbol
+          )}
         </p>
       )}
       {position && position.missing > 0 && (
@@ -458,22 +490,24 @@ export function PositionPanel({
       )}
       {position && position.unexplainedSales > 0 && (
         <p className="mt-4 text-[0.9375rem] text-mute">
-          You sold {formatAmount(position.unexplainedSales)} {coin.symbol} more than the purchases
-          before it add up to. What those made can&apos;t be known until you add when you bought
-          them.
+          {tr(
+            "You sold {0} {1} more than the purchases before it add up to. What those made can't be known until you add when you bought them.",
+            formatAmount(position.unexplainedSales),
+            coin.symbol
+          )}
         </p>
       )}
       {purchases.length === 0 && (
         <p className="mt-4 max-w-prose text-[0.9375rem] text-mute">
-          Nexus can see how much you have, but not when you bought it or what you paid. Add that to
-          see how it did since.
+          {tr(
+            "Nexus can see how much you have, but not when you bought it or what you paid. Add that to see how it did since."
+          )}
         </p>
       )}
-
       {traded.length > 0 && (
         <div className="mt-6">
           <h3 className="mb-1 text-[0.9375rem] font-medium text-soft">
-            {hasSales ? "Purchases and sales" : "Purchases"}
+            {hasSales ? tr("Purchases and sales") : tr("Purchases")}
           </h3>
           <ul>
             {traded.map((p) => {
@@ -487,14 +521,21 @@ export function PositionPanel({
                 >
                   <div className="min-w-0">
                     <p className="font-medium">
-                      {formatDay(p.boughtOn)}
-                      {p.place && <span className="font-normal text-mute"> in {p.place}</span>}
+                      {tr.day(p.boughtOn)}
+                      {p.place && (
+                        <span className="font-normal text-mute"> {tr("in {0}", p.place)}</span>
+                      )}
                     </p>
                     <p className="text-sm tabular-nums text-mute">
-                      {isSale ? "Sold" : "Bought"} {formatAmount(p.amount)} {coin.symbol} for{" "}
-                      {formatUsd(p.paidUsd)}
+                      {tr(
+                        "{0} {1} {2} for {3}",
+                        isSale ? tr("Sold") : tr("Bought"),
+                        formatAmount(p.amount),
+                        coin.symbol,
+                        formatUsd(p.paidUsd)
+                      )}
                       <span className="hidden sm:inline">
-                        , {formatUsd(p.paidUsd / p.amount)} each
+                        {tr(", {0} each", formatUsd(p.paidUsd / p.amount))}
                       </span>
                     </p>
                   </div>
@@ -505,7 +546,7 @@ export function PositionPanel({
                           <p className="font-medium">
                             <Change percent={made} text={made === null ? "—" : formatGain(made)} />
                           </p>
-                          <p className="text-sm text-mute">from this sale</p>
+                          <p className="text-sm text-mute">{tr("from this sale")}</p>
                         </>
                       ) : (
                         <>
@@ -518,10 +559,14 @@ export function PositionPanel({
                     </div>
                     <button
                       onClick={() => setOpen(p)}
-                      aria-label={`Edit the ${isSale ? "sale" : "purchase"} of ${formatDay(p.boughtOn)}`}
+                      aria-label={tr(
+                        "Edit the {0} of {1}",
+                        isSale ? tr("sale") : tr("purchase"),
+                        tr.day(p.boughtOn)
+                      )}
                       className={`${linkClass} -my-2 py-2`}
                     >
-                      Edit
+                      {tr("Edit")}
                     </button>
                   </div>
                 </li>
@@ -534,12 +579,15 @@ export function PositionPanel({
         <details className="mt-4 border-t border-line pt-3 text-[0.9375rem]">
           <summary className="cursor-pointer rounded">
             <span className="font-medium">
-              {rewards.length === 1 ? "1 reward" : `${rewards.length} rewards`}:{" "}
+              {rewards.length === 1 ? tr("1 reward") : tr("{0} rewards", rewards.length)}:{" "}
               {formatAmount(rewards.reduce((sum, r) => sum + r.amount, 0))} {coin.symbol}
             </span>{" "}
             <span className="text-mute">
-              worth {formatUsd(rewards.reduce((sum, r) => sum + r.paidUsd, 0))} when{" "}
-              {rewards.length === 1 ? "it" : "they"} came in
+              {tr(
+                "worth {0} when {1} came in",
+                formatUsd(rewards.reduce((sum, r) => sum + r.paidUsd, 0)),
+                rewards.length === 1 ? tr("it") : tr("they")
+              )}
             </span>
           </summary>
           <ul className="mt-2 max-h-80 overflow-y-auto pr-1">
@@ -549,17 +597,17 @@ export function PositionPanel({
                 className="flex items-center justify-between gap-3 border-t border-line py-2.5"
               >
                 <span className="tabular-nums">
-                  {formatDay(r.boughtOn)}
+                  {tr.day(r.boughtOn)}
                   <span className="block text-sm text-mute">
                     {formatAmount(r.amount)} {coin.symbol}, {formatUsd(r.paidUsd)}
                   </span>
                 </span>
                 <button
                   onClick={() => setOpen(r)}
-                  aria-label={`Edit the reward of ${formatDay(r.boughtOn)}`}
+                  aria-label={tr("Edit the reward of {0}", tr.day(r.boughtOn))}
                   className={`${linkClass} -my-2 py-2`}
                 >
-                  Edit
+                  {tr("Edit")}
                 </button>
               </li>
             ))}
@@ -572,7 +620,7 @@ export function PositionPanel({
           className={purchases.length ? secondaryButton : primaryButton}
         >
           <Icon name="plus" className="h-5 w-5" />
-          Add a purchase
+          {tr("Add a purchase")}
         </button>
         <button
           onClick={() => {
@@ -582,18 +630,24 @@ export function PositionPanel({
           className={secondaryButton}
         >
           <Icon name="plus" className="h-5 w-5" />
-          Add a sale
+          {tr("Add a sale")}
         </button>
       </div>
-
       {open && (
         <Dialog
           title={
             open === "BUY"
-              ? `When you bought ${coin.name}`
+              ? tr("When you bought {0}", coin.name)
               : open === "SELL"
-                ? `When you sold ${coin.name}`
-                : `Change this ${open.kind === "SELL" ? "sale" : open.isReward ? "reward" : "purchase"}`
+                ? tr("When you sold {0}", coin.name)
+                : tr(
+                    "Change this {0}",
+                    open.kind === "SELL"
+                      ? tr("sale")
+                      : open.isReward
+                        ? tr("reward")
+                        : tr("purchase")
+                  )
           }
           onClose={() => setOpen(null)}
         >

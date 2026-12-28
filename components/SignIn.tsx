@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
@@ -51,16 +52,19 @@ const walletButton =
 
 /** Shown while a phone wallet is being paired: scan it, open it on this phone, or copy it. */
 function PairingCode({ uri }: { uri: string }) {
+  const tr = useTr();
   const [copied, setCopied] = useState(false);
   return (
     <div className="space-y-4 text-center">
       <div className="mx-auto w-fit rounded-xl bg-white p-4">
-        <QRCodeSVG value={uri} size={224} title="WalletConnect code" />
+        <QRCodeSVG value={uri} size={224} title={tr("WalletConnect code")} />
       </div>
-      <p className="text-[0.9375rem] text-soft">Scan this with the wallet app on your phone.</p>
+      <p className="text-[0.9375rem] text-soft">
+        {tr("Scan this with the wallet app on your phone.")}
+      </p>
       <div className="flex justify-center gap-2">
         <a href={uri} className={`${secondaryButton} sm:hidden`}>
-          Open a wallet app
+          {tr("Open a wallet app")}
         </a>
         <button
           onClick={async () => {
@@ -71,7 +75,7 @@ function PairingCode({ uri }: { uri: string }) {
           }}
           className={secondaryButton}
         >
-          {copied ? "Copied" : "Copy link"}
+          {copied ? tr("Copied") : tr("Copy link")}
         </button>
       </div>
     </div>
@@ -80,18 +84,21 @@ function PairingCode({ uri }: { uri: string }) {
 
 /** For someone without a wallet: where to get one, and how to come back with it. */
 function GetWallet({ message }: { message: string }) {
+  const tr = useTr();
   // A phone's browser can't hold a wallet. There, the page has to be opened inside the app.
   const [isPhone] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const { host, pathname } = window.location;
   return (
     <div className="mt-4 space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[0.9375rem]">
       <p role="alert" className="font-medium text-ink">
-        {message}
+        {tr.any(message)}
       </p>
       <p className="text-soft">
         {isPhone
-          ? "Get the free MetaMask app, then open Nexus inside it."
-          : "MetaMask is free. Once it's installed and set up, reload this page and connect again."}
+          ? tr("Get the free MetaMask app, then open Nexus inside it.")
+          : tr(
+              "MetaMask is free. Once it's installed and set up, reload this page and connect again."
+            )}
       </p>
       <div className="flex flex-wrap gap-2">
         <a
@@ -100,15 +107,15 @@ function GetWallet({ message }: { message: string }) {
           rel="noreferrer"
           className={primaryButton}
         >
-          {isPhone ? "Get MetaMask" : "Install MetaMask"}
+          {isPhone ? tr("Get MetaMask") : tr("Install MetaMask")}
         </a>
         {isPhone ? (
           <a href={`https://metamask.app.link/dapp/${host}${pathname}`} className={secondaryButton}>
-            Open in MetaMask
+            {tr("Open in MetaMask")}
           </a>
         ) : (
           <button onClick={() => window.location.reload()} className={secondaryButton}>
-            Reload page
+            {tr("Reload page")}
           </button>
         )}
       </div>
@@ -124,6 +131,7 @@ const DEMO_FACTS: Array<{ icon: IconName; text: string }> = [
 
 /** What the demo is, for someone who may never have heard of a wallet. */
 function DemoWallet({ onClose }: { onClose: () => void }) {
+  const tr = useTr();
   const { busy, error, signInToDemo } = useAuth();
   const [wallet, setWallet] = useState<Signer | null>(null);
   const [failed, setFailed] = useState(false);
@@ -142,28 +150,34 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
   return (
     <div className="space-y-4">
       <p className="text-soft">
-        Nexus shows what people&apos;s digital coins are worth. Normally you&apos;d sign in with
-        your own <b className="font-semibold text-ink">wallet</b>, an app that keeps your coins. For
-        the demo, we lend you a practice one.
+        {tr.rich(
+          "Nexus shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.",
+          (s) => (
+            <b className="font-semibold text-ink">{s}</b>
+          )
+        )}
       </p>
       <ul className="space-y-3">
         {DEMO_FACTS.map(({ icon, text }) => (
           <li key={text} className="flex gap-3">
             <Icon name={icon} className="mt-0.5 h-6 w-6 text-accent" />
-            {text}
+            {tr(text)}
           </li>
         ))}
       </ul>
       <details className="rounded-2xl border border-edge bg-ground p-4 text-[0.9375rem]">
-        <summary className="cursor-pointer font-medium">What happens when I open it?</summary>
+        <summary className="cursor-pointer font-medium">
+          {tr("What happens when I open it?")}
+        </summary>
         <p className="mt-3 text-soft">
-          With your own wallet, you&apos;d be asked to approve the message below to sign in. The
-          practice wallet does that for you.
+          {tr(
+            "With your own wallet, you'd be asked to approve the message below to sign in. The practice wallet does that for you."
+          )}
         </p>
         <div className="mt-3 flex items-center gap-3">
           <Icon name="wallet" className="h-7 w-7 text-accent" />
           <div className="min-w-0">
-            <p className="font-medium">Demo wallet</p>
+            <p className="font-medium">{tr("Demo wallet")}</p>
             <p className="font-mono text-sm text-mute">
               {wallet ? formatAddress(wallet.address) : "0x..."}
             </p>
@@ -173,7 +187,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
       </details>
       {(failed || error?.from === "demo") && (
         <Notice tone="error">
-          {error?.message ?? "The demo wallet couldn't be made. Reload the page and try again."}
+          {error?.message ?? tr("The demo wallet couldn't be made. Reload the page and try again.")}
         </Notice>
       )}
       <div className="flex flex-wrap gap-2">
@@ -185,10 +199,10 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
           className={primaryButton}
         >
           {busy === "demo" && <Spinner />}
-          Open the demo
+          {tr("Open the demo")}
         </button>
         <button onClick={onClose} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </div>
@@ -196,6 +210,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
 }
 
 function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: () => void }) {
+  const tr = useTr();
   const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet } = useAuth();
 
   const [showsDemo, setShowsDemo] = useState(isDemo);
@@ -211,7 +226,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
   }, []);
 
   return (
-    <Dialog title={showsDemo ? "Try the demo" : "Connect wallet"} onClose={close}>
+    <Dialog title={showsDemo ? tr("Try the demo") : tr("Connect wallet")} onClose={close}>
       {showsDemo ? (
         <DemoWallet onClose={close} />
       ) : (
@@ -231,7 +246,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
                 <span className="flex-1">
                   <span className="block font-medium text-ink">{wallet.name}</span>
                   <span className="block text-[0.9375rem] text-mute">
-                    {busy === wallet.id ? "Continue in your wallet..." : wallet.description}
+                    {busy === wallet.id ? tr("Continue in your wallet...") : tr(wallet.description)}
                   </span>
                 </span>
                 {busy === wallet.id && <Spinner />}
@@ -245,27 +260,28 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
               >
                 <Icon name="eye" className="h-7 w-7 text-accent" />
                 <span className="flex-1">
-                  <span className="block font-medium text-ink">Try the demo</span>
+                  <span className="block font-medium text-ink">{tr("Try the demo")}</span>
                   <span className="block text-[0.9375rem] text-mute">
-                    Pretend coins. You don&apos;t need a wallet
+                    {tr("Pretend coins. You don't need a wallet")}
                   </span>
                 </span>
               </button>
             )}
           </div>
-          {error?.from === "noWallet" && <GetWallet message={error.message} />}
+          {error?.from === "noWallet" && <GetWallet message={tr.any(error.message)} />}
           {error?.from === "wallet" && (
             <div className="mt-4">
-              <Notice tone="error">{error.message}</Notice>
+              <Notice tone="error">{tr.any(error.message)}</Notice>
             </div>
           )}
           <p className="mt-4 text-center text-[0.9375rem] text-mute">
-            You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
-            funds.
+            {tr(
+              "You'll sign a message to prove the wallet is yours. It's free and moves no funds."
+            )}
           </p>
           <p className="mt-2 text-center text-[0.9375rem]">
             <Link href="/help" onClick={close} className={linkClass}>
-              What is a wallet?
+              {tr("What is a wallet?")}
             </Link>
           </p>
         </>
@@ -275,6 +291,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
 }
 
 export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -282,7 +299,7 @@ export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
         onClick={() => setOpen(true)}
         className={`${primaryButton} ${size === "lg" ? "px-6 py-3 text-base" : ""}`}
       >
-        Connect wallet
+        {tr("Connect wallet")}
       </button>
       {open && <WalletModal onClose={() => setOpen(false)} />}
     </>
@@ -290,12 +307,13 @@ export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
 }
 
 export function DemoButton() {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   if (!isDemoAvailable) return null;
   return (
     <>
       <button onClick={() => setOpen(true)} className={`${secondaryButton} px-6 py-3 text-base`}>
-        Try the demo
+        {tr("Try the demo")}
       </button>
       {open && <WalletModal isDemo onClose={() => setOpen(false)} />}
     </>
@@ -304,6 +322,7 @@ export function DemoButton() {
 
 /** Who is signed in, and the way out. `stacked` fits it into the narrow bar on the left. */
 export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
+  const tr = useTr();
   const { data: session, status } = useSession();
   const { signOut } = useAuth();
   const ensName = useEnsName();
@@ -311,13 +330,15 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   if (status === "loading") return <Spinner />;
   if (!session) return <ConnectButton />;
   const { isDemo, address } = session.user;
-  const label = isDemo ? "Leave demo" : "Sign out";
+  const label = isDemo ? tr("Leave demo") : tr("Sign out");
 
   if (stacked) {
     return (
       <div className="flex w-full flex-col items-center gap-1 px-1 text-sm">
         <span className="max-w-full truncate text-soft" title={address}>
-          {isDemo ? "Demo wallet" : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
+          {isDemo
+            ? tr("Demo wallet")
+            : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
         </span>
         <button
           onClick={signOut}
@@ -332,7 +353,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-4">
       <span className="hidden truncate text-[0.9375rem] text-soft sm:inline">
-        {isDemo ? "Demo wallet" : (ensName ?? formatAddress(address))}
+        {isDemo ? tr("Demo wallet") : (ensName ?? formatAddress(address))}
       </span>
       <button onClick={signOut} className={quietButton}>
         <Icon name="exit" />
@@ -344,6 +365,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
 
 /** Wrap a page that only makes sense for someone who is signed in. */
 export function RequireSession({ children }: { children: React.ReactNode }) {
+  const tr = useTr();
   const { status } = useSession();
   if (status === "loading") {
     return (
@@ -355,11 +377,13 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   if (status === "unauthenticated") {
     return (
       <div className={`${cardClass} mx-auto mt-6 max-w-lg p-8 text-center sm:p-10`}>
-        <h1 className="text-xl font-semibold text-ink">Connect your wallet to see this page</h1>
+        <h1 className="text-xl font-semibold text-ink">
+          {tr("Connect your wallet to see this page")}
+        </h1>
         <p className="mt-2 text-mute">
           {isDemoAvailable
-            ? "Or try everything first with a demo wallet."
-            : "Nexus reads your balances. It can never move your funds."}
+            ? tr("Or try everything first with a demo wallet.")
+            : tr("Nexus reads your balances. It can never move your funds.")}
         </p>
         <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
           <ConnectButton size="lg" />

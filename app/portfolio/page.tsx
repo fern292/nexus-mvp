@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { PortfolioView } from "./view";
 
-export const metadata: Metadata = { title: "Portfolio" };
+export const generateMetadata = pageTitle("Portfolio");
 
 export default function PortfolioPage() {
   return (

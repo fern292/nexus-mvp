@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
 import { inputClass, linkClass } from "@/components/ui";
@@ -44,6 +45,7 @@ export function PurchaseFields({
   /** Both can be left out, but not one of them. */
   isOptional?: boolean;
 }) {
+  const tr = useTr();
   const id = useId();
   const path = `/api/market/coins/${encodeURIComponent(coinKey)}/price?day=${day}`;
   const price = useQuery({
@@ -57,13 +59,17 @@ export function PurchaseFields({
   const total = usd !== null && count > 0 ? usd * count : null;
   const isNeeded = !isOptional || day !== "" || paid !== "";
   const label = "mb-2 block text-[0.9375rem] font-medium text-soft";
-  const note = isOptional && <span className="font-normal text-mute"> (optional)</span>;
+  const note = isOptional && <span className="font-normal text-mute"> {tr("(optional)")}</span>;
 
   return (
     <>
       <div>
         <label htmlFor={`${id}-day`} className={label}>
-          When did you {isSale ? "sell" : isReward ? "get" : "buy"} it?{note}
+          {tr(
+            "When did you {0} it?{1}",
+            isSale ? tr("sell") : isReward ? tr("get") : tr("buy"),
+            note
+          )}
         </label>
         <input
           id={`${id}-day`}
@@ -79,13 +85,13 @@ export function PurchaseFields({
       <div>
         <label htmlFor={`${id}-paid`} className={label}>
           {isReward
-            ? "What was it worth that day, in dollars?"
-            : `What did you ${isSale ? "get for it" : "pay"} in total, in dollars?`}
+            ? tr("What was it worth that day, in dollars?")
+            : tr("What did you {0} in total, in dollars?", isSale ? tr("get for it") : tr("pay"))}
           {note}
         </label>
         <input
           id={`${id}-paid`}
-          placeholder={isSale || isReward ? "Like 250" : "Like 250, or 0 if it was free"}
+          placeholder={isSale || isReward ? tr("Like 250") : tr("Like 250, or 0 if it was free")}
           inputMode="decimal"
           autoComplete="off"
           required={isNeeded}
@@ -95,14 +101,14 @@ export function PurchaseFields({
         />
         {total !== null && usd !== null && (
           <p className="mt-2 text-sm text-mute">
-            {symbol} was about {formatUsd(usd)} that day.{" "}
+            {tr("{0} was about {1} that day.", symbol, formatUsd(usd))}{" "}
             <button type="button" onClick={() => onPaid(roundDollars(total))} className={linkClass}>
-              Use {formatUsd(total)}
+              {tr("Use {0}", formatUsd(total))}
             </button>
           </p>
         )}
         {price.data && usd === null && (
-          <p className="mt-2 text-sm text-mute">Nobody recorded its price that day.</p>
+          <p className="mt-2 text-sm text-mute">{tr("Nobody recorded its price that day.")}</p>
         )}
       </div>
     </>

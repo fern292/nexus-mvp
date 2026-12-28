@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation } from "@tanstack/react-query";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
@@ -18,6 +19,7 @@ export const MOODS: Array<{ mood: Mood; label: string }> = [
 const MAX_LENGTH = 1000;
 
 function FeedbackForm({ close }: { close: () => void }) {
+  const tr = useTr();
   const page = usePathname();
   const [mood, setMood] = useState<Mood | null>(null);
   const [message, setMessage] = useState("");
@@ -36,9 +38,11 @@ function FeedbackForm({ close }: { close: () => void }) {
   if (send.isSuccess) {
     return (
       <div role="status" className="space-y-5">
-        <p className="text-soft">Thank you. It goes straight to the person who makes Nexus.</p>
+        <p className="text-soft">
+          {tr("Thank you. It goes straight to the person who makes Nexus.")}
+        </p>
         <button onClick={close} className={primaryButton}>
-          Back to the demo
+          {tr("Back to the demo")}
         </button>
       </div>
     );
@@ -53,7 +57,7 @@ function FeedbackForm({ close }: { close: () => void }) {
       className="space-y-5"
     >
       <fieldset>
-        <legend className="mb-2 text-[0.9375rem] text-soft">How is Nexus so far?</legend>
+        <legend className="mb-2 text-[0.9375rem] text-soft">{tr("How is Nexus so far?")}</legend>
         <div className="grid grid-cols-3 gap-2">
           {MOODS.map(({ mood: value, label }) => (
             <label
@@ -68,14 +72,14 @@ function FeedbackForm({ close }: { close: () => void }) {
                 onChange={() => setMood(value)}
                 className="sr-only"
               />
-              {label}
+              {tr(label)}
             </label>
           ))}
         </div>
       </fieldset>
       <label className="block">
         <span className="mb-2 block text-[0.9375rem] text-soft">
-          What should be better, or stay?
+          {tr("What should be better, or stay?")}
         </span>
         <textarea
           value={message}
@@ -89,7 +93,7 @@ function FeedbackForm({ close }: { close: () => void }) {
       {/* People don't see this one. Programs that fill in every box give themselves away. */}
       <div aria-hidden className="absolute -left-[9999px]">
         <label>
-          Website
+          {tr("Website")}
           <input
             value={website}
             onChange={(e) => setWebsite(e.target.value)}
@@ -98,25 +102,27 @@ function FeedbackForm({ close }: { close: () => void }) {
           />
         </label>
       </div>
-      {send.error && <Notice tone="error">{errorMessage(send.error)}</Notice>}
+      {send.error && <Notice tone="error">{tr.any(errorMessage(send.error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={send.isPending} className={primaryButton}>
           {send.isPending && <Spinner />}
-          Send feedback
+          {tr("Send feedback")}
         </button>
         <button type="button" onClick={close} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
       <p className="text-sm text-mute">
-        Sent without your name. We also note the page you&apos;re on, and whether you&apos;re on a
-        phone. Please leave out anything private.
+        {tr(
+          "Sent without your name. We also note the page you're on, and whether you're on a phone. Please leave out anything private."
+        )}
       </p>
     </form>
   );
 }
 
 export function FeedbackButton() {
+  const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -125,10 +131,10 @@ export function FeedbackButton() {
         className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-raised px-3.5 py-1.5 text-sm font-medium text-ink ring-1 ring-inset ring-edge/60 hover:ring-edge"
       >
         <Icon name="talk" className="h-4 w-4 text-accent" />
-        Give feedback
+        {tr("Give feedback")}
       </button>
       {open && (
-        <Dialog title="Your feedback" onClose={() => setOpen(false)}>
+        <Dialog title={tr("Your feedback")} onClose={() => setOpen(false)}>
           <FeedbackForm close={() => setOpen(false)} />
         </Dialog>
       )}

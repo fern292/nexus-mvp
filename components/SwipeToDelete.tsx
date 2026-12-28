@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useRef, useState } from "react";
 import { Icon } from "@/components/icons";
 import { REVEAL_PX, settle, SLOP_PX } from "@/lib/swipe";
@@ -17,6 +18,7 @@ export function SwipeToDelete({
   onDelete: () => void;
   children: React.ReactNode;
 }) {
+  const tr = useTr();
   /** How far the row is pushed to the left. */
   const [offset, setOffset] = useState(0);
   const [isDragging, setIsDragging] = useState(false);
@@ -89,7 +91,7 @@ export function SwipeToDelete({
         className={`absolute inset-y-0 right-0 overflow-hidden rounded-xl bg-loss text-[0.9375rem] font-semibold text-on-loss ${motion}`}
         style={{ width: offset }}
       >
-        Delete
+        {tr("Delete")}
       </button>
     </div>
   );

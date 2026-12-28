@@ -1,16 +1,20 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { Icon } from "@/components/icons";
 import { inputClass } from "@/components/ui";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** Whether amounts come from wallets or were typed in. Said everywhere a portfolio is shown. */
 export function SyncBadge({ isSynced, detail }: { isSynced: boolean; detail?: string }) {
+  const tr = useTr();
   return (
-    <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm text-mute">
-      <Icon name={isSynced ? "sync" : "hand"} className="h-4 w-4" />
-      {isSynced ? "Synced" : "By hand"}
-      {detail && `, ${detail}`}
+    <span className="inline-flex min-w-0 items-center gap-1.5 text-sm text-mute">
+      <Icon name={isSynced ? "sync" : "hand"} className="h-4 w-4 shrink-0" />
+      <span>
+        {isSynced ? tr("Synced") : tr("By hand")}
+        {detail && `, ${detail}`}
+      </span>
     </span>
   );
 }
@@ -32,9 +36,10 @@ const MAX_TABS = 4;
 
 /** Switches between portfolios. There is nothing to switch with only one. */
 export function PortfolioPicker() {
+  const tr = useTr();
   const { portfolios, portfolio, choose } = usePortfolio();
   if (!portfolios || portfolios.length < 2) return null;
-  const options = [{ id: "", name: "All portfolios" }, ...portfolios];
+  const options = [{ id: "", name: tr("All portfolios") }, ...portfolios];
   const current = portfolio?.id ?? "";
   const hasTabs = portfolios.length <= MAX_TABS;
 
@@ -43,7 +48,7 @@ export function PortfolioPicker() {
       {hasTabs && (
         <div
           role="group"
-          aria-label="Choose a portfolio"
+          aria-label={tr("Choose a portfolio")}
           className="hidden max-w-full rounded-full bg-panel p-1 lg:flex"
         >
           {options.map(({ id, name }) => (
@@ -61,7 +66,7 @@ export function PortfolioPicker() {
         </div>
       )}
       <Select
-        aria-label="Portfolio"
+        aria-label={tr("Portfolio")}
         value={current}
         onChange={(e) => choose(e.target.value)}
         className={`max-w-[15rem] ${hasTabs ? "lg:hidden" : ""}`}

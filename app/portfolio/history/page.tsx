@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { HistoryView } from "./view";
 
-export const metadata: Metadata = { title: "Purchases and sales" };
+export const generateMetadata = pageTitle("Purchases and sales");
 
 export default function HistoryPage() {
   return (

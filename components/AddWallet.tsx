@@ -1,6 +1,8 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import type { Tr } from "@/lib/language";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { walletName } from "@/components/HoldingsTable";
@@ -18,12 +20,13 @@ export function useAddWallet() {
   });
 }
 
-export const keptTokens = (count: number) =>
+export const keptTokens = (tr: Tr, count: number) =>
   count === 0
     ? ""
-    : ` The ${count === 1 ? "token" : `${count} tokens`} you typed in ${
-        count === 1 ? "is" : "are"
-      } kept, and ${count === 1 ? "comes" : "come"} back when you turn sync off.`;
+    : " " +
+      (count === 1
+        ? tr("The token you typed in is kept, and comes back when you turn sync off.")
+        : tr("The {0} tokens you typed in are kept, and come back when you turn sync off.", count));
 
 export function AddWalletForm({
   portfolio,
@@ -33,6 +36,7 @@ export function AddWalletForm({
   /** Called once a wallet was added without anything to report. */
   onDone?: () => void;
 }) {
+  const tr = useTr();
   const { data: session } = useSession();
   const { data: wallets } = useApi<{ data: Wallet[] }>("/api/wallets");
   const [address, setAddress] = useState("");
@@ -60,10 +64,12 @@ export function AddWalletForm({
     <div className="space-y-3">
       <p className="text-[0.9375rem] text-mute">
         {portfolio.isSynced
-          ? "Balances are public, so there is nothing to sign and nothing can be moved."
-          : `${portfolio.name} will show what the wallet really holds.${keptTokens(
-              portfolio.typedCount
-            )} There is nothing to sign, and nothing can be moved.`}
+          ? tr("Balances are public, so there is nothing to sign and nothing can be moved.")
+          : tr(
+              "{0} will show what the wallet really holds.{1} There is nothing to sign, and nothing can be moved.",
+              portfolio.name,
+              keptTokens(tr, portfolio.typedCount)
+            )}
       </p>
       {(offerOwn || known.length > 0) && (
         <div className="flex flex-wrap gap-2">
@@ -74,7 +80,7 @@ export function AddWalletForm({
               onClick={() => submit({ address: own })}
               className={secondaryButton}
             >
-              My wallet, {formatAddress(own)}
+              {tr("My wallet, {0}", formatAddress(own))}
             </button>
           )}
           {known.map((w) => (
@@ -98,8 +104,8 @@ export function AddWalletForm({
         className="flex flex-col gap-3 sm:flex-row"
       >
         <input
-          aria-label="Address or ENS name"
-          placeholder="0x... or name.eth"
+          aria-label={tr("Address or ENS name")}
+          placeholder={tr("0x... or name.eth")}
           value={address}
           onChange={(e) => setAddress(e.target.value)}
           required
@@ -108,19 +114,19 @@ export function AddWalletForm({
           className={`${inputClass} font-mono sm:flex-[2]`}
         />
         <input
-          aria-label="Name (optional)"
-          placeholder="Name (optional)"
+          aria-label={tr("Name (optional)")}
+          placeholder={tr("Name (optional)")}
           value={label}
           onChange={(e) => setLabel(e.target.value)}
           maxLength={40}
           className={`${inputClass} sm:flex-1`}
         />
         <button type="submit" disabled={add.isPending} className={primaryButton}>
-          {add.isPending ? "Adding..." : "Add wallet"}
+          {add.isPending ? tr("Adding...") : tr("Add wallet")}
         </button>
       </form>
-      {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
-      {add.data?.sync?.message && <Notice tone="warning">{add.data.sync.message}</Notice>}
+      {add.error && <Notice tone="error">{tr.any(errorMessage(add.error))}</Notice>}
+      {add.data?.sync?.message && <Notice tone="warning">{tr.any(add.data.sync.message)}</Notice>}
     </div>
   );
 }

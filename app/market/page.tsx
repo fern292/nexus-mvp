@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { MarketView } from "./view";
 
-export const metadata: Metadata = { title: "Market Watch" };
+export const generateMetadata = pageTitle("Market Watch");
 
 export default function MarketPage() {
   return (

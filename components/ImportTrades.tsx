@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Dialog } from "@/components/Dialog";
@@ -13,24 +14,26 @@ import {
   refreshHoldings,
   type WalletHistory,
 } from "@/lib/client-api";
-import { formatDay } from "@/lib/format";
+import type { Tr } from "@/lib/language";
 import { usePortfolio } from "@/lib/use-portfolio";
 import { FileProblem, readTradeFile, type TradeFile } from "@/lib/trade-files";
 
 const MAX_BYTES = 10_000_000;
-const count = (n: number, one: string, many = `${one}s`) =>
-  `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+const count = (tr: Tr, n: number, one: string, many = `${one}s`) =>
+  tr(`{0} ${n === 1 ? one : many}`, n.toLocaleString("en-US"));
 /** "3 purchases, 1 sale and 12 rewards", without the parts there are none of. */
-const describe = (of: { purchases: number; sales: number; rewards: number; moves?: number }) =>
-  [
-    of.purchases && count(of.purchases, "purchase"),
-    of.sales && count(of.sales, "sale"),
-    of.rewards && count(of.rewards, "reward"),
-    of.moves && count(of.moves, "move"),
-  ]
-    .filter(Boolean)
-    .join(", ")
-    .replace(/, (?=[^,]*$)/, " and ");
+const describe = (
+  tr: Tr,
+  of: { purchases: number; sales: number; rewards: number; moves?: number }
+) =>
+  tr.list(
+    [
+      of.purchases && count(tr, of.purchases, "purchase"),
+      of.sales && count(tr, of.sales, "sale"),
+      of.rewards && count(tr, of.rewards, "reward"),
+      of.moves && count(tr, of.moves, "move"),
+    ].filter((part) => typeof part === "string")
+  );
 
 /** What the trades of a file do to the amounts: nothing, or count in a portfolio kept by hand. */
 type Target = { portfolioId: string | null };
@@ -64,6 +67,7 @@ const saveMoves = (
 
 /** Moves between someone's own wallets, which the tax report can use. */
 function FoundMoves({ moves }: { moves: WalletHistory["moves"] }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const save = useMutation({
     mutationFn: () => saveMoves(moves),
@@ -73,21 +77,26 @@ function FoundMoves({ moves }: { moves: WalletHistory["moves"] }) {
   return (
     <div className="space-y-2 rounded-2xl bg-raised/50 p-4">
       <p>
-        {count(moves.length, "time")} coins went between your own wallets. That isn&apos;t selling,
-        but the tax report is more exact when it knows.
+        {tr(
+          "{0} coins went between your own wallets. That isn't selling, but the tax report is more exact when it knows.",
+          count(tr, moves.length, "time")
+        )}
       </p>
       {added === undefined ? (
         <button onClick={() => save.mutate()} disabled={save.isPending} className={secondaryButton}>
-          {save.isPending ? "Saving..." : `Write down ${count(moves.length, "move")}`}
+          {save.isPending ? tr("Saving...") : tr("Write down {0}", count(tr, moves.length, "move"))}
         </button>
       ) : (
         <p role="status" className="text-mute">
           {added === 0
-            ? "These were already written down."
-            : `Done. ${count(added, "move is", "moves are")} now under Purchases and sales.`}
+            ? tr("These were already written down.")
+            : tr(
+                "Done. {0} now under Purchases and sales.",
+                count(tr, added, "move is", "moves are")
+              )}
         </p>
       )}
-      {save.error && <Notice tone="error">{errorMessage(save.error)}</Notice>}
+      {save.error && <Notice tone="error">{tr.any(errorMessage(save.error))}</Notice>}
     </div>
   );
 }
@@ -110,6 +119,7 @@ function ImportForm({
   onSaved: (added: Added) => void;
   onClose: () => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { portfolios } = usePortfolio();
   const typed = (portfolios ?? []).filter((p) => !p.isSynced);
@@ -184,13 +194,13 @@ function ImportForm({
     chosen.reduce((total, coin) => total + coin[of], 0);
   const left = found
     ? [
-        ...found.file.left.map((l) => `${l.count.toLocaleString("en-US")} × ${l.reason}`),
+        ...found.file.left.map((l) => `${l.count.toLocaleString("en-US")} × ${tr(l.reason)}`),
         found.answer.unreadable > 0 &&
-          `${found.answer.unreadable} × lines with a day or an amount that can't be right`,
+          tr("{0} × lines with a day or an amount that can't be right", found.answer.unreadable),
         found.answer.unknownSymbols.length > 0 &&
-          `Coins Nexus doesn't know: ${found.answer.unknownSymbols.join(", ")}`,
+          tr("Coins Nexus doesn't know: {0}", found.answer.unknownSymbols.join(", ")),
         found.answer.unpriced.length > 0 &&
-          `Trades without a known price that day: ${found.answer.unpriced.join(", ")}`,
+          tr("Trades without a known price that day: {0}", found.answer.unpriced.join(", ")),
       ].filter((text) => typeof text === "string")
     : [];
   const error = read.error ?? save.error;
@@ -200,8 +210,9 @@ function ImportForm({
       {wallet && (
         <>
           <p className="text-soft">
-            Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The
-            price is what they cost that day, unless dollars were part of it.
+            {tr(
+              "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it."
+            )}
           </p>
           {!past && (
             <button
@@ -209,7 +220,7 @@ function ImportForm({
               disabled={read.isPending}
               className={primaryButton}
             >
-              {read.isPending ? "Reading..." : "Read its history"}
+              {read.isPending ? tr("Reading...") : tr("Read its history")}
             </button>
           )}
           {past && past.received.length > 0 && (
@@ -225,11 +236,14 @@ function ImportForm({
                 className="mt-0.5 h-5 w-5 shrink-0 accent-accent"
               />
               <span>
-                Also count coins that were sent here as bought that day (
-                {count(past.received.length, "time")})
+                {tr(
+                  "Also count coins that were sent here as bought that day ({0})",
+                  count(tr, past.received.length, "time")
+                )}
                 <span className="block text-sm text-mute">
-                  Leave this off for coins you bought on an exchange and import from there, or they
-                  count twice.
+                  {tr(
+                    "Leave this off for coins you bought on an exchange and import from there, or they count twice."
+                  )}
                 </span>
               </span>
             </label>
@@ -237,55 +251,71 @@ function ImportForm({
           {past && past.moves.length > 0 && <FoundMoves moves={past.moves} />}
           {past && past.unread.length > 0 && (
             <Notice tone="warning">
-              {past.unread.join(" and ")} couldn&apos;t be read just now, so what happened there
-              isn&apos;t in this list. Try again later.
+              {tr(
+                "{0} couldn't be read just now, so what happened there isn't in this list. Try again later.",
+                tr.list(past.unread)
+              )}
             </Notice>
           )}
           {past?.since && (
             <p className="text-sm text-mute">
-              This wallet has done a lot, so Nexus only looked back to {formatDay(past.since)}.
+              {tr(
+                "This wallet has done a lot, so Nexus only looked back to {0}.",
+                tr.day(past.since)
+              )}
             </p>
           )}
         </>
       )}
       {!found && !wallet && (
         <div className="space-y-3 text-soft">
-          <p>Choose a CSV file from:</p>
+          <p>{tr("Choose a CSV file from:")}</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
-              <b className="font-semibold text-ink">Coinbase:</b> your transaction history, under
-              Statements or Documents.
+              <b className="font-semibold text-ink">{tr("Coinbase:")}</b>{" "}
+              {tr("your transaction history, under Statements or Documents.")}
             </li>
             <li>
-              <b className="font-semibold text-ink">Binance:</b> Trade History, under Spot Order.
-              Convert history works too. For rewards, also choose the Transaction History.
+              <b className="font-semibold text-ink">{tr("Binance:")}</b>{" "}
+              {tr(
+                "Trade History, under Spot Order. Convert history works too. For rewards, also choose the Transaction History."
+              )}
             </li>
             <li>
-              <b className="font-semibold text-ink">Kraken:</b> an export of your Ledgers, under
-              Documents. It has everything in it, so you don&apos;t need the Trades as well.
+              <b className="font-semibold text-ink">{tr("Kraken:")}</b>{" "}
+              {tr(
+                "an export of your Ledgers, under Documents. It has everything in it, so you don't need the Trades as well."
+              )}
             </li>
             <li>
-              <b className="font-semibold text-ink">Crypto.com app:</b> the transactions of your
-              crypto wallet, with the export button in your transaction history.
+              <b className="font-semibold text-ink">{tr("Crypto.com app:")}</b>{" "}
+              {tr(
+                "the transactions of your crypto wallet, with the export button in your transaction history."
+              )}
             </li>
             <li>
-              <b className="font-semibold text-ink">Anywhere else:</b> a table with the columns Date
-              (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in
-              dollars.
+              <b className="font-semibold text-ink">{tr("Anywhere else:")}</b>{" "}
+              {tr(
+                "a table with the columns Date (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in dollars."
+              )}
             </li>
           </ul>
           <p className="text-mute">
-            The file stays on your device. Only the purchases, sales, rewards, deposits and
-            withdrawals of coins in it are sent to Nexus, without names or addresses.
+            {tr(
+              "The file stays on your device. Only the purchases, sales, rewards, deposits and withdrawals of coins in it are sent to Nexus, without names or addresses."
+            )}
           </p>
         </div>
       )}
-
       {!wallet && (
         <label
           className={`${found ? secondaryButton : primaryButton} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}
         >
-          {read.isPending ? "Reading..." : found ? "Choose another file" : "Choose a file"}
+          {read.isPending
+            ? tr("Reading...")
+            : found
+              ? tr("Choose another file")
+              : tr("Choose a file")}
           <input
             type="file"
             accept=".csv,.tsv,.txt,text/csv,text/plain"
@@ -301,11 +331,10 @@ function ImportForm({
           />
         </label>
       )}
-
       {found && coins.length > 0 && (
         <fieldset disabled={save.isPending}>
           <legend className="mb-1 text-soft">
-            Found in {found.file.source}. Check that these are the right coins:
+            {tr("Found in {0}. Check that these are the right coins:", found.file.source)}
           </legend>
           <ul className="max-h-64 overflow-y-auto">
             {coins.map((coin) => (
@@ -316,7 +345,7 @@ function ImportForm({
                     <span className="block truncate font-medium">
                       {coin.name} <span className="text-mute">{coin.symbol}</span>
                     </span>
-                    <span className="block text-sm text-mute">{describe(coin)}</span>
+                    <span className="block text-sm text-mute">{describe(tr, coin)}</span>
                   </span>
                   <input
                     type="checkbox"
@@ -339,27 +368,35 @@ function ImportForm({
       {found && coins.length === 0 && ways.length === 0 && (
         <Notice tone="info">
           {found.answer.known > 0
-            ? "Everything found is already here."
+            ? tr("Everything found is already here.")
             : wallet
-              ? "No swaps found."
-              : "Nothing in this file can be added."}
+              ? tr("No swaps found.")
+              : tr("Nothing in this file can be added.")}
         </Notice>
       )}
-
       {found && (
         <div className="space-y-2 text-sm text-mute">
           {found.answer.known > 0 && coins.length > 0 && (
-            <p>{count(found.answer.known, "trade is", "trades are")} already here and left out.</p>
+            <p>
+              {tr(
+                "{0} already here and left out.",
+                count(tr, found.answer.known, "trade is", "trades are")
+              )}
+            </p>
           )}
           {sum("estimated") > 0 && (
             <p>
-              There are no dollar amounts for {count(sum("estimated"), "trade")}. Nexus uses what
-              the coin cost that day, so check those if you need them to the cent.
+              {tr(
+                "There are no dollar amounts for {0}. Nexus uses what the coin cost that day, so check those if you need them to the cent.",
+                count(tr, sum("estimated"), "trade")
+              )}
             </p>
           )}
           {left.length > 0 && (
             <details>
-              <summary className="cursor-pointer rounded text-soft">What is left out</summary>
+              <summary className="cursor-pointer rounded text-soft">
+                {tr("What is left out")}
+              </summary>
               <ul className="mt-1 list-disc pl-5">
                 {left.map((text) => (
                   <li key={text} className="break-words">
@@ -371,11 +408,10 @@ function ImportForm({
           )}
         </div>
       )}
-
       {!wallet && coins.length > 0 && (
         <fieldset disabled={save.isPending}>
           <legend className="mb-1 font-medium text-ink">
-            Does Nexus already count these coins in what you have?
+            {tr("Does Nexus already count these coins in what you have?")}
           </legend>
           {[
             { portfolioId: null, text: "Yes, or they are in my wallets. Only add the history." },
@@ -394,49 +430,55 @@ function ImportForm({
           ))}
           {typed.length === 0 && (
             <p className="text-sm text-mute">
-              To have them counted, make a portfolio that isn&apos;t synced first.
+              {tr("To have them counted, make a portfolio that isn't synced first.")}
             </p>
           )}
         </fieldset>
       )}
-
       {!wallet && coins.length > 0 && (
         <PlaceField
-          label="Which wallet or exchange is the file from?"
+          label={tr("Which wallet or exchange is the file from?")}
           usual={typed.find((p) => p.id === target?.portfolioId)?.name}
           value={place}
           onChange={setPlace}
         />
       )}
-
       {ways.length > 0 && (
         <fieldset disabled={save.isPending} className="space-y-4 rounded-2xl bg-raised/50 p-4">
-          <legend className="sr-only">Coins that went in or out</legend>
+          <legend className="sr-only">{tr("Coins that went in or out")}</legend>
           <p>
-            Coins also went in or out of {own} {count(ways.length, "time")}. That isn&apos;t buying
-            or selling, but the tax report is more exact when it knows where they went. Leave empty
-            what you don&apos;t know, or what you gave to someone else.
+            {tr(
+              "Coins also went in or out of {0} {1}. That isn't buying or selling, but the tax report is more exact when it knows where they went. Leave empty what you don't know, or what you gave to someone else.",
+              own,
+              count(tr, ways.length, "time")
+            )}
           </p>
           {ways.length > received && (
             <PlaceField
-              label={`Where did you send them? (${count(ways.length - received, "time")})`}
-              hint="Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              label={tr(
+                "Where did you send them? ({0})",
+                count(tr, ways.length - received, "time")
+              )}
+              hint={tr(
+                "Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              )}
               value={wentTo}
               onChange={setWentTo}
             />
           )}
           {received > 0 && (
             <PlaceField
-              label={`Where did they come from? (${count(received, "time")})`}
-              hint="Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              label={tr("Where did they come from? ({0})", count(tr, received, "time"))}
+              hint={tr(
+                "Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              )}
               value={cameFrom}
               onChange={setCameFrom}
             />
           )}
         </fieldset>
       )}
-
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         {coins.length + ways.length > 0 && (
           <button
@@ -450,12 +492,20 @@ function ImportForm({
             className={primaryButton}
           >
             {save.isPending
-              ? "Adding..."
-              : `Add ${describe({ purchases: sum("purchases"), sales: sum("sales"), rewards: sum("rewards"), moves: moves.length }) || "nothing"}`}
+              ? tr("Adding...")
+              : tr(
+                  "Add {0}",
+                  describe(tr, {
+                    purchases: sum("purchases"),
+                    sales: sum("sales"),
+                    rewards: sum("rewards"),
+                    moves: moves.length,
+                  }) || tr("nothing")
+                )}
           </button>
         )}
         <button onClick={onClose} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </div>
@@ -467,6 +517,7 @@ function ImportForm({
  * and can take them back.
  */
 export function ImportTrades({ wallet }: { wallet?: { id: string; name: string } }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
   const [added, setAdded] = useState(NOTHING_ADDED);
@@ -486,23 +537,26 @@ export function ImportTrades({ wallet }: { wallet?: { id: string; name: string }
     <>
       <button onClick={() => setOpen(true)} className={wallet ? secondaryButton : primaryButton}>
         {!wallet && <Icon name="plus" />}
-        {wallet ? "Find purchases" : "Import from a file"}
+        {wallet ? tr("Find purchases") : tr("Import from a file")}
       </button>
       {total > 0 && (
         <button onClick={() => undo.mutate()} disabled={undo.isPending} className={secondaryButton}>
-          Undo adding {total.toLocaleString("en-US")}
+          {tr("Undo adding {0}", total.toLocaleString("en-US"))}
         </button>
       )}
       {oversold.length > 0 && (
         <Notice tone="info">
-          The file sells more {oversold.join(", ")} than it buys, so you have none of{" "}
-          {oversold.length === 1 ? "it" : "them"} left there.
+          {tr(
+            "The file sells more {0} than it buys, so you have none of {1} left there.",
+            oversold.join(", "),
+            oversold.length === 1 ? tr("it") : tr("them")
+          )}
         </Notice>
       )}
-      {undo.error && <Notice tone="error">{errorMessage(undo.error)}</Notice>}
+      {undo.error && <Notice tone="error">{tr.any(errorMessage(undo.error))}</Notice>}
       {open && (
         <Dialog
-          title={wallet ? `Purchases in ${wallet.name}` : "Import purchases and sales"}
+          title={wallet ? tr("Purchases in {0}", wallet.name) : tr("Import purchases and sales")}
           onClose={() => setOpen(false)}
         >
           <ImportForm

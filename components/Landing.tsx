@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { ValueChart, MoverBars } from "@/components/charts";
 import { Icon, TokenMark, type IconName } from "@/components/icons";
@@ -41,13 +42,14 @@ const POINTS = Array.from({ length: 31 }, (_, i) => ({
 
 /** The dashboard in small, made of the same parts as the real one. */
 function Preview() {
+  const tr = useTr();
   return (
     <figure className="mx-auto mt-14 max-w-5xl lg:mt-16">
       <div className="relative overflow-hidden rounded-3xl bg-rail p-3 ring-1 ring-line sm:p-5">
         <div className="grid gap-3 text-left sm:gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <div className={`${cardClass} overflow-hidden`}>
             <div className="p-5 pb-0 sm:px-6">
-              <p className="text-[0.9375rem] font-medium text-mute">Total value</p>
+              <p className="text-[0.9375rem] font-medium text-mute">{tr("Total value")}</p>
               <Total value={TOTAL} className="text-[clamp(2.6rem,7vw,3.6rem)]" />
               <p className="text-lg font-medium">
                 <Change percent={1.52} text="+$146.56" />
@@ -58,7 +60,7 @@ function Preview() {
             </div>
           </div>
           <div className={`${cardClass} hidden p-5 md:block`}>
-            <p className="mb-3 font-semibold">What moved it today</p>
+            <p className="mb-3 font-semibold">{tr("What moved it today")}</p>
             <MoverBars movers={MOVERS} />
           </div>
           <ul className={`${cardClass} divide-y divide-line px-5 py-2 md:col-span-2`}>
@@ -79,7 +81,7 @@ function Preview() {
         </div>
       </div>
       <figcaption className="mt-3 text-center text-sm text-mute">
-        A sample portfolio, with made-up amounts and prices
+        {tr("A sample portfolio, with made-up amounts and prices")}
       </figcaption>
     </figure>
   );
@@ -122,60 +124,66 @@ const READS = ["Balances of the wallets you name", "Prices, looked up without yo
 const NEVER = ["Moves or approves funds", "Asks for a recovery phrase"];
 
 export function Landing() {
+  const tr = useTr();
   return (
     <div className="mx-auto max-w-6xl pb-12 pt-6 lg:pt-14">
       <div className="text-center">
         <h1 className="mx-auto max-w-4xl text-balance text-[clamp(2.4rem,6.5vw,4.5rem)] font-medium leading-[1.05] tracking-tight">
-          See what your Ethereum wallets are worth
+          {tr("See what your Ethereum wallets are worth")}
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-soft">
-          Connect MetaMask to see your tokens with live prices, and get told when one of them moves.
+          {tr(
+            "Connect MetaMask to see your tokens with live prices, and get told when one of them moves."
+          )}
         </p>
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
           <ConnectButton size="lg" />
           <DemoButton />
         </div>
         <p className="mt-5 text-soft">
-          New to this?{" "}
+          {tr("New to this?")}{" "}
           <Link href="/help" className={linkClass}>
-            Start here, in plain words
+            {tr("Start here, in plain words")}
           </Link>
           <span aria-hidden> · </span>
           <Link href="/privacy" className={linkClass}>
-            Privacy
+            {tr("Privacy")}
           </Link>
         </p>
       </div>
       <Preview />
-
       <ul className="mt-16 grid gap-4 sm:gap-5 lg:mt-24 lg:grid-cols-2">
         <Feature
           icon="stack"
-          title="Every token, one total"
-          text="Keep several portfolios. Sync one with your wallets, or type in what you like."
+          title={tr("Every token, one total")}
+          text={tr(
+            "Keep several portfolios. Sync one with your wallets, or type in what you like."
+          )}
           className="lg:row-span-2"
         >
-          <p className="text-[0.9375rem] font-medium text-mute">All portfolios</p>
+          <p className="text-[0.9375rem] font-medium text-mute">{tr("All portfolios")}</p>
           <Total value={TOTAL} className="mb-4 text-5xl" />
           <div className="space-y-3">
-            <SmallPortfolio name="My wallets" usd={5899.6} isSynced />
-            <SmallPortfolio name="Long term" usd={3897.6} isSynced={false} />
+            <SmallPortfolio name={tr("My wallets")} usd={5899.6} isSynced />
+            <SmallPortfolio name={tr("Long term")} usd={3897.6} isSynced={false} />
           </div>
         </Feature>
         <Feature
           icon="bell"
-          title="Alerts that reach you"
-          text="Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed."
+          title={tr("Alerts that reach you")}
+          text={tr(
+            "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Nexus is closed."
+          )}
         >
           <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">
             <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
-            Enjin Coin is above $0.015
+            {tr("Enjin Coin is above $0.015")}
           </p>
         </Feature>
         <Feature
           icon="lock"
-          title="Read-only by design"
-          text="You sign one free message to log in. Nexus never asks to move your funds."
+          title={tr("Read-only by design")}
+          text={tr("You sign one free message to log in. Nexus never asks to move your funds.")}
         >
           <div className="grid gap-5 text-[0.9375rem] sm:grid-cols-2">
             {[
@@ -183,10 +191,10 @@ export function Landing() {
               { heading: "Nexus never", list: NEVER },
             ].map(({ heading, list }) => (
               <div key={heading}>
-                <h3 className="font-semibold">{heading}</h3>
+                <h3 className="font-semibold">{tr(heading)}</h3>
                 <ul className="mt-1 space-y-1 text-soft">
                   {list.map((line) => (
-                    <li key={line}>{line}</li>
+                    <li key={line}>{tr(line)}</li>
                   ))}
                 </ul>
               </div>

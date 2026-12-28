@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,34 +19,37 @@ import { api, errorMessage, useApi, type Asset, type HeldCoin } from "@/lib/clie
 import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
 import { stakedWith } from "@/lib/earning";
 import { elsewhere, owedCoin } from "@/lib/networks";
+import type { Tr } from "@/lib/language";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 export const walletName = (w: { label: string | null; ensName: string | null; address: string }) =>
   w.label || w.ensName || formatAddress(w.address);
 
 /** Where a holding comes from: a wallet's name, or the portfolio it was typed into. */
-const sourceName = ({ wallet, portfolio }: Omit<Asset, "gain">) =>
-  wallet ? walletName(wallet) : `${portfolio?.name}, by hand`;
+const sourceName = (tr: Tr, { wallet, portfolio }: Omit<Asset, "gain">) =>
+  wallet ? walletName(wallet) : tr("{0}, by hand", portfolio?.name);
 
 /** A coin's own page, with when it was bought and how it did since. */
 const coinHref = ({ contract }: Asset) =>
   `/portfolio/${encodeURIComponent(owedCoin(contract) ?? contract)}`;
 
 /** What someone does with a coin, when it isn't simply in a wallet. */
-function describeUse({ contract, places }: HeldCoin): string | null {
-  if (owedCoin(contract)) return "Borrowed on Aave";
+function describeUse(tr: Tr, { contract, places }: HeldCoin): string | null {
+  if (owedCoin(contract)) return tr("Borrowed on Aave");
   const service = stakedWith(contract);
   const services = [...new Set(places.flatMap((p) => p.lentOn ?? []))];
   const isAll = places.every((p) => p.lentOn);
   const uses = [
-    service && `Staked with ${service}`,
-    services.length > 0 && `${isAll ? "Lent" : "Partly lent"} out on ${services.join(" and ")}`,
+    service && tr("Staked with {0}", service),
+    services.length > 0 &&
+      tr(isAll ? "Lent out on {0}" : "Partly lent out on {0}", tr.list(services)),
   ].filter(Boolean);
   return uses.length > 0 ? uses.join(" · ") : null;
 }
 
 /** Change how much of a typed-in token there is, or take it out. */
 function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const [amount, setAmount] = useState(() => formatUnits(BigInt(asset.balance), asset.decimals));
   const path = `/api/portfolios/${asset.portfolio?.id}/tokens/${asset.id}`;
@@ -68,7 +72,7 @@ function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
-          aria-label={`Amount of ${asset.symbol || asset.name}`}
+          aria-label={tr("Amount of {0}", asset.symbol || asset.name)}
           inputMode="decimal"
           autoComplete="off"
           autoFocus
@@ -79,7 +83,7 @@ function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
         />
         <div className="flex flex-wrap gap-2">
           <button type="submit" disabled={busy} className={primaryButton}>
-            Save
+            {tr("Save")}
           </button>
           <button
             type="button"
@@ -87,14 +91,14 @@ function EditAmount({ asset, onClose }: { asset: Asset; onClose: () => void }) {
             onClick={() => remove.mutate()}
             className={secondaryButton}
           >
-            Remove
+            {tr("Remove")}
           </button>
           <button type="button" onClick={onClose} className={secondaryButton}>
-            Cancel
+            {tr("Cancel")}
           </button>
         </div>
       </div>
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
     </form>
   );
 }
@@ -107,20 +111,21 @@ function useTrends(): Record<string, number[]> {
 
 /** One of the places a coin is kept in, under the line with all of it. */
 function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldCoin }) {
+  const tr = useTr();
   const network = elsewhere(place.chainId);
   return (
     <li className="flex items-baseline justify-between gap-4 py-2">
       <span className="min-w-0 break-words">
-        {sourceName(place)}
-        {network && <span className="text-mute"> on {network}</span>}
+        {sourceName(tr, place)}
+        {network && <span className="text-mute"> {tr("on {0}", network)}</span>}
         {place.lentOn && (
-          <span className="block text-sm text-mute">Lent out on {place.lentOn}</span>
+          <span className="block text-sm text-mute">{tr("Lent out on {0}", place.lentOn)}</span>
         )}
       </span>
       <span className="shrink-0 text-right font-mono text-sm tabular-nums">
         {formatBalance(place.balance, place.decimals)} {coin.symbol}
         <span className="block text-mute">
-          {place.valueUsd === null ? "No price" : formatUsd(place.valueUsd)}
+          {place.valueUsd === null ? tr("No price") : formatUsd(place.valueUsd)}
         </span>
       </span>
     </li>
@@ -138,6 +143,7 @@ export function HoldingsTable({
   /** Lets the amounts of typed-in tokens be changed. */
   editable?: boolean;
 }) {
+  const tr = useTr();
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
   const [open, setOpen] = useState<string[]>([]);
@@ -149,16 +155,16 @@ export function HoldingsTable({
     <table className="w-full text-[0.9375rem]">
       <thead>
         <tr className="whitespace-nowrap text-xs uppercase tracking-wider text-mute">
-          <th className="pb-2 text-left font-medium">Token</th>
-          <th className={`${head} hidden sm:table-cell`}>Price</th>
-          <th className={`${head} hidden md:table-cell`}>7 days</th>
-          <th className={`${head} hidden sm:table-cell`}>24 hours</th>
-          <th className={head}>Value</th>
-          <th className={`${head} hidden md:table-cell`}>Since bought</th>
-          <th className={`${head} hidden lg:table-cell`}>Share</th>
+          <th className="pb-2 text-left font-medium">{tr("Token")}</th>
+          <th className={`${head} hidden sm:table-cell`}>{tr("Price")}</th>
+          <th className={`${head} hidden md:table-cell`}>{tr("7 days")}</th>
+          <th className={`${head} hidden sm:table-cell`}>{tr("24 hours")}</th>
+          <th className={head}>{tr("Value")}</th>
+          <th className={`${head} hidden md:table-cell`}>{tr("Since bought")}</th>
+          <th className={`${head} hidden lg:table-cell`}>{tr("Share")}</th>
           {editable && (
             <th>
-              <span className="sr-only">Change</span>
+              <span className="sr-only">{tr("Change")}</span>
             </th>
           )}
         </tr>
@@ -189,16 +195,16 @@ export function HoldingsTable({
                       </span>
                       {asset.places.length === 1 && (
                         <>
-                          {elsewhere(asset.chainId) && ` on ${elsewhere(asset.chainId)}`}
-                          <span className="hidden sm:inline"> · {sourceName(asset)}</span>
+                          {elsewhere(asset.chainId) && tr(" on {0}", elsewhere(asset.chainId))}
+                          <span className="hidden sm:inline"> · {sourceName(tr, asset)}</span>
                         </>
                       )}
                     </p>
-                    {describeUse(asset) && (
+                    {describeUse(tr, asset) && (
                       <p
                         className={`text-sm ${owedCoin(asset.contract) ? "text-loss" : "text-accent"}`}
                       >
-                        {describeUse(asset)}
+                        {describeUse(tr, asset)}
                       </p>
                     )}
                     {asset.places.length > 1 && (
@@ -211,10 +217,14 @@ export function HoldingsTable({
                           )
                         }
                         aria-expanded={isOpen(asset)}
-                        aria-label={`${asset.name || asset.symbol} is in ${asset.places.length} places`}
+                        aria-label={tr(
+                          "{0} is in {1} places",
+                          asset.name || asset.symbol,
+                          asset.places.length
+                        )}
                         className={`${linkClass} -mb-2 inline-flex items-center gap-1 py-1.5 text-sm`}
                       >
-                        In {asset.places.length} places
+                        {tr("In {0} places", asset.places.length)}
                         <Icon
                           name="down"
                           className={`h-4 w-4 ${isOpen(asset) ? "rotate-180" : ""}`}
@@ -243,7 +253,7 @@ export function HoldingsTable({
               </td>
               <td className={`${right} ${editable ? "" : "pr-0 sm:pr-3"}`}>
                 <span className="text-[0.9375rem] font-medium">
-                  {asset.valueUsd === null ? "No price" : formatUsd(asset.valueUsd)}
+                  {asset.valueUsd === null ? tr("No price") : formatUsd(asset.valueUsd)}
                 </span>
                 <span className="block text-sm sm:hidden">
                   <Change percent={asset.change24h} />
@@ -276,10 +286,10 @@ export function HoldingsTable({
                   <button
                     onClick={() => setEditing(editing === asset.id ? null : asset.id)}
                     aria-expanded={editing === asset.id}
-                    aria-label={`Edit ${asset.name || asset.symbol}`}
+                    aria-label={tr("Edit {0}", asset.name || asset.symbol)}
                     className={`${linkClass} -my-2 py-2`}
                   >
-                    Edit
+                    {tr("Edit")}
                   </button>
                 </td>
               )}
@@ -288,7 +298,7 @@ export function HoldingsTable({
               <tr>
                 <td colSpan={8} className="pb-4 sm:pl-[3.25rem]">
                   <ul
-                    aria-label={`Where your ${asset.name || asset.symbol} is`}
+                    aria-label={tr("Where your {0} is", asset.name || asset.symbol)}
                     className="divide-y divide-line rounded-xl bg-raised/40 px-4 py-1"
                   >
                     {asset.places.map((place) => (
@@ -313,18 +323,23 @@ export function HoldingsTable({
 }
 
 export function NoHoldings({ filtered, isSynced }: { filtered?: boolean; isSynced: boolean }) {
+  const tr = useTr();
   return (
     <div className="px-4 py-10 text-center">
       <Icon name={filtered ? "search" : "stack"} className="mx-auto h-9 w-9 text-accent" />
       <p className="mt-3 font-semibold">
-        {filtered ? "No tokens match" : isSynced ? "No tokens found yet" : "Nothing in here yet"}
+        {filtered
+          ? tr("No tokens match")
+          : isSynced
+            ? tr("No tokens found yet")
+            : tr("Nothing in here yet")}
       </p>
       <p className="mt-1 text-mute">
         {filtered
-          ? "Try another name or wallet."
+          ? tr("Try another name or wallet.")
           : isSynced
-            ? "Press Sync now to read what your wallets hold."
-            : "Search for a token and say how much of it you have."}
+            ? tr("Press Sync now to read what your wallets hold.")
+            : tr("Search for a token and say how much of it you have.")}
       </p>
     </div>
   );

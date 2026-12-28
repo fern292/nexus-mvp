@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -31,7 +32,7 @@ import {
   type MarketTotals,
 } from "@/lib/client-api";
 import { every } from "@/lib/in-use";
-import { formatAmount, formatRelativeTime, formatUsd, formatUsdShort } from "@/lib/format";
+import { formatAmount, formatUsd } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
 import {
   COLUMNS,
@@ -67,6 +68,7 @@ function ImportCoin({
   onDone: (coin: Imported) => void;
   onClose: () => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const [address, setAddress] = useState("");
   const add = useMutation({
@@ -85,16 +87,17 @@ function ImportCoin({
       className={`${cardClass} space-y-3 p-5`}
     >
       <div>
-        <h2 className="text-lg font-semibold">Add a coin</h2>
+        <h2 className="text-lg font-semibold">{tr("Add a coin")}</h2>
         <p className="text-[0.9375rem] text-mute">
-          Paste its contract address, from Ethereum, Solana, Base, BNB Chain or another network.
-          Take it from the project&apos;s own site, because anyone can copy a name.
+          {tr(
+            "Paste its contract address, from Ethereum, Solana, Base, BNB Chain or another network. Take it from the project's own site, because anyone can copy a name."
+          )}
         </p>
       </div>
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
-          aria-label="Contract address"
-          placeholder="Contract address"
+          aria-label={tr("Contract address")}
+          placeholder={tr("Contract address")}
           autoComplete="off"
           spellCheck={false}
           autoFocus
@@ -105,14 +108,14 @@ function ImportCoin({
         />
         <div className="flex gap-2">
           <button type="submit" disabled={add.isPending} className={primaryButton}>
-            {add.isPending ? "Looking..." : "Add coin"}
+            {add.isPending ? tr("Looking...") : tr("Add coin")}
           </button>
           <button type="button" onClick={onClose} className={secondaryButton}>
-            Cancel
+            {tr("Cancel")}
           </button>
         </div>
       </div>
-      {add.error && <Notice tone="error">{errorMessage(add.error)}</Notice>}
+      {add.error && <Notice tone="error">{tr.any(errorMessage(add.error))}</Notice>}
     </form>
   );
 }
@@ -137,6 +140,7 @@ function CoinRow({
   onAlert: () => void;
   onRemove: () => void;
 }) {
+  const tr = useTr();
   const cell = "px-2 py-2.5 text-right font-mono text-sm tabular-nums whitespace-nowrap";
   const isWatched = Boolean(pick?.isWatched);
   return (
@@ -149,8 +153,8 @@ function CoinRow({
           <button
             onClick={onWatch}
             aria-pressed={isWatched}
-            aria-label={`Watch ${coin.name}`}
-            title={isWatched ? "Take off your watch list" : "Put on your watch list"}
+            aria-label={tr("Watch {0}", coin.name)}
+            title={isWatched ? tr("Take off your watch list") : tr("Put on your watch list")}
             className={`-my-1 rounded-lg p-1.5 ${isWatched ? "text-warn" : "text-mute hover:text-ink"}`}
           >
             <Icon name="star" className={`h-5 w-5 ${isWatched ? "[&>path]:fill-current" : ""}`} />
@@ -172,16 +176,20 @@ function CoinRow({
           <span className="-my-2 flex flex-col sm:my-0 sm:flex-row">
             <button
               onClick={onAdd}
-              aria-label={`Add ${coin.name} to a portfolio`}
-              title="Add to a portfolio"
+              aria-label={tr("Add {0} to a portfolio", coin.name)}
+              title={tr("Add to a portfolio")}
               className="rounded-lg p-1 sm:p-1.5 text-accent hover:bg-raised"
             >
               <Icon name="plus" className="h-5 w-5" />
             </button>
             <button
               onClick={onAlert}
-              aria-label={`Set an alert for ${coin.name}${alerts ? `, ${alerts} set` : ""}`}
-              title={alerts ? `Set another alert. You have ${alerts}.` : "Set an alert"}
+              aria-label={tr(
+                "Set an alert for {0}{1}",
+                coin.name,
+                alerts ? tr(", {0} set", alerts) : ""
+              )}
+              title={alerts ? tr("Set another alert. You have {0}.", alerts) : tr("Set an alert")}
               className={`rounded-lg p-1 hover:bg-raised sm:p-1.5 ${alerts ? "text-warn" : "text-accent"}`}
             >
               <Icon
@@ -193,7 +201,7 @@ function CoinRow({
         </div>
       </th>
       <td className={`${cell} text-[0.9375rem] font-medium`}>
-        {coin.price === null ? "No price" : formatUsd(coin.price)}
+        {coin.price === null ? tr("No price") : formatUsd(coin.price)}
       </td>
       <td className={cell}>
         <Change percent={coin.change1h} />
@@ -205,15 +213,15 @@ function CoinRow({
         <Change percent={coin.change7d} />
         {trend && <Trend prices={trend} className="ml-auto mt-0.5 h-[1.375rem] w-[4.5rem]" />}
       </td>
-      <td className={cell}>{formatUsdShort(coin.marketCap)}</td>
-      <td className={cell}>{formatUsdShort(coin.volume24h)}</td>
+      <td className={cell}>{tr.usdShort(coin.marketCap)}</td>
+      <td className={cell}>{tr.usdShort(coin.volume24h)}</td>
       <td className={cell}>{coin.supply === null ? "—" : formatAmount(coin.supply)}</td>
       <td className="py-2.5 pr-2 text-right">
         {pick?.isImported && (
           <button
             onClick={onRemove}
-            aria-label={`Remove ${coin.name}`}
-            title="Remove from your list"
+            aria-label={tr("Remove {0}", coin.name)}
+            title={tr("Remove from your list")}
             className="-my-1 rounded-lg p-1.5 text-mute hover:bg-raised hover:text-ink"
           >
             <Icon name="close" />
@@ -225,6 +233,7 @@ function CoinRow({
 }
 
 function Empty({ view, query, category }: { view: View; query: string; category: string }) {
+  const tr = useTr();
   const [title, text] = query
     ? [
         "No coins match",
@@ -233,7 +242,10 @@ function Empty({ view, query, category }: { view: View; query: string; category:
           : "Try another name, or add the coin by its contract address.",
       ]
     : category
-      ? [`No ${categoryLabel(category)} here`, "Choose another category, or all of them."]
+      ? [
+          tr("No {0} here", tr(categoryLabel(category) ?? category)),
+          "Choose another category, or all of them.",
+        ]
       : view === "watched"
         ? ["Nothing on your watch list yet", "Press the star next to a coin to keep an eye on it."]
         : ["You haven't added a coin yet", "Press Add a coin and paste its contract address."];
@@ -243,8 +255,8 @@ function Empty({ view, query, category }: { view: View; query: string; category:
         name={query || category ? "search" : view === "watched" ? "star" : "plus"}
         className="mx-auto h-9 w-9 text-accent"
       />
-      <p className="mt-3 font-semibold">{title}</p>
-      <p className="mt-1 text-mute">{text}</p>
+      <p className="mt-3 font-semibold">{tr.any(title)}</p>
+      <p className="mt-1 text-mute">{tr(text)}</p>
     </div>
   );
 }
@@ -259,6 +271,7 @@ let last: { view: View; query: string; category: string; sort: Sort; page: numbe
 };
 
 export function MarketView() {
+  const tr = useTr();
   const { data: session } = useSession();
   const market = useQuery({
     queryKey: ["/api/market"],
@@ -326,13 +339,15 @@ export function MarketView() {
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Market Watch" subtitle="The 1,000 largest coins, and any you add">
+      <PageHeader
+        title={tr("Market Watch")}
+        subtitle={tr("The 1,000 largest coins, and any you add")}
+      >
         <button onClick={() => setImporting(true)} className={primaryButton}>
           <Icon name="plus" />
-          Add a coin
+          {tr("Add a coin")}
         </button>
       </PageHeader>
-
       {importing && (
         <ImportCoin
           onClose={() => setImporting(false)}
@@ -357,22 +372,19 @@ export function MarketView() {
         />
       )}
       {message && (
-        // Stays in view, as the coin it is about can be far down the list.
         <div className="sticky top-4 z-20">
           <Notice tone={message.tone}>{message.text}</Notice>
         </div>
       )}
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
-
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       {market.data && view === "all" && !category && (
         <MarketSummary coins={market.data.data} totals={market.data.totals} />
       )}
-
       <div ref={table} className="scroll-mt-4 space-y-4">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div
             role="group"
-            aria-label="Choose what to list"
+            aria-label={tr("Choose what to list")}
             className="flex max-w-full self-start rounded-full bg-panel p-1"
           >
             {VIEWS.map(({ key, label }) => (
@@ -387,14 +399,14 @@ export function MarketView() {
                   view === key ? "bg-raised text-ink" : "text-mute hover:text-ink"
                 }`}
               >
-                {label}
+                {tr(label)}
               </button>
             ))}
           </div>
           <input
             type="search"
-            aria-label="Search coins"
-            placeholder="Name, symbol or contract"
+            aria-label={tr("Search coins")}
+            placeholder={tr("Name, symbol or contract")}
             autoComplete="off"
             spellCheck={false}
             value={query}
@@ -405,7 +417,7 @@ export function MarketView() {
             className={`${inputClass} lg:flex-1`}
           />
           <Select
-            aria-label="Category"
+            aria-label={tr("Category")}
             value={category}
             onChange={(e) => {
               setCategory(e.target.value);
@@ -413,17 +425,17 @@ export function MarketView() {
             }}
             className="lg:w-52"
           >
-            <option value="">All categories</option>
+            <option value="">{tr("All categories")}</option>
             {CATEGORIES.map(({ id, label }) => (
               <option key={id} value={id}>
-                {label}
+                {tr(label)}
               </option>
             ))}
           </Select>
           {/* On a phone most column heads are off to the side. */}
           <div className="flex gap-2 lg:hidden">
             <Select
-              aria-label="Sort by"
+              aria-label={tr("Sort by")}
               value={sort.key}
               onChange={(e) => {
                 const key = e.target.value as SortKey;
@@ -433,7 +445,7 @@ export function MarketView() {
             >
               {COLUMNS.map(({ key, label }) => (
                 <option key={key} value={key}>
-                  {label}
+                  {tr(label)}
                 </option>
               ))}
             </Select>
@@ -443,30 +455,28 @@ export function MarketView() {
             >
               {sort.key === "name"
                 ? sort.descending
-                  ? "Z to A"
-                  : "A to Z"
+                  ? tr("Z to A")
+                  : tr("A to Z")
                 : sort.descending
-                  ? "High to low"
-                  : "Low to high"}
+                  ? tr("High to low")
+                  : tr("Low to high")}
             </button>
           </div>
         </div>
-
         {market.error && !market.data ? (
-          <Notice tone="error">{market.error.message}</Notice>
+          <Notice tone="error">{tr.any(market.error.message)}</Notice>
         ) : category && inCategory.error && !inCategory.data ? (
-          <Notice tone="error">{errorMessage(inCategory.error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(inCategory.error))}</Notice>
         ) : category && market.data && !inCategory.data ? (
           <div role="status">
             <p className="mb-3 text-mute">
-              Getting this category. The first time can take up to a minute.
+              {tr("Getting this category. The first time can take up to a minute.")}
             </p>
             <Skeleton className="h-96" />
           </div>
         ) : !market.data || !isReady ? (
           <Skeleton className="h-96" />
         ) : (
-          // One plain color, as the names stay in place while the numbers slide under them.
           <div className="overflow-hidden rounded-3xl bg-panel">
             {shown.length === 0 ? (
               <Empty view={view} query={query.trim()} category={category} />
@@ -475,7 +485,7 @@ export function MarketView() {
                 className="relative overflow-x-auto"
                 tabIndex={0}
                 role="region"
-                aria-label="Coins"
+                aria-label={tr("Coins")}
               >
                 <table className="w-full text-[0.9375rem]">
                   <thead>
@@ -499,7 +509,7 @@ export function MarketView() {
                             } ${key === "name" ? "" : "flex-row-reverse text-right"}`}
                           >
                             <span className={key === "supply" ? "w-24 whitespace-normal" : ""}>
-                              {label}
+                              {tr(label)}
                             </span>
                             <Icon
                               name="down"
@@ -511,7 +521,7 @@ export function MarketView() {
                         </th>
                       ))}
                       <th>
-                        <span className="sr-only">Remove</span>
+                        <span className="sr-only">{tr("Remove")}</span>
                       </th>
                     </tr>
                   </thead>
@@ -540,21 +550,24 @@ export function MarketView() {
             )}
           </div>
         )}
-
         {market.data && (
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-mute">
             <p>
-              Real market data by{" "}
-              <a
-                href="https://www.coingecko.com"
-                target="_blank"
-                rel="noreferrer"
-                className={linkClass}
-              >
-                CoinGecko
-              </a>
-              , from {formatRelativeTime(new Date(market.data.fetchedAt))}
-              {session?.user.isDemo && ". Only your demo wallets are made up"}.
+              {tr.rich(
+                "Real market data by <0>CoinGecko</0>, from {1}{2}.",
+                (s) => (
+                  <a
+                    href="https://www.coingecko.com"
+                    target="_blank"
+                    rel="noreferrer"
+                    className={linkClass}
+                  >
+                    {s}
+                  </a>
+                ),
+                tr.ago(new Date(market.data.fetchedAt)),
+                session?.user.isDemo && tr(". Only your demo wallets are made up")
+              )}
             </p>
             {pages > 1 && (
               <div className="flex items-center gap-4">
@@ -563,26 +576,23 @@ export function MarketView() {
                   disabled={current === 1}
                   className={quietButton}
                 >
-                  Previous
+                  {tr("Previous")}
                 </button>
-                <span className="tabular-nums">
-                  Page {current} of {pages}
-                </span>
+                <span className="tabular-nums">{tr("Page {0} of {1}", current, pages)}</span>
                 <button
                   onClick={() => turnTo(current + 1)}
                   disabled={current === pages}
                   className={quietButton}
                 >
-                  Next
+                  {tr("Next")}
                 </button>
               </div>
             )}
           </div>
         )}
       </div>
-
       {alerting && (
-        <Dialog title={`Alert for ${alerting.name}`} onClose={() => setAlerting(null)}>
+        <Dialog title={tr("Alert for {0}", alerting.name)} onClose={() => setAlerting(null)}>
           <AlertForm
             coin={{ ...alerting, priceUsd: alerting.price, listed: true }}
             onClose={() => setAlerting(null)}

@@ -1,5 +1,7 @@
 "use client";
 
+import { useTr } from "@/components/Language";
+import type { Tr } from "@/lib/language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import Link from "next/link";
@@ -16,7 +18,6 @@ import {
   Spinner,
 } from "@/components/ui";
 import { api, errorMessage } from "@/lib/client-api";
-import { formatDay } from "@/lib/format";
 import { useAuth } from "@/lib/wallet";
 
 /** Also what this browser remembers, such as which portfolio was open last. */
@@ -31,6 +32,7 @@ function forgetChoices() {
 }
 
 function DeleteEverything({ close }: { close: () => void }) {
+  const tr = useTr();
   const { data: session } = useSession();
   const { signOut } = useAuth();
   const router = useRouter();
@@ -45,15 +47,18 @@ function DeleteEverything({ close }: { close: () => void }) {
   return (
     <div className="space-y-5">
       <p className="text-soft">
-        This deletes your portfolios, purchases, wallets you follow, alerts and history from Nexus.
-        You can&apos;t undo it, unless you downloaded a backup.
+        {tr(
+          "This deletes your portfolios, purchases, wallets you follow, alerts and history from Nexus. You can't undo it, unless you downloaded a backup."
+        )}
       </p>
       <p className="text-soft">
         {session?.user.isDemo
-          ? "You can start a new demo whenever you like."
-          : "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Nexus."}
+          ? tr("You can start a new demo whenever you like.")
+          : tr(
+              "Your wallet and your coins aren't touched. If you sign in again, you start with an empty Nexus."
+            )}
       </p>
-      {remove.error && <Notice tone="error">{errorMessage(remove.error)}</Notice>}
+      {remove.error && <Notice tone="error">{tr.any(errorMessage(remove.error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button
           onClick={() => remove.mutate()}
@@ -61,10 +66,10 @@ function DeleteEverything({ close }: { close: () => void }) {
           className={dangerButton}
         >
           {remove.isPending && <Spinner />}
-          Delete everything
+          {tr("Delete everything")}
         </button>
         <button onClick={close} disabled={remove.isPending} className={secondaryButton}>
-          Keep my account
+          {tr("Keep my account")}
         </button>
       </div>
     </div>
@@ -81,11 +86,12 @@ interface Restored {
   alerts: number;
 }
 
-const plural = (n: number, one: string) =>
-  `${n.toLocaleString("en-US")} ${one}${n === 1 ? "" : "s"}`;
+const plural = (tr: Tr, n: number, one: string) =>
+  tr(`{0} ${one}${n === 1 ? "" : "s"}`, n.toLocaleString("en-US"));
 
 /** Choose a backup file, see what is in it, and put it in place of what is here now. */
 function Restore({ close }: { close: () => void }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const send = (backup: unknown, replace: boolean) =>
     api<{ data: Restored }>("/api/backup", "POST", { backup, replace }).then(({ data }) => data);
@@ -115,9 +121,9 @@ function Restore({ close }: { close: () => void }) {
   if (restore.isSuccess) {
     return (
       <div role="status" className="space-y-5">
-        <p className="text-soft">Your backup is back in Nexus.</p>
+        <p className="text-soft">{tr("Your backup is back in Nexus.")}</p>
         <button onClick={close} className={primaryButton}>
-          Done
+          {tr("Done")}
         </button>
       </div>
     );
@@ -129,23 +135,30 @@ function Restore({ close }: { close: () => void }) {
       {inside ? (
         <>
           <p className="text-soft">
-            This backup is from {formatDay(inside.madeAt.slice(0, 10))}. It has{" "}
-            {plural(inside.portfolios.length, "portfolio")} ({inside.portfolios.join(", ")}),{" "}
-            {plural(inside.wallets, "wallet")}, {plural(inside.trades, "trade")} and{" "}
-            {plural(inside.alerts, "alert")}.
+            {tr(
+              "This backup is from {0}. It has {1} ({2}), {3}, {4} and {5}.",
+              tr.day(inside.madeAt.slice(0, 10)),
+              plural(tr, inside.portfolios.length, "portfolio"),
+              inside.portfolios.join(", "),
+              plural(tr, inside.wallets, "wallet"),
+              plural(tr, inside.trades, "trade"),
+              plural(tr, inside.alerts, "alert")
+            )}
           </p>
           <Notice tone="warning">
-            It takes the place of everything you have in Nexus now. If you may want that back,
-            download a backup of it first.
+            {tr(
+              "It takes the place of everything you have in Nexus now. If you may want that back, download a backup of it first."
+            )}
           </Notice>
         </>
       ) : (
         <p className="text-soft">
-          Choose the file you downloaded earlier. Its name starts with “nexus-backup”. Nothing
-          changes until you confirm it.
+          {tr(
+            "Choose the file you downloaded earlier. Its name starts with “nexus-backup”. Nothing changes until you confirm it."
+          )}
         </p>
       )}
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         {inside ? (
           <button
@@ -154,14 +167,14 @@ function Restore({ close }: { close: () => void }) {
             className={primaryButton}
           >
             {restore.isPending && <Spinner />}
-            Replace what I have now
+            {tr("Replace what I have now")}
           </button>
         ) : (
           <label
             className={`${primaryButton} cursor-pointer focus-within:outline focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-accent`}
           >
             {read.isPending && <Spinner />}
-            Choose the file
+            {tr("Choose the file")}
             <input
               type="file"
               accept=".json,application/json"
@@ -175,7 +188,7 @@ function Restore({ close }: { close: () => void }) {
           </label>
         )}
         <button onClick={close} disabled={restore.isPending} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </div>
@@ -183,47 +196,52 @@ function Restore({ close }: { close: () => void }) {
 }
 
 export function YourData() {
+  const tr = useTr();
   const [open, setOpen] = useState<"restore" | "delete" | null>(null);
   const close = () => setOpen(null);
   return (
     <section id="your-data" className={`${cardClass} space-y-4 p-5`}>
-      <h2 className="text-lg font-semibold">Your data</h2>
+      <h2 className="text-lg font-semibold">{tr("Your data")}</h2>
       <p className="text-[0.9375rem] text-mute">
-        Nexus doesn&apos;t know your name, email address or phone number. Read{" "}
-        <Link href="/privacy" className={linkClass}>
-          what it does keep
-        </Link>
-        .
+        {tr.rich(
+          "Nexus doesn't know your name, email address or phone number. Read <0>what it does keep</0>.",
+          (s) => (
+            <Link href="/privacy" className={linkClass}>
+              {s}
+            </Link>
+          )
+        )}
       </p>
       <div className="space-y-3 border-t border-line pt-4">
         <div>
-          <h3 className="font-medium">Backup</h3>
+          <h3 className="font-medium">{tr("Backup")}</h3>
           <p className="text-[0.9375rem] text-mute">
-            A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no
-            copy of it, so put it somewhere safe.
+            {tr(
+              "A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no copy of it, so put it somewhere safe."
+            )}
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
           <a href="/api/backup" download className={secondaryButton}>
-            Download a backup
+            {tr("Download a backup")}
           </a>
           <button onClick={() => setOpen("restore")} className={secondaryButton}>
-            Restore a backup
+            {tr("Restore a backup")}
           </button>
         </div>
       </div>
       <div className="border-t border-line pt-4">
         <button onClick={() => setOpen("delete")} className={secondaryButton}>
-          Delete my account and all data
+          {tr("Delete my account and all data")}
         </button>
       </div>
       {open === "restore" && (
-        <Dialog title="Restore a backup" onClose={close}>
+        <Dialog title={tr("Restore a backup")} onClose={close}>
           <Restore close={close} />
         </Dialog>
       )}
       {open === "delete" && (
-        <Dialog title="Delete everything?" onClose={close}>
+        <Dialog title={tr("Delete everything?")} onClose={close}>
           <DeleteEverything close={close} />
         </Dialog>
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageSelect, useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
 import {
@@ -22,6 +23,7 @@ import type { CoinSize } from "@/lib/coin-size";
 import { AuthProvider } from "@/lib/wallet";
 
 function DemoBanner() {
+  const tr = useTr();
   const { data: session } = useSession();
   const queryClient = useQueryClient();
   const receive = useMutation({
@@ -35,25 +37,32 @@ function DemoBanner() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
       <p>
-        You&apos;re using a demo wallet: the coins are pretend, the prices are real. See what
-        happens when you receive{" "}
-        <button onClick={() => receive.mutate("few")} disabled={receive.isPending} className={link}>
-          a few coins
-        </button>{" "}
-        or{" "}
-        <button
-          onClick={() => receive.mutate("many")}
-          disabled={receive.isPending}
-          className={link}
-        >
-          a lot
-        </button>
-        .
+        {tr.rich(
+          "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>.",
+          (s) => (
+            <button
+              onClick={() => receive.mutate("few")}
+              disabled={receive.isPending}
+              className={link}
+            >
+              {s}
+            </button>
+          ),
+          (s) => (
+            <button
+              onClick={() => receive.mutate("many")}
+              disabled={receive.isPending}
+              className={link}
+            >
+              {s}
+            </button>
+          )
+        )}
       </p>
       <FeedbackButton />
       {receive.error && (
         <p role="alert" className="w-full text-loss">
-          {errorMessage(receive.error)}
+          {tr.any(errorMessage(receive.error))}
         </p>
       )}
     </div>
@@ -61,6 +70,7 @@ function DemoBanner() {
 }
 
 function Frame({ children }: { children: React.ReactNode }) {
+  const tr = useTr();
   const { status } = useSession();
   const signedIn = status === "authenticated";
   return (
@@ -69,7 +79,7 @@ function Frame({ children }: { children: React.ReactNode }) {
         href="#content"
         className="sr-only z-50 rounded-xl bg-accent px-4 py-2 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
       >
-        Skip to content
+        {tr("Skip to content")}
       </a>
       {signedIn && <Nav />}
       <div
@@ -78,15 +88,16 @@ function Frame({ children }: { children: React.ReactNode }) {
         }`}
       >
         <header
-          className={`flex items-center justify-between gap-4 px-4 py-4 sm:px-6 ${
+          className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-3 px-4 py-4 sm:px-6 ${
             signedIn ? "bg-rail lg:hidden" : "mx-auto max-w-6xl"
           }`}
         >
           <Link href="/" className="flex items-center gap-2.5 rounded-lg text-xl font-semibold">
             <Mark />
-            Nexus
+            {tr("Nexus")}
           </Link>
-          <div className="flex min-w-0 items-center gap-5">
+          <div className="ml-auto flex min-w-0 items-center gap-4 sm:gap-5">
+            {!signedIn && <LanguageSelect className="py-2 text-[0.9375rem]" />}
             <ExtraLink to="help" />
             {signedIn && <ExtraLink to="settings" />}
             <AccountMenu />

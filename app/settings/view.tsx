@@ -1,5 +1,6 @@
 "use client";
 
+import { LanguageChoice, useTr } from "@/components/Language";
 import Link from "next/link";
 import { useSampleArrival } from "@/components/Arrivals";
 import { Icon } from "@/components/icons";
@@ -12,6 +13,7 @@ import { canVibrate, saveCoinSettings, useCoinSettings } from "@/lib/coin-feedba
 import { BIG_ARRIVAL_USD } from "@/lib/coin-size";
 
 function CoinSettings() {
+  const tr = useTr();
   const { sound, volume, vibration } = useCoinSettings();
   const showSample = useSampleArrival();
   const vibrates = canVibrate();
@@ -19,30 +21,32 @@ function CoinSettings() {
   return (
     <section className={`${cardClass} space-y-5 p-5 sm:p-6`}>
       <div>
-        <h2 className="text-lg font-semibold">When coins arrive</h2>
+        <h2 className="text-lg font-semibold">{tr("When coins arrive")}</h2>
         <p className="text-mute">
-          Nexus usually notices within a minute while it&apos;s open. In the background it can take
-          longer.
+          {tr(
+            "Nexus usually notices within a minute while it's open. In the background it can take longer."
+          )}
         </p>
       </div>
-
       <div className="space-y-3">
         <div className={row}>
           <div>
-            <p className="font-medium">Coin sound</p>
+            <p className="font-medium">{tr("Coin sound")}</p>
             <p className="text-[0.9375rem] text-mute">
-              A handful of coins, or a longer shower when ${BIG_ARRIVAL_USD} or more arrives at
-              once.
+              {tr(
+                "A handful of coins, or a longer shower when ${0} or more arrives at once.",
+                BIG_ARRIVAL_USD
+              )}
             </p>
           </div>
           <Switch
-            label="Coin sound"
+            label={tr("Coin sound")}
             checked={sound}
             onChange={() => saveCoinSettings({ sound: !sound })}
           />
         </div>
         <label className={`${row} ${sound ? "" : "opacity-60"}`}>
-          <span className="text-[0.9375rem] text-soft">Volume</span>
+          <span className="text-[0.9375rem] text-soft">{tr("Volume")}</span>
           <input
             type="range"
             min={5}
@@ -55,35 +59,37 @@ function CoinSettings() {
           />
         </label>
       </div>
-
       <div className={`${row} border-t border-line pt-5`}>
         <div>
-          <p className="font-medium">Vibration</p>
+          <p className="font-medium">{tr("Vibration")}</p>
           <p className="text-[0.9375rem] text-mute">
             {vibrates
-              ? "A short one, together with the sound."
-              : "Not possible in this browser. It works on Android phones, in Chrome and Samsung Internet."}
+              ? tr("A short one, together with the sound.")
+              : tr(
+                  "Not possible in this browser. It works on Android phones, in Chrome and Samsung Internet."
+                )}
           </p>
         </div>
         {vibrates && (
           <Switch
-            label="Vibration"
+            label={tr("Vibration")}
             checked={vibration}
             onChange={() => saveCoinSettings({ vibration: !vibration })}
           />
         )}
       </div>
-
       <div className="flex flex-wrap items-center gap-x-4 gap-y-3 border-t border-line pt-5">
         <button onClick={() => showSample("few")} className={secondaryButton}>
           <Icon name="arrive" />
-          Try a few coins
+          {tr("Try a few coins")}
         </button>
         <button onClick={() => showSample("many")} className={secondaryButton}>
           <Icon name="arrive" />
-          Try a lot
+          {tr("Try a lot")}
         </button>
-        <p className="w-full text-[0.9375rem] text-mute">These choices are for this device only.</p>
+        <p className="w-full text-[0.9375rem] text-mute">
+          {tr("These choices are for this device only.")}
+        </p>
       </div>
     </section>
   );
@@ -91,22 +97,23 @@ function CoinSettings() {
 
 /** Only the owner's own account gets an answer here, so nobody else sees this. */
 function ForTheOwner() {
+  const tr = useTr();
   const { data } = useApi<Settings>("/api/settings");
   if (!data?.feedback || !data.problems) return null;
   const { unread } = data.feedback;
   const { count } = data.problems;
   const rows = [
     {
-      title: "Feedback from the demo",
-      text: unread === 0 ? "Nothing new." : `${unread} new.`,
+      title: tr("Feedback from the demo"),
+      text: unread === 0 ? tr("Nothing new.") : tr("{0} new.", unread),
       href: "/feedback",
-      action: "Read",
+      action: tr("Read"),
     },
     {
-      title: "Problems in Nexus",
-      text: count === 0 ? "None lately." : `${count} to look at.`,
+      title: tr("Problems in Nexus"),
+      text: count === 0 ? tr("None lately.") : tr("{0} to look at.", count),
       href: "/problems",
-      action: "Look",
+      action: tr("Look"),
     },
   ];
   return (
@@ -115,7 +122,7 @@ function ForTheOwner() {
         <div key={href} className="flex items-center justify-between gap-4">
           <div>
             <h2 className="text-lg font-semibold">{title}</h2>
-            <p className="text-[0.9375rem] text-mute">{text} Only you can see this.</p>
+            <p className="text-[0.9375rem] text-mute">{tr("{0} Only you can see this.", text)}</p>
           </div>
           <Link href={href} className={secondaryButton}>
             {action}
@@ -127,20 +134,22 @@ function ForTheOwner() {
 }
 
 export function SettingsView() {
+  const tr = useTr();
   return (
     <div className="space-y-5">
       <PageHeader
-        title="Settings"
-        subtitle="How Nexus looks, gets your attention, and what it keeps"
+        title={tr("Settings")}
+        subtitle={tr("How Nexus looks, gets your attention, and what it keeps")}
       />
       <div className="grid items-start gap-5 lg:grid-cols-2">
         <div className="space-y-5">
+          <LanguageChoice />
           <TextSize />
           <CoinSettings />
         </div>
         <div className="space-y-5">
           <section className={`${cardClass} p-5`}>
-            <h2 className="mb-4 text-lg font-semibold">Alerts</h2>
+            <h2 className="mb-4 text-lg font-semibold">{tr("Alerts")}</h2>
             <PushSwitch />
           </section>
           <ForTheOwner />

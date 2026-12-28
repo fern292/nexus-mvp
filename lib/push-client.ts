@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@/lib/client-api";
+import type { Language } from "@/lib/language";
 
 export type PushState =
   | "on"
@@ -73,6 +74,18 @@ export async function switchPushOff(): Promise<void> {
   if (!subscription) return;
   await api("/api/push", "DELETE", { endpoint: subscription.endpoint });
   await subscription.unsubscribe();
+}
+
+/** Notifications on this device come in the new language too, if there are any. */
+export async function tellLanguage(language: Language): Promise<void> {
+  try {
+    const subscription = await currentSubscription();
+    if (subscription) {
+      await api("/api/push", "PATCH", { endpoint: subscription.endpoint, language });
+    }
+  } catch (err) {
+    console.error("[push]", err);
+  }
 }
 
 /** Before signing out, so the next one to use this device doesn't get someone else's alerts. */

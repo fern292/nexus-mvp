@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ImportTrades } from "@/components/ImportTrades";
@@ -15,22 +16,23 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { api, errorMessage, useApi, type Wallet } from "@/lib/client-api";
-import { formatAddress, formatRelativeTime, formatUsd } from "@/lib/format";
+import { formatAddress, formatUsd } from "@/lib/format";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** Pick a portfolio, then the wallet it should sync with. */
 function AddWallet() {
+  const tr = useTr();
   const { portfolios, portfolio, error } = usePortfolio();
   const [pickedId, setPickedId] = useState("");
-  if (error) return <Notice tone="error">{error.message}</Notice>;
+  if (error) return <Notice tone="error">{tr.any(error.message)}</Notice>;
   if (!portfolios) return <Skeleton className="h-40" />;
   const target = portfolios.find((p) => p.id === pickedId) ?? portfolio ?? portfolios[0];
   return (
     <section className={`${cardClass} space-y-3 p-5`}>
-      <h2 className="text-lg font-semibold text-ink">Add a wallet</h2>
+      <h2 className="text-lg font-semibold text-ink">{tr("Add a wallet")}</h2>
       {portfolios.length > 1 && (
         <label className="flex flex-col gap-2 text-[0.9375rem] text-soft sm:flex-row sm:items-center">
-          Portfolio
+          {tr("Portfolio")}
           <Select
             value={target.id}
             onChange={(e) => setPickedId(e.target.value)}
@@ -58,6 +60,7 @@ function WalletCard({
   onSync: () => void;
   syncing: boolean;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
   const remove = useMutation({
@@ -74,23 +77,24 @@ function WalletCard({
           <p className="flex flex-wrap items-center gap-2 text-lg font-semibold text-ink">
             {name ?? formatAddress(wallet.address)}
             <span className="rounded-lg bg-raised px-2 py-0.5 text-sm font-normal text-soft">
-              {wallet.isPrimary ? "Signs in" : "Watching"}
+              {wallet.isPrimary ? tr("Signs in") : tr("Watching")}
             </span>
           </p>
           <p className="truncate font-mono text-sm text-mute" title={wallet.address}>
             {wallet.address}
           </p>
           <p className="mt-1 text-sm text-mute">
-            In{" "}
-            {wallet.portfolios
-              .map((p) => (p.isSynced ? p.name : `${p.name} (sync off)`))
-              .join(", ")}{" "}
-            ·{" "}
-            {!isSynced
-              ? "Not read while sync is off"
-              : wallet.lastSyncedAt
-                ? `Synced ${formatRelativeTime(wallet.lastSyncedAt)}`
-                : "Not synced yet"}
+            {tr(
+              "In {0} · {1}",
+              wallet.portfolios
+                .map((p) => (p.isSynced ? p.name : tr("{0} (sync off)", p.name)))
+                .join(", "),
+              !isSynced
+                ? tr("Not read while sync is off")
+                : wallet.lastSyncedAt
+                  ? tr("Synced {0}", tr.ago(wallet.lastSyncedAt))
+                  : tr("Not synced yet")
+            )}
           </p>
         </div>
         <div className="flex items-center justify-between gap-4 sm:justify-end">
@@ -99,7 +103,7 @@ function WalletCard({
               {formatUsd(wallet.valueUsd)}
             </p>
             <p className="text-sm text-mute">
-              {wallet.tokenCount} {wallet.tokenCount === 1 ? "token" : "tokens"}
+              {wallet.tokenCount} {wallet.tokenCount === 1 ? tr("token") : tr("tokens")}
             </p>
           </div>
           <div className="flex flex-wrap justify-end gap-2">
@@ -110,42 +114,43 @@ function WalletCard({
             )}
             {isSynced && (
               <button onClick={onSync} disabled={syncing} className={secondaryButton}>
-                {syncing ? "Syncing..." : "Sync"}
+                {syncing ? tr("Syncing...") : tr("Sync")}
               </button>
             )}
             <button onClick={() => setConfirming(true)} className={secondaryButton}>
-              Remove
+              {tr("Remove")}
             </button>
           </div>
         </div>
       </div>
-
       {confirming && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[0.9375rem]">
           <span className="text-soft">
-            Stop following this wallet? It leaves every portfolio. Your alerts stay.
-            {wallet.isPrimary && " You can still sign in with it."}
+            {tr(
+              "Stop following this wallet? It leaves every portfolio. Your alerts stay.{0}",
+              wallet.isPrimary && tr(" You can still sign in with it.")
+            )}
           </span>
           <button
             onClick={() => remove.mutate()}
             disabled={remove.isPending}
             className={dangerButton}
           >
-            {remove.isPending ? "Removing..." : "Remove wallet"}
+            {remove.isPending ? tr("Removing...") : tr("Remove wallet")}
           </button>
           <button onClick={() => setConfirming(false)} className={secondaryButton}>
-            Keep it
+            {tr("Keep it")}
           </button>
         </div>
       )}
       {remove.error && (
         <div className="mt-3">
-          <Notice tone="error">{errorMessage(remove.error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(remove.error))}</Notice>
         </div>
       )}
       {wallet.syncError && (
         <div className="mt-3">
-          <Notice tone="warning">{wallet.syncError}</Notice>
+          <Notice tone="warning">{tr.any(wallet.syncError)}</Notice>
         </div>
       )}
     </li>
@@ -153,22 +158,26 @@ function WalletCard({
 }
 
 export function WalletsView() {
+  const tr = useTr();
   const { data, error } = useApi<{ data: Wallet[] }>("/api/wallets");
   const { sync, syncing, notice } = useSync();
   const [target, setTarget] = useState<string | null>(null);
 
   return (
     <div className="space-y-6">
-      <PageHeader title="Wallets" subtitle="The real wallets your portfolios can sync with" />
+      <PageHeader
+        title={tr("Wallets")}
+        subtitle={tr("The real wallets your portfolios can sync with")}
+      />
       <AddWallet />
       {notice}
       {error && !data ? (
-        <Notice tone="error">{error.message}</Notice>
+        <Notice tone="error">{tr.any(error.message)}</Notice>
       ) : !data ? (
         <Skeleton className="h-28" />
       ) : data.data.length === 0 ? (
         <p className="text-[0.9375rem] text-mute">
-          No wallets yet. Your portfolios work without one, with amounts you type in.
+          {tr("No wallets yet. Your portfolios work without one, with amounts you type in.")}
         </p>
       ) : (
         <ul className="space-y-3">

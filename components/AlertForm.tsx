@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
@@ -26,6 +27,7 @@ export function AlertForm({
   onClose: () => void;
   onCreated?: (alert: Alert) => void;
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data: held } = useApi<{ data: HeldToken[] }>("/api/alerts/tokens");
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
@@ -57,7 +59,9 @@ export function AlertForm({
       className="space-y-5"
     >
       <fieldset>
-        <legend className="mb-2 text-[0.9375rem] font-medium text-soft">Tell me when</legend>
+        <legend className="mb-2 text-[0.9375rem] font-medium text-soft">
+          {tr("Tell me when")}
+        </legend>
         <div className={`grid gap-2 ${coin ? "" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
           {TYPES.filter((t) => !coin || t.value !== "NEW_ASSET").map((t) => (
             <button
@@ -80,31 +84,31 @@ export function AlertForm({
           ))}
         </div>
       </fieldset>
-
       {isAboutPrice && (
         <div className="space-y-4">
           <div>
-            <p className="mb-2 text-[0.9375rem] font-medium text-soft">Token</p>
+            <p className="mb-2 text-[0.9375rem] font-medium text-soft">{tr("Token")}</p>
             {token ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
                   <TokenDetails token={token} />
                   {!coin && (
                     <button type="button" onClick={() => setToken(null)} className={quietButton}>
-                      Change
+                      {tr("Change")}
                     </button>
                   )}
                 </div>
                 {token.priceUsd === null && (
                   <Notice tone="warning">
-                    Nexus has no price for this token now. The alert can only fire once there is
-                    one.
+                    {tr(
+                      "Nexus has no price for this token now. The alert can only fire once there is one."
+                    )}
                   </Notice>
                 )}
               </div>
             ) : (
               <TokenPicker
-                label="Find a token to watch"
+                label={tr("Find a token to watch")}
                 held={(held?.data ?? []).map((t) => ({
                   ...t,
                   name: t.name ?? "",
@@ -120,7 +124,7 @@ export function AlertForm({
               htmlFor="alert-threshold"
               className="block text-[0.9375rem] font-medium text-soft"
             >
-              {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
+              {type === "VALUE_DROP" ? tr("Drop in percent") : tr("Price in dollars")}
             </label>
             <input
               id="alert-threshold"
@@ -136,23 +140,24 @@ export function AlertForm({
               className={`${inputClass} mt-2`}
             />
             {token?.priceUsd != null && type !== "VALUE_DROP" && (
-              <p className="mt-1 text-sm text-mute">Now at {formatUsd(token.priceUsd)}</p>
+              <p className="mt-1 text-sm text-mute">
+                {tr("Now at {0}", formatUsd(token.priceUsd))}
+              </p>
             )}
           </div>
         </div>
       )}
-
-      {create.error && <Notice tone="error">{errorMessage(create.error)}</Notice>}
+      {create.error && <Notice tone="error">{tr.any(errorMessage(create.error))}</Notice>}
       <div className="flex gap-2">
         <button
           type="submit"
           disabled={create.isPending || (isAboutPrice && !token)}
           className={primaryButton}
         >
-          {create.isPending ? "Creating..." : "Create alert"}
+          {create.isPending ? tr("Creating...") : tr("Create alert")}
         </button>
         <button type="button" onClick={onClose} className={secondaryButton}>
-          Cancel
+          {tr("Cancel")}
         </button>
       </div>
     </form>

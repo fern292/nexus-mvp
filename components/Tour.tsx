@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
@@ -102,6 +103,7 @@ export const useTour = () => useContext(TourContext);
  * page stays usable meanwhile, so people can try what they read about.
  */
 export function Tour({ children }: { children: React.ReactNode }) {
+  const tr = useTr();
   const { data: session } = useSession();
   const router = useRouter();
   const pathname = usePathname();
@@ -154,11 +156,12 @@ export function Tour({ children }: { children: React.ReactNode }) {
                 tabIndex={-1}
                 className="text-xl font-semibold outline-none"
               >
-                {current?.title ?? (isDemo ? "Welcome to the demo" : "Welcome to Nexus")}
+                {(current && tr(current.title)) ??
+                  (isDemo ? tr("Welcome to the demo") : tr("Welcome to Nexus"))}
               </h2>
               <button
                 onClick={end}
-                aria-label="Close the tour"
+                aria-label={tr("Close the tour")}
                 className="-mr-2 -mt-1.5 rounded-xl p-2 hover:bg-panel"
               >
                 <Icon name="close" />
@@ -166,51 +169,53 @@ export function Tour({ children }: { children: React.ReactNode }) {
             </div>
             {current ? (
               <>
-                <p className="mt-2 text-lg leading-relaxed">{current.text}</p>
-                <p className="mt-2 text-base text-soft">{current.tip}</p>
+                <p className="mt-2 text-lg leading-relaxed">{tr(current.text)}</p>
+                <p className="mt-2 text-base text-soft">{tr(current.tip)}</p>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
                   {step! < all.length - 1 ? (
                     <button onClick={() => show(step! + 1)} className={primaryButton}>
-                      Next
+                      {tr("Next")}
                     </button>
                   ) : (
                     <button onClick={end} className={primaryButton}>
-                      Finish
+                      {tr("Finish")}
                     </button>
                   )}
                   {step! > 0 && (
                     <button onClick={() => show(step! - 1)} className={secondaryButton}>
-                      Back
+                      {tr("Back")}
                     </button>
                   )}
                   <span className="ml-auto text-[0.9375rem] text-soft">
-                    Step {step! + 1} of {all.length}
+                    {tr("Step {0} of {1}", step! + 1, all.length)}
                   </span>
                 </div>
               </>
             ) : (
               <>
                 <p className="mt-2 text-lg leading-relaxed">
-                  Nexus shows what your coins are worth, all in one place.
-                  {isDemo &&
-                    " The coins here are pretend, so nothing you press can cost you money."}
+                  {tr(
+                    "Nexus shows what your coins are worth, all in one place.{0}",
+                    isDemo &&
+                      tr(" The coins here are pretend, so nothing you press can cost you money.")
+                  )}
                 </p>
                 <p className="mt-2 text-base text-soft">
-                  Would you like a short tour? It takes about a minute.
+                  {tr("Would you like a short tour? It takes about a minute.")}
                 </p>
                 <div className="mt-5 flex flex-wrap items-center gap-2">
                   <button onClick={() => show(0)} className={primaryButton}>
-                    Show me around
+                    {tr("Show me around")}
                   </button>
                   <button onClick={end} className={secondaryButton}>
-                    No, thanks
+                    {tr("No, thanks")}
                   </button>
                   <Link
                     href="/help"
                     onClick={end}
                     className={`${linkClass} ml-auto text-[0.9375rem]`}
                   >
-                    Help
+                    {tr("Help")}
                   </Link>
                 </div>
               </>

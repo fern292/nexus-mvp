@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { HelpView } from "./view";
 
-export const metadata: Metadata = { title: "Help" };
+export const generateMetadata = pageTitle("Help");
 
 export default function HelpPage() {
   return <HelpView />;

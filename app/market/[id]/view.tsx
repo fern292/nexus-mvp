@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useState } from "react";
@@ -30,7 +31,7 @@ import {
   type MarketCoin,
 } from "@/lib/client-api";
 import { every } from "@/lib/in-use";
-import { formatAmount, formatUsd, formatUsdShort } from "@/lib/format";
+import { formatAmount, formatUsd } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
 import type { Range } from "@/lib/history";
 import type { Purchase } from "@/lib/position";
@@ -54,6 +55,7 @@ function PriceChart({
   coin: MarketCoin;
   purchases: Purchase[];
 }) {
+  const tr = useTr();
   const [range, setRange] = useState<Range>("1W");
   const { data, error } = useQuery({
     queryKey: [path, "history", range],
@@ -79,17 +81,17 @@ function PriceChart({
     traded.some((p) => new Date(p.boughtOn).getTime() > openedAt - YEAR_MS);
 
   return (
-    <section className={`${cardClass} pb-4 lg:col-span-2`} aria-label="Price">
+    <section className={`${cardClass} pb-4 lg:col-span-2`} aria-label={tr("Price")}>
       <div className="flex flex-wrap items-start justify-between gap-3 px-5 pt-5 sm:px-6">
         <div>
           <p className="text-[clamp(1.75rem,6vw,2.5rem)] font-medium leading-tight tabular-nums">
-            {coin.price === null ? "No price" : formatUsd(coin.price)}
+            {coin.price === null ? tr("No price") : formatUsd(coin.price)}
           </p>
           {data && change !== null && (
             <p className="flex items-baseline gap-2 font-medium">
               <Change percent={change} />
               <span className="text-[0.9375rem] font-normal text-mute">
-                {RANGE_WORDS[data.range]}
+                {tr(RANGE_WORDS[data.range])}
               </span>
             </p>
           )}
@@ -98,12 +100,12 @@ function PriceChart({
       </div>
       <div className="mt-4 px-3 sm:px-4">
         {error && !data ? (
-          <Notice tone="error">{errorMessage(error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(error))}</Notice>
         ) : !data ? (
           <div className="mx-2 h-60 animate-pulse rounded-xl bg-raised" />
         ) : points.length < 2 ? (
           <p className="px-5 py-16 text-center text-mute">
-            Nobody recorded prices for this coin in that time.
+            {tr("Nobody recorded prices for this coin in that time.")}
           </p>
         ) : (
           <ValueChart points={points} range={data.range} isPrice marks={marks} />
@@ -117,7 +119,7 @@ function PriceChart({
       {data && hasLater && (
         <div className="px-5 pt-3 text-sm sm:px-6">
           <button onClick={() => setRange("1Y")} className={linkClass}>
-            Show when you bought or sold
+            {tr("Show when you bought or sold")}
           </button>
         </div>
       )}
@@ -125,41 +127,45 @@ function PriceChart({
   );
 }
 
-const date = (at: string) =>
-  new Date(at).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
+const date = (at: string, locale: string) =>
+  new Date(at).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
 
 function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails | null }) {
+  const tr = useTr();
   const since = (price: number) =>
     coin.price === null ? null : <Change percent={(coin.price / price - 1) * 100} />;
   const facts: Array<[string, React.ReactNode, React.ReactNode?]> = [
     ["Last hour", <Change key="1h" percent={coin.change1h} />],
     ["Last 24 hours", <Change key="24h" percent={coin.change24h} />],
     ["Last 7 days", <Change key="7d" percent={coin.change7d} />],
-    ["Market cap", formatUsdShort(coin.marketCap)],
-    ["24h volume", formatUsdShort(coin.volume24h)],
+    ["Market cap", tr.usdShort(coin.marketCap)],
+    ["24h volume", tr.usdShort(coin.volume24h)],
     ["Circulating supply", coin.supply === null ? "—" : formatAmount(coin.supply)],
   ];
   if (details) {
     const { maxSupply, dilutedValue, high, low } = details;
     if (maxSupply) {
-      facts.push(["Maximum supply", maxSupply === "none" ? "No limit" : formatAmount(maxSupply)]);
+      facts.push([
+        "Maximum supply",
+        maxSupply === "none" ? tr("No limit") : formatAmount(maxSupply),
+      ]);
     }
-    if (dilutedValue) facts.push(["Fully diluted value", formatUsdShort(dilutedValue)]);
+    if (dilutedValue) facts.push(["Fully diluted value", tr.usdShort(dilutedValue)]);
     if (high) facts.push(["Highest ever", formatUsd(high.price), since(high.price)]);
     if (low) facts.push(["Lowest ever", formatUsd(low.price), since(low.price)]);
   }
   return (
-    <Panel title="Key numbers">
+    <Panel title={tr("Key numbers")}>
       <dl className="space-y-3 text-[0.9375rem]">
         {facts.map(([label, value, change]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
             <dt className="text-mute">
-              {label}
+              {tr(label)}
               {label === "Highest ever" && details?.high && (
-                <span className="block text-sm">{date(details.high.at)}</span>
+                <span className="block text-sm">{date(details.high.at, tr.locale)}</span>
               )}
               {label === "Lowest ever" && details?.low && (
-                <span className="block text-sm">{date(details.low.at)}</span>
+                <span className="block text-sm">{date(details.low.at, tr.locale)}</span>
               )}
             </dt>
             <dd className="text-right font-medium tabular-nums">
@@ -174,6 +180,7 @@ function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails
 }
 
 function Contract({ network, address }: { network: string; address: string }) {
+  const tr = useTr();
   const [isCopied, setIsCopied] = useState(false);
   return (
     <li className="flex items-center gap-3 text-[0.9375rem]">
@@ -188,24 +195,27 @@ function Contract({ network, address }: { network: string; address: string }) {
             () => setIsCopied(false)
           )
         }
-        aria-label={`Copy the address on ${network}`}
+        aria-label={tr("Copy the address on {0}", network)}
         className={quietButton}
       >
-        {isCopied ? "Copied" : "Copy"}
+        {isCopied ? tr("Copied") : tr("Copy")}
       </button>
     </li>
   );
 }
 
 function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
+  const tr = useTr();
   const [isOpen, setIsOpen] = useState(false);
   const { about, categories, links, contracts } = details;
   const shown = isOpen ? about : about.slice(0, 1);
   return (
     <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">
-      <Panel title={`About ${coin.name}`} className="lg:col-span-2">
+      <Panel title={tr("About {0}", coin.name)} className="lg:col-span-2">
         <div className="space-y-4">
-          {about.length === 0 && <p className="text-mute">Nobody has described this coin yet.</p>}
+          {about.length === 0 && (
+            <p className="text-mute">{tr("Nobody has described this coin yet.")}</p>
+          )}
           {shown.map((text, i) => (
             <p
               key={i}
@@ -216,11 +226,11 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
           ))}
           {about.length > 1 && (
             <button onClick={() => setIsOpen(!isOpen)} aria-expanded={isOpen} className={linkClass}>
-              {isOpen ? "Show less" : "Read more"}
+              {isOpen ? tr("Show less") : tr("Read more")}
             </button>
           )}
           {categories.length > 0 && (
-            <ul aria-label="Categories" className="flex flex-wrap gap-2">
+            <ul aria-label={tr("Categories")} className="flex flex-wrap gap-2">
               {categories.map((name) => (
                 <li key={name} className="rounded-full bg-raised px-3 py-1 text-sm text-soft">
                   {name}
@@ -232,12 +242,12 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
       </Panel>
       <div className="space-y-4 sm:space-y-5">
         {links.length > 0 && (
-          <Panel title="Links">
+          <Panel title={tr("Links")}>
             <ul className="flex flex-wrap gap-x-5 gap-y-3 text-[0.9375rem]">
               {links.map(({ label, url }) => (
                 <li key={label}>
                   <a href={url} target="_blank" rel="noreferrer nofollow" className={linkClass}>
-                    {label}
+                    {tr(label)}
                   </a>
                 </li>
               ))}
@@ -245,7 +255,7 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
           </Panel>
         )}
         {contracts.length > 0 && (
-          <Panel title="Contract addresses">
+          <Panel title={tr("Contract addresses")}>
             <ul className="space-y-3">
               {contracts.map((contract) => (
                 <Contract key={contract.network} {...contract} />
@@ -266,6 +276,7 @@ export function CoinView({
   /** The page to lead back to. */
   from?: "market" | "portfolio";
 }) {
+  const tr = useTr();
   const path = `/api/market/coins/${encodeURIComponent(id)}`;
   const page = useQuery({
     queryKey: ["/api/market/coins", id],
@@ -287,7 +298,7 @@ export function CoinView({
   const back = (
     <Link href={`/${from}`} className={`${linkClass} inline-flex items-center gap-1`}>
       <Icon name="down" className="h-4 w-4 rotate-90" />
-      {from === "portfolio" ? "Portfolio" : "Market Watch"}
+      {from === "portfolio" ? tr("Portfolio") : tr("Market Watch")}
     </Link>
   );
   if (!page.data) {
@@ -295,7 +306,7 @@ export function CoinView({
       <div className="space-y-5">
         {back}
         {page.error ? (
-          <Notice tone="error">{errorMessage(page.error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(page.error))}</Notice>
         ) : (
           <Skeleton className="h-96" />
         )}
@@ -316,7 +327,7 @@ export function CoinView({
             <h1 className="break-words text-2xl font-semibold">{coin.name}</h1>
             <p className="text-mute">
               {coin.symbol}
-              {coin.rank !== null && ` · Number ${coin.rank} by market cap`}
+              {coin.rank !== null && tr(" · Number {0} by market cap", coin.rank)}
             </p>
           </div>
         </div>
@@ -330,63 +341,64 @@ export function CoinView({
               name="star"
               className={`h-5 w-5 ${isWatched ? "text-warn [&>path]:fill-current" : ""}`}
             />
-            Watch
+            {tr("Watch")}
           </button>
           <button onClick={() => setOpen("alert")} className={secondaryButton}>
             <Icon name="bell" className={`h-5 w-5 ${alerts ? "text-warn" : ""}`} />
-            {alerts ? `Alerts: ${alerts}` : "Set an alert"}
+            {alerts ? tr("Alerts: {0}", alerts) : tr("Set an alert")}
           </button>
           <button onClick={() => setOpen("portfolio")} className={primaryButton}>
             <Icon name="plus" className="h-5 w-5" />
-            Add to portfolio
+            {tr("Add to portfolio")}
           </button>
         </div>
       </div>
-
-      {message && <Notice tone="info">{message}</Notice>}
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {message && <Notice tone="info">{tr.any(message)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       {(held || purchases.length > 0) && (
         <PositionPanel coin={coin} held={held} purchases={purchases} />
       )}
-
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">
         <PriceChart path={path} coin={coin} purchases={purchases} />
         <KeyNumbers coin={coin} details={details.data?.data} />
       </div>
-
       {details.data?.data ? (
         <About coin={coin} details={details.data.data} />
       ) : details.isLoading ? (
         <Skeleton className="h-40" />
       ) : coin.id ? (
         <p className="text-mute">
-          More about this coin can&apos;t be read just now. It will appear here once it can.
+          {tr("More about this coin can't be read just now. It will appear here once it can.")}
         </p>
       ) : (
         <p className="text-mute">
-          CoinGecko doesn&apos;t list this token, so there is nothing more to say about it. Its
-          contract address is <span className="break-all font-mono text-sm">{coin.contract}</span>.
+          {tr.rich(
+            "CoinGecko doesn't list this token, so there is nothing more to say about it. Its contract address is {0}.",
+            <span className="break-all font-mono text-sm">{coin.contract}</span>
+          )}
         </p>
       )}
       <p className="text-sm text-mute">
-        Numbers and descriptions by{" "}
-        <a
-          href={
-            coin.id
-              ? `https://www.coingecko.com/en/coins/${encodeURIComponent(coin.id)}`
-              : "https://www.coingecko.com"
-          }
-          target="_blank"
-          rel="noreferrer"
-          className={linkClass}
-        >
-          CoinGecko
-        </a>
-        , and the price history by DefiLlama.
+        {tr.rich(
+          "Numbers and descriptions by <0>CoinGecko</0>, and the price history by DefiLlama.",
+          (s) => (
+            <a
+              href={
+                coin.id
+                  ? `https://www.coingecko.com/en/coins/${encodeURIComponent(coin.id)}`
+                  : "https://www.coingecko.com"
+              }
+              target="_blank"
+              rel="noreferrer"
+              className={linkClass}
+            >
+              {s}
+            </a>
+          )
+        )}
       </p>
-
       {open === "alert" && (
-        <Dialog title={`Alert for ${coin.name}`} onClose={() => setOpen(null)}>
+        <Dialog title={tr("Alert for {0}", coin.name)} onClose={() => setOpen(null)}>
           <AlertForm
             coin={{ ...coin, priceUsd: coin.price, listed: true }}
             onClose={() => setOpen(null)}

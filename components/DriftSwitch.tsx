@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { cardClass, linkClass, Notice, Switch } from "@/components/ui";
@@ -10,6 +11,7 @@ const KEY = "/api/targets/alert";
 
 /** Whether to be told when a coin drifts from the wanted mix. */
 export function DriftSwitch() {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { data } = useApi<{ data: { isOn: boolean } }>(KEY);
   const isOn = data?.data.isOn ?? false;
@@ -21,18 +23,21 @@ export function DriftSwitch() {
     <div className={`${cardClass} p-5`}>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <h2 className="font-semibold">Tell me when a coin drifts</h2>
+          <h2 className="font-semibold">{tr("Tell me when a coin drifts")}</h2>
           <p className="mt-1 text-[0.9375rem] text-mute">
-            One notification when a coin gets {DRIFT_POINTS} points or more away from what you want.
-            It comes in{" "}
-            <Link href="/alerts" className={linkClass}>
-              Alerts
-            </Link>
-            , and to devices with alerts on.
+            {tr.rich(
+              "One notification when a coin gets {0} points or more away from what you want. It comes in <1>Alerts</1>, and to devices with alerts on.",
+              DRIFT_POINTS,
+              (s) => (
+                <Link href="/alerts" className={linkClass}>
+                  {s}
+                </Link>
+              )
+            )}
           </p>
         </div>
         <Switch
-          label="Tell me when a coin drifts"
+          label={tr("Tell me when a coin drifts")}
           checked={isOn}
           onChange={() => change.mutate()}
           disabled={!data || change.isPending}
@@ -40,7 +45,7 @@ export function DriftSwitch() {
       </div>
       {change.error && (
         <div className="mt-3">
-          <Notice tone="error">{errorMessage(change.error)}</Notice>
+          <Notice tone="error">{tr.any(errorMessage(change.error))}</Notice>
         </div>
       )}
     </div>

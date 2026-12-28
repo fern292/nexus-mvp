@@ -9,7 +9,12 @@ vi.mock("web-push", async (original) => ({
 }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
-import { DELETE as switchOff, GET as read, POST as switchOn } from "@/app/api/push/route";
+import {
+  DELETE as switchOff,
+  GET as read,
+  PATCH as choose,
+  POST as switchOn,
+} from "@/app/api/push/route";
 import { checkAlerts } from "@/lib/alert-checker";
 import { prisma } from "@/lib/prisma";
 import { deviceMark, MAX_DEVICES } from "@/lib/push";
@@ -64,6 +69,20 @@ describe("alerts on a device", () => {
 
     await answer(switchOff(request("/", { endpoint: device("phone").endpoint }, "DELETE")));
     expect(await devices()).toEqual([deviceMark(device("laptop").endpoint)]);
+  });
+
+  it("come in the language of the device", async () => {
+    await answer(switchOn(request("/", device("phone"))), 201);
+    await answer(switchOn(request("/", device("laptop"))), 201);
+    const { endpoint } = device("phone");
+    await answer(choose(request("/", { endpoint, language: "tlh" }, "PATCH")), 400);
+    await answer(choose(request("/", { endpoint, language: "es" }, "PATCH")));
+    send.mockClear();
+    await fireAlert();
+    expect(sent().sort()).toEqual([
+      ["laptop", "Chainlink is above $10.00"],
+      ["phone", "Chainlink está por encima de $10.00"],
+    ]);
   });
 
   it("don't stand in the way of the alert in the app", async () => {

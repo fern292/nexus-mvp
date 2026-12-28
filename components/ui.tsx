@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { formatPercent, formatUsd } from "@/lib/format";
 
 export const cardClass = "rounded-3xl bg-panel bg-sheen";
@@ -17,10 +18,11 @@ export const inputClass =
   "w-full rounded-xl border border-edge bg-ground px-3.5 py-2.5 text-base text-ink placeholder-mute sm:text-[0.9375rem]";
 
 export function Spinner() {
+  const tr = useTr();
   return (
     <span
       role="status"
-      aria-label="Loading"
+      aria-label={tr("Loading")}
       className="inline-block h-5 w-5 shrink-0 animate-spin rounded-full border-2 border-current border-t-transparent"
     />
   );

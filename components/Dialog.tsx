@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useId, useLayoutEffect, useRef } from "react";
 import { Icon } from "@/components/icons";
 
@@ -13,6 +14,7 @@ export function Dialog({
   onClose: () => void;
   children: React.ReactNode;
 }) {
+  const tr = useTr();
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
 
@@ -40,7 +42,11 @@ export function Dialog({
           <h2 id={titleId} className="text-xl font-semibold">
             {title}
           </h2>
-          <button onClick={onClose} aria-label="Close" className="rounded-xl p-2 hover:bg-raised">
+          <button
+            onClick={onClose}
+            aria-label={tr("Close")}
+            className="rounded-xl p-2 hover:bg-raised"
+          >
             <Icon name="close" />
           </button>
         </div>

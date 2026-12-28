@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import {
   Area,
   AreaChart,
@@ -15,6 +16,7 @@ import type { Mark } from "@/lib/chart-marks";
 import type { Mover, Slice } from "@/lib/client-api";
 import { formatGain, formatUsd } from "@/lib/format";
 import type { Range } from "@/lib/history";
+import type { Tr } from "@/lib/language";
 import { sliceColors, theme } from "@/lib/theme";
 
 export interface Point {
@@ -22,10 +24,10 @@ export interface Point {
   totalUsd: number;
 }
 
-const day = (at: number) =>
-  new Date(at).toLocaleDateString("en-US", { month: "short", day: "numeric" });
-const hour = (at: number) =>
-  new Date(at).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const dayIn = (locale: string) => (at: number) =>
+  new Date(at).toLocaleDateString(locale, { month: "short", day: "numeric" });
+const hourIn = (locale: string) => (at: number) =>
+  new Date(at).toLocaleTimeString(locale, { hour: "numeric", minute: "2-digit" });
 
 const MARKS = {
   BUY: { color: theme.gain, path: "M0-8 8 6H-8Z", word: "Bought" },
@@ -34,6 +36,7 @@ const MARKS = {
 
 /** What the triangles on a line mean. Up is bought and down is sold, also without the colors. */
 export function MarkLegend({ marks }: { marks: Mark[] }) {
+  const tr = useTr();
   const kinds = (["BUY", "SELL"] as const).filter((kind) => marks.some((m) => m.kind === kind));
   return (
     <ul className="flex gap-5 text-sm text-mute">
@@ -42,7 +45,7 @@ export function MarkLegend({ marks }: { marks: Mark[] }) {
           <svg viewBox="-9 -9 18 18" aria-hidden className="h-3.5 w-3.5">
             <path d={MARKS[kind].path} fill={MARKS[kind].color} />
           </svg>
-          You {MARKS[kind].word.toLowerCase()}
+          {kind === "BUY" ? tr("You bought") : tr("You sold")}
         </li>
       ))}
     </ul>
@@ -66,6 +69,7 @@ export function ValueChart({
   /** Purchases and sales to point out on the line. */
   marks?: Mark[];
 }) {
+  const tr = useTr();
   const data = points.map((p) => ({ at: new Date(p.at).getTime(), totalUsd: p.totalUsd }));
   const first = data[0];
   const last = data[data.length - 1];
@@ -73,12 +77,22 @@ export function ValueChart({
   // Room for all the zeros of a very small price.
   const longest = isPrice ? formatUsd(Number(Math.max(...values).toPrecision(3))).length : 0;
   const axisWidth = Math.max(62, Math.min(longest * 8, 132));
+  const day = dayIn(tr.locale);
+  const hour = hourIn(tr.locale);
   const when = range === "1D" ? hour : day;
-  const summary = `${isPrice ? "Price" : "Value"} from ${formatUsd(first.totalUsd)} on ${day(first.at)} to ${formatUsd(
-    last.totalUsd
-  )} now. Lowest ${formatUsd(Math.min(...values))}, highest ${formatUsd(Math.max(...values))}.${marks
-    .map((m) => ` ${MARKS[m.kind].word} on ${day(m.at)}.`)
-    .join("")}`;
+  const summary = [
+    tr(
+      isPrice
+        ? "Price from {0} on {1} to {2} now. Lowest {3}, highest {4}."
+        : "Value from {0} on {1} to {2} now. Lowest {3}, highest {4}.",
+      formatUsd(first.totalUsd),
+      day(first.at),
+      formatUsd(last.totalUsd),
+      formatUsd(Math.min(...values)),
+      formatUsd(Math.max(...values))
+    ),
+    ...marks.map((m) => tr(m.kind === "BUY" ? "Bought on {0}." : "Sold on {0}.", day(m.at))),
+  ].join(" ");
 
   return (
     <figure className={compact ? "h-28" : "h-60 xl:h-[17.5rem]"}>
@@ -203,9 +217,17 @@ export function MoverBars({ movers }: { movers: Mover[] }) {
 }
 
 /** Shares of the total as labeled bars, which stay readable with tiny slices. */
+/** Names of coins and portfolios stay as they are, only what Nexus says about them changes. */
+function sliceName(name: string, tr: Tr): string {
+  const byHand = " (by hand)";
+  if (name.endsWith(byHand)) return tr("{0} (by hand)", name.slice(0, -byHand.length));
+  return name === "Other" ? tr("Other") : name;
+}
+
 export function AllocationBars({ slices }: { slices: Slice[] }) {
+  const tr = useTr();
   const total = slices.reduce((sum, s) => sum + s.valueUsd, 0);
-  if (total === 0) return <p className="text-mute">Nothing with a price yet.</p>;
+  if (total === 0) return <p className="text-mute">{tr("Nothing with a price yet.")}</p>;
   return (
     <ul className="space-y-3.5">
       {slices.map((slice, i) => {
@@ -213,7 +235,7 @@ export function AllocationBars({ slices }: { slices: Slice[] }) {
         return (
           <li key={`${slice.name}-${i}`}>
             <div className="mb-1.5 flex items-center justify-between gap-3 text-[0.9375rem]">
-              <span className="truncate text-ink">{slice.name}</span>
+              <span className="truncate text-ink">{sliceName(slice.name, tr)}</span>
               <span className="shrink-0 tabular-nums text-mute">
                 {formatUsd(slice.valueUsd)} ({percent < 1 ? "<1" : Math.round(percent)}%)
               </span>

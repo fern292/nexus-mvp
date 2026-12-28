@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+import { pageTitle } from "@/lib/language-server";
 import { RequireSession } from "@/components/SignIn";
 import { FeedbackView } from "./view";
 
-export const metadata: Metadata = { title: "Feedback" };
+export const generateMetadata = pageTitle("Feedback");
 
 export default function FeedbackPage() {
   return (

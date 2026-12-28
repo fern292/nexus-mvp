@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
@@ -11,6 +12,7 @@ type Target = { walletId: string } | { portfolioId: string } | undefined;
 
 /** Reads balances again, for a wallet, a portfolio or everything, and refreshes the screen. */
 export function useSync() {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const [message, setMessage] = useState<{ tone: "info" | "warning" | "error"; text: string }>();
 
@@ -33,7 +35,7 @@ export function useSync() {
   return {
     sync: mutation.mutate,
     syncing: mutation.isPending,
-    notice: message ? <Notice tone={message.tone}>{message.text}</Notice> : null,
+    notice: message ? <Notice tone={message.tone}>{tr.any(message.text)}</Notice> : null,
   };
 }
 
@@ -42,6 +44,7 @@ export function SyncButton({
   sync,
   syncing,
 }: Pick<ReturnType<typeof useSync>, "sync" | "syncing">) {
+  const tr = useTr();
   const { portfolios, portfolio } = usePortfolio();
   const shown = portfolio ? [portfolio] : (portfolios ?? []);
   if (!shown.some((p) => p.isSynced)) return null;
@@ -52,7 +55,7 @@ export function SyncButton({
       className={secondaryButton}
     >
       {syncing ? <Spinner /> : <Icon name="sync" />}
-      {syncing ? "Syncing..." : "Sync now"}
+      {syncing ? tr("Syncing...") : tr("Sync now")}
     </button>
   );
 }

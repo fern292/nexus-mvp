@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { AllocationBars } from "@/components/charts";
 import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
@@ -9,7 +10,7 @@ import { PortfolioPicker } from "@/components/PortfolioPicker";
 import { SyncButton, useSync } from "@/components/SyncButton";
 import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { useApi, type AssetPage, type Slice, type Summary } from "@/lib/client-api";
-import { formatBalance, formatRelativeTime } from "@/lib/format";
+import { formatBalance } from "@/lib/format";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
 
 interface Activity {
@@ -36,14 +37,15 @@ const TYPED_ACTIONS: typeof ACTIONS = {
 };
 
 function ActivityFeed() {
+  const tr = useTr();
   const { scoped } = usePortfolio();
   const { data, error } = useApi<{ activities: Activity[] }>(
     scoped("/api/dashboard/activity?limit=6")
   );
-  if (error && !data) return <Notice tone="error">{error.message}</Notice>;
+  if (error && !data) return <Notice tone="error">{tr.any(error.message)}</Notice>;
   if (!data) return <div className="h-48 animate-pulse rounded-xl bg-raised" />;
   if (data.activities.length === 0) {
-    return <p className="text-mute">Changes to your balances will show up here.</p>;
+    return <p className="text-mute">{tr("Changes to your balances will show up here.")}</p>;
   }
   return (
     <ul className="divide-y divide-line">
@@ -55,7 +57,7 @@ function ActivityFeed() {
             <div className="min-w-0 flex-1">
               <p className="truncate font-medium">{a.assetName}</p>
               <p className="text-sm text-mute">
-                {label}, {formatRelativeTime(a.timestamp)}
+                {tr(label)}, {tr.ago(a.timestamp)}
               </p>
             </div>
             {a.action !== "removed" && (
@@ -71,20 +73,21 @@ function ActivityFeed() {
 }
 
 function Holdings() {
+  const tr = useTr();
   const { portfolio, scoped } = usePortfolio();
   const { data, error } = useApi<AssetPage>(scoped("/api/assets?limit=6"));
   const { data: summary } = useApi<Summary>(scoped("/api/dashboard/summary"));
   return (
     <Panel
-      title="Holdings"
+      title={tr("Holdings")}
       aside={
         <Link href="/portfolio" className={linkClass}>
-          {data && data.pagination.total > 6 ? `All ${data.pagination.total}` : "Open"}
+          {data && data.pagination.total > 6 ? tr("All {0}", data.pagination.total) : tr("Open")}
         </Link>
       }
     >
       {error && !data ? (
-        <Notice tone="error">{error.message}</Notice>
+        <Notice tone="error">{tr.any(error.message)}</Notice>
       ) : !data ? (
         <div className="h-80 animate-pulse rounded-xl bg-raised" />
       ) : data.data.length === 0 ? (
@@ -97,6 +100,7 @@ function Holdings() {
 }
 
 export function DashboardView() {
+  const tr = useTr();
   const { portfolios, portfolio, scoped } = usePortfolio();
   const allocation = useApi<{ byToken: Slice[]; bySource: Slice[] }>(
     scoped("/api/dashboard/allocation")
@@ -105,12 +109,14 @@ export function DashboardView() {
 
   return (
     <div className="space-y-4 sm:space-y-5">
-      <PageHeader title="Dashboard" subtitle={describeView(portfolio, portfolios?.length)}>
+      <PageHeader
+        title={tr("Dashboard")}
+        subtitle={tr.any(describeView(portfolio, portfolios?.length))}
+      >
         <PortfolioPicker />
         <SyncButton sync={sync} syncing={syncing} />
       </PageHeader>
       {notice}
-
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
         <ValueHero />
         <MoversPanel />
@@ -120,10 +126,9 @@ export function DashboardView() {
           <LatestAlert />
         </div>
       </div>
-
       <div className="grid gap-4 sm:gap-5 lg:grid-cols-2 xl:grid-cols-3">
         {allocation.error && !allocation.data ? (
-          <Notice tone="error">{allocation.error.message}</Notice>
+          <Notice tone="error">{tr.any(allocation.error.message)}</Notice>
         ) : !allocation.data ? (
           <>
             <Skeleton className="h-64" />
@@ -131,15 +136,15 @@ export function DashboardView() {
           </>
         ) : (
           <>
-            <Panel title="By token">
+            <Panel title={tr("By token")}>
               <AllocationBars slices={allocation.data.byToken} />
             </Panel>
-            <Panel title={portfolio?.isSynced ? "By wallet" : "Where it is"}>
+            <Panel title={portfolio?.isSynced ? tr("By wallet") : tr("Where it is")}>
               <AllocationBars slices={allocation.data.bySource} />
             </Panel>
           </>
         )}
-        <Panel title="Recent activity" className="lg:col-span-2 xl:col-span-1">
+        <Panel title={tr("Recent activity")} className="lg:col-span-2 xl:col-span-1">
           <ActivityFeed />
         </Panel>
       </div>

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { AddWalletForm, keptTokens } from "@/components/AddWallet";
@@ -19,6 +20,7 @@ import {
 } from "@/components/ui";
 import { api, errorMessage, type Portfolio } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
+import type { Tr } from "@/lib/language";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** Ask for a name, for a new portfolio or one that gets another name. */
@@ -33,6 +35,7 @@ export function NameForm({
   save: (name: string) => Promise<unknown>;
   onClose: () => void;
 }) {
+  const tr = useTr();
   const [name, setName] = useState(initial);
   const mutation = useMutation({ mutationFn: () => save(name), onSuccess: onClose });
   return (
@@ -45,8 +48,8 @@ export function NameForm({
     >
       <div className="flex flex-col gap-3 sm:flex-row">
         <input
-          aria-label="Portfolio name"
-          placeholder="Name, like Long term"
+          aria-label={tr("Portfolio name")}
+          placeholder={tr("Name, like Long term")}
           autoFocus
           required
           maxLength={40}
@@ -59,28 +62,29 @@ export function NameForm({
             {action}
           </button>
           <button type="button" onClick={onClose} className={secondaryButton}>
-            Cancel
+            {tr("Cancel")}
           </button>
         </div>
       </div>
-      {mutation.error && <Notice tone="error">{errorMessage(mutation.error)}</Notice>}
+      {mutation.error && <Notice tone="error">{tr.any(errorMessage(mutation.error))}</Notice>}
     </form>
   );
 }
 
 export function NewPortfolio({ onClose }: { onClose: () => void }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { choose } = usePortfolio();
   return (
     <section className={`${cardClass} space-y-3 p-5`}>
       <div>
-        <h2 className="font-semibold text-ink">New portfolio</h2>
+        <h2 className="font-semibold text-ink">{tr("New portfolio")}</h2>
         <p className="text-[0.9375rem] text-mute">
-          Then fill it by hand, or sync it with one or more wallets.
+          {tr("Then fill it by hand, or sync it with one or more wallets.")}
         </p>
       </div>
       <NameForm
-        action="Create"
+        action={tr("Create")}
         onClose={onClose}
         save={async (name) => {
           const { data } = await api<{ data: { id: string } }>("/api/portfolios", "POST", { name });
@@ -92,19 +96,14 @@ export function NewPortfolio({ onClose }: { onClose: () => void }) {
   );
 }
 
-const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? "" : "s"}`;
-
-function joinNames(names: string[]) {
-  return names.length < 2 ? names.join("") : `${names.slice(0, -1).join(", ")} and ${names.at(-1)}`;
-}
-
-function deletionNotes({ wallets, typedCount }: Portfolio): string {
+function deletionNotes(tr: Tr, { wallets, typedCount }: Portfolio): string {
   const going = wallets.filter((w) => !w.isElsewhere).map(walletName);
   return [
-    typedCount > 0 &&
-      `The ${typedCount === 1 ? "token" : `${typedCount} tokens`} you typed in will be gone.`,
-    going.length > 0 && `Nexus stops following ${joinNames(going)}, which no other portfolio has.`,
-    "Your alerts stay.",
+    typedCount === 1 && tr("The token you typed in will be gone."),
+    typedCount > 1 && tr("The {0} tokens you typed in will be gone.", typedCount),
+    going.length > 0 &&
+      tr("Nexus stops following {0}, which no other portfolio has.", tr.list(going)),
+    tr("Your alerts stay."),
   ]
     .filter(Boolean)
     .join(" ");
@@ -122,6 +121,7 @@ export function PortfolioSettings({
   isOnly: boolean;
   sync: ReturnType<typeof useSync>["sync"];
 }) {
+  const tr = useTr();
   const queryClient = useQueryClient();
   const { choose } = usePortfolio();
   const [panel, setPanel] = useState<Panel | null>(null);
@@ -158,8 +158,10 @@ export function PortfolioSettings({
           <SyncBadge isSynced={isSynced} />
           <p className="text-[0.9375rem] text-soft">
             {isSynced
-              ? "This portfolio shows the real tokens and amounts in its wallets."
-              : "You set the tokens and amounts here. What your wallets hold never changes them."}
+              ? tr("This portfolio shows the real tokens and amounts in its wallets.")
+              : tr(
+                  "You set the tokens and amounts here. What your wallets hold never changes them."
+                )}
           </p>
         </div>
         <div className="flex shrink-0 flex-wrap gap-2">
@@ -167,10 +169,10 @@ export function PortfolioSettings({
             <>
               <button onClick={() => toggle("add-wallet")} className={secondaryButton}>
                 <Icon name="plus" />
-                Add wallet
+                {tr("Add wallet")}
               </button>
               <button onClick={() => toggle("sync-off")} className={secondaryButton}>
-                Turn sync off
+                {tr("Turn sync off")}
               </button>
             </>
           ) : (
@@ -179,12 +181,11 @@ export function PortfolioSettings({
               className={secondaryButton}
             >
               <Icon name="sync" />
-              Sync with a wallet
+              {tr("Sync with a wallet")}
             </button>
           )}
         </div>
       </div>
-
       {isSynced && (
         <ul className="divide-y divide-line border-t border-line pt-1">
           {wallets.map((w) => (
@@ -198,17 +199,16 @@ export function PortfolioSettings({
                 <button
                   onClick={() => removeWallet.mutate(w.id)}
                   disabled={removeWallet.isPending}
-                  aria-label={`Take ${walletName(w)} out of ${name}`}
+                  aria-label={tr("Take {0} out of {1}", walletName(w), name)}
                   className={quietButton}
                 >
-                  Take out
+                  {tr("Take out")}
                 </button>
               </span>
             </li>
           ))}
         </ul>
       )}
-
       {panel === "add-wallet" && (
         <div className="border-t border-line pt-4">
           <AddWalletForm portfolio={portfolio} onDone={() => setPanel(null)} />
@@ -217,9 +217,13 @@ export function PortfolioSettings({
       {panel === "sync-on" && (
         <div className="space-y-3 border-t border-line pt-4">
           <p className="text-[0.9375rem] text-soft">
-            {name} will show what {joinNames(wallets.map(walletName))} really{" "}
-            {wallets.length === 1 ? "holds" : "hold"}, instead of the amounts you typed in.
-            {keptTokens(typedCount)}
+            {tr(
+              "{0} will show what {1} really {2}, instead of the amounts you typed in.{3}",
+              name,
+              tr.list(wallets.map(walletName)),
+              wallets.length === 1 ? tr("holds") : tr("hold"),
+              keptTokens(tr, typedCount)
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -227,13 +231,13 @@ export function PortfolioSettings({
               disabled={setSynced.isPending}
               className={primaryButton}
             >
-              Turn sync on
+              {tr("Turn sync on")}
             </button>
             <button onClick={() => setPanel("add-wallet")} className={secondaryButton}>
-              Use another wallet too
+              {tr("Use another wallet too")}
             </button>
             <button onClick={() => setPanel(null)} className={secondaryButton}>
-              Not now
+              {tr("Not now")}
             </button>
           </div>
         </div>
@@ -241,10 +245,16 @@ export function PortfolioSettings({
       {panel === "sync-off" && (
         <div className="space-y-3 border-t border-line pt-4">
           <p className="text-[0.9375rem] text-soft">
-            {typedCount > 0
-              ? `${name} will show the ${typedCount === 1 ? "token" : `${typedCount} tokens`} you typed in again.`
-              : `${name} will start empty, and you add the tokens and amounts yourself.`}{" "}
-            It remembers its wallets, so you can turn sync back on.
+            {tr(
+              "{0} It remembers its wallets, so you can turn sync back on.",
+              typedCount > 0
+                ? tr(
+                    "{0} will show the {1} you typed in again.",
+                    name,
+                    typedCount === 1 ? tr("token") : tr("{0} tokens", typedCount)
+                  )
+                : tr("{0} will start empty, and you add the tokens and amounts yourself.", name)
+            )}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -252,29 +262,28 @@ export function PortfolioSettings({
               disabled={setSynced.isPending}
               className={primaryButton}
             >
-              Keep it by hand
+              {tr("Keep it by hand")}
             </button>
             <button onClick={() => setPanel(null)} className={secondaryButton}>
-              Stay synced
+              {tr("Stay synced")}
             </button>
           </div>
         </div>
       )}
-
       <div className="flex gap-4 border-t border-line pt-3">
         <button onClick={() => toggle("rename")} className={quietButton}>
-          Rename
+          {tr("Rename")}
         </button>
         {!isOnly && (
           <button onClick={() => toggle("delete")} className={quietButton}>
-            Delete portfolio
+            {tr("Delete portfolio")}
           </button>
         )}
       </div>
       {panel === "rename" && (
         <NameForm
           initial={name}
-          action="Save"
+          action={tr("Save")}
           onClose={() => setPanel(null)}
           save={async (value) => {
             await api(path, "PUT", { name: value });
@@ -285,7 +294,7 @@ export function PortfolioSettings({
       {panel === "delete" && (
         <div className="space-y-3">
           <p className="text-[0.9375rem] text-soft">
-            Delete {name}? {deletionNotes(portfolio)}
+            {tr("Delete {0}? {1}", name, deletionNotes(tr, portfolio))}
           </p>
           <div className="flex flex-wrap gap-2">
             <button
@@ -293,15 +302,15 @@ export function PortfolioSettings({
               disabled={remove.isPending}
               className={dangerButton}
             >
-              {remove.isPending ? "Deleting..." : `Delete ${name}`}
+              {remove.isPending ? tr("Deleting...") : tr("Delete {0}", name)}
             </button>
             <button onClick={() => setPanel(null)} className={secondaryButton}>
-              Keep it
+              {tr("Keep it")}
             </button>
           </div>
         </div>
       )}
-      {error && <Notice tone="error">{errorMessage(error)}</Notice>}
+      {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
     </section>
   );
 }
@@ -314,6 +323,7 @@ export function PortfolioButton({
   portfolio: Portfolio;
   isCurrent?: boolean;
 }) {
+  const tr = useTr();
   const { choose } = usePortfolio();
   return (
     <button
@@ -330,7 +340,10 @@ export function PortfolioButton({
         </span>
       </span>
       <span className="mb-1 block text-2xl font-medium tabular-nums">{formatUsd(p.totalUsd)}</span>
-      <SyncBadge isSynced={p.isSynced} detail={plural(p.tokenCount, "token")} />
+      <SyncBadge
+        isSynced={p.isSynced}
+        detail={p.tokenCount === 1 ? tr("1 token") : tr("{0} tokens", p.tokenCount)}
+      />
     </button>
   );
 }
@@ -343,6 +356,7 @@ export function PortfolioCards({
   portfolios: Portfolio[];
   totalUsd?: number;
 }) {
+  const tr = useTr();
   const sum = portfolios.reduce((total, p) => total + p.totalUsd, 0);
   const overlaps = totalUsd !== undefined && sum - totalUsd > 0.01;
   return (
@@ -356,7 +370,7 @@ export function PortfolioCards({
       </ul>
       {overlaps && (
         <p className="text-[0.9375rem] text-mute">
-          A wallet in more than one portfolio counts once in the total.
+          {tr("A wallet in more than one portfolio counts once in the total.")}
         </p>
       )}
     </div>

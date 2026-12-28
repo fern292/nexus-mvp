@@ -41,10 +41,10 @@ export function formatUsd(value: number | null | undefined): string {
 }
 
 /** Large amounts of dollars, short enough for a column: $992.8B. */
-export function formatUsdShort(value: number | null | undefined): string {
+export function formatUsdShort(value: number | null | undefined, locale = "en-US"): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "—";
   if (Math.abs(value) < 10_000) return formatUsd(value);
-  return value.toLocaleString("en-US", {
+  return value.toLocaleString(locale, {
     style: "currency",
     currency: "USD",
     notation: "compact",
@@ -74,12 +74,14 @@ export function formatRelativeTime(date: string | Date, now: number = Date.now()
 
 /** An amount in dollars that says which way it went. */
 export function formatGain(value: number): string {
+  // Less than half a cent is mostly what adding up leaves behind.
+  if (Math.abs(value) < 0.005) return formatUsd(0);
   return `${value > 0 ? "+" : ""}${formatUsd(value)}`;
 }
 
 /** A day such as 2026-03-14, as Mar 14, 2026. */
-export const formatDay = (day: string) =>
-  new Date(`${day}T00:00:00Z`).toLocaleDateString("en-US", {
+export const formatDay = (day: string, locale = "en-US") =>
+  new Date(`${day}T00:00:00Z`).toLocaleDateString(locale, {
     year: "numeric",
     month: "short",
     day: "numeric",
