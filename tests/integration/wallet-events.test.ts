@@ -15,7 +15,7 @@ import {
 
 import { POST } from "@/app/api/webhooks/alchemy/route";
 import { syncWallet } from "@/lib/portfolio";
-import { syncMoved, watchWallets } from "@/lib/wallet-events";
+import { forgetKeys, syncMoved, watchWallets } from "@/lib/wallet-events";
 
 setUpTestWorld();
 
@@ -43,6 +43,9 @@ function send(content: unknown, { key = "sign-key", status = 200 } = {}) {
 
 beforeEach(async () => {
   await prisma.quietAddress.deleteMany();
+  forgetKeys();
+  fake.state.madeWebhooks = {};
+  fake.state.refusedWebhooks = [];
   fake.state.watched = new Set(["0x9999999999999999999999999999999999999999"]);
   fake.state.wallets[WALLET] = { eth: tokens(2), tokens: {} };
   fake.state.prices = { native: { usd: 1000, change24h: 0 }, [LINK]: { usd: 8, change24h: 0 } };
@@ -84,6 +87,57 @@ it("only listens to Alchemy", async () => {
 
   delete process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
   await send(message("one"), { status: 404 });
+});
+
+const onBase = (id: string) => {
+  const { event } = message(id);
+  return message(id, { event: { ...event, network: "BASE_MAINNET" } });
+};
+
+it("makes a webhook for each other network, and listens to it", async () => {
+  await watchWallets();
+  const made = fake.state.madeWebhooks;
+  expect(Object.keys(made).sort()).toEqual(["ARB_MAINNET", "BASE_MAINNET"]);
+  expect([...made.BASE_MAINNET.watched]).toEqual([WALLET]);
+  expect(made.BASE_MAINNET.url).toBe(HOOK);
+
+  // Every webhook signs with a key of its own.
+  fake.state.elsewhere = { base: { [WALLET]: { eth: tokens(1), tokens: {} } } };
+  expect(await send(onBase("base-1"), { key: "key-of-BASE_MAINNET" })).toEqual({ status: "ok" });
+  await vi.waitFor(async () =>
+    expect(await prisma.asset.findFirst({ where: { chainId: 8453 } })).toMatchObject({
+      contract: "native",
+    })
+  );
+  await send(onBase("base-2"), { key: "guess", status: 401 });
+  const sepolia = message("test", { event: { network: "ETH_SEPOLIA", activity: [] } });
+  expect(await send(sepolia)).toEqual({ status: "nothing to do" });
+
+  // The next time there is nothing to make, only a list to keep right.
+  await prisma.wallet.deleteMany();
+  await watchWallets();
+  expect([...made.BASE_MAINNET.watched]).toEqual([]);
+  expect(Object.keys(fake.state.madeWebhooks)).toHaveLength(2);
+});
+
+it("hardly asks Alchemy anything because of messages with a wrong signature", async () => {
+  await send(message("one"), { key: "guess", status: 401 });
+  // Would fail if it were asked.
+  process.env.ALCHEMY_AUTH_TOKEN = "wrong";
+  await send(message("one"), { key: "guess", status: 401 });
+  forgetKeys();
+  await send(message("one"), { key: "guess", status: 503 });
+  expect(await send(message("one"))).toEqual({ status: "ok" });
+});
+
+it("keeps watching the other networks when one can't be", async () => {
+  fake.state.refusedWebhooks = ["BASE_MAINNET"];
+  await expect(watchWallets()).rejects.toThrow("Base: Alchemy's dashboard answered HTTP 400");
+  expect([...fake.state.watched]).toEqual([WALLET]);
+  expect([...fake.state.madeWebhooks.ARB_MAINNET.watched]).toEqual([WALLET]);
+  // It waits a while before it tries that again.
+  await watchWallets();
+  expect(fake.state.madeWebhooks.BASE_MAINNET).toBeUndefined();
 });
 
 it("looks a second time when the node is behind", async () => {

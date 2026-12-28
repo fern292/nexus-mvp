@@ -137,7 +137,7 @@ A few choices worth knowing about:
   comes from the price service, and is left out when the week isn't complete.
 - **Pages are told, and hardly ask.** Alchemy calls Nexus when something moves in a followed
   wallet, and Nexus tells the open pages through Ably that something changed, never what. Messages
-  from Alchemy are signed and count once, and what a wallet holds is still read from Ethereum. A
+  from Alchemy are signed and count once, and what a wallet holds is still read from the network. A
   browser's pass lasts an hour and can only listen to its own account. Both are optional: without
   them a page in use asks once a minute, and one that was left open every ten minutes. Only prices
   are always asked for, by pages someone is looking at.
@@ -173,9 +173,9 @@ A few choices worth knowing about:
 - **Only Nexus's own scripts run on a page.** A fresh script nonce per visit keeps an injected
   script from asking a visitor's wallet for something Nexus never would.
 - **A coin is the same coin on every network.** 1 ETH on Base and 1 ETH on Ethereum share a price, a
-  cost and their alerts. [`lib/networks.ts`](lib/networks.ts) lists which token is which. Only
-  Ethereum's moves are told by Alchemy; the other networks are looked at every few minutes while a
-  page is open, and in the scheduled check.
+  cost and their alerts. [`lib/networks.ts`](lib/networks.ts) lists which token is which. Alchemy
+  tells about moves on each of them. The webhook for Ethereum is made by hand; Nexus makes the
+  others itself, and asks Alchemy for their signing keys instead of keeping them.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 

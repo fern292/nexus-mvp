@@ -18,7 +18,13 @@ export async function POST(request: NextRequest) {
   if (Number(request.headers.get("content-length") ?? 0) > MAX_LENGTH) return say(413, "too long");
   const body = await request.text();
   if (body.length > MAX_LENGTH) return say(413, "too long");
-  if (!isSigned(body, request.headers.get("x-alchemy-signature"))) return say(401, "not signed");
+  try {
+    const signature = request.headers.get("x-alchemy-signature");
+    if (!(await isSigned(body, signature))) return say(401, "not signed");
+  } catch (err) {
+    logError("[webhook]", err);
+    return say(503, "try again");
+  }
 
   const event = readEvent(body);
   if (!event || event.addresses.length === 0) return say(200, "nothing to do");

@@ -1,12 +1,16 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl } from "@/lib/config";
+import { ETHEREUM, NETWORKS, type Network } from "@/lib/networks";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 
 /**
  * Alchemy calls Nexus when something moves in a wallet that is followed. That only says where to
- * look: what a wallet holds is still read from Ethereum, so a wrong message can't change it.
+ * look: what a wallet holds is still read from the network, so a wrong message can't change it.
+ *
+ * Every network has a webhook of its own. The one for Ethereum is made by hand, and its signing key
+ * is in the environment. Nexus makes the others, and asks Alchemy for their keys when it needs them.
  */
 const PATH = "/api/webhooks/alchemy";
 const PAGE = 100;
@@ -18,6 +22,13 @@ const MAX_EVENTS_A_DAY = 200;
 const DAY_SECONDS = 24 * 60 * 60;
 /** Longer than a wallet has to wait between two syncs. */
 const SECOND_LOOK_MS = 31_000;
+/** How long to go without asking Alchemy for its signing keys again. */
+const KEYS_FOR_MS = 60_000;
+const TRY_AGAIN_SECONDS = 10 * 60;
+
+/** What Alchemy calls a network where it is about webhooks: "ETH_MAINNET". */
+const webhookNetwork = (network: Network) => network.alchemy.toUpperCase().replace("-", "_");
+const WATCHED_NETWORKS = new Set(NETWORKS.map(webhookNetwork));
 
 const dashboardUrl = () => process.env.ALCHEMY_DASHBOARD_URL || "https://dashboard.alchemy.com";
 
@@ -25,14 +36,31 @@ const dashboardUrl = () => process.env.ALCHEMY_DASHBOARD_URL || "https://dashboa
 export const walletEventsEnabled = () =>
   Boolean(process.env.ALCHEMY_AUTH_TOKEN && process.env.ALCHEMY_WEBHOOK_SIGNING_KEY);
 
-/** Whether a message was signed with the key that only Alchemy and this server have. */
-export function isSigned(body: string, signature: string | null): boolean {
-  const key = process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
-  if (!key || !signature) return false;
+function matches(key: string, body: string, signature: string): boolean {
   const expected = Buffer.from(createHmac("sha256", key).update(body, "utf8").digest("hex"));
   const actual = Buffer.from(signature);
   return expected.length === actual.length && timingSafeEqual(expected, actual);
 }
+
+/** The keys of the webhooks Nexus made. Only kept in memory, and never written down. */
+let otherKeys: { keys: string[]; readAt: number } | null = null;
+
+/** Whether a message was signed with a key that only Alchemy and this server have. */
+export async function isSigned(body: string, signature: string | null): Promise<boolean> {
+  const key = process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
+  if (!key || !signature || !/^[\da-f]{64}$/.test(signature)) return false;
+  const fits = (k: string) => matches(k, body, signature);
+  if (fits(key) || otherKeys?.keys.some(fits)) return true;
+  // Anyone can send something with a wrong signature, so that rarely leads to a question.
+  if (otherKeys && Date.now() - otherKeys.readAt < KEYS_FOR_MS) return false;
+  otherKeys = { keys: otherKeys?.keys ?? [], readAt: Date.now() };
+  const keys = (await ownWebhooks()).flatMap((w) => w.signing_key || []);
+  otherKeys = { keys, readAt: Date.now() };
+  return keys.some(fits);
+}
+
+/** For tests, which start over with other webhooks. */
+export const forgetKeys = () => void (otherKeys = null);
 
 export interface WalletEvent {
   id: string;
@@ -50,7 +78,7 @@ export function readEvent(body: string): WalletEvent | null {
   const activity = message?.event?.activity;
   if (
     message?.type !== "ADDRESS_ACTIVITY" ||
-    message.event?.network !== "ETH_MAINNET" ||
+    !WATCHED_NETWORKS.has(message.event?.network) ||
     typeof message.id !== "string" ||
     !Array.isArray(activity)
   ) {
@@ -120,15 +148,20 @@ async function dashboard<T>(path: string, init: { method?: string; body?: string
   return (await res.json()) as T;
 }
 
-/** Make the list of addresses Alchemy watches the same as the wallets that are followed. */
-export async function watchWallets(): Promise<void> {
-  if (!walletEventsEnabled()) return;
-  const { data: webhooks } = await dashboard<{ data: Array<{ id: string; webhook_url: string }> }>(
-    "team-webhooks"
-  );
-  const webhook = webhooks.find((w) => w.webhook_url === `${appUrl()}${PATH}`);
-  if (!webhook) throw new Error(`Alchemy has no webhook for ${appUrl()}${PATH}`);
+interface Webhook {
+  id: string;
+  network?: string;
+  webhook_url: string;
+  signing_key?: string;
+}
 
+/** The webhooks that call this site. The same account can have others. */
+async function ownWebhooks(): Promise<Webhook[]> {
+  const { data } = await dashboard<{ data: Webhook[] }>("team-webhooks");
+  return data.filter((w) => w.webhook_url === `${appUrl()}${PATH}`);
+}
+
+async function watchedBy(webhook: Webhook): Promise<Set<string>> {
   const watched = new Set<string>();
   let after: string | undefined;
   do {
@@ -141,18 +174,34 @@ export async function watchWallets(): Promise<void> {
     page.data.forEach((address) => watched.add(address.toLowerCase()));
     after = page.data.length > 0 ? page.pagination?.cursors?.after : undefined;
   } while (after && watched.size < 2 * MAX_ADDRESSES);
+  return watched;
+}
 
-  await prisma.quietAddress.deleteMany({ where: { until: { lt: new Date() } } });
-  const quiet = new Set((await prisma.quietAddress.findMany()).map((q) => q.address));
-  const wallets = await prisma.wallet.findMany({
-    // Demo visitors can follow any wallet, and are gone within a day.
-    where: { user: { isDemo: false }, portfolios: { some: { isSynced: true } } },
-    distinct: ["address"],
-    orderBy: { address: "asc" },
-    take: MAX_ADDRESSES,
-    select: { address: true },
-  });
-  const wanted = new Set(wallets.map((w) => w.address).filter((a) => !quiet.has(a)));
+/** Have one network's webhook watch these addresses and no others. */
+async function watchOn(network: Network, webhook: Webhook | undefined, wanted: Set<string>) {
+  let watched: Set<string>;
+  if (webhook) watched = await watchedBy(webhook);
+  else {
+    if (network === ETHEREUM) throw new Error(`Alchemy has no webhook for ${appUrl()}${PATH}`);
+    // Alchemy wants an address to begin with.
+    if (wanted.size === 0) return;
+    // Two at the same time would each make one.
+    const limits = { max: 1, seconds: TRY_AGAIN_SECONDS };
+    if (!(await allowAttempt("webhook-setup", network.key, limits))) return;
+    const first = [...wanted].slice(0, MAX_PER_CHANGE);
+    const made = await dashboard<{ data: Webhook }>("create-webhook", {
+      method: "POST",
+      body: JSON.stringify({
+        network: webhookNetwork(network),
+        webhook_type: "ADDRESS_ACTIVITY",
+        webhook_url: `${appUrl()}${PATH}`,
+        name: `Nexus ${network.name}`,
+        addresses: first,
+      }),
+    });
+    webhook = made.data;
+    watched = new Set(first);
+  }
   const add = [...wanted].filter((a) => !watched.has(a));
   const remove = [...watched].filter((a) => !wanted.has(a));
   for (let i = 0; i < Math.max(add.length, remove.length); i += MAX_PER_CHANGE) {
@@ -165,4 +214,33 @@ export async function watchWallets(): Promise<void> {
       }),
     });
   }
+}
+
+/** Make the lists of addresses Alchemy watches the same as the wallets that are followed. */
+export async function watchWallets(): Promise<void> {
+  if (!walletEventsEnabled()) return;
+  const webhooks = await ownWebhooks();
+  await prisma.quietAddress.deleteMany({ where: { until: { lt: new Date() } } });
+  const quiet = new Set((await prisma.quietAddress.findMany()).map((q) => q.address));
+  const wallets = await prisma.wallet.findMany({
+    // Demo visitors can follow any wallet, and are gone within a day.
+    where: { user: { isDemo: false }, portfolios: { some: { isSynced: true } } },
+    distinct: ["address"],
+    orderBy: { address: "asc" },
+    take: MAX_ADDRESSES,
+    select: { address: true },
+  });
+  const wanted = new Set(wallets.map((w) => w.address).filter((a) => !quiet.has(a)));
+  // Trouble with one network is no reason to leave the others as they are.
+  const results = await Promise.allSettled(
+    NETWORKS.map((network) => {
+      const name = webhookNetwork(network);
+      const webhook = webhooks.find((w) => (w.network ?? webhookNetwork(ETHEREUM)) === name);
+      return watchOn(network, webhook, wanted);
+    })
+  );
+  const failed = results.flatMap((result, i) =>
+    result.status === "rejected" ? `${NETWORKS[i].name}: ${(result.reason as Error).message}` : []
+  );
+  if (failed.length > 0) throw new Error(failed.join("; "));
 }

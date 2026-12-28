@@ -182,6 +182,10 @@ export function createFakeEthereum() {
     /** The addresses Alchemy tells about, and where to. */
     watched: /** @type {Set<string>} */ (new Set()),
     webhookUrl: "https://nexus.test/api/webhooks/alchemy",
+    /** The webhooks Nexus made itself, by network. */
+    madeWebhooks: /** @type {Record<string, { url: string, watched: Set<string> }>} */ ({}),
+    /** Networks for which Alchemy refuses to make a webhook. */
+    refusedWebhooks: /** @type {string[]} */ ([]),
     /** @type {Array<{ channel: string, name: string, data: string }>} */
     events: [],
     /** Contracts whose balanceOf reverts. */
@@ -290,20 +294,35 @@ export function createFakeEthereum() {
       listeners.get(event.channel)?.forEach((l) => l.write(`data: ${JSON.stringify(event)}\n\n`));
       return send(201, {});
     }
-    if (/^\/api\/(team-webhooks|webhook-addresses|update-webhook-addresses)/.test(req.url)) {
+    if (/^\/api\/(team-webhooks|(create|update)-webhook|webhook-addresses)/.test(req.url)) {
       if (req.headers["x-alchemy-token"] !== "dashboard-token") return send(401, {});
+      const listOf = (id) => (id === "wh_1" ? state.watched : state.madeWebhooks[id].watched);
+      const made = (network) => ({
+        id: network,
+        network,
+        webhook_url: state.madeWebhooks[network].url,
+        signing_key: `key-of-${network}`,
+      });
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      if (req.method === "POST") {
+        const { network, webhook_url: url, addresses } = JSON.parse(text);
+        if (addresses.length === 0 || state.refusedWebhooks.includes(network)) return send(400, {});
+        state.madeWebhooks[network] = { url, watched: new Set(addresses) };
+        return send(200, { data: made(network) });
+      }
       if (req.method === "PATCH") {
-        let text = "";
-        for await (const chunk of req) text += chunk;
         const change = JSON.parse(text);
-        change.addresses_to_add.forEach((a) => state.watched.add(a));
-        change.addresses_to_remove.forEach((a) => state.watched.delete(a));
+        change.addresses_to_add.forEach((a) => listOf(change.webhook_id).add(a));
+        change.addresses_to_remove.forEach((a) => listOf(change.webhook_id).delete(a));
         return send(200, {});
       }
       if (req.url === "/api/team-webhooks") {
-        return send(200, { data: [{ id: "wh_1", webhook_url: state.webhookUrl }] });
+        const first = { id: "wh_1", network: "ETH_MAINNET", webhook_url: state.webhookUrl };
+        return send(200, { data: [first, ...Object.keys(state.madeWebhooks).map(made)] });
       }
-      return send(200, { data: [...state.watched], pagination: { cursors: {} } });
+      const id = new URL(req.url, "http://localhost").searchParams.get("webhook_id");
+      return send(200, { data: [...listOf(id)], pagination: { cursors: {} } });
     }
     if (req.url.startsWith("/sse?")) {
       const params = new URL(req.url, "http://localhost").searchParams;
