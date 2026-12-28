@@ -50,7 +50,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Binance, Kraken and the Crypto.com app let you download, or from a simple table. Your browser reads
   the file, and only the trades, deposits and withdrawals in it are sent to Nexus. If you say where
   coins were sent or came from, those are written down as moves. Rewards and staking come along, counted at
-  what they were worth that day. Nexus also
+  what they were worth that day. A switch on a Solana wallet writes down what its staked SOL earns
+  about once a month, without importing it. Nexus also
   reads what a wallet swapped in the past, and fills in those purchases and sales. On Ethereum and its
   networks that needs an Alchemy key. Everything can be
   downloaded as an Excel file, with holdings,

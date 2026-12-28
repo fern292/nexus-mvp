@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, withUser } from "@/lib/api";
+import { asWrittenDown, walletName } from "@/lib/auto-rewards";
 import { findsEveryToken } from "@/lib/chain";
 import { nameCoins } from "@/lib/coin-names";
-import { formatAddress } from "@/lib/format";
 import { getMarket } from "@/lib/market-data";
 import { readCoinHistory } from "@/lib/coin-history";
 import { placeOf } from "@/lib/coin-wallets";
@@ -60,10 +60,8 @@ export const GET = withUser(
     const names = new Map([...coins].map(([contract, { symbol }]) => [contract, symbol]));
     for (const { native } of [ETHEREUM, BITCOIN, SOLANA]) names.set(native.contract, native.symbol);
     const found = findTrades(address, steps, names, own);
-    const nameOf = (owner: string) => {
-      const { label, ensName } = wallets.find((w) => keyOfWallet(w.address) === owner)!;
-      return label || ensName || formatAddress(owner);
-    };
+    const nameOf = (owner: string) =>
+      walletName(wallets.find((w) => keyOfWallet(w.address) === owner)!);
     const moves = found.moves
       .map((move) => ({ ...move, from: nameOf(move.from), to: nameOf(move.to) }))
       // Two wallets can have been given one name.
@@ -71,7 +69,10 @@ export const GET = withUser(
     const isUnread = rewards === null;
     const staking =
       isUnread || rewards?.rewards.length ? { isUnread, since: rewards?.since ?? null } : null;
-    const trades = [...found.trades, ...(rewards?.rewards ?? [])];
+    const trades = [
+      ...found.trades,
+      ...(await asWrittenDown(user.id, walletName(wallet), rewards?.rewards ?? [])),
+    ];
     const data: WalletHistory = { ...found, trades, moves, since, unread, staking };
     return NextResponse.json({ data });
   }

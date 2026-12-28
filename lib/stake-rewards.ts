@@ -91,7 +91,9 @@ function daysBetween(first: string, last: string): string[] {
  */
 export async function readStakeRewards(
   pubkeys: string[],
-  until: number
+  until: number,
+  /** For whoever only wants the latest. */
+  maxSteps = MAX_STEPS
 ): Promise<{ rewards: FoundTrade[]; since: string | null }> {
   if (pubkeys.length === 0) return { rewards: [], since: null };
   const urls = solanaUrls();
@@ -106,7 +108,10 @@ export async function readStakeRewards(
   if (stakes.length === 0 || first >= last) return { rewards: [], since: null };
 
   // Nothing was paid at the first of these, which is from before the oldest one started.
-  const start = Math.max(Math.floor(first / STEP) * STEP, last - MAX_STEPS * STEP);
+  const start = Math.max(
+    Math.floor(first / STEP) * STEP,
+    last - Math.min(maxSteps, MAX_STEPS) * STEP
+  );
   const epochs = Array.from({ length: (last - start) / STEP + 1 }, (_, i) => last - i * STEP);
   const answers: Array<{ rewards: Array<Reward | null>; day: string | null }> = [];
   const { error } = await inParallel(epochs, AT_ONCE, until, async (epoch, i) => {

@@ -5,7 +5,7 @@ import { findsEveryToken, resolveAddress } from "@/lib/chain";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { looksLikeWalletKey, looksSecret, SECRET_MESSAGE } from "@/lib/key-text";
-import { isEthereumAddress } from "@/lib/networks";
+import { isEthereumAddress, SOLANA } from "@/lib/networks";
 import { syncWallet, takeSnapshot, type SyncResult } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -46,6 +46,8 @@ export const GET = withUser(async (user) => {
       hasFees: Boolean(sample) || findsEveryToken() || !isEthereumAddress(w.address),
       hasNfts: isEthereumAddress(w.address) && (Boolean(sample) || findsEveryToken()),
       network: placeOf(w.address)?.name ?? null,
+      // Only Solana pays rewards that belong to no transaction and can be read.
+      addsRewards: placeOf(w.address) === SOLANA ? w.rewardsUntil !== null : null,
       tokenCount: assets.length,
       valueUsd: assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0),
     })),

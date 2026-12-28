@@ -1,6 +1,7 @@
 import { timingSafeEqual } from "node:crypto";
 import type { CheckResult } from "@/lib/alert-checker";
 import { checkEveryAlert } from "@/lib/total-alerts";
+import { addDueRewards } from "@/lib/auto-rewards";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
@@ -39,6 +40,7 @@ export interface CronResult {
   summariesSent: number;
   driftAlertsSent: number;
   remindersSent: number;
+  rewardsAdded: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -116,7 +118,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent, driftAlertsSent, remindersSent] = await Promise.all([
+  const [alerts, summariesSent, driftAlertsSent, remindersSent, rewardsAdded] = await Promise.all([
     checkEveryAlert(),
     sendDueSummaries().catch((err) => {
       logError("[cron] Summaries failed:", err);
@@ -130,6 +132,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
       logError("[cron] Reminders failed:", err);
       return 0;
     }),
+    addDueRewards().catch((err) => {
+      logError("[cron] Staking rewards failed:", err);
+      return 0;
+    }),
     // Wallets that were removed, and what went wrong when one was added.
     watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
     // So that whoever opens the market page next finds a recent list waiting.
@@ -141,5 +147,13 @@ export async function runScheduledCheck(): Promise<CronResult> {
       .catch((err) => logError("[cron] Market failed:", err)),
   ]);
   await save(LAST_CHECK, {});
-  return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent, remindersSent };
+  return {
+    walletsSynced,
+    walletsFailed,
+    alerts,
+    summariesSent,
+    driftAlertsSent,
+    remindersSent,
+    rewardsAdded,
+  };
 }

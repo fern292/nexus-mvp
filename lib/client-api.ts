@@ -138,6 +138,8 @@ export interface Wallet {
   hasNfts: boolean;
   /** Where it is, when that isn't Ethereum and the networks that work like it. */
   network: string | null;
+  /** Whether staking rewards are written down by themselves. Null where that isn't possible. */
+  addsRewards: boolean | null;
   tokenCount: number;
   valueUsd: number;
 }

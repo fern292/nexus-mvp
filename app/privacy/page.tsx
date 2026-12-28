@@ -39,6 +39,9 @@ export default async function PrivacyPage() {
               "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts."
             ),
             tr(
+              "If you switch on writing down staking rewards: what your staked SOL earned each month."
+            ),
+            tr(
               "If you switch on the weekly summary: your time zone, so that it comes in the morning."
             ),
           ]}

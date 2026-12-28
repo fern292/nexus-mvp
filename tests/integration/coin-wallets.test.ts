@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { checkForArrivals } from "@/lib/arrivals";
 import { makeBackup, readBackup } from "@/lib/backup";
 import { deriveAddresses, readWalletKey, writeWalletKey } from "@/lib/bitcoin-keys";
+import { runScheduledCheck } from "@/lib/cron";
 import { getSummary, syncWallet } from "@/lib/portfolio";
 import { answer, request } from "../support/http";
 import { allowSync, createUser, fake, setUpTestWorld, WALLET } from "../support/setup";
@@ -14,6 +15,7 @@ vi.mock("next-auth", () => ({ getServerSession: async () => session.user && sess
 
 import { GET as listArrivals } from "@/app/api/arrivals/route";
 import { GET as readHistory } from "@/app/api/wallets/[id]/history/route";
+import { PATCH as changeWallet } from "@/app/api/wallets/[id]/route";
 import { GET as listWallets, POST as addWallet } from "@/app/api/wallets/route";
 
 setUpTestWorld();
@@ -363,6 +365,62 @@ it("finds what staked SOL earned, about once a month", async () => {
 
   fake.state.solanaRewardsDown = true;
   expect((await past(data.id)).data).toMatchObject({ trades: [], staking: { isUnread: true } });
+});
+
+it("writes down staking rewards by itself, once it is switched on", async () => {
+  fake.state.solana[SOL] = { sol: 1e9, staked: [2e9] };
+  fake.state.prices["coingecko:solana"] = { usd: 50, change24h: 0, days: 900 };
+  fake.state.solanaStakes = { "stake-0": { from: 900, start: 2e9, each: 1e6 } };
+  fake.state.solanaEpoch = 1040;
+  const { data } = await follow(SOL);
+  const { data: other } = await follow(BTC);
+  const set = (id: string, addsRewards: boolean, status = 200) =>
+    answer(
+      changeWallet(request("/", { addsRewards }), { params: Promise.resolve({ id }) }),
+      status
+    );
+  const written = () => prisma.purchase.findMany({ orderBy: { boughtOn: "asc" } });
+  const check = async () => {
+    await prisma.wallet.updateMany({ data: { rewardsCheckedAt: null } });
+    return (await runScheduledCheck()).rewardsAdded;
+  };
+  await set(other.id, true, 400);
+  expect(await check()).toBe(0);
+  await set(data.id, true);
+  const { data: wallets } = await answer(listWallets());
+  const isOn = (id: string) => wallets.find((w: { id: string }) => w.id === id).addsRewards;
+  expect([isOn(data.id), isOn(other.id)]).toEqual([true, null]);
+  // What ended before that day is for whoever imports it.
+  expect(await check()).toBe(0);
+
+  // As if it was switched on 60 days ago. In the tests, an epoch takes two days.
+  const longAgo = new Date(Date.now() - 60 * 86_400_000);
+  await prisma.wallet.update({ where: { id: data.id }, data: { rewardsUntil: longAgo } });
+  fake.state.solanaRewardsDown = true;
+  expect(await check()).toBe(0);
+  fake.state.solanaRewardsDown = false;
+  expect(await check()).toBe(1);
+  const [reward] = await written();
+  expect(reward).toMatchObject({ contract: "coingecko:solana", isReward: true, kind: "BUY" });
+  expect(reward.amount).toBeCloseTo(0.028, 9);
+  expect(reward.paidUsd).toBeCloseTo(0.7, 6);
+  const [told] = await prisma.notification.findMany();
+  expect(told.message).toMatch(/^0\.028 SOL, worth \$0\.70 when they came in\./);
+  // Neither the next look nor importing its past counts it again.
+  expect(await check()).toBe(0);
+  await prisma.purchase.updateMany({ data: { amount: 0.03 } });
+  const { data: found } = await past(data.id);
+  expect(found.trades[0]).toMatchObject({ isReward: true, amount: 0.03 });
+
+  const backup = readBackup(
+    JSON.parse(JSON.stringify(await makeBackup(session.user!))),
+    session.user!
+  );
+  expect(backup.wallets.find((w) => w.address === SOL)!.addsRewards).toBe(true);
+  await set(data.id, false);
+  expect((await prisma.wallet.findUniqueOrThrow({ where: { id: data.id } })).rewardsUntil).toBe(
+    null
+  );
 });
 
 const ZPUB =

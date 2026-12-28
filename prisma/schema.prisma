@@ -101,6 +101,10 @@ model Wallet {
   unseen        String[]  @default([])
   networks      Int[]     @default([]) // read before, besides Ethereum
 
+  // The last day staking rewards were written down for. Empty while that isn't switched on.
+  rewardsUntil     DateTime? @db.Date
+  rewardsCheckedAt DateTime?
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 

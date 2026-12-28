@@ -1744,4 +1744,15 @@ export const es: Words = {
     "Los precios cambian y una plataforma de intercambio cobra una comisión, así que recibirías un poco menos.",
   "Nexus doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.":
     "Nexus no calcula el impuesto en sí, porque depende de tus ingresos y de tu estado. Esto es un registro para ayudarte, no asesoría fiscal.",
+  "Only Solana wallets get rewards that Nexus can read by itself":
+    "Solo las billeteras de Solana reciben recompensas que Nexus puede leer por su cuenta",
+  "Staking rewards written down": "Recompensas de staking anotadas",
+  "{0} SOL, worth {1} when they came in. They are under Purchases and sales.":
+    "{0} SOL, que valían {1} al llegar. Están en Compras y ventas.",
+  "Write down staking rewards every month": "Anotar las recompensas de staking cada mes",
+  "For SOL you staked from this wallet, starting now. For earlier rewards, press “Find purchases” once.":
+    "Para el SOL que tienes en staking desde esta billetera, a partir de ahora. Para las recompensas anteriores, pulsa “Buscar compras” una vez.",
+  "If you switch on writing down staking rewards: what your staked SOL earned each month.":
+    "Si activas anotar las recompensas de staking: lo que ganó tu SOL en staking cada mes.",
+  "Say on or off": "Indica si se activa o no",
 };
