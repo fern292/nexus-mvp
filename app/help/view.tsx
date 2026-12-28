@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { PlainList, PlainSection } from "@/components/PlainSection";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
+import { TextSize } from "@/components/TextSize";
 import { useTour } from "@/components/Tour";
 import { linkClass, PageHeader, primaryButton } from "@/components/ui";
 import { isDemoAvailable } from "@/lib/wallet";
@@ -94,6 +95,8 @@ export function HelpView() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader title="Help" subtitle="Nexus in plain words, for your first time" />
+
+      <TextSize />
 
       <PlainSection id="nexus" icon="home" title="What Nexus does">
         <p>

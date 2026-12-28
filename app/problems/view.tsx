@@ -70,7 +70,7 @@ export function ProblemsView() {
               {data.data.map((p) => (
                 <li key={p.key} className={`${cardClass} p-5`}>
                   <p className="font-semibold">{p.title}</p>
-                  <p className="mt-1 text-[15px] text-mute">
+                  <p className="mt-1 text-[0.9375rem] text-mute">
                     {p.count === 1
                       ? `Once, ${formatRelativeTime(p.lastAt)}`
                       : `${p.count} times, the last ${formatRelativeTime(p.lastAt)}`}

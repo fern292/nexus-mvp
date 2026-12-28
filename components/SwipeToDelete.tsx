@@ -86,7 +86,7 @@ export function SwipeToDelete({
         aria-hidden
         tabIndex={-1}
         onClick={onDelete}
-        className={`absolute inset-y-0 right-0 overflow-hidden rounded-xl bg-loss text-[15px] font-semibold text-on-loss ${motion}`}
+        className={`absolute inset-y-0 right-0 overflow-hidden rounded-xl bg-loss text-[0.9375rem] font-semibold text-on-loss ${motion}`}
         style={{ width: offset }}
       >
         Delete

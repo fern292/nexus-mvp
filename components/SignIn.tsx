@@ -57,7 +57,7 @@ function PairingCode({ uri }: { uri: string }) {
       <div className="mx-auto w-fit rounded-xl bg-white p-4">
         <QRCodeSVG value={uri} size={224} title="WalletConnect code" />
       </div>
-      <p className="text-[15px] text-soft">Scan this with the wallet app on your phone.</p>
+      <p className="text-[0.9375rem] text-soft">Scan this with the wallet app on your phone.</p>
       <div className="flex justify-center gap-2">
         <a href={uri} className={`${secondaryButton} sm:hidden`}>
           Open a wallet app
@@ -84,7 +84,7 @@ function GetWallet({ message }: { message: string }) {
   const [isPhone] = useState(() => window.matchMedia("(pointer: coarse)").matches);
   const { host, pathname } = window.location;
   return (
-    <div className="mt-4 space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[15px]">
+    <div className="mt-4 space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[0.9375rem]">
       <p role="alert" className="font-medium text-ink">
         {message}
       </p>
@@ -154,7 +154,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
           </li>
         ))}
       </ul>
-      <details className="rounded-2xl border border-edge bg-ground p-4 text-[15px]">
+      <details className="rounded-2xl border border-edge bg-ground p-4 text-[0.9375rem]">
         <summary className="cursor-pointer font-medium">What happens when I open it?</summary>
         <p className="mt-3 text-soft">
           With your own wallet, you&apos;d be asked to approve the message below to sign in. The
@@ -230,7 +230,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
                 <Icon name={wallet.icon} className="h-7 w-7 text-accent" />
                 <span className="flex-1">
                   <span className="block font-medium text-ink">{wallet.name}</span>
-                  <span className="block text-[15px] text-mute">
+                  <span className="block text-[0.9375rem] text-mute">
                     {busy === wallet.id ? "Continue in your wallet..." : wallet.description}
                   </span>
                 </span>
@@ -246,7 +246,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
                 <Icon name="eye" className="h-7 w-7 text-accent" />
                 <span className="flex-1">
                   <span className="block font-medium text-ink">Try the demo</span>
-                  <span className="block text-[15px] text-mute">
+                  <span className="block text-[0.9375rem] text-mute">
                     Pretend coins. You don&apos;t need a wallet
                   </span>
                 </span>
@@ -259,11 +259,11 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
               <Notice tone="error">{error.message}</Notice>
             </div>
           )}
-          <p className="mt-4 text-center text-[15px] text-mute">
+          <p className="mt-4 text-center text-[0.9375rem] text-mute">
             You&apos;ll sign a message to prove the wallet is yours. It&apos;s free and moves no
             funds.
           </p>
-          <p className="mt-2 text-center text-[15px]">
+          <p className="mt-2 text-center text-[0.9375rem]">
             <Link href="/help" onClick={close} className={linkClass}>
               What is a wallet?
             </Link>
@@ -321,9 +321,9 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
         </span>
         <button
           onClick={signOut}
-          className="flex w-[76px] flex-col items-center gap-1 rounded-xl py-2 font-medium text-mute hover:bg-raised hover:text-ink"
+          className="flex w-[4.75rem] flex-col items-center gap-1 rounded-xl py-2 font-medium text-mute hover:bg-raised hover:text-ink"
         >
-          <Icon name="exit" className="h-[22px] w-[22px]" />
+          <Icon name="exit" className="h-[1.375rem] w-[1.375rem]" />
           {label}
         </button>
       </div>
@@ -331,7 +331,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   }
   return (
     <div className="flex min-w-0 items-center gap-4">
-      <span className="hidden truncate text-[15px] text-soft sm:inline">
+      <span className="hidden truncate text-[0.9375rem] text-soft sm:inline">
         {isDemo ? "Demo wallet" : (ensName ?? formatAddress(address))}
       </span>
       <button onClick={signOut} className={quietButton}>

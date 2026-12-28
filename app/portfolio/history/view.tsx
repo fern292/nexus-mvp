@@ -23,7 +23,7 @@ function TradeRow({ trade }: { trade: Trade }) {
   const { coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place } = trade;
   const isSale = kind === "SELL";
   return (
-    <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
       <TokenMark contract={coin.contract} />
       <div className="min-w-0 flex-1">
         <Link
@@ -77,7 +77,7 @@ export function HistoryView() {
       >
         <ImportTrades />
       </PageHeader>
-      <p className="text-[15px] text-mute">
+      <p className="text-[0.9375rem] text-mute">
         Download{" "}
         <a href="/api/export?as=xlsx" download className={linkClass}>
           everything for Excel
@@ -97,7 +97,7 @@ export function HistoryView() {
       ) : !trades ? (
         <Skeleton className="h-96" />
       ) : trades.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[15px] text-mute`}>
+        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           Nothing here yet. Import a file from Coinbase or Binance, or open a coin in your portfolio
           to add when you bought it.
         </p>
@@ -117,7 +117,7 @@ export function HistoryView() {
             />
           )}
           {matching.length === 0 && (
-            <p className="py-6 text-center text-[15px] text-mute">No coin matches that.</p>
+            <p className="py-6 text-center text-[0.9375rem] text-mute">No coin matches that.</p>
           )}
           <ul>
             {matching.slice(0, shown).map((trade) => (

@@ -47,8 +47,8 @@ export function PushSwitch() {
     <div>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-[15px] font-medium text-soft">Alerts on this device</p>
-          <p className="mt-1 text-[15px] text-mute">
+          <p className="text-[0.9375rem] font-medium text-soft">Alerts on this device</p>
+          <p className="mt-1 text-[0.9375rem] text-mute">
             {change.isPending
               ? "Your browser may ask whether Nexus can send notifications."
               : EXPLANATIONS[data?.state ?? "off"]}

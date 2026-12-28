@@ -103,7 +103,7 @@ export function ValueChart({
             hide={compact}
             domain={["dataMin", "dataMax"]}
             tickFormatter={when}
-            tick={{ fill: theme.mute, fontSize: 13 }}
+            tick={{ fill: theme.mute, fontSize: "0.8125rem" }}
             tickLine={false}
             axisLine={false}
             minTickGap={56}
@@ -120,7 +120,7 @@ export function ValueChart({
                   : { notation: "compact", maximumFractionDigits: isPrice ? 2 : 1 }),
               })
             }
-            tick={{ fill: theme.mute, fontSize: 13 }}
+            tick={{ fill: theme.mute, fontSize: "0.8125rem" }}
             tickLine={false}
             axisLine={false}
             width={axisWidth}
@@ -180,7 +180,7 @@ export function MoverBars({ movers }: { movers: Mover[] }) {
   return (
     <ul>
       {movers.map((m) => (
-        <li key={m.contract} className="flex h-10 items-center gap-3 text-[15px]">
+        <li key={m.contract} className="flex h-10 items-center gap-3 text-[0.9375rem]">
           <span className="w-14 truncate font-semibold" title={m.name}>
             {m.symbol}
           </span>
@@ -212,7 +212,7 @@ export function AllocationBars({ slices }: { slices: Slice[] }) {
         const percent = (slice.valueUsd / total) * 100;
         return (
           <li key={`${slice.name}-${i}`}>
-            <div className="mb-1.5 flex items-center justify-between gap-3 text-[15px]">
+            <div className="mb-1.5 flex items-center justify-between gap-3 text-[0.9375rem]">
               <span className="truncate text-ink">{slice.name}</span>
               <span className="shrink-0 tabular-nums text-mute">
                 {formatUsd(slice.valueUsd)} ({percent < 1 ? "<1" : Math.round(percent)}%)

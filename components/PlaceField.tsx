@@ -24,7 +24,7 @@ export function PlaceField({
   const id = useId();
   return (
     <div>
-      <label htmlFor={id} className="mb-2 block text-[15px] font-medium text-soft">
+      <label htmlFor={id} className="mb-2 block text-[0.9375rem] font-medium text-soft">
         {label}
         <span className="font-normal text-mute"> (optional)</span>
       </label>

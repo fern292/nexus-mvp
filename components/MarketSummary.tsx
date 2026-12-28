@@ -15,14 +15,14 @@ function Movers({ title, coins }: { title: string; coins: MarketCoin[] }) {
   return (
     <Panel title={title} aside={<span className="hidden sm:inline">24 hours</span>}>
       {coins.length === 0 ? (
-        <p className="text-[15px] text-mute">None right now.</p>
+        <p className="text-[0.9375rem] text-mute">None right now.</p>
       ) : (
         <ul className="space-y-3">
           {coins.map((coin, i) => (
             <li
               key={coin.contract}
               // Two of these lists share the width of a phone.
-              className={`items-center gap-2.5 text-[15px] ${i < 3 ? "flex" : "hidden sm:flex"}`}
+              className={`items-center gap-2.5 text-[0.9375rem] ${i < 3 ? "flex" : "hidden sm:flex"}`}
             >
               <TokenMark
                 contract={coin.contract}
@@ -75,7 +75,7 @@ export function MarketSummary({
       >
         {totals && (
           <Panel title="Whole market" className="col-span-2 lg:col-span-1">
-            <dl className="space-y-3 text-[15px]">
+            <dl className="space-y-3 text-[0.9375rem]">
               <Fact label="Market cap">
                 {formatUsdShort(totals.marketCap)}{" "}
                 <span className="ml-1 text-sm">

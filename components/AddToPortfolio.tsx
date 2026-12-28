@@ -72,7 +72,7 @@ export function AddToPortfolio({
     },
   });
   const worth = coin.price !== null && Number(amount) > 0 ? Number(amount) * coin.price : 0;
-  const label = "mb-2 block text-[15px] font-medium text-soft";
+  const label = "mb-2 block text-[0.9375rem] font-medium text-soft";
 
   return (
     <dialog

@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { theme } from "@/lib/theme";
 import localFont from "next/font/local";
+import { cookies } from "next/headers";
 import { connection } from "next/server";
 import { AppShell } from "@/components/AppShell";
 import { appUrl } from "@/lib/config";
+import { readTextSize, TEXT_SIZE_COOKIE } from "@/lib/text-size";
 import "./globals.css";
 
 // IBM Plex Sans, served from here so that no page has to call another site for it.
@@ -52,8 +54,9 @@ export const viewport: Viewport = { themeColor: theme.rail };
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
   await connection();
+  const textSize = readTextSize((await cookies()).get(TEXT_SIZE_COOKIE)?.value);
   return (
-    <html lang="en">
+    <html lang="en" data-text={textSize}>
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >

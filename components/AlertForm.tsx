@@ -57,7 +57,7 @@ export function AlertForm({
       className="space-y-5"
     >
       <fieldset>
-        <legend className="mb-2 text-[15px] font-medium text-soft">Tell me when</legend>
+        <legend className="mb-2 text-[0.9375rem] font-medium text-soft">Tell me when</legend>
         <div className={`grid gap-2 ${coin ? "" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
           {TYPES.filter((t) => !coin || t.value !== "NEW_ASSET").map((t) => (
             <button
@@ -68,7 +68,7 @@ export function AlertForm({
                 setType(t.value);
                 setThreshold("");
               }}
-              className={`rounded-xl border p-3 text-left text-[15px] transition-colors ${
+              className={`rounded-xl border p-3 text-left text-[0.9375rem] transition-colors ${
                 type === t.value
                   ? "border-accent bg-raised text-ink"
                   : "border-edge text-soft hover:border-ink"
@@ -84,7 +84,7 @@ export function AlertForm({
       {isAboutPrice && (
         <div className="space-y-4">
           <div>
-            <p className="mb-2 text-[15px] font-medium text-soft">Token</p>
+            <p className="mb-2 text-[0.9375rem] font-medium text-soft">Token</p>
             {token ? (
               <div className="space-y-2">
                 <div className="flex items-center gap-3">
@@ -116,7 +116,10 @@ export function AlertForm({
             )}
           </div>
           <div className="sm:max-w-sm">
-            <label htmlFor="alert-threshold" className="block text-[15px] font-medium text-soft">
+            <label
+              htmlFor="alert-threshold"
+              className="block text-[0.9375rem] font-medium text-soft"
+            >
               {type === "VALUE_DROP" ? "Drop in percent" : "Price in dollars"}
             </label>
             <input

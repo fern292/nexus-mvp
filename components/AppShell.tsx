@@ -74,7 +74,7 @@ function Frame({ children }: { children: React.ReactNode }) {
       {signedIn && <Nav />}
       <div
         className={`min-h-screen bg-no-repeat ${
-          signedIn ? "bg-aura-soft pb-24 lg:pb-0 lg:pl-[92px]" : "bg-aura"
+          signedIn ? "bg-aura-soft pb-24 lg:pb-0 lg:pl-[5.75rem]" : "bg-aura"
         }`}
       >
         <header

@@ -36,7 +36,7 @@ export function ExtraLink({ to, stacked = false }: { to: keyof typeof EXTRAS; st
     <Link
       href={href}
       aria-current={isCurrent ? "page" : undefined}
-      className={`mx-auto flex h-16 w-[76px] flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${ink} ${
+      className={`mx-auto flex h-16 w-[4.75rem] flex-col items-center justify-center gap-1 rounded-xl text-xs font-medium ${ink} ${
         isCurrent ? "bg-raised" : "hover:bg-panel"
       }`}
     >
@@ -53,7 +53,7 @@ export function Nav() {
   const unread = data?.unreadCount ?? 0;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-[92px] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-t-0 lg:py-5">
+    <div className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-rail pb-[env(safe-area-inset-bottom)] lg:inset-y-0 lg:right-auto lg:flex lg:w-[5.75rem] lg:flex-col lg:items-center lg:overflow-y-auto lg:border-t-0 lg:py-5">
       <Mark className="hidden h-9 w-9 lg:block" />
       <nav aria-label="Pages" className="lg:mt-7">
         <ul className="flex justify-around px-1 py-1.5 lg:flex-col lg:gap-2 lg:p-0">
@@ -64,7 +64,7 @@ export function Nav() {
                 <Link
                   href={href}
                   aria-current={isCurrent ? "page" : undefined}
-                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[11px] font-medium transition-colors sm:text-xs lg:h-16 lg:w-[76px] ${
+                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl text-[min(0.6875rem,3.1vw)] font-medium transition-colors sm:text-xs lg:h-16 lg:w-[4.75rem] ${
                     isCurrent
                       ? "text-ink lg:bg-raised"
                       : "text-mute hover:text-ink lg:hover:bg-panel"

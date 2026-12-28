@@ -54,7 +54,7 @@ function CountChoice({
   const row = "flex cursor-pointer items-start gap-3 py-1.5";
   const radio = "mt-1 h-4 w-4 shrink-0 accent-accent";
   return (
-    <fieldset className="text-[15px]">
+    <fieldset className="text-[0.9375rem]">
       <legend className="mb-1 font-medium text-soft">
         {isSale
           ? `Are they still in the ${amount} you have?`
@@ -202,7 +202,10 @@ function PurchaseForm({
       className="space-y-5"
     >
       <div>
-        <label htmlFor={`${id}-amount`} className="mb-2 block text-[15px] font-medium text-soft">
+        <label
+          htmlFor={`${id}-amount`}
+          className="mb-2 block text-[0.9375rem] font-medium text-soft"
+        >
           How much {coin.symbol} did you {isSale ? "sell" : isReward ? "get" : "buy"}?
         </label>
         <input
@@ -234,7 +237,7 @@ function PurchaseForm({
         onChange={setPlace}
       />
       {!isSale && (
-        <label className="flex cursor-pointer items-start gap-3 text-[15px]">
+        <label className="flex cursor-pointer items-start gap-3 text-[0.9375rem]">
           <input
             type="checkbox"
             checked={isReward}
@@ -315,7 +318,7 @@ function Mismatch({
   const has = held?.amount ?? 0;
   const rest = `${formatAmount(missing)} ${coin.symbol}`;
   return (
-    <div className="mt-5 rounded-xl border border-warn bg-ground p-4 text-[15px]">
+    <div className="mt-5 rounded-xl border border-warn bg-ground p-4 text-[0.9375rem]">
       <p>
         Your purchases and sales leave {formatAmount(has + missing)} {coin.symbol}, but you have{" "}
         {has > 0 ? formatAmount(has) : "none"}. What about the other {rest}?
@@ -411,7 +414,7 @@ export function PositionPanel({
       <dl className="grid grid-cols-2 gap-x-4 gap-y-5 lg:grid-cols-[repeat(auto-fit,minmax(11rem,1fr))]">
         {facts.map(([label, value, note]) => (
           <div key={label} className="min-w-0">
-            <dt className="text-[15px] text-mute">{label}</dt>
+            <dt className="text-[0.9375rem] text-mute">{label}</dt>
             <dd>
               <span className="block break-words text-xl font-medium tabular-nums">{value}</span>
               {note && <span className="block break-words text-sm text-mute">{note}</span>}
@@ -421,7 +424,7 @@ export function PositionPanel({
       </dl>
 
       {position && position.unexplained > 0 && (
-        <p className="mt-4 text-[15px] text-mute">
+        <p className="mt-4 text-[0.9375rem] text-mute">
           You haven&apos;t said what {formatAmount(position.unexplained)} {coin.symbol} of these
           cost, so the gain or loss leaves them out.
         </p>
@@ -438,14 +441,14 @@ export function PositionPanel({
         />
       )}
       {position && position.unexplainedSales > 0 && (
-        <p className="mt-4 text-[15px] text-mute">
+        <p className="mt-4 text-[0.9375rem] text-mute">
           You sold {formatAmount(position.unexplainedSales)} {coin.symbol} more than the purchases
           before it add up to. What those made can&apos;t be known until you add when you bought
           them.
         </p>
       )}
       {purchases.length === 0 && (
-        <p className="mt-4 max-w-prose text-[15px] text-mute">
+        <p className="mt-4 max-w-prose text-[0.9375rem] text-mute">
           Nexus can see how much you have, but not when you bought it or what you paid. Add that to
           see how it did since.
         </p>
@@ -453,7 +456,7 @@ export function PositionPanel({
 
       {traded.length > 0 && (
         <div className="mt-6">
-          <h3 className="mb-1 text-[15px] font-medium text-soft">
+          <h3 className="mb-1 text-[0.9375rem] font-medium text-soft">
             {hasSales ? "Purchases and sales" : "Purchases"}
           </h3>
           <ul>
@@ -464,7 +467,7 @@ export function PositionPanel({
               return (
                 <li
                   key={p.id}
-                  className="flex items-center justify-between gap-3 border-t border-line py-3 text-[15px]"
+                  className="flex items-center justify-between gap-3 border-t border-line py-3 text-[0.9375rem]"
                 >
                   <div className="min-w-0">
                     <p className="font-medium">
@@ -512,7 +515,7 @@ export function PositionPanel({
         </div>
       )}
       {rewards.length > 0 && (
-        <details className="mt-4 border-t border-line pt-3 text-[15px]">
+        <details className="mt-4 border-t border-line pt-3 text-[0.9375rem]">
           <summary className="cursor-pointer rounded">
             <span className="font-medium">
               {rewards.length === 1 ? "1 reward" : `${rewards.length} rewards`}:{" "}

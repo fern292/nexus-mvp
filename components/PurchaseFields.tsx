@@ -56,7 +56,7 @@ export function PurchaseFields({
   const count = Number(amount.replace(/,/g, ""));
   const total = usd !== null && count > 0 ? usd * count : null;
   const isNeeded = !isOptional || day !== "" || paid !== "";
-  const label = "mb-2 block text-[15px] font-medium text-soft";
+  const label = "mb-2 block text-[0.9375rem] font-medium text-soft";
   const note = isOptional && <span className="font-normal text-mute"> (optional)</span>;
 
   return (

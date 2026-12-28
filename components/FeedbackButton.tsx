@@ -53,12 +53,12 @@ function FeedbackForm({ close }: { close: () => void }) {
       className="space-y-5"
     >
       <fieldset>
-        <legend className="mb-2 text-[15px] text-soft">How is Nexus so far?</legend>
+        <legend className="mb-2 text-[0.9375rem] text-soft">How is Nexus so far?</legend>
         <div className="grid grid-cols-3 gap-2">
           {MOODS.map(({ mood: value, label }) => (
             <label
               key={value}
-              className="cursor-pointer rounded-xl border border-edge bg-ground px-2 py-2.5 text-center text-[15px] text-soft hover:bg-raised has-[:checked]:border-accent has-[:checked]:bg-raised has-[:checked]:font-semibold has-[:checked]:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
+              className="cursor-pointer rounded-xl border border-edge bg-ground px-2 py-2.5 text-center text-[0.9375rem] text-soft hover:bg-raised has-[:checked]:border-accent has-[:checked]:bg-raised has-[:checked]:font-semibold has-[:checked]:text-ink has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent"
             >
               <input
                 type="radio"
@@ -74,7 +74,9 @@ function FeedbackForm({ close }: { close: () => void }) {
         </div>
       </fieldset>
       <label className="block">
-        <span className="mb-2 block text-[15px] text-soft">What should be better, or stay?</span>
+        <span className="mb-2 block text-[0.9375rem] text-soft">
+          What should be better, or stay?
+        </span>
         <textarea
           value={message}
           onChange={(e) => setMessage(e.target.value)}

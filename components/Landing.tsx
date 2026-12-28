@@ -47,7 +47,7 @@ function Preview() {
         <div className="grid gap-3 text-left sm:gap-4 md:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
           <div className={`${cardClass} overflow-hidden`}>
             <div className="p-5 pb-0 sm:px-6">
-              <p className="text-[15px] font-medium text-mute">Total value</p>
+              <p className="text-[0.9375rem] font-medium text-mute">Total value</p>
               <Total value={TOTAL} className="text-[clamp(2.6rem,7vw,3.6rem)]" />
               <p className="text-lg font-medium">
                 <Change percent={1.52} text="+$146.56" />
@@ -70,7 +70,7 @@ function Preview() {
                   <span className="block text-sm text-mute">{token.amount}</span>
                 </span>
                 <span className="text-right font-mono text-sm">
-                  <span className="block text-[15px] font-medium">{formatUsd(token.usd)}</span>
+                  <span className="block text-[0.9375rem] font-medium">{formatUsd(token.usd)}</span>
                   <Change percent={token.change} />
                 </span>
               </li>
@@ -155,7 +155,7 @@ export function Landing() {
           text="Keep several portfolios. Sync one with your wallets, or type in what you like."
           className="lg:row-span-2"
         >
-          <p className="text-[15px] font-medium text-mute">All portfolios</p>
+          <p className="text-[0.9375rem] font-medium text-mute">All portfolios</p>
           <Total value={TOTAL} className="mb-4 text-5xl" />
           <div className="space-y-3">
             <SmallPortfolio name="My wallets" usd={5899.6} isSynced />
@@ -177,7 +177,7 @@ export function Landing() {
           title="Read-only by design"
           text="You sign one free message to log in. Nexus never asks to move your funds."
         >
-          <div className="grid gap-5 text-[15px] sm:grid-cols-2">
+          <div className="grid gap-5 text-[0.9375rem] sm:grid-cols-2">
             {[
               { heading: "Nexus reads", list: READS },
               { heading: "Nexus never", list: NEVER },

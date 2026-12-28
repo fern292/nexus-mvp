@@ -75,7 +75,7 @@ export function NewPortfolio({ onClose }: { onClose: () => void }) {
     <section className={`${cardClass} space-y-3 p-5`}>
       <div>
         <h2 className="font-semibold text-ink">New portfolio</h2>
-        <p className="text-[15px] text-mute">
+        <p className="text-[0.9375rem] text-mute">
           Then fill it by hand, or sync it with one or more wallets.
         </p>
       </div>
@@ -156,7 +156,7 @@ export function PortfolioSettings({
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div className="space-y-1">
           <SyncBadge isSynced={isSynced} />
-          <p className="text-[15px] text-soft">
+          <p className="text-[0.9375rem] text-soft">
             {isSynced
               ? "This portfolio shows the real tokens and amounts in its wallets."
               : "You set the tokens and amounts here. What your wallets hold never changes them."}
@@ -188,7 +188,10 @@ export function PortfolioSettings({
       {isSynced && (
         <ul className="divide-y divide-line border-t border-line pt-1">
           {wallets.map((w) => (
-            <li key={w.id} className="flex items-center justify-between gap-3 py-2 text-[15px]">
+            <li
+              key={w.id}
+              className="flex items-center justify-between gap-3 py-2 text-[0.9375rem]"
+            >
               <span className="min-w-0 truncate text-ink">{walletName(w)}</span>
               <span className="flex shrink-0 items-center gap-4">
                 <span className="tabular-nums text-soft">{formatUsd(w.valueUsd)}</span>
@@ -213,7 +216,7 @@ export function PortfolioSettings({
       )}
       {panel === "sync-on" && (
         <div className="space-y-3 border-t border-line pt-4">
-          <p className="text-[15px] text-soft">
+          <p className="text-[0.9375rem] text-soft">
             {name} will show what {joinNames(wallets.map(walletName))} really{" "}
             {wallets.length === 1 ? "holds" : "hold"}, instead of the amounts you typed in.
             {keptTokens(typedCount)}
@@ -237,7 +240,7 @@ export function PortfolioSettings({
       )}
       {panel === "sync-off" && (
         <div className="space-y-3 border-t border-line pt-4">
-          <p className="text-[15px] text-soft">
+          <p className="text-[0.9375rem] text-soft">
             {typedCount > 0
               ? `${name} will show the ${typedCount === 1 ? "token" : `${typedCount} tokens`} you typed in again.`
               : `${name} will start empty, and you add the tokens and amounts yourself.`}{" "}
@@ -281,7 +284,7 @@ export function PortfolioSettings({
       )}
       {panel === "delete" && (
         <div className="space-y-3">
-          <p className="text-[15px] text-soft">
+          <p className="text-[0.9375rem] text-soft">
             Delete {name}? {deletionNotes(portfolio)}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -322,7 +325,7 @@ export function PortfolioButton({
     >
       <span className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="max-w-full truncate font-semibold">{p.name}</span>
-        <span className="text-[15px] font-medium">
+        <span className="text-[0.9375rem] font-medium">
           <Change percent={p.change24hPercent} />
         </span>
       </span>
@@ -352,7 +355,7 @@ export function PortfolioCards({
         ))}
       </ul>
       {overlaps && (
-        <p className="text-[15px] text-mute">
+        <p className="text-[0.9375rem] text-mute">
           A wallet in more than one portfolio counts once in the total.
         </p>
       )}

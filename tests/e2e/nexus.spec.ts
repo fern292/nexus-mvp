@@ -1066,6 +1066,32 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await context.close();
 });
 
+test("all of Nexus can have larger text", async ({ page }, { project }) => {
+  await page.goto("/help");
+  const size = () => page.evaluate(() => parseFloat(getComputedStyle(document.body).fontSize));
+  expect(await size()).toBe(16);
+  await page.locator("label", { hasText: "Largest" }).click();
+  expect(await size()).toBe(20);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "largest-help", project.name);
+
+  await page.goto("/");
+  // It is there from the first moment, without a jump.
+  expect(await size()).toBe(20);
+  await expectNoSidewaysScroll(page);
+  await openDemo(page);
+  for (const path of ["", "dashboard", "portfolio", "market", "alerts", "wallets", "settings"]) {
+    await page.goto(`/${path}`);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+    await expectNoSidewaysScroll(page);
+    await shot(page, `largest-${path || "home"}`, project.name);
+  }
+  await expect(page.getByRole("radio", { name: "Largest" })).toBeChecked();
+  await page.locator("label", { hasText: "Normal" }).click();
+  expect(await size()).toBe(16);
+});
+
 test("a backup brings back what was deleted", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

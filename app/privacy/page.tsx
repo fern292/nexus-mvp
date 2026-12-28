@@ -47,7 +47,7 @@ export default function PrivacyPage() {
       <PlainSection id="others" icon="home" title="Who else is involved">
         <PlainList
           items={[
-            "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in.",
+            "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size you chose.",
             "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse.",
             "To read what is in a wallet, Nexus asks services that read the Ethereum network, such as Alchemy, about its address. They aren't told whose it is.",
             "Prices are looked up by coin, without your wallet or how much you have.",

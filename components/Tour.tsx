@@ -183,7 +183,7 @@ export function Tour({ children }: { children: React.ReactNode }) {
                       Back
                     </button>
                   )}
-                  <span className="ml-auto text-[15px] text-soft">
+                  <span className="ml-auto text-[0.9375rem] text-soft">
                     Step {step! + 1} of {all.length}
                   </span>
                 </div>
@@ -205,7 +205,11 @@ export function Tour({ children }: { children: React.ReactNode }) {
                   <button onClick={end} className={secondaryButton}>
                     No, thanks
                   </button>
-                  <Link href="/help" onClick={end} className={`${linkClass} ml-auto text-[15px]`}>
+                  <Link
+                    href="/help"
+                    onClick={end}
+                    className={`${linkClass} ml-auto text-[0.9375rem]`}
+                  >
                     Help
                   </Link>
                 </div>

@@ -88,7 +88,9 @@ function PriceChart({
           {data && change !== null && (
             <p className="flex items-baseline gap-2 font-medium">
               <Change percent={change} />
-              <span className="text-[15px] font-normal text-mute">{RANGE_WORDS[data.range]}</span>
+              <span className="text-[0.9375rem] font-normal text-mute">
+                {RANGE_WORDS[data.range]}
+              </span>
             </p>
           )}
         </div>
@@ -148,7 +150,7 @@ function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails
   }
   return (
     <Panel title="Key numbers">
-      <dl className="space-y-3 text-[15px]">
+      <dl className="space-y-3 text-[0.9375rem]">
         {facts.map(([label, value, change]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
             <dt className="text-mute">
@@ -174,7 +176,7 @@ function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails
 function Contract({ network, address }: { network: string; address: string }) {
   const [isCopied, setIsCopied] = useState(false);
   return (
-    <li className="flex items-center gap-3 text-[15px]">
+    <li className="flex items-center gap-3 text-[0.9375rem]">
       <span className="min-w-0 flex-1">
         <span className="block text-mute">{network}</span>
         <span className="block break-all font-mono text-sm">{address}</span>
@@ -205,7 +207,10 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
         <div className="space-y-4">
           {about.length === 0 && <p className="text-mute">Nobody has described this coin yet.</p>}
           {shown.map((text, i) => (
-            <p key={i} className="max-w-prose break-words text-[15px] leading-relaxed text-soft">
+            <p
+              key={i}
+              className="max-w-prose break-words text-[0.9375rem] leading-relaxed text-soft"
+            >
               {text}
             </p>
           ))}
@@ -228,7 +233,7 @@ function About({ coin, details }: { coin: MarketCoin; details: CoinDetails }) {
       <div className="space-y-4 sm:space-y-5">
         {links.length > 0 && (
           <Panel title="Links">
-            <ul className="flex flex-wrap gap-x-5 gap-y-3 text-[15px]">
+            <ul className="flex flex-wrap gap-x-5 gap-y-3 text-[0.9375rem]">
               {links.map(({ label, url }) => (
                 <li key={label}>
                   <a href={url} target="_blank" rel="noreferrer nofollow" className={linkClass}>

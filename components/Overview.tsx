@@ -32,7 +32,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
     <section className={`${cardClass} overflow-hidden ${compact ? "" : "pb-3"}`}>
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 pb-0 sm:px-6">
         <div>
-          <h2 className="text-[15px] font-medium text-mute">
+          <h2 className="text-[0.9375rem] font-medium text-mute">
             {portfolio ? "Portfolio value" : "Total value"}
           </h2>
           {error && !summary ? (
@@ -49,7 +49,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
                   percent={summary.change24hPercent}
                   text={formatGain(summary.change24hUsd)}
                 />
-                <span className="text-[15px] font-normal text-mute">
+                <span className="text-[0.9375rem] font-normal text-mute">
                   {formatPercent(summary.change24hPercent)} in 24 hours
                 </span>
               </p>
@@ -149,7 +149,7 @@ export function MoversList() {
                   <span className="block truncate font-semibold">{m.name}</span>
                   <span className="block text-sm text-mute">{m.symbol}</span>
                 </span>
-                <span className="text-right font-mono text-[15px] font-medium">
+                <span className="text-right font-mono text-[0.9375rem] font-medium">
                   <Change percent={m.change24h} text={formatGain(m.gainUsd)} />
                   <span className="block text-sm font-normal tabular-nums text-mute">
                     {formatPercent(m.change24h)}

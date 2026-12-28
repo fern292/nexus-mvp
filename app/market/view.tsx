@@ -86,7 +86,7 @@ function ImportCoin({
     >
       <div>
         <h2 className="text-lg font-semibold">Add a coin</h2>
-        <p className="text-[15px] text-mute">
+        <p className="text-[0.9375rem] text-mute">
           Paste its contract address, from Ethereum, Solana, Base, BNB Chain or another network.
           Take it from the project&apos;s own site, because anyone can copy a name.
         </p>
@@ -162,7 +162,7 @@ function CoinRow({
           <span className="w-24 min-w-0 sm:w-32 2xl:w-48">
             <Link
               href={coinPath(coin)}
-              className="block truncate rounded text-[15px] font-semibold hover:underline"
+              className="block truncate rounded text-[0.9375rem] font-semibold hover:underline"
             >
               {coin.name}
             </Link>
@@ -192,7 +192,7 @@ function CoinRow({
           </span>
         </div>
       </th>
-      <td className={`${cell} text-[15px] font-medium`}>
+      <td className={`${cell} text-[0.9375rem] font-medium`}>
         {coin.price === null ? "No price" : formatUsd(coin.price)}
       </td>
       <td className={cell}>
@@ -203,7 +203,7 @@ function CoinRow({
       </td>
       <td className={cell}>
         <Change percent={coin.change7d} />
-        {trend && <Trend prices={trend} className="ml-auto mt-0.5 h-[22px] w-[72px]" />}
+        {trend && <Trend prices={trend} className="ml-auto mt-0.5 h-[1.375rem] w-[4.5rem]" />}
       </td>
       <td className={cell}>{formatUsdShort(coin.marketCap)}</td>
       <td className={cell}>{formatUsdShort(coin.volume24h)}</td>
@@ -383,7 +383,7 @@ export function MarketView() {
                   setPage(1);
                 }}
                 aria-pressed={view === key}
-                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors sm:px-4 sm:text-[15px] ${
+                className={`whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium transition-colors sm:px-4 sm:text-[0.9375rem] ${
                   view === key ? "bg-raised text-ink" : "text-mute hover:text-ink"
                 }`}
               >
@@ -477,7 +477,7 @@ export function MarketView() {
                 role="region"
                 aria-label="Coins"
               >
-                <table className="w-full text-[15px]">
+                <table className="w-full text-[0.9375rem]">
                   <thead>
                     <tr className="whitespace-nowrap text-xs uppercase tracking-wider text-mute">
                       {COLUMNS.map(({ key, label }) => (

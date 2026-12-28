@@ -51,7 +51,7 @@ export function PortfolioPicker() {
               key={id}
               onClick={() => choose(id)}
               aria-pressed={id === current}
-              className={`max-w-[14rem] truncate rounded-full px-4 py-1.5 text-[15px] font-medium transition-colors ${
+              className={`max-w-[14rem] truncate rounded-full px-4 py-1.5 text-[0.9375rem] font-medium transition-colors ${
                 id === current ? "bg-raised text-ink" : "text-mute hover:text-ink"
               }`}
             >

@@ -25,7 +25,7 @@ function Side({ label, gainUsd, paidUsd }: { label: string; gainUsd: number; pai
         <span className="block text-3xl font-medium tabular-nums">
           <Change percent={gainUsd} text={formatGain(gainUsd)} />
         </span>
-        <span className="mt-1 block text-[15px] tabular-nums text-mute">
+        <span className="mt-1 block text-[0.9375rem] tabular-nums text-mute">
           {formatUsd(paidUsd)} became {formatUsd(paidUsd + gainUsd)}
           {paidUsd > 0 && ` (${formatPercent((gainUsd / paidUsd) * 100)})`}
         </span>
@@ -53,14 +53,16 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
             than {name}
           </>
         )}
-        <span className="block text-[15px] font-normal text-mute">since {formatDay(since)}</span>
+        <span className="block text-[0.9375rem] font-normal text-mute">
+          since {formatDay(since)}
+        </span>
       </p>
       <dl className="grid gap-4 sm:grid-cols-2">
         <Side label="Your coins" gainUsd={gainUsd} paidUsd={paidUsd} />
         <Side label={`The same dollars in ${name}`} gainUsd={otherGainUsd} paidUsd={paidUsd} />
       </dl>
       <Panel title="Coin by coin">
-        <p className="mb-2 text-[15px] text-mute">
+        <p className="mb-2 text-[0.9375rem] text-mute">
           How far each coin is ahead of {name}, or behind.
         </p>
         <ul>
@@ -69,7 +71,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
             return (
               <li
                 key={c.coin.contract}
-                className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0"
+                className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
               >
                 <TokenMark contract={c.coin.contract} />
                 <div className="min-w-0 flex-1">
@@ -101,7 +103,7 @@ function Report({ report, rival }: { report: ComparisonReport; rival: Rival }) {
         )}
       </Panel>
       <Panel title="How this works">
-        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[15px] text-mute">
+        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           <li>
             Each time you bought a coin, Nexus buys {name} for the same dollars at that day&apos;s
             price. When you sold, it sells that part on the same day.
@@ -163,7 +165,7 @@ export function CompareView({ hasSp500 }: { hasSp500: boolean }) {
       ) : !data || isPlaceholderData ? ( // The numbers of the one before mustn't stand under this name.
         <Skeleton className="h-96" />
       ) : !data.data || data.data.coins.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[15px] text-mute`}>
+        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           Nexus needs to know when you bought your coins and for how much. Open a coin in your
           portfolio to add that, or{" "}
           <Link href="/portfolio/history" className={linkClass}>

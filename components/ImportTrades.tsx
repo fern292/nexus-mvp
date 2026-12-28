@@ -130,7 +130,7 @@ function ImportForm({
   const error = read.error ?? save.error;
 
   return (
-    <div className="space-y-5 text-[15px]">
+    <div className="space-y-5 text-[0.9375rem]">
       {wallet && (
         <>
           <p className="text-soft">

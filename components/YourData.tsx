@@ -188,7 +188,7 @@ export function YourData() {
   return (
     <section id="your-data" className={`${cardClass} space-y-4 p-5`}>
       <h2 className="text-lg font-semibold">Your data</h2>
-      <p className="text-[15px] text-mute">
+      <p className="text-[0.9375rem] text-mute">
         Nexus doesn&apos;t know your name, email address or phone number. Read{" "}
         <Link href="/privacy" className={linkClass}>
           what it does keep
@@ -198,7 +198,7 @@ export function YourData() {
       <div className="space-y-3 border-t border-line pt-4">
         <div>
           <h3 className="font-medium">Backup</h3>
-          <p className="text-[15px] text-mute">
+          <p className="text-[0.9375rem] text-mute">
             A file with your portfolios, purchases, wallets to follow and alerts. Nexus keeps no
             copy of it, so put it somewhere safe.
           </p>

@@ -59,7 +59,7 @@ function ActivityFeed() {
               </p>
             </div>
             {a.action !== "removed" && (
-              <span className="shrink-0 text-[15px] tabular-nums text-soft">
+              <span className="shrink-0 text-[0.9375rem] tabular-nums text-soft">
                 {formatBalance(a.balance, a.decimals)} {a.symbol}
               </span>
             )}

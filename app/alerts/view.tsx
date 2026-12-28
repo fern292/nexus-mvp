@@ -155,7 +155,7 @@ function Inbox() {
       ) : !data ? (
         <Skeleton className="h-32" />
       ) : data.data.length === 0 ? (
-        <p className="text-[15px] text-mute">When an alert fires, it shows up here.</p>
+        <p className="text-[0.9375rem] text-mute">When an alert fires, it shows up here.</p>
       ) : (
         <ul className="space-y-4">
           {data.data.map((n) => (
@@ -165,10 +165,12 @@ function Inbox() {
                 onDelete={() => remove.mutate(n)}
               >
                 <div className={`border-l-2 pl-3 ${n.read ? "border-edge" : "border-accent"}`}>
-                  <p className={`text-[15px] font-medium ${n.read ? "text-soft" : "text-ink"}`}>
+                  <p
+                    className={`text-[0.9375rem] font-medium ${n.read ? "text-soft" : "text-ink"}`}
+                  >
                     {n.title}
                   </p>
-                  <p className="mt-0.5 text-[15px] text-mute">{n.message}</p>
+                  <p className="mt-0.5 text-[0.9375rem] text-mute">{n.message}</p>
                   <p className="mt-0.5 text-sm text-mute">{formatRelativeTime(n.createdAt)}</p>
                 </div>
               </SwipeToDelete>
@@ -235,7 +237,7 @@ export function AlertsView() {
             <div className={`${cardClass} p-10 text-center`}>
               <Icon name="bell" className="mx-auto h-9 w-9 text-accent" />
               <p className="mt-3 font-semibold text-ink">No alerts yet</p>
-              <p className="mt-1 text-[15px] text-mute">
+              <p className="mt-1 text-[0.9375rem] text-mute">
                 Pick a token and a price, and Nexus keeps watch for you.
               </p>
             </div>

@@ -6,6 +6,14 @@
   color-scheme: dark;
 }
 
+/* Every size is in rem, so this makes the whole of Nexus larger. See components/TextSize.tsx. */
+:root[data-text="large"] {
+  font-size: 112.5%;
+}
+:root[data-text="largest"] {
+  font-size: 125%;
+}
+
 /* Whoever moves around with the keyboard always sees where they are. */
 :focus-visible {
   outline: 2px solid theme("colors.accent");

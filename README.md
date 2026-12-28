@@ -95,6 +95,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Privacy:** Nexus never asks for a name, an email address or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.
+- **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
 - **Backup:** Settings gives you a file with everything you put in, and can put one back in place of
   what is there. Nexus keeps no copy of it.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an

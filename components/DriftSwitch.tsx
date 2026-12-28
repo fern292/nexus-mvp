@@ -22,7 +22,7 @@ export function DriftSwitch() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h2 className="font-semibold">Tell me when a coin drifts</h2>
-          <p className="mt-1 text-[15px] text-mute">
+          <p className="mt-1 text-[0.9375rem] text-mute">
             One notification when a coin gets {DRIFT_POINTS} points or more away from what you want.
             It comes in{" "}
             <Link href="/alerts" className={linkClass}>

@@ -69,7 +69,7 @@ export function FeedbackView() {
         <ul className="space-y-3">
           {data.data.map((f) => (
             <li key={f.id} className={`${cardClass} p-5`}>
-              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[15px]">
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[0.9375rem]">
                 <span className={`font-semibold ${MOOD_CLASS[f.mood]}`}>
                   {MOODS.find((m) => m.mood === f.mood)?.label}
                 </span>
@@ -96,7 +96,7 @@ export function FeedbackView() {
         </ul>
       )}
       {data && data.pages > 1 && (
-        <div className="flex items-center justify-center gap-3 text-[15px] text-mute">
+        <div className="flex items-center justify-center gap-3 text-[0.9375rem] text-mute">
           <button
             onClick={() => setPage(page - 1)}
             disabled={page <= 1}

@@ -47,7 +47,7 @@ function CoinRow({
   const move = typeof target === "number" ? toTarget(row, target, totalUsd) : null;
   const isFar = typeof target === "number" && hasDrifted(share, target);
   return (
-    <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
       <TokenMark contract={coin.contract} />
       <div className="min-w-0 flex-1">
         <p className="truncate font-semibold">{coin.name}</p>
@@ -129,7 +129,7 @@ function MixForm({ mix }: { mix: Mix }) {
                 Object.fromEntries(coins.map((c, i) => [c.coin.contract, `${rounded[i] / 10}`]))
               );
             }}
-            className={`${linkClass} -my-2 py-2 text-[15px]`}
+            className={`${linkClass} -my-2 py-2 text-[0.9375rem]`}
           >
             Start from what I have now
           </button>
@@ -150,7 +150,7 @@ function MixForm({ mix }: { mix: Mix }) {
         </ul>
         <p
           role="status"
-          className={`border-t border-line pt-4 text-[15px] ${isTooMuch || isWrong ? "text-warn" : "text-soft"}`}
+          className={`border-t border-line pt-4 text-[0.9375rem] ${isTooMuch || isWrong ? "text-warn" : "text-soft"}`}
         >
           {isWrong
             ? "Enter percentages from 0 to 100."
@@ -175,7 +175,9 @@ function MixForm({ mix }: { mix: Mix }) {
               Undo changes
             </button>
           )}
-          {save.isSuccess && !isChanged && <span className="text-[15px] text-mute">Saved</span>}
+          {save.isSuccess && !isChanged && (
+            <span className="text-[0.9375rem] text-mute">Saved</span>
+          )}
         </div>
         {save.error && (
           <div className="mt-3">
@@ -206,14 +208,14 @@ export function TargetsView() {
       ) : !data ? (
         <Skeleton className="h-96" />
       ) : data.data.coins.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[15px] text-mute`}>
+        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           There are no coins with a price in your portfolio yet. Add some first.
         </p>
       ) : (
         <MixForm mix={data.data} />
       )}
       <Panel title="Good to know">
-        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[15px] text-mute">
+        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           <li>This looks at all your portfolios together. Coins without a price are left out.</li>
           <li>Nexus only works it out. It never buys or sells anything.</li>
           <li>Selling can cost fees and taxes, so small differences are often best left alone.</li>

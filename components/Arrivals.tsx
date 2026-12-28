@@ -88,7 +88,7 @@ function Toast({ news, onClose }: { news: News; onClose: () => void }) {
             </span>
           )}
         </p>
-        <ul className="mt-1.5 space-y-1.5 text-[15px]">
+        <ul className="mt-1.5 space-y-1.5 text-[0.9375rem]">
           {arrivals.slice(0, MAX_LINES).map((a) => (
             <li key={a.id} className="flex items-center gap-2">
               <TokenMark contract={a.contract} className="h-5 w-5" />

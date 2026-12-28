@@ -106,7 +106,7 @@ export function HoldingsTable({
   const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
   const head = "px-3 pb-2 text-right font-medium";
   return (
-    <table className="w-full text-[15px]">
+    <table className="w-full text-[0.9375rem]">
       <thead>
         <tr className="whitespace-nowrap text-xs uppercase tracking-wider text-mute">
           <th className="pb-2 text-left font-medium">Token</th>
@@ -155,7 +155,10 @@ export function HoldingsTable({
               <td className={`${right} hidden sm:table-cell`}>{formatUsd(asset.priceUsd)}</td>
               <td className={`${right} hidden md:table-cell`}>
                 {trends[asset.contract] ? (
-                  <Trend prices={trends[asset.contract]} className="ml-auto h-[26px] w-[84px]" />
+                  <Trend
+                    prices={trends[asset.contract]}
+                    className="ml-auto h-[1.625rem] w-[5.25rem]"
+                  />
                 ) : (
                   <span className="text-mute">—</span>
                 )}
@@ -164,7 +167,7 @@ export function HoldingsTable({
                 <Change percent={asset.change24h} />
               </td>
               <td className={`${right} ${editable ? "" : "pr-0 sm:pr-3"}`}>
-                <span className="text-[15px] font-medium">
+                <span className="text-[0.9375rem] font-medium">
                   {asset.valueUsd === null ? "No price" : formatUsd(asset.valueUsd)}
                 </span>
                 <span className="block text-sm sm:hidden">

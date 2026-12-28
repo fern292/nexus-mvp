@@ -44,7 +44,7 @@ export function TokenDetails({ token }: { token: FoundToken }) {
         </span>
         {!token.listed && <span className="mt-1 block text-sm text-warn">{warning(token)}</span>}
       </span>
-      <span className="shrink-0 text-[15px] tabular-nums text-soft">
+      <span className="shrink-0 text-[0.9375rem] tabular-nums text-soft">
         {token.priceUsd === null ? "No price" : formatUsd(token.priceUsd)}
       </span>
     </>
@@ -114,13 +114,13 @@ export function TokenPicker({
         </ul>
       )}
       {typed === "" ? null : !isWhole ? (
-        <p className="text-[15px] text-mute">Paste the whole address, all 42 characters.</p>
+        <p className="text-[0.9375rem] text-mute">Paste the whole address, all 42 characters.</p>
       ) : search.error ? (
         <Notice tone="error">{errorMessage(search.error)}</Notice>
       ) : !search.data ? (
-        <p className="text-[15px] text-mute">Searching...</p>
+        <p className="text-[0.9375rem] text-mute">Searching...</p>
       ) : shown.length === 0 ? (
-        <p className="text-[15px] text-mute">
+        <p className="text-[0.9375rem] text-mute">
           {isAddress
             ? "There's no token at that address on Ethereum."
             : "Nothing by that name. Paste a contract address to find any token on Ethereum."}
@@ -183,7 +183,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
             <div>
               <label
                 htmlFor={`${portfolioId}-amount`}
-                className="mb-2 block text-[15px] font-medium text-soft"
+                className="mb-2 block text-[0.9375rem] font-medium text-soft"
               >
                 Amount of {token.symbol || "this token"}
               </label>

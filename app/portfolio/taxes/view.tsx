@@ -23,7 +23,7 @@ type Lot = TaxReport["lots"][number];
 function LotRow({ lot }: { lot: Lot }) {
   const { coin, amount, boughtOn, soldOn, receivedUsd, costUsd, gainUsd, place, movedFrom } = lot;
   return (
-    <li className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0">
+    <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
       <TokenMark contract={coin.contract} />
       <div className="min-w-0 flex-1">
         <Link
@@ -57,7 +57,7 @@ function Lots({ title, note, lots }: { title: string; note: string; lots: Lot[] 
   if (lots.length === 0) return null;
   return (
     <Panel title={title}>
-      <p className="mb-2 max-w-prose text-[15px] text-mute">{note}</p>
+      <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">{note}</p>
       <ul>
         {lots.slice(0, shown).map((lot, i) => (
           <LotRow key={i} lot={lot} />
@@ -130,7 +130,7 @@ function Report({ report }: { report: TaxReport }) {
       />
       {rewards.length > 0 && (
         <Panel title="Rewards and staking">
-          <p className="mb-2 max-w-prose text-[15px] text-mute">
+          <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
             {formatUsd(income)} came in as rewards in {year}, counted at what they were worth on the
             day. The US usually taxes that as income.
           </p>
@@ -138,7 +138,7 @@ function Report({ report }: { report: TaxReport }) {
             {rewards.map(({ coin, amount, usd, times }) => (
               <li
                 key={coin.contract}
-                className="flex items-center gap-3 border-t border-line py-3 text-[15px] first:border-t-0"
+                className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
               >
                 <TokenMark contract={coin.contract} />
                 <div className="min-w-0 flex-1">
@@ -204,7 +204,7 @@ export function TaxView() {
       ) : !report ? (
         <Skeleton className="h-96" />
       ) : report.years.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[15px] text-mute`}>
+        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           You haven&apos;t written down any sales or rewards, so there is nothing to report. Buying
           coins and keeping them isn&apos;t taxed.
         </p>
@@ -212,7 +212,7 @@ export function TaxView() {
         <Report report={report} />
       )}
       <Panel title="Before you use this">
-        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[15px] text-mute">
+        <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           {TAX_NOTES.map((note) => (
             <li key={note}>{note}</li>
           ))}

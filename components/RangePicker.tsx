@@ -29,7 +29,7 @@ export function RangePicker({
             onClick={() => onChoose(range)}
             aria-pressed={range === chosen}
             aria-label={RANGE_NAMES[range]}
-            className={`rounded-full px-3.5 py-1.5 text-[15px] font-medium transition-colors ${
+            className={`rounded-full px-3.5 py-1.5 text-[0.9375rem] font-medium transition-colors ${
               range === chosen ? "bg-raised text-ink" : "text-mute hover:text-ink"
             }`}
           >

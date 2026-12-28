@@ -29,8 +29,8 @@ export function SummarySwitch() {
     <div>
       <div className="flex items-center justify-between gap-4">
         <div>
-          <p className="text-[15px] font-medium text-soft">Weekly summary</p>
-          <p className="mt-1 text-[15px] text-mute">
+          <p className="text-[0.9375rem] font-medium text-soft">Weekly summary</p>
+          <p className="mt-1 text-[0.9375rem] text-mute">
             Every Monday from 9 in the morning: how your coins did, and which moved most. It comes
             here, and to devices with alerts on.{" "}
             <button onClick={() => send.mutate()} disabled={send.isPending} className={linkClass}>

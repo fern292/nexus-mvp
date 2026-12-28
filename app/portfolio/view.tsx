@@ -92,7 +92,7 @@ export function PortfolioView() {
           <Total value={summary.totalUsd} className="text-5xl" />
           <p className="text-lg font-medium">
             <Change percent={summary.change24hPercent} />
-            <span className="text-[15px] font-normal text-mute"> in 24 hours</span>
+            <span className="text-[0.9375rem] font-normal text-mute"> in 24 hours</span>
           </p>
           {summary.gain && (
             <p className="text-lg font-medium">
@@ -104,7 +104,7 @@ export function PortfolioView() {
                     : ` (${formatPercent(summary.gain.gainPercent)})`
                 }`}
               />
-              <span className="text-[15px] font-normal text-mute">
+              <span className="text-[0.9375rem] font-normal text-mute">
                 {" "}
                 since you bought
                 {summary.gain.coins < summary.tokenCount &&
@@ -115,7 +115,7 @@ export function PortfolioView() {
           {summary.takenUsd !== null && (
             <p className="text-lg font-medium">
               <Change percent={summary.takenUsd} text={formatGain(summary.takenUsd)} />
-              <span className="text-[15px] font-normal text-mute"> from coins you sold</span>
+              <span className="text-[0.9375rem] font-normal text-mute"> from coins you sold</span>
             </p>
           )}
           {(summary.gain || summary.takenUsd !== null) && (
@@ -215,7 +215,7 @@ export function PortfolioView() {
         )}
 
         {data && data.pagination.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 pt-2 text-[15px] text-mute">
+          <div className="flex items-center justify-center gap-3 pt-2 text-[0.9375rem] text-mute">
             <button
               onClick={() => setPage((p) => p - 1)}
               disabled={page <= 1}

@@ -29,7 +29,7 @@ function AddWallet() {
     <section className={`${cardClass} space-y-3 p-5`}>
       <h2 className="text-lg font-semibold text-ink">Add a wallet</h2>
       {portfolios.length > 1 && (
-        <label className="flex flex-col gap-2 text-[15px] text-soft sm:flex-row sm:items-center">
+        <label className="flex flex-col gap-2 text-[0.9375rem] text-soft sm:flex-row sm:items-center">
           Portfolio
           <Select
             value={target.id}
@@ -121,7 +121,7 @@ function WalletCard({
       </div>
 
       {confirming && (
-        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[15px]">
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[0.9375rem]">
           <span className="text-soft">
             Stop following this wallet? It leaves every portfolio. Your alerts stay.
             {wallet.isPrimary && " You can still sign in with it."}
@@ -167,7 +167,7 @@ export function WalletsView() {
       ) : !data ? (
         <Skeleton className="h-28" />
       ) : data.data.length === 0 ? (
-        <p className="text-[15px] text-mute">
+        <p className="text-[0.9375rem] text-mute">
           No wallets yet. Your portfolios work without one, with amounts you type in.
         </p>
       ) : (
