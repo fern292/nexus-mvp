@@ -1191,6 +1191,7 @@ test("all of Nexus can have larger text", async ({ page }, { project }) => {
 // In parts, as looking at every page takes longer than one test may.
 const SPANISH = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
+  ["portfolio/sell"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
@@ -1568,7 +1569,13 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     // How many of a coin, and dollars other than the prices on the list.
     return text.match(/\d[\d,.]* (ETH|BTC|LINK|SOL|ENJ|USDC)\b|[-+]\$[\d,.]+|\$\d+,\d{3}\.\d\d/g);
   };
-  const pages = ["dashboard", "portfolio/history", "portfolio/native", "portfolio/taxes"];
+  const pages = [
+    "dashboard",
+    "portfolio/history",
+    "portfolio/native",
+    "portfolio/taxes",
+    "portfolio/sell",
+  ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
     const found = (await secrets()) ?? [];
@@ -1694,4 +1701,26 @@ test("warns when coins leave the wallet", async ({ page }, { project }) => {
   await expect(page.getByText(/mostly a network fee/)).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "new-alert-left", project.name);
+});
+
+test("says what selling today would do", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).first().click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "What if I sold today?" }).click();
+  await expect(page.getByText("You'd get about")).toBeVisible();
+  await expect(page.getByText(/become long-term on/).first()).toBeVisible();
+  const rows = page.getByRole("region", { name: "By coin" }).getByRole("listitem");
+  expect(await rows.count()).toBeGreaterThan(5);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "sell-all", project.name);
+
+  await page.getByRole("combobox", { name: "Coin" }).selectOption({ label: "Ethereum" });
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("4.732 ETH");
+  await page.getByRole("button", { name: "50%" }).click();
+  await expect(rows).toContainText("2.366 ETH");
+  await shot(page, "sell-half", project.name);
 });

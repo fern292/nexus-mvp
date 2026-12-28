@@ -15,7 +15,6 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { type TaxReport, useApi } from "@/lib/client-api";
-import { formatGain } from "@/lib/format";
 import { addUpLots, addUpRewards, TAX_NOTES } from "@/lib/tax-report";
 
 const STEP = 50;
@@ -62,7 +61,7 @@ function LotRow({ lot }: { lot: Lot }) {
       </div>
       <div className="shrink-0 text-right tabular-nums">
         <p className="font-medium">
-          {gainUsd === null ? "—" : <Change percent={gainUsd} text={formatGain(gainUsd)} />}
+          {gainUsd === null ? "—" : <Change percent={gainUsd} text={tr.dollarGain(gainUsd)} />}
         </p>
         <p className="text-sm text-mute">
           {tr.dollars(receivedUsd)}
@@ -136,7 +135,7 @@ function Report({ report }: { report: TaxReport }) {
                   {own.length === 0 ? (
                     <span className="text-mute">{tr("None")}</span>
                   ) : (
-                    <Change percent={gainUsd} text={formatGain(gainUsd)} />
+                    <Change percent={gainUsd} text={tr.dollarGain(gainUsd)} />
                   )}
                 </span>
                 <span className="mt-1 block text-sm tabular-nums text-mute">

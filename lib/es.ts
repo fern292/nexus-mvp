@@ -1716,4 +1716,32 @@ export const es: Words = {
     "Las monedas enviadas no se pueden recuperar. Quien ofrezca devolvértelas a cambio de un pago es un segundo ladrón.",
   "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>, or when <2>some leave</2>.":
     "Estás usando una billetera de demostración: las monedas son de mentira, los precios son reales. Mira qué pasa cuando recibes <0>unas pocas monedas</0> o <1>muchas</1>, o cuando <2>salen algunas</2>.",
+  "What if I sold today?": "¿Y si vendiera hoy?",
+  "What you'd gain or lose, and how US taxes would count it. Nothing is sold.":
+    "Lo que ganarías o perderías, y cómo lo contarían los impuestos de EE. UU. No se vende nada.",
+  "You have no coins with a price yet, so there is nothing to work out.":
+    "Todavía no tienes monedas con precio, así que no hay nada que calcular.",
+  "All my coins": "Todas mis monedas",
+  "How much to sell": "Cuánto vender",
+  "You'd get about": "Recibirías más o menos",
+  "At today's prices": "A los precios de hoy",
+  "Kept for a year or less. Usually taxed like your salary.":
+    "Guardadas un año o menos. Normalmente pagan impuestos como tu salario.",
+  "Kept for more than a year. Usually taxed less.":
+    "Guardadas más de un año. Normalmente pagan menos impuestos.",
+  "Short-term {0}": "Corto plazo {0}",
+  "Long-term {0}": "Largo plazo {0}",
+  "Cost unknown for {0}": "Costo desconocido de {0}",
+  "{0} {1} become long-term on {2}": "{0} {1} pasan a largo plazo el {2}",
+  "By coin": "Por moneda",
+  "{0} of this is for coins without a purchase written down, so nobody knows what you'd gain on them. Open the coin and add when you bought it.":
+    "{0} de esto es de monedas sin una compra anotada, así que nadie sabe lo que ganarías con ellas. Abre la moneda y agrega cuándo la compraste.",
+  "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.":
+    "Las monedas que compraste primero cuentan como vendidas primero, estén donde estén. Desde 2025 el IRS mira cada billetera o cuenta por separado, así que vender en un solo lugar puede dar otro resultado. El informe de impuestos lo hace así con las ventas que anotas.",
+  "Losses count against gains. When you sell at a loss, it lowers what you owe on other sales.":
+    "Las pérdidas se restan de las ganancias. Si vendes con pérdida, baja lo que debes por otras ventas.",
+  "Prices move, and an exchange keeps a fee, so you'd get a little less than this.":
+    "Los precios cambian y una plataforma de intercambio cobra una comisión, así que recibirías un poco menos.",
+  "Nexus doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.":
+    "Nexus no calcula el impuesto en sí, porque depende de tus ingresos y de tu estado. Esto es un registro para ayudarte, no asesoría fiscal.",
 };

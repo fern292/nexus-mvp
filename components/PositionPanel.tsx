@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
@@ -468,6 +469,14 @@ export function PositionPanel({
           </div>
         ))}
       </dl>
+      {amount > 0 && coin.price !== null && (
+        <Link
+          href={`/portfolio/sell?coin=${encodeURIComponent(coin.contract)}`}
+          className={`${linkClass} mt-4 inline-block py-1`}
+        >
+          {tr("What if I sold today?")}
+        </Link>
+      )}
       {position && position.unexplained > 0 && (
         <p className="mt-4 text-[0.9375rem] text-mute">
           {tr(

@@ -128,6 +128,8 @@ export interface Tr {
   usd: (value: number | null | undefined) => string;
   /** Always in dollars, as for taxes. */
   dollars: (value: number | null | undefined) => string;
+  /** The same, and which way it went. */
+  dollarGain: (value: number) => string;
   /** How many of a coin someone has. */
   amount: (value: number) => string;
   balance: (balance: string, decimals: number) => string;
@@ -173,6 +175,7 @@ export function makeTr(
     isHidden,
     usd: covered((value: number | null | undefined) => formatUsd(value, currency)),
     dollars: covered((value: number | null | undefined) => formatUsd(value)),
+    dollarGain: covered((value: number) => formatGain(value)),
     amount: covered(formatAmount),
     balance: covered(formatBalance),
     notice: (text: string) => any(isHidden ? coverAmounts(text) : text),

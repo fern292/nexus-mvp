@@ -21,15 +21,18 @@ export interface SoldLot<Coin> {
 }
 
 /**
- * Whether coins were kept for more than a year, counted the way the IRS does: from the day after
- * they were bought up to and including the day they were sold.
+ * The first day coins count as kept for more than a year, the way the IRS counts: from the day
+ * after they were bought up to and including the day they were sold.
  */
-export function isLongTerm(boughtOn: string, soldOn: string): boolean {
+export function longFrom(boughtOn: string): string {
   const [year, month, day] = boughtOn.split("-").map(Number);
   const from = new Date(Date.UTC(year, month - 1, day + 1));
   from.setUTCFullYear(from.getUTCFullYear() + 1);
-  return soldOn >= from.toISOString().slice(0, 10);
+  return from.toISOString().slice(0, 10);
 }
+
+/** Whether coins were kept for more than a year. */
+export const isLongTerm = (boughtOn: string, soldOn: string) => soldOn >= longFrom(boughtOn);
 
 const cents = (usd: number) => Math.round(usd * 100) / 100;
 
@@ -76,11 +79,25 @@ function moveLots(lots: Lot[], { amount, from, to }: Move): Lot[] {
  * have come from elsewhere: first from purchases without a place, then from other places.
  * Coins that were moved keep the day they were bought and what they cost.
  */
-export function matchSales<Coin>(
-  coin: Coin,
-  trades: Purchase[],
-  moves: Move[] = []
-): SoldLot<Coin>[] {
+export const matchSales = <Coin>(coin: Coin, trades: Purchase[], moves: Move[] = []) =>
+  walk(coin, trades, moves).sold;
+
+/** Coins that were bought together and weren't sold yet, with what each of them cost. */
+export interface OpenLot {
+  boughtOn: string;
+  amount: number;
+  each: number;
+}
+
+/** The purchases that are left after all sales, the earliest first. */
+export const openLots = (trades: Purchase[], moves: Move[] = []): OpenLot[] =>
+  walk(null, trades, moves).lots.map(({ boughtOn, left, each }) => ({
+    boughtOn,
+    amount: left,
+    each,
+  }));
+
+function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
   let lots: Lot[] = [];
   const sold: SoldLot<Coin>[] = [];
   const waiting = [...moves].sort((a, b) => a.day.localeCompare(b.day));
@@ -137,7 +154,7 @@ export function matchSales<Coin>(
     }
     sold.push(...parts);
   }
-  return sold;
+  return { sold, lots };
 }
 
 /** Coins that came in as a reward, with what they were worth that day. */
