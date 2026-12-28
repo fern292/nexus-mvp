@@ -188,7 +188,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Sync with a wallet" }).click();
   await expect(page.getByText("The 4 tokens you typed in are kept")).toBeVisible();
   await page.getByRole("button", { name: "Demo savings", exact: true }).click();
-  await expect(page.getByRole("cell", { name: /Uniswap/ })).toBeVisible();
+  await expect(page.getByRole("cell", { name: /^Uniswap/ })).toBeVisible();
   await expect(page.getByText(/20,000 ENJ/)).toHaveCount(0);
   await shot(page, "synced", project.name);
   await page.getByRole("button", { name: "Turn sync off" }).click();

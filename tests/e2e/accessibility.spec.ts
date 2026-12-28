@@ -14,22 +14,32 @@ async function expectAccessible(page: Page, where: string) {
   expect.soft(found, where).toEqual([]);
 }
 
-test("every page works with a screen reader", async ({ page }) => {
+test("the front page works with a screen reader", async ({ page }) => {
   await page.goto("/");
   await expectAccessible(page, "front");
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   await expectAccessible(page, "connect");
-  await page.keyboard.press("Escape");
-  await openDemo(page);
-  const paths =
-    " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
-    "portfolio/compare market market/bitcoin alerts wallets settings help privacy nowhere";
-  for (const path of paths.split(" ")) {
-    await page.goto(`/${path}`);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expectAccessible(page, path || "home");
-  }
 });
+
+// In parts, as looking at all of them takes longer than one test may.
+const PAGES = [
+  ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history"],
+  ["portfolio/taxes", "portfolio/targets", "portfolio/compare", "market", "market/bitcoin"],
+  ["alerts", "wallets", "settings", "help", "privacy", "nowhere"],
+];
+for (const paths of PAGES) {
+  test(`works with a screen reader: ${paths.map((p) => p || "home").join(", ")}`, async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await openDemo(page);
+    for (const path of paths) {
+      await page.goto(`/${path}`);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      await expectAccessible(page, path || "home");
+    }
+  });
+}
 
 test("every window works with a screen reader", async ({ page }) => {
   await page.goto("/");
