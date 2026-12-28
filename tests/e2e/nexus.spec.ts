@@ -1066,6 +1066,33 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await context.close();
 });
 
+test("a backup brings back what was deleted", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  const names = async () => {
+    const res = await page.request.get("/api/portfolios");
+    return ((await res.json()) as { data: Array<{ name: string }> }).data.map((p) => p.name);
+  };
+  const before = await names();
+  await page.goto("/settings");
+  const download = page.waitForEvent("download");
+  await page.getByRole("link", { name: "Download a backup" }).click();
+  const path = await (await download).path();
+  const { data } = await (await page.request.get("/api/portfolios")).json();
+  expect((await page.request.delete(`/api/portfolios/${data[1].id}`)).ok()).toBe(true);
+  expect(await names()).toHaveLength(before.length - 1);
+
+  await page.getByRole("button", { name: "Restore a backup" }).click();
+  const dialog = page.getByRole("dialog", { name: "Restore a backup" });
+  await dialog.locator("input[type=file]").setInputFiles(path);
+  await expect(dialog.getByText(before.join(", "))).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "restore", project.name);
+  await dialog.getByRole("button", { name: "Replace what I have now" }).click();
+  await expect(dialog.getByText("Your backup is back in Nexus.")).toBeVisible();
+  expect(await names()).toEqual(before);
+});
+
 test("someone can delete everything they have in Nexus", async ({ page }, { project }) => {
   await page.goto("/privacy");
   await expect(page.getByRole("heading", { name: "What Nexus never asks for" })).toBeVisible();

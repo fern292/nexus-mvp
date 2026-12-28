@@ -1,0 +1,430 @@
+import type { AlertType, Prisma, TradeKind } from "@prisma/client";
+import { isAddress } from "viem";
+import { parseThreshold, parseType } from "@/lib/alert-input";
+import { ApiError, type CurrentUser } from "@/lib/api";
+import { refillSampleWallet } from "@/lib/demo-wallet";
+import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
+import { prisma } from "@/lib/prisma";
+import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
+import { runAfter } from "@/lib/run-after";
+import { withLock } from "@/lib/scope";
+import { MAX_PORTFOLIOS, MAX_WALLETS, parsePortfolioName } from "@/lib/tracking";
+import { MAX_TYPED_TOKENS } from "@/lib/typed-amounts";
+import { watchWallets } from "@/lib/wallet-events";
+
+const VERSION = 1;
+const MAX_ALERTS = 50;
+const MAX_PICKS = 250;
+const MAX_TARGETS = 200;
+const MAX_POINTS = 15_000;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/** Everything someone put in, in a file that only they have. Portfolios are named by their place. */
+interface Backup {
+  app: "nexus";
+  version: number;
+  madeAt: string;
+  isDemo: boolean;
+  portfolios: Array<{
+    name: string;
+    isSynced: boolean;
+    wallets: string[];
+    tokens: Array<{
+      contract: string;
+      symbol: string;
+      name: string;
+      decimals: number;
+      balance: string;
+    }>;
+  }>;
+  wallets: Array<{
+    address: string;
+    label: string | null;
+    ensName: string | null;
+    isPrimary: boolean;
+  }>;
+  trades: Array<{
+    contract: string;
+    kind: TradeKind;
+    boughtOn: string;
+    amount: number;
+    paidUsd: number;
+    isReward: boolean;
+    place: string | null;
+    portfolio: number | null;
+  }>;
+  alerts: Array<{
+    type: AlertType;
+    contract: string | null;
+    name: string | null;
+    symbol: string | null;
+    threshold: string | null;
+    isActive: boolean;
+    armed: boolean;
+  }>;
+  picks: Array<{
+    contract: string;
+    coinId: string | null;
+    symbol: string;
+    name: string;
+    isWatched: boolean;
+    isImported: boolean;
+  }>;
+  targets: Array<{ contract: string; percent: number }>;
+  /** What it was all worth, once a day. */
+  history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
+}
+
+export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<Backup> {
+  const asc = "asc" as const;
+  const oldestFirst = { orderBy: [{ createdAt: asc }, { id: asc }] };
+  const where = { userId };
+  const [portfolios, wallets, trades, alerts, picks, targets, snapshots] = await Promise.all([
+    prisma.portfolio.findMany({
+      where,
+      ...oldestFirst,
+      include: { wallets: { select: { address: true } }, assets: true },
+    }),
+    prisma.wallet.findMany({ where, ...oldestFirst }),
+    prisma.purchase.findMany({ where, ...oldestFirst }),
+    prisma.alert.findMany({ where, ...oldestFirst }),
+    prisma.marketPick.findMany({ where, ...oldestFirst }),
+    prisma.target.findMany({ where }),
+    prisma.portfolioSnapshot.findMany({
+      where,
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, totalUsd: true, portfolioId: true },
+    }),
+  ]);
+  const places = new Map(portfolios.map((p, i) => [p.id, i]));
+  const placeOf = (id: string | null) => (id === null ? null : (places.get(id) ?? null));
+  const perDay = new Map(
+    snapshots.map((s) => [`${s.portfolioId} ${s.createdAt.toISOString().slice(0, 10)}`, s])
+  );
+  return {
+    app: "nexus",
+    version: VERSION,
+    madeAt: new Date().toISOString(),
+    isDemo,
+    portfolios: portfolios.map(({ name, isSynced, wallets, assets }) => ({
+      name,
+      isSynced,
+      wallets: wallets.map((w) => w.address),
+      tokens: assets.map(({ contract, symbol, name, decimals, balance }) => ({
+        contract,
+        symbol: symbol ?? "",
+        name: name ?? "",
+        decimals,
+        balance,
+      })),
+    })),
+    wallets: wallets.map(({ address, label, ensName, isPrimary }) => ({
+      address,
+      label,
+      ensName,
+      isPrimary,
+    })),
+    trades: trades.map((t) => ({
+      contract: t.contract,
+      kind: t.kind,
+      boughtOn: t.boughtOn.toISOString().slice(0, 10),
+      amount: t.amount,
+      paidUsd: t.paidUsd,
+      isReward: t.isReward,
+      place: t.place,
+      portfolio: placeOf(t.portfolioId),
+    })),
+    alerts: alerts.map(({ type, contract, name, symbol, threshold, isActive, armed }) => ({
+      type,
+      contract,
+      name,
+      symbol,
+      threshold: threshold?.toFixed() ?? null,
+      isActive,
+      armed,
+    })),
+    picks: picks.map(({ contract, coinId, symbol, name, isWatched, isImported }) => ({
+      contract,
+      coinId,
+      symbol,
+      name,
+      isWatched,
+      isImported,
+    })),
+    targets: targets.map(({ contract, percent }) => ({ contract, percent })),
+    history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
+      at: s.createdAt.toISOString(),
+      totalUsd: s.totalUsd,
+      portfolio: placeOf(s.portfolioId),
+    })),
+  };
+}
+
+const broken = () =>
+  new ApiError(400, "This backup file is damaged, so nothing was changed. Try another one.");
+
+type Fields = Record<string, unknown>;
+
+function list(value: unknown, max: number): Fields[] {
+  if (!Array.isArray(value) || value.length > max) throw broken();
+  if (value.some((row) => typeof row !== "object" || row === null)) throw broken();
+  return value;
+}
+
+function text(value: unknown, max: number): string {
+  if (typeof value !== "string" || value.length > max) throw broken();
+  // Control and direction characters could make a name look like something else.
+  return value.replace(/[\p{Cc}\p{Bidi_Control}]/gu, "").trim();
+}
+
+const maybe = <T>(value: unknown, read: (value: unknown) => T): T | null =>
+  value === null || value === undefined ? null : read(value);
+
+function contractOf(value: unknown): string {
+  if (
+    typeof value !== "string" ||
+    value.length > 200 ||
+    !/^(native|0x[\da-f]{40}|coingecko:[a-z\d._-]+)$/.test(value)
+  ) {
+    throw broken();
+  }
+  return value;
+}
+
+function addressOf(value: unknown): string {
+  if (typeof value !== "string" || !isAddress(value, { strict: false })) throw broken();
+  return value.toLowerCase();
+}
+
+function unique<T>(rows: T[], key: (row: T) => string): T[] {
+  if (new Set(rows.map(key)).size !== rows.length) throw broken();
+  return rows;
+}
+
+/** Check a file from someone's computer, which can hold anything, down to every field. */
+export function readBackup(input: unknown, user: CurrentUser): Backup {
+  const file = (input ?? {}) as Fields;
+  if (typeof input !== "object" || file.app !== "nexus") {
+    throw new ApiError(400, "This isn't a backup from Nexus");
+  }
+  if (typeof file.version !== "number" || file.version > VERSION) {
+    throw new ApiError(400, "This backup was made by a newer Nexus");
+  }
+  if (file.isDemo === true && !user.isDemo) {
+    throw new ApiError(400, "This backup is from the demo, so its coins are pretend");
+  }
+
+  const wallets = unique(
+    list(file.wallets, MAX_WALLETS).map((w) => ({
+      address: addressOf(w.address),
+      label: maybe(w.label, (v) => text(v, 40)) || null,
+      ensName: maybe(w.ensName, (v) => text(v, 255)) || null,
+      isPrimary: w.isPrimary === true,
+    })),
+    (w) => w.address
+  );
+  const known = new Set(wallets.map((w) => w.address));
+  const portfolios = unique(
+    list(file.portfolios, MAX_PORTFOLIOS).map((p) => {
+      if (!Array.isArray(p.wallets)) throw broken();
+      const own = [...new Set(p.wallets.map(addressOf))];
+      if (own.some((address) => !known.has(address))) throw broken();
+      return {
+        name: parsePortfolioName(p.name),
+        isSynced: p.isSynced === true && own.length > 0,
+        wallets: own,
+        tokens: unique(
+          list(p.tokens, MAX_TYPED_TOKENS).map((t) => {
+            const { decimals, balance } = t;
+            const isWhole = Number.isInteger(decimals) && Number(decimals) >= 0;
+            if (!isWhole || Number(decimals) > 77) throw broken();
+            if (typeof balance !== "string" || !/^\d{1,78}$/.test(balance)) throw broken();
+            return {
+              contract: contractOf(t.contract),
+              symbol: text(t.symbol, 60),
+              name: text(t.name, 60),
+              decimals: Number(decimals),
+              balance: BigInt(balance).toString(),
+            };
+          }),
+          (t) => t.contract
+        ),
+      };
+    }),
+    (p) => p.name.toLowerCase()
+  );
+  if (portfolios.length === 0) throw broken();
+  const placeOf = (value: unknown) =>
+    maybe(value, (v) => {
+      if (!Number.isInteger(v) || !portfolios[Number(v)]) throw broken();
+      return Number(v);
+    });
+
+  return {
+    app: "nexus",
+    version: VERSION,
+    madeAt: String(file.madeAt ?? "").slice(0, 30),
+    isDemo: file.isDemo === true,
+    wallets,
+    portfolios,
+    trades: list(file.trades, MAX_PURCHASES).map((t) => {
+      const { kind, amount, paidUsd } = t;
+      if (kind !== "BUY" && kind !== "SELL") throw broken();
+      if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) throw broken();
+      if (typeof paidUsd !== "number" || !(paidUsd >= 0 && paidUsd < 1e12)) throw broken();
+      return {
+        contract: contractOf(t.contract),
+        kind,
+        boughtOn: parseDay(t.boughtOn).toISOString().slice(0, 10),
+        amount,
+        paidUsd,
+        isReward: kind === "BUY" && t.isReward === true,
+        place: parsePlace(t.place) ?? null,
+        portfolio: placeOf(t.portfolio),
+      };
+    }),
+    alerts: list(file.alerts, MAX_ALERTS).map((a) => {
+      const type = parseType(a.type);
+      return {
+        type,
+        contract: type === "NEW_ASSET" ? null : contractOf(a.contract),
+        name: maybe(a.name, (v) => text(v, 60)),
+        symbol: maybe(a.symbol, (v) => text(v, 60)),
+        threshold: parseThreshold(a.threshold, type),
+        isActive: a.isActive === true,
+        armed: a.armed === true,
+      };
+    }),
+    picks: unique(
+      list(file.picks, MAX_PICKS).map((p) => ({
+        contract: contractOf(p.contract),
+        coinId: maybe(p.coinId, (v) => {
+          if (typeof v !== "string" || !/^[\w.-]{1,150}$/.test(v)) throw broken();
+          return v;
+        }),
+        symbol: text(p.symbol, 60),
+        name: text(p.name, 60),
+        isWatched: p.isWatched === true,
+        isImported: p.isImported === true,
+      })),
+      (p) => p.contract
+    ),
+    targets: unique(
+      list(file.targets, MAX_TARGETS).map((t) => {
+        const { percent } = t;
+        if (typeof percent !== "number" || !(percent >= 0 && percent <= 100)) throw broken();
+        return { contract: contractOf(t.contract), percent };
+      }),
+      (t) => t.contract
+    ),
+    history: list(file.history, MAX_POINTS).map((h) => {
+      const at = new Date(typeof h.at === "string" ? h.at : NaN);
+      if (!(at.getTime() < Date.now() + DAY_MS)) throw broken();
+      if (typeof h.totalUsd !== "string" || !/^\d{1,18}(\.\d{1,8})?$/.test(h.totalUsd)) {
+        throw broken();
+      }
+      return { at: at.toISOString(), totalUsd: h.totalUsd, portfolio: placeOf(h.portfolio) };
+    }),
+  };
+}
+
+/** What is in a backup, for someone who is about to use it. */
+export const summarize = (backup: Backup) => ({
+  madeAt: backup.madeAt,
+  portfolios: backup.portfolios.map((p) => p.name),
+  wallets: backup.wallets.length,
+  trades: backup.trades.length,
+  alerts: backup.alerts.length,
+});
+export type BackupSummary = ReturnType<typeof summarize>;
+
+/** Put a backup in place of what someone has now. All of it, or nothing when something fails. */
+export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<void> {
+  const userId = user.id;
+  const ownAddress = user.address.toLowerCase();
+  // Every demo has a wallet of its own, so the one of an earlier demo becomes this one's.
+  const addressNow = (address: string) => {
+    const isOwn = backup.wallets.some((w) => w.address === address && w.isPrimary);
+    return backup.isDemo && isOwn ? ownAddress : address;
+  };
+  const wallets = await withLock(userId, async (tx) => {
+    const where = { userId };
+    await tx.purchase.deleteMany({ where });
+    await tx.alert.deleteMany({ where });
+    await tx.marketPick.deleteMany({ where });
+    await tx.target.deleteMany({ where });
+    await tx.portfolioSnapshot.deleteMany({ where });
+    await tx.wallet.deleteMany({ where });
+    await tx.portfolio.deleteMany({ where });
+
+    // A moment apart, because lists are in the order things were made.
+    const start = Date.now() - 60_000;
+    const inOrder = (i: number) => new Date(start + i);
+    const made: Array<{ id: string; address: string }> = [];
+    for (const [i, { address, label, ensName }] of backup.wallets.entries()) {
+      const now = addressNow(address);
+      made.push(
+        await tx.wallet.create({
+          data: {
+            userId,
+            address: now,
+            label,
+            ensName,
+            isPrimary: now === ownAddress,
+            createdAt: inOrder(i),
+          },
+          select: { id: true, address: true },
+        })
+      );
+    }
+    const walletIds = new Map(made.map((w) => [w.address, w.id]));
+    const portfolioIds: string[] = [];
+    for (const [i, { name, isSynced, wallets, tokens }] of backup.portfolios.entries()) {
+      const connect = wallets.map((address) => ({ id: walletIds.get(addressNow(address))! }));
+      const { id } = await tx.portfolio.create({
+        data: {
+          userId,
+          name,
+          isSynced,
+          createdAt: inOrder(i),
+          wallets: { connect },
+          assets: { create: tokens },
+        },
+        select: { id: true },
+      });
+      portfolioIds.push(id);
+    }
+    const idOf = (place: number | null) => (place === null ? null : portfolioIds[place]);
+    await tx.purchase.createMany({
+      data: backup.trades.map(({ portfolio, boughtOn, ...trade }, i) => ({
+        ...trade,
+        userId,
+        boughtOn: new Date(`${boughtOn}T00:00:00Z`),
+        portfolioId: idOf(portfolio),
+        createdAt: inOrder(i),
+      })),
+    });
+    await tx.alert.createMany({
+      data: backup.alerts.map((alert, i) => ({ ...alert, userId, createdAt: inOrder(i) })),
+    });
+    await tx.marketPick.createMany({
+      data: backup.picks.map((pick, i) => ({ ...pick, userId, createdAt: inOrder(i) })),
+    });
+    await tx.target.createMany({ data: backup.targets.map((t) => ({ ...t, userId })) });
+    await tx.portfolioSnapshot.createMany({
+      data: backup.history.map(({ at, totalUsd, portfolio }) => ({
+        userId,
+        totalUsd,
+        portfolioId: idOf(portfolio),
+        createdAt: new Date(at),
+        data: {} as Prisma.InputJsonValue,
+      })),
+    });
+    return made;
+  });
+  if (user.isDemo) {
+    for (const { id, address } of wallets) await refillSampleWallet(id, address, ownAddress);
+  } else runAfter(watchWallets);
+  await refreshPrices(userId);
+  await takeSnapshot(userId);
+}
