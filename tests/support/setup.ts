@@ -66,6 +66,7 @@ export function setUpTestWorld() {
       safety: {},
       safetyDown: false,
       nfts: {},
+      receipts: {},
       keepsJunk: false,
       safetyCalls: 0,
       totalsDown: false,

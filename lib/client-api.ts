@@ -132,6 +132,8 @@ export interface Wallet {
   hasHistory: boolean;
   /** Whether Nexus can look up who may take coins out of it. */
   hasPermissions: boolean;
+  /** Whether Nexus can look up what it paid in network fees. */
+  hasFees: boolean;
   /** Whether Nexus can look up its NFTs. */
   hasNfts: boolean;
   /** Where it is, when that isn't Ethereum and the networks that work like it. */

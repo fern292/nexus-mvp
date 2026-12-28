@@ -8,8 +8,8 @@ import {
   type Address,
   type Hex,
 } from "viem";
-import { alchemyUrl, cleanLabel, client, isKeyKeepingDelegation } from "@/lib/chain";
-import { inParallel } from "@/lib/in-parallel";
+import { askMany } from "@/lib/ask-many";
+import { cleanLabel, client, isKeyKeepingDelegation } from "@/lib/chain";
 import { logError } from "@/lib/log";
 import { addressOn, NETWORKS, type Network } from "@/lib/networks";
 import { listTransfers } from "@/lib/wallet-history";
@@ -100,42 +100,17 @@ const TIME_TO_READ_MS = 40_000;
 const MAX_CONTRACTS = 400;
 const MAX_CALLS = 200;
 const MAX_CHECKS = 2_000;
-const BATCH = 25;
 
-/** Several questions in one request. What is refused for being too much at once is asked again. */
+/** Several questions at once, which all have to be answered. */
 async function askBatch<T>(
   network: Network,
   method: string,
   params: unknown[][],
   until: number
 ): Promise<T[]> {
-  const answers = new Map<number, T>();
-  const starts = Array.from({ length: Math.ceil(params.length / BATCH) }, (_, i) => i * BATCH);
-  const { count, error } = await inParallel(starts, 2, until, async (start) => {
-    const ids = params.slice(start, start + BATCH).map((_, i) => start + i);
-    for (;;) {
-      const left = ids.filter((id) => !answers.has(id));
-      const res = await fetch(alchemyUrl(network)!, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          left.map((id) => ({ jsonrpc: "2.0", id, method, params: params[id] }))
-        ),
-        cache: "no-store",
-        signal: AbortSignal.timeout(Math.max(1, Math.min(15_000, until - Date.now()))),
-      });
-      if (!res.ok && res.status !== 429) throw new Error(`Alchemy answered HTTP ${res.status}`);
-      const said = (await res.json().catch(() => null)) as unknown;
-      for (const { id, result } of Array.isArray(said) ? said : []) {
-        if (result !== undefined) answers.set(id, result as T);
-      }
-      if (ids.every((id) => answers.has(id))) return;
-      if (Date.now() + 1_500 > until) throw new Error(`Alchemy didn't answer every ${method}`);
-      await new Promise((done) => setTimeout(done, 1_500));
-    }
-  });
-  if (count < starts.length) throw error ?? new Error(`${network.name} took too long`);
-  return params.map((_, i) => answers.get(i)!);
+  const { answers, error } = await askMany<T>(network, method, params, until);
+  if (answers.length < params.length) throw error ?? new Error(`${network.name} took too long`);
+  return answers;
 }
 
 /** A contract that says no is normal. A network that doesn't answer must not look like that. */

@@ -1203,7 +1203,7 @@ test("all of Nexus speaks Spanish", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "No, gracias" }).click();
   const paths =
     " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
-    "portfolio/compare portfolio/plan portfolio/nfts market alerts wallets settings help privacy";
+    "portfolio/compare portfolio/plan portfolio/nfts portfolio/fees market alerts wallets settings help privacy";
   for (const path of paths.split(" ").filter((p, i) => p || i === 0)) {
     await page.goto(`/${path}`);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -1422,6 +1422,21 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await shot(page, "plan-reminder", project.name);
   await page.getByRole("button", { name: "Stop the reminder for Chainlink" }).click();
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
+});
+
+test("someone can see what they paid in fees", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Fees paid" }).click();
+  await expect(page.getByText("$78.13")).toBeVisible();
+  await expect(page.getByText(/For 33 transactions/)).toBeVisible();
+  const ethereum = page.getByRole("row", { name: /^Ethereum/ });
+  await expect(ethereum).toContainText("$77.80");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "fees", project.name);
+  await page.getByLabel("Wallet", { exact: true }).selectOption({ label: "Demo savings" });
+  await expect(page.getByText("No fees found")).toBeVisible();
 });
 
 test("someone can look at their NFTs", async ({ page }, { project }) => {

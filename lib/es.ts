@@ -1594,4 +1594,37 @@ export const es: Words = {
   "Nexus can't look for NFTs here yet": "Nexus todavía no puede buscar NFT aquí",
   "The NFTs can't be read just now. Try again in a minute.":
     "Los NFT no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
+  "Fees paid": "Comisiones pagadas",
+  Transactions: "Transacciones",
+  Fees: "Comisiones",
+  "Under a cent": "Menos de un centavo",
+  "No fees found": "No se encontraron comisiones",
+  "These wallets haven't paid for a transaction yet.":
+    "Estas billeteras todavía no han pagado ninguna transacción.",
+  "Fees altogether": "Comisiones en total",
+  "For one transaction, at what the coins were worth that day":
+    "Por una transacción, según lo que valían las monedas ese día",
+  "For {0} transactions, at what the coins were worth on the day":
+    "Por {0} transacciones, según lo que valían las monedas cada día",
+  "By network": "Por red",
+  Network: "Red",
+  "By month": "Por mes",
+  Month: "Mes",
+  "Looking through everything your wallets did. This can take up to a minute.":
+    "Revisando todo lo que hicieron tus billeteras. Puede tardar hasta un minuto.",
+  "{0} couldn't be read just now, so some fees are missing.":
+    "Ahora mismo no se pudo leer {0}, así que faltan algunas comisiones.",
+  "There is more than Nexus can read at once. The numbers are only complete since {0}.":
+    "Hay más de lo que Nexus puede leer de una vez. Los números solo están completos desde el {0}.",
+  "What your Ethereum wallets paid the networks for their transactions":
+    "Lo que tus billeteras de Ethereum pagaron a las redes por sus transacciones",
+  "Nexus looks up fees for Ethereum wallets. Add one under <0>Wallets</0>.":
+    "Nexus busca las comisiones de billeteras de Ethereum. Agrega una en <0>Billeteras</0>.",
+  "A transaction that failed costs a fee too, and those aren't counted here. Neither are fees on Bitcoin and Solana, or what an exchange or app kept for itself.":
+    "Una transacción fallida también cuesta una comisión, y esas no se cuentan aquí. Tampoco las comisiones de Bitcoin y Solana, ni lo que se quedó una plataforma de intercambio o una app.",
+  "Nexus only finds fees on Ethereum and its networks":
+    "Nexus solo encuentra comisiones en Ethereum y sus redes",
+  "Nexus can't look up fees here yet": "Nexus todavía no puede consultar las comisiones aquí",
+  "The fees can't be read just now. Try again in a minute.":
+    "Las comisiones no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
 };

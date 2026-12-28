@@ -100,6 +100,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **NFTs:** pictures, tickets and other single things in your wallets on Ethereum and its networks,
   with their pictures and a link to OpenSea. Junk is left out, and they don't count in the total,
   as nobody can say what one is worth. This needs an Alchemy key.
+- **Fees paid:** what your wallets on Ethereum and its networks paid for their transactions, by month
+  and by network, at what the coins were worth on the day. This needs an Alchemy key.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
   out of it, how much that is, and whether one of them is a person and not an app, which is what a
   trick looks like. Canceling is done at Revoke.cash, as Nexus never moves or changes anything.

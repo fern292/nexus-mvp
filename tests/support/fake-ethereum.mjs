@@ -209,6 +209,8 @@ export function createFakeEthereum() {
     // What the safety service says about a contract, by address.
     safety: /** @type {Record<string, object>} */ ({}),
     safetyDown: false,
+    /** @type {Record<string, object>} What a transaction cost, by its hash. */
+    receipts: {},
     /** @type {Record<string, any[]>} By network. */
     nfts: {},
     // Not every plan may leave junk out.
@@ -319,6 +321,7 @@ export function createFakeEthereum() {
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
     if (method === "eth_call") return reply(call(params[0], network));
+    if (method === "eth_getTransactionReceipt") return reply(state.receipts[params[0]] ?? null);
     if (method === "eth_getTransactionByHash") {
       return reply(state.inputs[params[0]] ? { input: state.inputs[params[0]] } : null);
     }
