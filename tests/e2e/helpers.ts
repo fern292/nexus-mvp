@@ -1,4 +1,19 @@
-import { expect, type Page } from "@playwright/test";
+import { randomInt } from "node:crypto";
+import { test as base, expect, type Page } from "@playwright/test";
+
+/**
+ * Every test is another visitor. From one address they would run into the limit on how often
+ * someone can sign in within a minute.
+ */
+export const test = base.extend({
+  context: async ({ context }, run) => {
+    const address = `10.${randomInt(256)}.${randomInt(256)}.${randomInt(256)}`;
+    await context.route("**/api/auth/**", (route) =>
+      route.continue({ headers: { ...route.request().headers(), "x-forwarded-for": address } })
+    );
+    await run(context);
+  },
+});
 
 /** Sign in to the demo from the front page, with the wallet it brings along. */
 export async function openDemo(page: Page, { tour = false } = {}) {

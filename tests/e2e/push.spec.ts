@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { expect, test } from "@playwright/test";
-import { expectNoSidewaysScroll, openDemo, shot } from "./helpers";
+import { expect } from "@playwright/test";
+import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
 
 // The smaller browser the other tests run in never allows notifications.
 test.use({ channel: "chromium" });

@@ -1,6 +1,6 @@
-import { expect, test, type Locator, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
-import { expectNoSidewaysScroll, openDemo, shot } from "./helpers";
+import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
 import { OWNER_KEY } from "./owner.mjs";
 
 /** Give the page a browser wallet that behaves like MetaMask, lower-case addresses included. */
