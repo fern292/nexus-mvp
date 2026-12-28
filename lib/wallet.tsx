@@ -27,7 +27,7 @@ interface AuthContextValue {
   /** What is happening right now, for buttons and spinners. */
   busy: ConnectorId | "demo" | null;
   /** What went wrong last, and which way in it belongs to. */
-  error: { from: "wallet" | "demo"; message: string } | null;
+  error: { from: "wallet" | "noWallet" | "demo"; message: string } | null;
   clearError: () => void;
   /** The link a phone wallet has to open, while one is being paired. */
   pairingUri: string | null;
@@ -57,12 +57,13 @@ export interface Signer {
   disconnect?: () => Promise<void>;
 }
 
+/** There is no wallet in this browser yet, so the way to get one is shown instead. */
+class NoWallet extends Error {}
+
 async function connectBrowserWallet(): Promise<Signer> {
   const provider = (window as unknown as { ethereum?: EIP1193Provider }).ethereum;
   if (!provider) {
-    throw new Error(
-      "No wallet found in this browser. Install MetaMask, or open this page in the MetaMask app."
-    );
+    throw new NoWallet("There's no wallet in this browser yet.");
   }
   const accounts = (await provider.request({ method: "eth_requestAccounts" })) as string[];
   if (!accounts?.[0]) throw new Error("Your wallet didn't share an account.");
@@ -147,7 +148,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       return true;
     } catch (err) {
       if (!(err instanceof PairingCancelled)) {
-        setError({ from: "wallet", message: readableError(err) });
+        const from = err instanceof NoWallet ? "noWallet" : "wallet";
+        setError({ from, message: readableError(err) });
       }
       return false;
     } finally {

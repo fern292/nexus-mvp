@@ -879,6 +879,27 @@ test("declining in the wallet asks once and says what happened", async ({ page }
   await expect(page.getByRole("button", { name: /MetaMask/ })).toBeEnabled();
 });
 
+test("shows where to get a wallet when there is none", async ({ page }, { project }) => {
+  await page.goto("/portfolio");
+  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  const dialog = page.getByRole("dialog", { name: "Connect wallet" });
+  await dialog.getByRole("button", { name: /^MetaMask/ }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("There's no wallet in this browser yet.");
+  const get = dialog.getByRole("link", { name: /^(Get|Install) MetaMask$/ });
+  await expect(get).toHaveAttribute("href", "https://metamask.io/download");
+  await shot(page, "no-wallet", project.name);
+  if (project.name === "phone") {
+    await expect(dialog.getByRole("link", { name: "Open in MetaMask" })).toHaveAttribute(
+      "href",
+      `https://metamask.app.link/dapp/${new URL(page.url()).host}/portfolio`
+    );
+  } else {
+    await dialog.getByRole("button", { name: "Reload page" }).click();
+    await expect(dialog).toBeHidden();
+  }
+  await expectNoSidewaysScroll(page);
+});
+
 test("everything can be reached from the keyboard", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");

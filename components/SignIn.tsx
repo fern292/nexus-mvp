@@ -76,6 +76,44 @@ function PairingCode({ uri }: { uri: string }) {
   );
 }
 
+/** For someone without a wallet: where to get one, and how to come back with it. */
+function GetWallet({ message }: { message: string }) {
+  // A phone's browser can't hold a wallet. There, the page has to be opened inside the app.
+  const [isPhone] = useState(() => window.matchMedia("(pointer: coarse)").matches);
+  const { host, pathname } = window.location;
+  return (
+    <div className="mt-4 space-y-3 rounded-2xl border border-edge bg-ground p-4 text-[15px]">
+      <p role="alert" className="font-medium text-ink">
+        {message}
+      </p>
+      <p className="text-soft">
+        {isPhone
+          ? "Get the free MetaMask app, then open Nexus inside it."
+          : "MetaMask is free. Once it's installed and set up, reload this page and connect again."}
+      </p>
+      <div className="flex flex-wrap gap-2">
+        <a
+          href="https://metamask.io/download"
+          target="_blank"
+          rel="noreferrer"
+          className={primaryButton}
+        >
+          {isPhone ? "Get MetaMask" : "Install MetaMask"}
+        </a>
+        {isPhone ? (
+          <a href={`https://metamask.app.link/dapp/${host}${pathname}`} className={secondaryButton}>
+            Open in MetaMask
+          </a>
+        ) : (
+          <button onClick={() => window.location.reload()} className={secondaryButton}>
+            Reload page
+          </button>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /** The demo wallet asks what MetaMask would, so a visitor sees how signing in works. */
 function DemoWallet({ onClose }: { onClose: () => void }) {
   const { busy, error, signInToDemo } = useAuth();
@@ -197,6 +235,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
               </button>
             )}
           </div>
+          {error?.from === "noWallet" && <GetWallet message={error.message} />}
           {error?.from === "wallet" && (
             <div className="mt-4">
               <Notice tone="error">{error.message}</Notice>

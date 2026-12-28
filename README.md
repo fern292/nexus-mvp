@@ -84,6 +84,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
+- **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
+  to open Nexus inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
   account that is deleted after a day. Its coins are made up. Everything else is what a real
   account gets: today's prices, every token, following real wallets, Discord alerts, and coins
