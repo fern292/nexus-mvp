@@ -12,6 +12,7 @@ import {
   fallbackPrices,
 } from "@/lib/demo";
 import { formatUsd, toAmount } from "@/lib/format";
+import { goalColumns } from "@/lib/goal";
 import { getPrices, getPricesOn, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
@@ -283,6 +284,19 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
     }));
   const longTerm = history(worth(typed.assets), 2);
   const wallets = sum(each.map((w) => w.points));
+  // A third more than there is, by the end of next year.
+  await prisma.user.update({
+    where: { id: user.id },
+    data: goalColumns(
+      {
+        usd: roundish(
+          (worth(typed.assets) + each.reduce((s, w) => s + w.points.at(-1)!.value, 0)) * 1.33
+        ),
+        by: `${now.getUTCFullYear() + 1}-12-31`,
+      },
+      false
+    ),
+  });
   const snapshots = [
     { portfolioId: null, points: sum([wallets, longTerm]) },
     { portfolioId: synced.id, points: wallets },

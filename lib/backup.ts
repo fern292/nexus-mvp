@@ -6,6 +6,8 @@ import { ApiError, type CurrentUser } from "@/lib/api";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { MAX_MOVES, parseMove } from "@/lib/moves";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
+import { type Goal } from "@/lib/goal-plan";
+import { goalColumns, goalOf, parseGoal } from "@/lib/goal";
 import { isCoinKey } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
@@ -76,6 +78,8 @@ interface Backup {
     isImported: boolean;
   }>;
   targets: Array<{ contract: string; percent: number }>;
+  /** Older files don't have it. */
+  goal: (Goal & { isReached: boolean }) | null;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
   /** The same for each wallet. Older files don't have it. */
@@ -86,8 +90,12 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
   const asc = "asc" as const;
   const oldestFirst = { orderBy: [{ createdAt: asc }, { id: asc }] };
   const where = { userId };
-  const [portfolios, wallets, trades, moves, alerts, picks, targets, snapshots, values] =
+  const [user, portfolios, wallets, trades, moves, alerts, picks, targets, snapshots, values] =
     await Promise.all([
+      prisma.user.findUniqueOrThrow({
+        where: { id: userId },
+        select: { goalUsd: true, goalBy: true, goalReachedAt: true },
+      }),
       prisma.portfolio.findMany({
         where,
         ...oldestFirst,
@@ -113,6 +121,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
         select: { createdAt: true, totalUsd: true, wallet: { select: { address: true } } },
       }),
     ]);
+  const goal = goalOf(user);
   const places = new Map(portfolios.map((p, i) => [p.id, i]));
   const placeOf = (id: string | null) => (id === null ? null : (places.get(id) ?? null));
   const perDay = new Map(
@@ -179,6 +188,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       isImported,
     })),
     targets: targets.map(({ contract, percent }) => ({ contract, percent })),
+    goal: goal && { ...goal, isReached: user.goalReachedAt !== null },
     history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
       at: s.createdAt.toISOString(),
       totalUsd: s.totalUsd,
@@ -358,6 +368,11 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       }),
       (t) => t.contract
     ),
+    goal: maybe(file.goal, (v) => {
+      if (typeof v !== "object") throw broken();
+      const { isReached, ...goal } = v as Fields;
+      return { ...parseGoal(goal), isReached: isReached === true };
+    }),
     history: list(file.history, MAX_POINTS).map((h) => ({
       ...readPoint(h),
       portfolio: placeOf(h.portfolio),
@@ -399,6 +414,11 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.portfolioSnapshot.deleteMany({ where });
     await tx.wallet.deleteMany({ where });
     await tx.portfolio.deleteMany({ where });
+    const { goal } = backup;
+    await tx.user.update({
+      where: { id: userId },
+      data: goalColumns(goal, goal?.isReached === true),
+    });
 
     // A moment apart, because lists are in the order things were made.
     const start = Date.now() - 60_000;

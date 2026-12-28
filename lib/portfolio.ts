@@ -3,6 +3,7 @@ import { getHoldings, spotOf, type Holding } from "@/lib/chain";
 import { fallbackPrices } from "@/lib/demo";
 import { readSampleWallet } from "@/lib/demo-wallet";
 import { formatBalance, toAmount } from "@/lib/format";
+import { checkGoal } from "@/lib/goal";
 import { addUpGains, readGains, type TotalGain } from "@/lib/gains";
 import { announce } from "@/lib/live";
 import { getPrices, type PriceMap } from "@/lib/prices";
@@ -366,7 +367,7 @@ export async function refreshPrices(userId: string): Promise<void> {
 
 /** Record the value of everything, each portfolio and each wallet, at most one point an hour. */
 export async function takeSnapshot(userId: string): Promise<void> {
-  await withLock(userId, async (tx) => {
+  const totalUsd = await withLock(userId, async (tx) => {
     const assets = await tx.asset.findMany({
       where: assetsIn({ userId }),
       select: { walletId: true, portfolioId: true, valueUsd: true },
@@ -419,7 +420,9 @@ export async function takeSnapshot(userId: string): Promise<void> {
         .filter(([walletId]) => !newest.has(walletId))
         .map(([walletId, totalUsd]) => ({ walletId, totalUsd })),
     });
+    return assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
   });
+  await checkGoal(userId, totalUsd).catch((err) => logError("[goal] Failed:", err));
 }
 
 export interface Totals {

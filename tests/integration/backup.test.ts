@@ -61,6 +61,7 @@ it("brings everything back as it was, also in another demo", async () => {
   });
   const backup = await backUp();
   expect(backup.moves).toHaveLength(1);
+  expect(backup.goal).toMatchObject({ isReached: false });
   expect(backup.trades.length).toBeGreaterThan(5);
   expect(backup.alerts.length).toBeGreaterThan(1);
   expect(JSON.stringify(backup)).not.toContain(id);
@@ -78,11 +79,10 @@ it("brings everything back as it was, also in another demo", async () => {
   expect(again.walletHistory.length).toBeGreaterThanOrEqual(backup.walletHistory.length);
   expect(again.history.length).toBeGreaterThanOrEqual(backup.history.length);
 
-  // A file from before there were moves.
-  expect((await post({ ...backup, moves: undefined, walletHistory: undefined }, true)).status).toBe(
-    200
-  );
-  expect((await backUp()).moves).toEqual([]);
+  // A file from before there were moves and goals.
+  const old = { ...backup, moves: undefined, walletHistory: undefined, goal: undefined };
+  expect((await post(old, true)).status).toBe(200);
+  expect(await backUp()).toMatchObject({ moves: [], goal: null });
 
   await openDemo(OTHER);
   expect((await post(backup, true)).status).toBe(200);
@@ -118,6 +118,8 @@ it("refuses files that are damaged or from somewhere else, and changes nothing",
     { ...own, portfolios: [own.portfolios[0], own.portfolios[0]] },
     { ...own, wallets: [{ address: "0x12" }] },
     { ...own, wallets: undefined },
+    { ...own, goal: { usd: -1, by: null } },
+    { ...own, goal: 5 },
     { ...own, trades: [{ ...trade, portfolio: 7 }] },
     { ...own, trades: [{ ...trade, contract: "../../evil" }] },
     { ...own, trades: [{ ...trade, amount: -1 }] },

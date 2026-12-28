@@ -20,6 +20,10 @@ model User {
   summarySentAt     DateTime?
   // When the wanted mix was last checked for coins that drifted. Empty is off.
   driftCheckedAt    DateTime?
+  // What all coins together should be worth, by when, and when that was reached.
+  goalUsd           Float?
+  goalBy            DateTime?
+  goalReachedAt     DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

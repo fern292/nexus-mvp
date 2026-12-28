@@ -3,6 +3,7 @@
 import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { AllocationBars } from "@/components/charts";
+import { GoalCard } from "@/components/GoalCard";
 import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
 import { Icon, type IconName } from "@/components/icons";
 import { LatestAlert, MoversPanel, PortfolioList, ValueHero } from "@/components/Overview";
@@ -123,6 +124,7 @@ export function DashboardView() {
         <Holdings />
         <div className="grid content-start gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-1">
           <PortfolioList className="contents" />
+          <GoalCard />
           <LatestAlert />
         </div>
       </div>

@@ -1367,6 +1367,33 @@ test("someone can pick light, dark or what their device is set to", async ({ pag
   expect(await ground()).toBe(DARK);
 });
 
+test("someone can set a goal and see how far along they are", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/dashboard");
+  const card = page.locator("section", { has: page.getByRole("heading", { name: "Your goal" }) });
+  await expect(card.getByText(/to go\. If prices stayed as they are/)).toBeVisible();
+  await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", /^7\d$/);
+  await card.scrollIntoViewIfNeeded();
+  await shot(page, "goal", project.name);
+  await card.getByRole("button", { name: "Change" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel(/What should all your coins be worth/).fill("0");
+  await dialog.getByRole("button", { name: "Save goal" }).click();
+  await expect(dialog.getByText("Enter an amount of at least $1")).toBeVisible();
+  await shot(page, "goal-form", project.name);
+  await dialog.getByLabel(/What should all your coins be worth/).fill("1,000");
+  await dialog.getByLabel(/By when/).fill("");
+  await dialog.getByRole("button", { name: "Save goal" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(card.getByText("You made it.")).toBeVisible();
+  await expect(card.getByText("100%")).toBeVisible();
+  await card.getByRole("button", { name: "Change" }).click();
+  await dialog.getByRole("button", { name: "Remove goal" }).click();
+  await expect(card.getByRole("button", { name: "Set a goal" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+});
+
 test("someone can see amounts in their own currency", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

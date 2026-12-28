@@ -1460,4 +1460,27 @@ export const es: Words = {
   "Amounts are turned into it at today's rate, also what you paid in the past. What you type in, alerts, notifications, the tax report and downloads stay in US dollars.":
     "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. Lo que escribes, las alertas, las notificaciones, el informe de impuestos y las descargas siguen en dólares estadounidenses.",
   "{0} more, with nothing to take right now": "{0} más, sin nada que tomar ahora mismo",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
+    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, tu meta y el reparto que quieres.",
+  "What should all your coins be worth, in US dollars?":
+    "¿Cuánto deberían valer todas tus monedas, en dólares estadounidenses?",
+  "By when?": "¿Para cuándo?",
+  "Save goal": "Guardar meta",
+  "Remove goal": "Quitar meta",
+  "{0} of {1}": "{0} de {1}",
+  "Your goal": "Tu meta",
+  "Set a goal": "Poner una meta",
+  "You made it.": "Lo lograste.",
+  "{0} to go. If prices stayed as they are, that is {1} a month until {2}.":
+    "Faltan {0}. Si los precios se quedaran como están, serían {1} al mes hasta el {2}.",
+  "{0} to go. The day you picked was {1}.": "Faltan {0}. El día que elegiste era el {1}.",
+  "{0} to go. Nexus tells you when you get there.": "Faltan {0}. Nexus te avisa cuando llegues.",
+  "Pick an amount for all your coins together, and see how far along you are.":
+    "Elige una cantidad para todas tus monedas juntas y mira cuánto llevas.",
+  "Enter an amount of at least $1": "Escribe una cantidad de al menos $1",
+  "Choose a day, or leave it empty": "Elige un día o déjalo vacío",
+  "That day is too far away": "Ese día está demasiado lejos",
+  "Choose a day that is still to come": "Elige un día que aún no haya llegado",
+  "You reached your goal": "Alcanzaste tu meta",
+  "Your coins are worth {0}, and your goal was {1}.": "Tus monedas valen {0} y tu meta era {1}.",
 };

@@ -64,6 +64,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or
   sell to get there. Coins that drifted five points or more stand out, and a switch
   sends one notification when that happens.
+- **A goal:** what all coins together should be worth, with a day to get there if someone wants one.
+  The dashboard shows how far along it is and what is missing each month at today's prices. One
+  notification says when it is reached, within a day at the latest for whoever isn't looking.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
