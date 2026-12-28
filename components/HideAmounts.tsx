@@ -31,7 +31,7 @@ export function HideChoice() {
         <h2 className="text-lg font-semibold">{tr("Hide amounts")}</h2>
         <p className="text-[0.9375rem] text-mute">
           {tr(
-            "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications on your device still show amounts. The eye next to your total does the same."
+            "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications have their own switch, under Alerts. The eye next to your total does the same."
           )}
         </p>
       </div>

@@ -128,6 +128,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   downloads stay in dollars.
 - **Hiding amounts:** an eye next to the total covers what someone has and what it is worth, on that
   device, also in charts and in the list of notifications. Prices and percentages stay.
+- **Private notifications:** on a phone or computer, notifications don't say how much someone has,
+  as a lock screen is there for everyone to read. A switch shows the amounts, for each device.
 - **Text size:** three sizes for all of Nexus, in Settings and on the Help page, for each device.
 - **Light or dark:** next to the text size. Dark unless someone picks light, or what their device
   is set to.

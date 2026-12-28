@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
               "What your coins were worth over time, for the charts, and the messages Nexus sent you."
             ),
             tr(
-              "If you switch on notifications: the address your browser gives for them, and the language to write them in."
+              "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts."
             ),
             tr(
               "If you switch on the weekly summary: your time zone, so that it comes in the morning."

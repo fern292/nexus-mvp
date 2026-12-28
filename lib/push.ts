@@ -3,6 +3,7 @@ import type { PushDevice } from "@prisma/client";
 import { sendNotification, WebPushError } from "web-push";
 import { ApiError } from "@/lib/api";
 import { appUrl } from "@/lib/config";
+import { coverAmounts } from "@/lib/hidden";
 import { type Language, readLanguage, translateSentence } from "@/lib/language";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
@@ -70,16 +71,19 @@ interface Push {
   message: string;
   /** Opened when the notification is pressed. */
   path: string;
+  /** Nothing in it is about someone's own money, so it is never covered. */
+  isPublic?: boolean;
 }
 
-async function sendTo(device: PushDevice, push: Push): Promise<boolean> {
+async function sendTo(
+  device: PushDevice,
+  { title, message, path, isPublic }: Push
+): Promise<boolean> {
   const { endpoint, p256dh, auth } = device;
   const words = wordsOf(readLanguage(device.language));
-  const own = {
-    ...push,
-    title: translateSentence(words, push.title),
-    message: translateSentence(words, push.message),
-  };
+  const isCovered = !device.showsAmounts && !isPublic;
+  const write = (text: string) => translateSentence(words, isCovered ? coverAmounts(text) : text);
+  const own = { path, title: write(title), message: write(message) };
   const url = appUrl();
   try {
     await sendNotification({ endpoint, keys: { p256dh, auth } }, JSON.stringify(own), {
@@ -122,7 +126,8 @@ export async function addDevice(userId: string, body: Record<string, unknown>, l
   const device = await prisma.pushDevice.upsert({
     where: { endpoint },
     create: { userId, endpoint, language, ...keys },
-    update: { userId, language, ...keys },
+    // Whoever had it before chose for themselves, so amounts start covered again.
+    update: { userId, language, showsAmounts: false, ...keys },
   });
   const isSent = await sendTo(device, {
     title: "Alerts are on",

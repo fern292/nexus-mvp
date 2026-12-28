@@ -23,11 +23,15 @@ test("alerts can come to this device", async ({ page, context, baseURL }, { proj
       sessionStorage.getItem("subscribed") ? (subscription as unknown as PushSubscription) : null;
   }, endpoint);
   let devices: string[] = [];
+  let showingAmounts: string[] = [];
   await page.route("**/api/push", async (route) => {
     const method = route.request().method();
     if (method === "POST") devices = [createHash("sha256").update(endpoint).digest("hex")];
     if (method === "DELETE") devices = [];
-    await route.fulfill({ json: { data: { publicKey: "key", devices } } });
+    if (method === "PATCH") {
+      showingAmounts = route.request().postDataJSON().showsAmounts ? devices : [];
+    }
+    await route.fulfill({ json: { data: { publicKey: "key", devices, showingAmounts } } });
   });
 
   await page.goto("/");
@@ -38,6 +42,13 @@ test("alerts can come to this device", async ({ page, context, baseURL }, { proj
   await toggle.click();
   await expect(toggle).toBeChecked();
   await expect(page.getByText("Alerts show up on this device")).toBeVisible();
+  const amounts = page.getByRole("switch", { name: "Show amounts in notifications" });
+  await expect(amounts).not.toBeChecked();
+  await amounts.click();
+  await expect(amounts).toBeChecked();
+  await expect(page.getByText("Anyone who sees your lock screen")).toBeVisible();
+  await amounts.click();
+  await expect(amounts).not.toBeChecked();
   await expectNoSidewaysScroll(page);
   await shot(page, "alerts-on-device", project.name);
 

@@ -15,6 +15,8 @@ export type PushState =
 export interface PushInfo {
   publicKey: string;
   devices: string[];
+  /** The devices whose notifications say how much someone has. */
+  showingAmounts: string[];
 }
 
 const isSupported = () =>
@@ -30,6 +32,18 @@ async function currentSubscription(): Promise<PushSubscription | null> {
 async function mark(endpoint: string): Promise<string> {
   const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(endpoint));
   return [...new Uint8Array(hash)].map((byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/** Whether notifications on this device say how much someone has. */
+export async function readShowsAmounts({ showingAmounts }: PushInfo): Promise<boolean> {
+  const subscription = await currentSubscription();
+  return !!subscription && showingAmounts.includes(await mark(subscription.endpoint));
+}
+
+export async function chooseShowsAmounts(showsAmounts: boolean): Promise<void> {
+  const subscription = await currentSubscription();
+  if (!subscription) return;
+  await api("/api/push", "PATCH", { endpoint: subscription.endpoint, showsAmounts });
 }
 
 export async function readPushState({ devices }: PushInfo): Promise<PushState> {

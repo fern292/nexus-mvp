@@ -10,9 +10,11 @@ export async function notify(input: {
   message: string;
   /** What a notification on a device opens. */
   path?: string;
+  /** Nothing in it is about someone's own money, like the price of a coin. */
+  isPublic?: boolean;
 }): Promise<void> {
-  const { userId, alertId, title, message, path = "/alerts" } = input;
+  const { userId, alertId, title, message, path = "/alerts", isPublic } = input;
   await prisma.notification.create({ data: { userId, alertId, title, message } });
   announce(userId, "notifications");
-  await pushToDevices(userId, { title, message, path });
+  await pushToDevices(userId, { title, message, path, isPublic });
 }

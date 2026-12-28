@@ -104,6 +104,7 @@ export async function writeProblem(
       title: "Nexus has a problem",
       message: `${explain(what)}. Only you, the owner, get this message.`,
       path: "/problems",
+      isPublic: true,
     });
   }
 }

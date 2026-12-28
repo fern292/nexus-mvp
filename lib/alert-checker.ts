@@ -111,6 +111,7 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
       alertId: alert.id,
       title: evaluation.title!,
       message: evaluation.message!,
+      isPublic: true,
     });
     result.triggered.push({ alertId: alert.id, message: evaluation.message! });
   }

@@ -16,6 +16,7 @@ import {
   POST as switchOn,
 } from "@/app/api/push/route";
 import { checkAlerts } from "@/lib/alert-checker";
+import { notify } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { deviceMark, MAX_DEVICES } from "@/lib/push";
 import { answer, request } from "../support/http";
@@ -83,6 +84,31 @@ describe("alerts on a device", () => {
       ["laptop", "Chainlink is above $10.00"],
       ["phone", "Chainlink está por encima de $10.00"],
     ]);
+  });
+
+  it("don't say how much someone has, unless that device may", async () => {
+    await answer(switchOn(request("/", device("phone"))), 201);
+    await answer(switchOn(request("/", device("laptop"))), 201);
+    const { endpoint } = device("laptop");
+    await answer(choose(request("/", { endpoint, showsAmounts: "yes" }, "PATCH")), 400);
+    await answer(choose(request("/", { endpoint, showsAmounts: true }, "PATCH")));
+    const { data } = await answer(read());
+    expect(data.showingAmounts).toEqual([deviceMark(endpoint)]);
+    send.mockClear();
+    await notify({ userId, title: "You have $1,000.00", message: "2.5 ETH arrived." });
+    expect(sent().sort()).toEqual([
+      ["laptop", "You have $1,000.00"],
+      ["phone", "You have ••••"],
+    ]);
+    expect(send.mock.calls.map(([, body]) => JSON.parse(String(body)).message).sort()).toEqual([
+      "2.5 ETH arrived.",
+      "•••• ETH arrived.",
+    ]);
+    // Nexus itself keeps the whole text.
+    expect((await prisma.notification.findFirst())?.title).toBe("You have $1,000.00");
+    // The next one to use the device chooses for themselves.
+    await answer(switchOn(request("/", device("laptop"))), 201);
+    expect((await answer(read())).data.showingAmounts).toEqual([]);
   });
 
   it("don't stand in the way of the alert in the app", async () => {

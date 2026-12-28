@@ -1246,8 +1246,6 @@ export const es: Words = {
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella y el reparto que quieres.",
   "What your coins were worth over time, for the charts, and the messages Nexus sent you.":
     "Lo que valieron tus monedas con el tiempo, para los gráficos, y los mensajes que Nexus te envió.",
-  "If you switch on notifications: the address your browser gives for them, and the language to write them in.":
-    "Si activas las notificaciones: la dirección que tu navegador da para ellas, y el idioma en que escribirlas.",
   "If you switch on the weekly summary: your time zone, so that it comes in the morning.":
     "Si activas el resumen semanal: tu zona horaria, para que llegue por la mañana.",
   "There are no ads and no trackers. Nexus doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose.":
@@ -1532,8 +1530,6 @@ export const es: Words = {
     "Querías que te lo recordara cada mes. Nexus nunca compra nada por su cuenta.",
   "Hide amounts": "Ocultar importes",
   "Show amounts": "Mostrar importes",
-  "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications on your device still show amounts. The eye next to your total does the same.":
-    "Tapa lo que tienes y lo que vale, para cuando alguien pueda ver tu pantalla. Los precios y los porcentajes se quedan. Las notificaciones en tu dispositivo siguen mostrando importes. El ojo junto a tu total hace lo mismo.",
   "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
     "Los precios, y las señales de que una moneda podría ser una estafa, se consultan por moneda, sin tu billetera ni cuánto tienes.",
   "People who buy it may not be able to sell it again.":
@@ -1643,4 +1639,14 @@ export const es: Words = {
   "Save the picture": "Guardar la imagen",
   "Make a picture to share": "Crear una imagen para compartir",
   "Share it": "Compartirla",
+  "Covers what you have and what it's worth, for when someone can see your screen. Prices and percentages stay. Notifications have their own switch, under Alerts. The eye next to your total does the same.":
+    "Tapa lo que tienes y lo que vale, para cuando alguien pueda ver tu pantalla. Los precios y los porcentajes se quedan. Las notificaciones tienen su propio interruptor, en Alertas. El ojo junto a tu total hace lo mismo.",
+  "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts.":
+    "Si activas las notificaciones: la dirección que tu navegador da para ellas, el idioma en que se escriben y si pueden mostrar importes.",
+  "Show amounts in notifications": "Mostrar importes en las notificaciones",
+  "Anyone who sees your lock screen can read what you have.":
+    "Quien vea tu pantalla de bloqueo puede leer lo que tienes.",
+  "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything.":
+    "Lo que tienes va tapado, para que nadie lo lea en tu pantalla de bloqueo. Los precios se quedan, y Nexus lo muestra todo.",
+  "Choose whether amounts are shown": "Elige si se muestran los importes",
 };

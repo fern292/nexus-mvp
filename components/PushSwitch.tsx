@@ -5,9 +5,11 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Notice, Switch } from "@/components/ui";
 import { api, errorMessage } from "@/lib/client-api";
 import {
+  chooseShowsAmounts,
   type PushInfo,
   type PushState,
   readPushState,
+  readShowsAmounts,
   switchPushOff,
   switchPushOn,
 } from "@/lib/push-client";
@@ -33,7 +35,11 @@ export function PushSwitch() {
     queryKey: KEY,
     queryFn: async () => {
       const { data: info } = await api<{ data: PushInfo }>("/api/push");
-      return { info, state: await readPushState(info) };
+      const [state, showsAmounts] = await Promise.all([
+        readPushState(info),
+        readShowsAmounts(info),
+      ]);
+      return { info, state, showsAmounts };
     },
   });
   const change = useMutation({
@@ -43,7 +49,11 @@ export function PushSwitch() {
     },
     onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
   });
-  const failure = change.error ?? (data ? null : error);
+  const cover = useMutation({
+    mutationFn: () => chooseShowsAmounts(!data?.showsAmounts),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: KEY }),
+  });
+  const failure = change.error ?? cover.error ?? (data ? null : error);
   const canSwitch = data?.state === "on" || data?.state === "off";
   return (
     <div>
@@ -65,6 +75,28 @@ export function PushSwitch() {
           />
         )}
       </div>
+      {data?.state === "on" && (
+        <div className="mt-4 flex items-center justify-between gap-4">
+          <div>
+            <p className="text-[0.9375rem] font-medium text-soft">
+              {tr("Show amounts in notifications")}
+            </p>
+            <p className="mt-1 text-[0.9375rem] text-mute">
+              {data.showsAmounts
+                ? tr("Anyone who sees your lock screen can read what you have.")
+                : tr(
+                    "What you have is covered, so nobody can read it on your lock screen. Prices stay, and Nexus itself shows everything."
+                  )}
+            </p>
+          </div>
+          <Switch
+            label={tr("Show amounts in notifications")}
+            checked={data.showsAmounts}
+            onChange={() => cover.mutate()}
+            disabled={cover.isPending || change.isPending}
+          />
+        </div>
+      )}
       {failure && (
         <div className="mt-3">
           <Notice tone="error">{tr.any(errorMessage(failure))}</Notice>

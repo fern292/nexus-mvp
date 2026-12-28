@@ -9,12 +9,15 @@ import { allowAttempt } from "@/lib/rate-limit";
 export const GET = withUser(async (user) => {
   const devices = await prisma.pushDevice.findMany({
     where: { userId: user.id },
-    select: { endpoint: true },
+    select: { endpoint: true, showsAmounts: true },
   });
   return NextResponse.json({
     data: {
       publicKey: pushKeys().publicKey,
       devices: devices.map(({ endpoint }) => deviceMark(endpoint)),
+      showingAmounts: devices
+        .filter(({ showsAmounts }) => showsAmounts)
+        .map(({ endpoint }) => deviceMark(endpoint)),
     },
   });
 });
@@ -30,15 +33,23 @@ export const POST = withUser(async (user, request: NextRequest) => {
   return NextResponse.json({ status: "on" }, { status: 201 });
 });
 
-/** PATCH /api/push: choose the language of a device's notifications. Body: { endpoint, language }. */
+/**
+ * PATCH /api/push: choose how a device's notifications are written.
+ * Body: { endpoint, language?, showsAmounts? }.
+ */
 export const PATCH = withUser(async (user, request: NextRequest) => {
-  const { endpoint, language } = await readJson(request);
-  if (!isLanguage(language)) throw new ApiError(400, "Nexus doesn't speak that language");
+  const { endpoint, language, showsAmounts } = await readJson(request);
+  if (language !== undefined && !isLanguage(language)) {
+    throw new ApiError(400, "Nexus doesn't speak that language");
+  }
+  if (showsAmounts !== undefined && typeof showsAmounts !== "boolean") {
+    throw new ApiError(400, "Choose whether amounts are shown");
+  }
   await prisma.pushDevice.updateMany({
     where: { userId: user.id, endpoint: String(endpoint ?? "") },
-    data: { language },
+    data: { language, showsAmounts },
   });
-  return NextResponse.json({ language });
+  return NextResponse.json({ status: "saved" });
 });
 
 /** DELETE /api/push: switch a device off. Body: { endpoint }. */
