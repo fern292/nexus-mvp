@@ -27,6 +27,7 @@ const PAGES = [
   [
     "portfolio/taxes",
     "portfolio/targets",
+    "portfolio/nfts",
     "portfolio/compare",
     "portfolio/plan",
     "market",

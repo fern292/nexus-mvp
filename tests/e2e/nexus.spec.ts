@@ -1203,7 +1203,7 @@ test("all of Nexus speaks Spanish", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "No, gracias" }).click();
   const paths =
     " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
-    "portfolio/compare portfolio/plan market alerts wallets settings help privacy";
+    "portfolio/compare portfolio/plan portfolio/nfts market alerts wallets settings help privacy";
   for (const path of paths.split(" ").filter((p, i) => p || i === 0)) {
     await page.goto(`/${path}`);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -1422,6 +1422,21 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await shot(page, "plan-reminder", project.name);
   await page.getByRole("button", { name: "Stop the reminder for Chainlink" }).click();
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
+});
+
+test("someone can look at their NFTs", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "NFTs" }).click();
+  await expect(page.getByRole("heading", { name: "NFTs", level: 1 })).toBeVisible();
+  const cat = page.getByRole("img", { name: "Sleepy Cat #7" });
+  await cat.scrollIntoViewIfNeeded();
+  await expect.poll(() => cat.evaluate((i: HTMLImageElement) => i.naturalWidth)).toBeGreaterThan(0);
+  await expect(page.getByText("Tickets · on Base")).toBeVisible();
+  await expect(page.getByText("No NFTs found in this wallet.").first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "nfts", project.name);
 });
 
 test("a coin's page says when it looks like a scam", async ({ page }, { project }) => {

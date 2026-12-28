@@ -65,6 +65,8 @@ export function setUpTestWorld() {
       marketDown: false,
       safety: {},
       safetyDown: false,
+      nfts: {},
+      keepsJunk: false,
       safetyCalls: 0,
       totalsDown: false,
       ratesDown: false,

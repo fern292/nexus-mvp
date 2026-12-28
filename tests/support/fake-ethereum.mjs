@@ -209,6 +209,10 @@ export function createFakeEthereum() {
     // What the safety service says about a contract, by address.
     safety: /** @type {Record<string, object>} */ ({}),
     safetyDown: false,
+    /** @type {Record<string, any[]>} By network. */
+    nfts: {},
+    // Not every plan may leave junk out.
+    keepsJunk: false,
     safetyCalls: 0,
     totalsDown: false,
     /** How often the market was asked for anything. */
@@ -491,6 +495,19 @@ export function createFakeEthereum() {
 
     const url = new URL(req.url, "http://localhost");
     const { pathname } = url;
+    if (pathname.endsWith("/getNFTsForOwner")) {
+      const network = pathname.split("/")[1];
+      if (state.unreachable.has(network)) return send(503, {});
+      const skipsJunk = url.searchParams.has("excludeFilters[]");
+      if (skipsJunk && state.keepsJunk) return send(400, {});
+      const own = (state.nfts[network] ?? []).filter((n) => !skipsJunk || !n.contract.isSpam);
+      const start = Number(url.searchParams.get("pageKey") ?? 0);
+      const end = start + 100;
+      return send(200, {
+        ownedNfts: own.slice(start, end),
+        pageKey: end < own.length ? String(end) : undefined,
+      });
+    }
     if (pathname === "/exchange_rates") {
       if (state.ratesDown) return send(503, {});
       const rate = (value, type = "fiat") => ({ value, type });

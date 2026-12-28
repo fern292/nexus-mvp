@@ -1575,4 +1575,23 @@ export const es: Words = {
   "Looked at on {0}.": "Revisada en {0}.",
   "An automatic check by <0>GoPlus</0>. It can miss things or be wrong, and it doesn't say whether the price will rise.":
     "Una revisión automática de <0>GoPlus</0>. Puede pasar cosas por alto o equivocarse, y no dice si el precio va a subir.",
+  NFTs: "NFT",
+  "No picture": "Sin imagen",
+  "Looking for NFTs": "Buscando NFT",
+  "No NFTs found in this wallet.": "No se encontraron NFT en esta billetera.",
+  "{0} couldn't be read just now.": "Ahora mismo no se pudo leer {0}.",
+  "This wallet has more than Nexus reads. These are the newest.":
+    "Esta billetera tiene más de lo que Nexus lee. Estos son los más nuevos.",
+  "Pictures, tickets and other single things in your Ethereum wallets":
+    "Imágenes, entradas y otras cosas únicas en tus billeteras de Ethereum",
+  "Nothing to show yet": "Nada que mostrar todavía",
+  "Nexus looks for NFTs in Ethereum wallets. Add one under <0>Wallets</0>.":
+    "Nexus busca NFT en billeteras de Ethereum. Agrega una en <0>Billeteras</0>.",
+  "They aren't part of your total, because nobody can say what one is worth until it's sold. NFTs that look like junk or a trap are left out. If a stranger sends you one, don't open any website it names.":
+    "No forman parte de tu total, porque nadie puede decir cuánto vale uno hasta que se vende. Los NFT que parecen basura o una trampa no se muestran. Si un desconocido te envía uno, no abras ningún sitio web que mencione.",
+  "Nexus only finds NFTs on Ethereum and its networks":
+    "Nexus solo encuentra NFT en Ethereum y sus redes",
+  "Nexus can't look for NFTs here yet": "Nexus todavía no puede buscar NFT aquí",
+  "The NFTs can't be read just now. Try again in a minute.":
+    "Los NFT no se pueden leer ahora mismo. Inténtalo de nuevo en un minuto.",
 };

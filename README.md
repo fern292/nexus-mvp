@@ -97,6 +97,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
+- **NFTs:** pictures, tickets and other single things in your wallets on Ethereum and its networks,
+  with their pictures and a link to OpenSea. Junk is left out, and they don't count in the total,
+  as nobody can say what one is worth. This needs an Alchemy key.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
   out of it, how much that is, and whether one of them is a person and not an app, which is what a
   trick looks like. Canceling is done at Revoke.cash, as Nexus never moves or changes anything.
@@ -224,6 +227,9 @@ A few choices worth knowing about:
   addresses here, so that the services in [`lib/bitcoin-network.ts`](lib/bitcoin-network.ts) are only
   ever asked about single ones. It says what the key shows before it is added, and private keys and
   recovery phrases are stopped in the browser.
+- **NFTs are looked up, never kept.** Alchemy marks the junk, and [`lib/nfts.ts`](lib/nfts.ts) drops
+  names that try to lead people to a website as well. Pictures come through the server, only from
+  Alchemy's own copies, so that nobody who sends an NFT learns who looked at it.
 - **Permissions are looked up, never kept.** [`lib/permissions.ts`](lib/permissions.ts) opens the
   calls a wallet made to coins and collections to see who was given what, and then asks each
   contract what still stands. A permission given by only signing a message isn't such a call. Those
