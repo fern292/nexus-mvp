@@ -1,4 +1,4 @@
-import { inOrder, isSpeck, type Purchase } from "@/lib/position";
+import { inOrder, isSpeck, type Move, type Purchase } from "@/lib/position";
 
 /** Coins that were bought together and sold together: one line of the US Form 8949. */
 export interface SoldLot<Coin> {
@@ -16,6 +16,8 @@ export interface SoldLot<Coin> {
   place?: string;
   /** Where they were bought, when that was somewhere else. They must have been moved. */
   movedFrom?: string;
+  /** Nobody wrote that move down. Nexus only concludes it from the sale. */
+  isAssumed?: boolean;
 }
 
 /**
@@ -35,19 +37,62 @@ const cents = (usd: number) => Math.round(usd * 100) / 100;
 const PLACES_APART_SINCE = "2025-01-01";
 const samePlace = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
+/** Coins that were bought together and are in one place. */
+interface Lot {
+  boughtOn: string;
+  left: number;
+  each: number;
+  place?: string;
+  /** Where they were bought. */
+  origin?: string;
+}
+
+/**
+ * The lots after a move: the coins bought first go first, from the place they left, and after that
+ * from purchases without a place. More than there is of those can't be moved.
+ */
+function moveLots(lots: Lot[], { amount, from, to }: Move): Lot[] {
+  let rest = amount;
+  const after = new Map<Lot, Lot[]>();
+  const leaving = [
+    ...lots.filter((l) => l.place && samePlace(l.place, from)),
+    ...lots.filter((l) => !l.place),
+  ];
+  for (const lot of leaving) {
+    if (rest <= 0 || isSpeck(rest, amount)) break;
+    // What the network took for the move can leave a speck behind.
+    const isAll = rest >= lot.left || isSpeck(lot.left - rest, lot.left);
+    const part = isAll ? lot.left : rest;
+    rest -= part;
+    const moved = { ...lot, left: part, place: to };
+    after.set(lot, isAll ? [moved] : [moved, { ...lot, left: lot.left - part }]);
+  }
+  return lots.flatMap((lot) => after.get(lot) ?? [lot]);
+}
+
 /**
  * What was sold of one coin, where the coins that were bought first are sold first. That goes for
  * each wallet or exchange on its own. When one sells more than was bought there, the rest must
  * have come from elsewhere: first from purchases without a place, then from other places.
+ * Coins that were moved keep the day they were bought and what they cost.
  */
-export function matchSales<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[] {
-  const lots: Array<{ boughtOn: string; left: number; each: number; place?: string }> = [];
+export function matchSales<Coin>(
+  coin: Coin,
+  trades: Purchase[],
+  moves: Move[] = []
+): SoldLot<Coin>[] {
+  let lots: Lot[] = [];
   const sold: SoldLot<Coin>[] = [];
+  const waiting = [...moves].sort((a, b) => a.day.localeCompare(b.day));
   for (const trade of inOrder(trades)) {
+    // Within a day coins are bought first, then moved, then sold.
+    const isBefore = ({ day }: Move) =>
+      trade.kind === "SELL" ? day <= trade.boughtOn : day < trade.boughtOn;
+    while (waiting.length > 0 && isBefore(waiting[0])) lots = moveLots(lots, waiting.shift()!);
     const each = trade.paidUsd / trade.amount;
     const place = trade.place ?? undefined;
     if (trade.kind === "BUY") {
-      lots.push({ boughtOn: trade.boughtOn, left: trade.amount, each, place });
+      lots.push({ boughtOn: trade.boughtOn, left: trade.amount, each, place, origin: place });
       continue;
     }
     const soldOn = trade.boughtOn;
@@ -71,7 +116,8 @@ export function matchSales<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[
         gainUsd: null,
         isLong: isLongTerm(lot.boughtOn, soldOn),
         ...(place && { place }),
-        ...(place && lot.place && !samePlace(lot.place, place) && { movedFrom: lot.place }),
+        ...(place && lot.origin && !samePlace(lot.origin, place) && { movedFrom: lot.origin }),
+        ...(place && lot.place && !samePlace(lot.place, place) && { isAssumed: true }),
       });
       rest -= amount;
       lot.left -= amount;
@@ -170,7 +216,7 @@ export function reportYear<Coin>(
 export const TAX_NOTES = [
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.",
   "Since 2025 the IRS wants this worked out for each wallet or account on its own. Nexus does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.",
-  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did.",
+  "When you sold more in a place than you bought there, Nexus takes the rest from the coins you bought first elsewhere, as if you had moved them. The report says where it did. Write your moves down under Purchases and sales, and it uses those.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",

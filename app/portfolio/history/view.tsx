@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { ImportTrades } from "@/components/ImportTrades";
+import { Moves } from "@/components/Moves";
 import { Icon, TokenMark } from "@/components/icons";
 import {
   cardClass,
@@ -134,6 +135,7 @@ export function HistoryView() {
           )}
         </section>
       )}
+      {trades && trades.length > 0 && <Moves trades={trades} />}
     </div>
   );
 }

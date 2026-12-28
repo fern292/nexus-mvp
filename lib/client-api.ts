@@ -174,6 +174,7 @@ export type { Trade } from "@/lib/purchases";
 export type { ComparisonReport } from "@/lib/compare";
 export type TaxReport = import("@/lib/tax-report").TaxReport<import("@/lib/coin-names").NamedCoin>;
 export type { WalletHistory } from "@/lib/wallet-history";
+export type { NamedMove } from "@/lib/moves";
 export type { ImportAnswer } from "@/lib/import-trades";
 
 /** One coin's page: its numbers, and what the visitor has of it. */

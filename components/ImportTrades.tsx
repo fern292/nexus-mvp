@@ -54,6 +54,36 @@ const NOTHING: ImportAnswer = {
   saved: null,
 };
 
+/** Moves between someone's own wallets, which the tax report can use. */
+function FoundMoves({ moves }: { moves: WalletHistory["moves"] }) {
+  const queryClient = useQueryClient();
+  const save = useMutation({
+    mutationFn: () => api<{ data: { ids: string[] } }>("/api/moves", "POST", { moves }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/moves"] }),
+  });
+  const added = save.data?.data.ids.length;
+  return (
+    <div className="space-y-2 rounded-2xl bg-raised/50 p-4">
+      <p>
+        {count(moves.length, "time")} coins went between your own wallets. That isn&apos;t selling,
+        but the tax report is more exact when it knows.
+      </p>
+      {added === undefined ? (
+        <button onClick={() => save.mutate()} disabled={save.isPending} className={secondaryButton}>
+          {save.isPending ? "Saving..." : `Write down ${count(moves.length, "move")}`}
+        </button>
+      ) : (
+        <p role="status" className="text-mute">
+          {added === 0
+            ? "These were already written down."
+            : `Done. ${count(added, "move is", "moves are")} now under Purchases and sales.`}
+        </p>
+      )}
+      {save.error && <Notice tone="error">{errorMessage(save.error)}</Notice>}
+    </div>
+  );
+}
+
 function ImportForm({
   wallet,
   onSaved,
@@ -168,6 +198,7 @@ function ImportForm({
               </span>
             </label>
           )}
+          {past && past.moves.length > 0 && <FoundMoves moves={past.moves} />}
           {past && past.unread.length > 0 && (
             <Notice tone="warning">
               {past.unread.join(" and ")} couldn&apos;t be read just now, so what happened there

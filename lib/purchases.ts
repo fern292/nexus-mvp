@@ -4,6 +4,7 @@ import { toAmount } from "@/lib/format";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
+import { groupMoves } from "@/lib/moves";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
 import { listRewards, matchSales, reportYear, type TaxReport } from "@/lib/tax-report";
@@ -48,10 +49,15 @@ export function parsePlace(value: unknown): string | null | undefined {
   return text || null;
 }
 
+export function parseAmount(value: unknown): number {
+  const amount = parseNumber(value);
+  if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
+  return amount;
+}
+
 export function parsePurchase(body: Record<string, unknown>) {
   const kind: Purchase["kind"] = body.kind === "SELL" ? "SELL" : "BUY";
-  const amount = parseNumber(body.amount);
-  if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
+  const amount = parseAmount(body.amount);
   const paidUsd = parseNumber(body.paidUsd);
   if (!(paidUsd >= 0 && paidUsd < 1e12)) {
     throw new ApiError(
@@ -255,7 +261,7 @@ export async function readTaxReport(
   userId: string,
   year: number | null
 ): Promise<TaxReport<NamedCoin>> {
-  const byContract = await groupPurchases(userId);
+  const [byContract, moves] = await Promise.all([groupPurchases(userId), groupMoves(userId)]);
   const taxed = [...byContract].filter(([, trades]) =>
     trades.some((t) => t.kind === "SELL" || t.isReward)
   );
@@ -268,7 +274,7 @@ export async function readTaxReport(
     trades,
   }));
   return reportYear(
-    coins.flatMap(({ coin, trades }) => matchSales(coin, trades)),
+    coins.flatMap(({ coin, trades }) => matchSales(coin, trades, moves.get(coin.contract))),
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
     year
   );

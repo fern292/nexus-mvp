@@ -16,11 +16,23 @@ export interface Transfer {
   metadata: { blockTimestamp: string };
 }
 
+/** A move between two wallets, which are told by their address. */
+export interface FoundMove {
+  day: string;
+  symbol: string;
+  contract: string;
+  amount: number;
+  from: string;
+  to: string;
+}
+
 export interface WalletHistory {
   /** Coins that were swapped for others or for dollars. */
   trades: FoundTrade[];
   /** Coins that only came in. They can be bought elsewhere, a gift, or their own from another place. */
   received: FoundTrade[];
+  /** Coins that went between this person's own wallets. */
+  moves: FoundMove[];
   left: Array<{ reason: string; count: number }>;
   /** The first day it goes back to, when there is more than Nexus reads. */
   since: string | null;
@@ -106,7 +118,7 @@ export function findTrades(
   transfers: Transfer[],
   names: Map<string, string>,
   own: Set<string>
-): Pick<WalletHistory, "trades" | "received" | "left"> {
+): Pick<WalletHistory, "trades" | "received" | "moves" | "left"> {
   const byHash = new Map<string, Transfer[]>();
   for (const transfer of transfers) {
     const same = byHash.get(transfer.hash);
@@ -116,7 +128,8 @@ export function findTrades(
 
   const trades: FoundTrade[] = [];
   const received: FoundTrade[] = [];
-  const counts = { sent: 0, own: 0, unknown: 0 };
+  const moves: FoundMove[] = [];
+  const counts = { sent: 0, unknown: 0 };
   for (const list of byHash.values()) {
     const day = list[0].metadata.blockTimestamp.slice(0, 10);
     const net = netOf(address, list);
@@ -149,8 +162,12 @@ export function findTrades(
     const isOut = ins.length === 0 && dollars <= 0;
     if (isIn || isOut) {
       const others = list.map((t) => (isIn ? t.from : (t.to ?? "")).toLowerCase());
-      if (others.every((other) => own.has(other))) counts.own++;
-      else if (isIn) received.push(...ins.map(trade("BUY", null)));
+      if (others.every((other) => own.has(other))) {
+        const [from, to] = isIn ? [others[0], address] : [address, others[0]];
+        for (const [contract, amount] of isIn ? ins : outs) {
+          moves.push({ day, symbol: names.get(contract)!, contract, amount, from, to });
+        }
+      } else if (isIn) received.push(...ins.map(trade("BUY", null)));
       else counts.sent++;
       continue;
     }
@@ -160,10 +177,9 @@ export function findTrades(
   }
   const left = [
     { reason: "coins sent away, which can be a payment or a move", count: counts.sent },
-    { reason: "coins moved between your own wallets", count: counts.own },
     { reason: "transactions with a token Nexus doesn't know", count: counts.unknown },
   ].filter((l) => l.count > 0);
-  return { trades, received, left };
+  return { trades, received, moves, left };
 }
 
 /** A transfer with its token, and wrapped ETH's contract, by the keys Nexus knows them under. */

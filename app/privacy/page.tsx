@@ -25,7 +25,7 @@ export default function PrivacyPage() {
         <PlainList
           items={[
             "The address of the wallet you sign in with. It's how Nexus knows you when you come back.",
-            "What you put in yourself: wallets to follow, portfolios, purchases and sales, alerts, starred coins and the mix you want.",
+            "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins and the mix you want.",
             "What your coins were worth over time, for the charts, and the messages Nexus sent you.",
             "If you switch on notifications: the address your browser gives for them.",
             "If you switch on the weekly summary: your time zone, so that it comes in the morning.",

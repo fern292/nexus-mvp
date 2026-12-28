@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { ApiError, withUser } from "@/lib/api";
 import { findsEveryToken } from "@/lib/chain";
 import { nameCoins } from "@/lib/coin-names";
+import { formatAddress } from "@/lib/format";
 import { getMarket } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -43,7 +44,16 @@ export const GET = withUser(
     const names = new Map([...coins].map(([contract, { symbol }]) => [contract, symbol]));
     names.set(NATIVE, "ETH");
     const own = new Set(wallets.map((w) => w.address.toLowerCase()));
-    const data: WalletHistory = { ...findTrades(address, transfers, names, own), since, unread };
+    const found = findTrades(address, transfers, names, own);
+    const nameOf = (owner: string) => {
+      const { label, ensName } = wallets.find((w) => w.address.toLowerCase() === owner)!;
+      return label || ensName || formatAddress(owner);
+    };
+    const moves = found.moves
+      .map((move) => ({ ...move, from: nameOf(move.from), to: nameOf(move.to) }))
+      // Two wallets can have been given one name.
+      .filter(({ from, to }) => from.toLowerCase() !== to.toLowerCase());
+    const data: WalletHistory = { ...found, moves, since, unread };
     return NextResponse.json({ data });
   }
 );

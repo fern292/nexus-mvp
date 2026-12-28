@@ -74,7 +74,7 @@ it("reads a sale, with wrapped ETH as ETH", () => {
 
 it("doesn't take moving, wrapping or tokens nobody knows for a purchase", () => {
   const fakeDollars = "0x00000000000000000000000000000000000000dd";
-  const { trades, received, left } = find(
+  const { trades, received, moves, left } = find(
     move("wrap", ME, WETH, null, 1),
     move("unwrap", WETH, ME, null, 1, "internal"),
     move("swap of dollars", ME, POOL, USDC, 5),
@@ -88,5 +88,6 @@ it("doesn't take moving, wrapping or tokens nobody knows for a purchase", () => 
   );
   expect(trades).toEqual([]);
   expect(received).toMatchObject([{ kind: "BUY", symbol: "LINK", amount: 7, usd: null }]);
-  expect(left.map((l) => l.count)).toEqual([1, 1, 2]);
+  expect(moves).toMatchObject([{ symbol: "LINK", amount: 5, from: OTHER, to: ME }]);
+  expect(left.map((l) => l.count)).toEqual([1, 2]);
 });

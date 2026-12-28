@@ -49,7 +49,18 @@ it("brings everything back as it was, also in another demo", async () => {
       place: "Coinbase",
     },
   });
+  await prisma.move.create({
+    data: {
+      userId: id,
+      contract: LINK,
+      movedOn: new Date("2026-02-05"),
+      amount: 2,
+      from: "Coinbase",
+      to: "Ledger",
+    },
+  });
   const backup = await backUp();
+  expect(backup.moves).toHaveLength(1);
   expect(backup.trades.length).toBeGreaterThan(5);
   expect(backup.alerts.length).toBeGreaterThan(1);
   expect(JSON.stringify(backup)).not.toContain(id);
@@ -63,6 +74,10 @@ it("brings everything back as it was, also in another demo", async () => {
   // Today's value is written down again.
   expect({ ...again, history: [] }).toEqual({ ...backup, history: [] });
   expect(again.history.length).toBeGreaterThanOrEqual(backup.history.length);
+
+  // A file from before there were moves.
+  expect((await post({ ...backup, moves: undefined }, true)).status).toBe(200);
+  expect((await backUp()).moves).toEqual([]);
 
   await openDemo(OTHER);
   expect((await post(backup, true)).status).toBe(200);

@@ -569,7 +569,8 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
         data: {
           trades: [{ ...buy, amount: 10, usd: 130 }],
           received: [{ ...buy, symbol: "ETH", contract: "native", amount: 3, usd: null }],
-          left: [{ reason: "coins moved between your own wallets", count: 2 }],
+          moves: [{ ...buy, day: "2025-04-01", amount: 4, from: "Ledger", to: "Phone wallet" }],
+          left: [],
           since: null,
           unread: [],
         },
@@ -583,6 +584,8 @@ test("a visitor fills in what a wallet bought in the past", async ({ page }, { p
   const form = page.getByRole("dialog");
   await form.getByRole("button", { name: "Read its history" }).click();
   await expect(form.getByRole("button", { name: "Add 1 purchase" })).toBeEnabled();
+  await form.getByRole("button", { name: "Write down 1 move" }).click();
+  await expect(form.getByText("Done. 1 move is now under Purchases and sales.")).toBeVisible();
   await form.getByRole("checkbox", { name: /Also count coins that were sent here/ }).check();
   await expect(form.getByRole("button", { name: "Add 2 purchases" })).toBeEnabled();
   await expectNoSidewaysScroll(page);
@@ -606,6 +609,30 @@ test("a wallet shows what it holds on other networks", async ({ page }, { projec
   await expect(page.getByText("2,500 USDC on Base")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "networks", project.name);
+});
+
+test("a visitor writes down that coins were moved", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/history");
+  await page.getByRole("button", { name: "Write down a move" }).click();
+  const form = page.getByRole("dialog", { name: "Write down a move" });
+  await form.getByLabel("Which coin?").selectOption({ label: "Ethereum (ETH)" });
+  await form.getByLabel("How much?").fill("0.5");
+  await form.getByLabel("On which day?").fill("2026-03-14");
+  await form.getByLabel("Where was it?").fill("Coinbase");
+  await form.getByLabel("Where did it go?").fill("coinbase");
+  await form.getByRole("button", { name: "Save move" }).click();
+  await expect(form.getByText("Those are the same place")).toBeVisible();
+  await form.getByLabel("Where did it go?").fill("Ledger");
+  await shot(page, "move-form", project.name);
+  await form.getByRole("button", { name: "Save move" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByText(/From Coinbase to Ledger on/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "moves", project.name);
+  await page.getByRole("button", { name: "Remove the move of 0.5 ETH" }).click();
+  await expect(page.getByText(/From Coinbase to Ledger on/)).toHaveCount(0);
 });
 
 test("a visitor gets a summary of their week", async ({ page }, { project }) => {

@@ -21,7 +21,18 @@ const STEP = 50;
 type Lot = TaxReport["lots"][number];
 
 function LotRow({ lot }: { lot: Lot }) {
-  const { coin, amount, boughtOn, soldOn, receivedUsd, costUsd, gainUsd, place, movedFrom } = lot;
+  const {
+    coin,
+    amount,
+    boughtOn,
+    soldOn,
+    receivedUsd,
+    costUsd,
+    gainUsd,
+    place,
+    movedFrom,
+    isAssumed,
+  } = lot;
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
       <TokenMark contract={coin.contract} />
@@ -37,7 +48,11 @@ function LotRow({ lot }: { lot: Lot }) {
           {boughtOn ? "sold" : "Sold"} {formatDay(soldOn)}
           {place && <> in {place}</>}
         </p>
-        {movedFrom && <p className="text-sm text-mute">Bought in {movedFrom} and moved</p>}
+        {movedFrom && (
+          <p className="text-sm text-mute">
+            Bought in {movedFrom} and moved{isAssumed && ", as far as Nexus can tell"}
+          </p>
+        )}
       </div>
       <div className="shrink-0 text-right tabular-nums">
         <p className="font-medium">
@@ -84,8 +99,20 @@ function Report({ report }: { report: TaxReport }) {
     ["Long-term", "Kept for more than a year", long],
     ["Together", `All sales in ${year} with a known cost`, [...short, ...long]],
   ] as const;
+  const assumed = lots.filter((l) => l.isAssumed).length;
   return (
     <>
+      {assumed > 0 && (
+        <Notice tone="info">
+          {assumed === 1 ? "One line is" : `${assumed.toLocaleString("en-US")} lines are`} about
+          coins that were sold somewhere else than they were bought, without a note of the move.
+          Write the move down under{" "}
+          <Link href="/portfolio/history" className={linkClass}>
+            Purchases and sales
+          </Link>{" "}
+          to be sure the right purchase is used.
+        </Notice>
+      )}
       <dl className="grid gap-4 sm:grid-cols-3">
         {totals.map(([label, note, own]) => {
           const { gainUsd, receivedUsd, costUsd } = addUpLots([...own]);

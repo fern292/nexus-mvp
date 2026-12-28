@@ -15,6 +15,16 @@ export interface Purchase {
   portfolioId?: string | null;
 }
 
+/** Coins that went from one wallet or exchange to another. */
+export interface Move {
+  id: string;
+  /** A day, as 2026-03-14. */
+  day: string;
+  amount: number;
+  from: string;
+  to: string;
+}
+
 export interface Position {
   /** What one of the coins that are left cost on average. Null when none with a known cost are. */
   averageUsd: number | null;

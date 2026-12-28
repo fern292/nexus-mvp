@@ -57,7 +57,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   report of each year's sales in which the coins bought first are sold first, in each wallet or
   exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
-  the columns of Form 8949.
+  the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
+  were bought and what they cost: write a move down, or let Nexus find those between your own wallets.
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or
   sell to get there. Coins that drifted five points or more stand out, and a switch
   sends one notification when that happens.

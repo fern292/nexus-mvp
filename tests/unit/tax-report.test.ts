@@ -157,3 +157,65 @@ it("counts rewards as income, and as what those coins cost", () => {
   expect(addUpRewards(report.rewards)).toEqual([{ coin, amount: 3, usd: 400, times: 2 }]);
   expect(addUpLots(lots).gainUsd).toBe(300);
 });
+
+it("takes a purchase's day and cost along when its coins are moved", () => {
+  const at = (place: string, t: Purchase) => ({ ...t, place });
+  const move = (day: string, amount: number, from: string, to: string) => ({
+    id: day,
+    day,
+    amount,
+    from,
+    to,
+  });
+  const trades = [
+    at("Coinbase", buy("2023-01-01", 10, 100)),
+    at("Coinbase", buy("2025-02-01", 10, 300)),
+    at("Ledger", buy("2025-03-01", 10, 500)),
+    at("Ledger", sell("2025-06-01", 12, 1200)),
+  ];
+  const short = (moves: ReturnType<typeof move>[]) =>
+    matchSales("LINK", trades, moves).map((l) => [
+      l.boughtOn,
+      l.amount,
+      l.costUsd,
+      l.movedFrom,
+      l.isAssumed,
+    ]);
+  // Without a note the Ledger sells its own first, and Nexus guesses the rest.
+  expect(short([])).toEqual([
+    ["2025-03-01", 10, 500, undefined, undefined],
+    ["2023-01-01", 2, 20, "Coinbase", true],
+  ]);
+  // Four of the oldest went over, so those are the first the Ledger sells.
+  expect(short([move("2025-04-01", 4, "coinbase", "Ledger")])).toEqual([
+    ["2023-01-01", 4, 40, "Coinbase", undefined],
+    ["2025-03-01", 8, 400, undefined, undefined],
+  ]);
+  // A move after the sale, or from a place without coins, changes nothing.
+  expect(short([move("2025-06-02", 4, "Coinbase", "Ledger")])).toEqual(short([]));
+  expect(short([move("2025-04-01", 4, "Kraken", "Ledger")])).toEqual(short([]));
+  // Through another place, on the day of the sale.
+  expect(
+    short([
+      move("2025-04-01", 4, "Coinbase", "Kraken"),
+      move("2025-06-01", 4, "Kraken", "Ledger"),
+    ])[0]
+  ).toEqual(["2023-01-01", 4, 40, "Coinbase", undefined]);
+});
+
+it("never makes or loses coins or costs by moving them", () => {
+  const place = "A";
+  const trades = [
+    { ...buy("2025-01-02", 3, 30), place },
+    buy("2025-01-03", 5, 100),
+    { ...sell("2025-05-01", 8, 800), place: "B" },
+  ];
+  for (const amount of [0.5, 3, 3.0000001, 6, 8, 50]) {
+    const moves = [{ id: "m", day: "2025-02-01", amount, from: "A", to: "B" }];
+    const lots = matchSales("LINK", trades, moves);
+    const total = addUpLots(lots);
+    expect(lots.reduce((sum, l) => sum + l.amount, 0)).toBeCloseTo(8);
+    expect(total.costUsd).toBeCloseTo(130, 1);
+    expect(total.receivedUsd).toBeCloseTo(800);
+  }
+});

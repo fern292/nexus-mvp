@@ -2,6 +2,7 @@ import writeExcelFile from "write-excel-file/node";
 import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
+import { listMoves } from "@/lib/moves";
 import { elsewhere } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
@@ -64,7 +65,11 @@ async function listHoldings(userId: string) {
 
 /** Everything someone has, bought and sold, as an Excel file. */
 export async function writeSpreadsheet(userId: string): Promise<Buffer> {
-  const [holdings, trades] = await Promise.all([listHoldings(userId), listTrades(userId)]);
+  const [holdings, trades, moves] = await Promise.all([
+    listHoldings(userId),
+    listTrades(userId),
+    listMoves(userId),
+  ]);
   const notes = [
     "Gains use the average price of all the coins you had of that kind when you sold.",
     "Some countries want another method for taxes. For the United States, Nexus has a tax report of its own.",
@@ -134,6 +139,27 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
         ]),
       ],
     },
+    ...(moves.length > 0
+      ? [
+          {
+            sheet: "Moves",
+            stickyRowsCount: 1,
+            columns: widths(13, 10, 26, 18, 22, 22, 48),
+            data: [
+              head("Date", "Coin", "Name", "Amount", "From", "To", "Contract"),
+              ...moves.map(({ coin, day, amount, from, to }) => [
+                date(day, "yyyy-mm-dd"),
+                text(coin.symbol),
+                text(coin.name),
+                number(amount, COINS),
+                text(from),
+                text(to),
+                text(coin.contract),
+              ]),
+            ],
+          },
+        ]
+      : []),
     {
       sheet: "Sales by year",
       columns: widths(10, 10, 18, 18, 24),
