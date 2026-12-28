@@ -785,7 +785,7 @@ export const es: Words = {
     "Si las guardas en otro lugar, crea antes un portafolio para eso y no lo sincronices.",
   "You have": "Tienes",
   "In {0}": "En {0}",
-  "Worth now": "Valen ahora",
+  "Worth now": "Valor ahora",
   "Lent out": "Prestadas",
   "On {0}, where interest is added to it": "En {0}, donde se le suman intereses",
   Staked: "En staking",
@@ -1483,4 +1483,51 @@ export const es: Words = {
   "Choose a day that is still to come": "Elige un día que aún no haya llegado",
   "You reached your goal": "Alcanzaste tu meta",
   "Your coins are worth {0}, and your goal was {1}.": "Tus monedas valen {0} y tu meta era {1}.",
+  "every week": "cada semana",
+  "every two weeks": "cada dos semanas",
+  "every month": "cada mes",
+  "Choose how often": "Elige cada cuánto",
+  "Choose how many years": "Elige cuántos años",
+  "Past prices can't be read just now. Try again in a minute.":
+    "Ahora mismo no se pueden leer los precios pasados. Inténtalo de nuevo en un minuto.",
+  "Choose a day from tomorrow on, within a year":
+    "Elige un día a partir de mañana, dentro de un año",
+  "You can have up to {0} reminders": "Puedes tener hasta {0} recordatorios",
+  "Your plan: buy {0} of {1}": "Tu plan: comprar {0} de {1}",
+  "Buying regularly": "Comprar con regularidad",
+  "What if you had bought a coin for the same amount, again and again?":
+    "¿Y si hubieras comprado una moneda por la misma cantidad, una y otra vez?",
+  "What if you had bought it regularly?": "¿Y si la hubieras comprado con regularidad?",
+  "You would have paid": "Habrías pagado",
+  "All at once on the first day": "Todo de una vez el primer día",
+  "from buying {0} regularly since {1}": "por comprar {0} con regularidad desde el {1}",
+  "This is what happened in the past, without fees and taxes. It says nothing about what comes next.":
+    "Esto es lo que pasó antes, sin comisiones ni impuestos. No dice nada sobre lo que vendrá.",
+  "Remind me": "Recuérdamelo",
+  "Nexus can remind you of the plan above, at 9 in the morning. It comes in <0>Alerts</0>, and to devices with alerts on. Nexus never buys anything by itself.":
+    "Nexus puede recordarte el plan de arriba, a las 9 de la mañana. Llega a <0>Alertas</0> y a los dispositivos con alertas activadas. Nexus nunca compra nada por su cuenta.",
+  "First reminder": "Primer recordatorio",
+  "{0} of {1}, {2}": "{0} de {1}, {2}",
+  "Next on {0}": "El próximo, el {0}",
+  "Stop the reminder for {0}": "Parar el recordatorio de {0}",
+  Stop: "Parar",
+  "The plan": "El plan",
+  "Amount in US dollars": "Cantidad en dólares estadounidenses",
+  "How often": "Cada cuánto",
+  "For how long": "Durante cuánto tiempo",
+  "The last year": "El último año",
+  "The last {0} years": "Los últimos {0} años",
+  "Find a coin": "Buscar una moneda",
+  Paid: "Pagado",
+  Worth: "Valor",
+  "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
+    "Desde {0} hasta ahora se pagaron {1}, que llegaron a valer {2}. Lo mínimo que valió fue {3} y lo máximo {4}.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want.":
+    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, recordatorios de compra, tu meta y el reparto que quieres.",
+  "You wanted to be reminded every week. Nexus never buys anything by itself.":
+    "Querías que te lo recordara cada semana. Nexus nunca compra nada por su cuenta.",
+  "You wanted to be reminded every two weeks. Nexus never buys anything by itself.":
+    "Querías que te lo recordara cada dos semanas. Nexus nunca compra nada por su cuenta.",
+  "You wanted to be reminded every month. Nexus never buys anything by itself.":
+    "Querías que te lo recordara cada mes. Nexus nunca compra nada por su cuenta.",
 };

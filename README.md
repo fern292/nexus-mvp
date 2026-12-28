@@ -67,6 +67,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **A goal:** what all coins together should be worth, with a day to get there if someone wants one.
   The dashboard shows how far along it is and what is missing each month at today's prices. One
   notification says when it is reached, within a day at the latest for whoever isn't looking.
+- **Buying regularly:** what buying a coin for the same amount every week, two weeks or month would have
+  made over one to five years, next to spending it all on the first day. A reminder for such a plan
+  comes at nine in the morning. Nexus itself never buys anything.
 - **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
   splits by token and by wallet, and what changed recently.
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and

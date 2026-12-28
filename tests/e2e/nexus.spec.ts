@@ -1185,9 +1185,9 @@ test("all of Nexus speaks Spanish", async ({ page }, { project }) => {
   const expectNoEnglish = async (where: string) => {
     const lines = (await page.locator("body").innerText()).split("\n");
     const english = /\b(the|and|your|you|with|this|of|is|are|to|in|on|for|now|ago|add|coins?)\b/i;
-    // Made for the test, or a name.
+    // Made for the test, a name, or August.
     const known =
-      /FRED|Sign in to Nexus|Statements or|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$/;
+      /FRED|Sign in to Nexus|Statements or|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|^ago 20\d\d$/;
     // Every page is looked at, so that one run finds all of them.
     expect
       .soft(
@@ -1203,7 +1203,7 @@ test("all of Nexus speaks Spanish", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "No, gracias" }).click();
   const paths =
     " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
-    "portfolio/compare market alerts wallets settings help privacy";
+    "portfolio/compare portfolio/plan market alerts wallets settings help privacy";
   for (const path of paths.split(" ").filter((p, i) => p || i === 0)) {
     await page.goto(`/${path}`);
     await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
@@ -1392,6 +1392,36 @@ test("someone can set a goal and see how far along they are", async ({ page }, {
   await dialog.getByRole("button", { name: "Remove goal" }).click();
   await expect(card.getByRole("button", { name: "Set a goal" })).toBeVisible();
   await expectNoSidewaysScroll(page);
+});
+
+test("someone can see what buying regularly would have made", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/bitcoin");
+  await page.getByRole("link", { name: "What if you had bought it regularly?" }).click();
+  await expect(page.getByRole("heading", { name: "Buying regularly", level: 1 })).toBeVisible();
+  const plan = page.getByLabel("The plan");
+  await expect(plan.getByText("Bitcoin")).toBeVisible();
+  // Three years of weeks. In the tests, prices were half of today's until two days ago.
+  await expect(page.getByText("$7,850.00").first()).toBeVisible();
+  await expect(page.getByText("157 times")).toBeVisible();
+  await shot(page, "plan", project.name);
+  await page.getByLabel("How often").selectOption("month");
+  await page.getByLabel("For how long").selectOption("1");
+  await page.getByLabel("Amount in US dollars").fill("100");
+  await expect(page.getByText("13 times")).toBeVisible();
+  await plan.getByRole("button", { name: /Change/ }).click();
+  await page.getByRole("dialog").getByLabel("Find a coin").fill("chainlink");
+  await page.getByRole("dialog").getByRole("button", { name: /LINK/ }).first().click();
+  await expect(page.getByText(/from buying Chainlink regularly since/)).toBeVisible();
+
+  await page.getByRole("button", { name: "Remind me" }).click();
+  await expect(page.getByText("$100.00 of Chainlink, every month")).toBeVisible();
+  await expect(page.getByText(/^Next on /)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "plan-reminder", project.name);
+  await page.getByRole("button", { name: "Stop the reminder for Chainlink" }).click();
+  await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
 });
 
 test("someone can see amounts in their own currency", async ({ page }, { project }) => {

@@ -176,6 +176,9 @@ export function PortfolioView() {
             <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
               {tr("Target mix")}
             </Link>
+            <Link href="/portfolio/plan" className={`${linkClass} -my-2 py-2`}>
+              {tr("Buying regularly")}
+            </Link>
             <Link href="/portfolio/history" className={`${linkClass} -my-2 py-2`}>
               {tr("Purchases and sales")}
             </Link>

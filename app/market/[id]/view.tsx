@@ -116,6 +116,14 @@ function PriceChart({
           <MarkLegend marks={marks} />
         </div>
       )}
+      <div className="px-5 pt-3 text-sm sm:px-6">
+        <Link
+          href={`/portfolio/plan?coin=${encodeURIComponent(coin.contract)}`}
+          className={linkClass}
+        >
+          {tr("What if you had bought it regularly?")}
+        </Link>
+      </div>
       {data && hasLater && (
         <div className="px-5 pt-3 text-sm sm:px-6">
           <button onClick={() => setRange("1Y")} className={linkClass}>

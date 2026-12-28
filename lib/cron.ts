@@ -4,6 +4,7 @@ import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
 import { getMarket, refreshTotals, save } from "@/lib/market-data";
+import { sendPlanReminders } from "@/lib/plans";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { deleteOldProblems } from "@/lib/problems";
@@ -36,6 +37,7 @@ export interface CronResult {
   alerts: CheckResult;
   summariesSent: number;
   driftAlertsSent: number;
+  remindersSent: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -109,7 +111,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent, driftAlertsSent] = await Promise.all([
+  const [alerts, summariesSent, driftAlertsSent, remindersSent] = await Promise.all([
     checkAlerts(),
     sendDueSummaries().catch((err) => {
       logError("[cron] Summaries failed:", err);
@@ -117,6 +119,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
     }),
     sendDriftAlerts().catch((err) => {
       logError("[cron] Drift alerts failed:", err);
+      return 0;
+    }),
+    sendPlanReminders().catch((err) => {
+      logError("[cron] Reminders failed:", err);
       return 0;
     }),
     // Wallets that were removed, and what went wrong when one was added.
@@ -130,5 +136,5 @@ export async function runScheduledCheck(): Promise<CronResult> {
       .catch((err) => logError("[cron] Market failed:", err)),
   ]);
   await save(LAST_CHECK, {});
-  return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent };
+  return { walletsSynced, walletsFailed, alerts, summariesSent, driftAlertsSent, remindersSent };
 }

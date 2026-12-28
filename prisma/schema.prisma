@@ -39,6 +39,26 @@ model User {
   moves         Move[]
   pushDevices   PushDevice[]
   targets       Target[]
+  buyingPlans   BuyingPlan[]
+}
+
+// A reminder to buy a coin for the same amount again and again. Nexus itself never buys.
+model BuyingPlan {
+  id       String   @id @default(cuid())
+  userId   String
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract String
+  name     String
+  usd      Float
+  every    String // week, two-weeks or month
+  // The first reminder. All others are counted from it, so that the 31st stays the 31st.
+  startsAt DateTime
+  nextAt   DateTime
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([nextAt])
 }
 
 // A named portfolio. By hand, it holds the tokens and amounts someone typed in, whatever their

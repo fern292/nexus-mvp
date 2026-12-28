@@ -3,6 +3,8 @@ import { isAddress } from "viem";
 import { readCoinAddress } from "@/lib/coin-wallets";
 import { parseThreshold, parseType } from "@/lib/alert-input";
 import { ApiError, type CurrentUser } from "@/lib/api";
+import { type Every, nextTime } from "@/lib/buying-plan";
+import { MAX_PLANS, parseEvery, parsePlanUsd } from "@/lib/plans";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { MAX_MOVES, parseMove } from "@/lib/moves";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
@@ -80,6 +82,8 @@ interface Backup {
   targets: Array<{ contract: string; percent: number }>;
   /** Older files don't have it. */
   goal: (Goal & { isReached: boolean }) | null;
+  /** Older files don't have them either. */
+  plans: Array<{ contract: string; name: string; usd: number; every: Every; startsAt: string }>;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
   /** The same for each wallet. Older files don't have it. */
@@ -90,37 +94,49 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
   const asc = "asc" as const;
   const oldestFirst = { orderBy: [{ createdAt: asc }, { id: asc }] };
   const where = { userId };
-  const [user, portfolios, wallets, trades, moves, alerts, picks, targets, snapshots, values] =
-    await Promise.all([
-      prisma.user.findUniqueOrThrow({
-        where: { id: userId },
-        select: { goalUsd: true, goalBy: true, goalReachedAt: true },
-      }),
-      prisma.portfolio.findMany({
-        where,
-        ...oldestFirst,
-        include: {
-          wallets: { select: { address: true }, orderBy: { address: asc } },
-          assets: { orderBy: [{ contract: asc }, { id: asc }] },
-        },
-      }),
-      prisma.wallet.findMany({ where, ...oldestFirst }),
-      prisma.purchase.findMany({ where, ...oldestFirst }),
-      prisma.move.findMany({ where, ...oldestFirst }),
-      prisma.alert.findMany({ where, ...oldestFirst }),
-      prisma.marketPick.findMany({ where, ...oldestFirst }),
-      prisma.target.findMany({ where }),
-      prisma.portfolioSnapshot.findMany({
-        where,
-        orderBy: { createdAt: "asc" },
-        select: { createdAt: true, totalUsd: true, portfolioId: true },
-      }),
-      prisma.walletValue.findMany({
-        where: { wallet: where },
-        orderBy: { createdAt: "asc" },
-        select: { createdAt: true, totalUsd: true, wallet: { select: { address: true } } },
-      }),
-    ]);
+  const [
+    user,
+    portfolios,
+    wallets,
+    trades,
+    moves,
+    alerts,
+    picks,
+    targets,
+    plans,
+    snapshots,
+    values,
+  ] = await Promise.all([
+    prisma.user.findUniqueOrThrow({
+      where: { id: userId },
+      select: { goalUsd: true, goalBy: true, goalReachedAt: true },
+    }),
+    prisma.portfolio.findMany({
+      where,
+      ...oldestFirst,
+      include: {
+        wallets: { select: { address: true }, orderBy: { address: asc } },
+        assets: { orderBy: [{ contract: asc }, { id: asc }] },
+      },
+    }),
+    prisma.wallet.findMany({ where, ...oldestFirst }),
+    prisma.purchase.findMany({ where, ...oldestFirst }),
+    prisma.move.findMany({ where, ...oldestFirst }),
+    prisma.alert.findMany({ where, ...oldestFirst }),
+    prisma.marketPick.findMany({ where, ...oldestFirst }),
+    prisma.target.findMany({ where }),
+    prisma.buyingPlan.findMany({ where, ...oldestFirst }),
+    prisma.portfolioSnapshot.findMany({
+      where,
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, totalUsd: true, portfolioId: true },
+    }),
+    prisma.walletValue.findMany({
+      where: { wallet: where },
+      orderBy: { createdAt: "asc" },
+      select: { createdAt: true, totalUsd: true, wallet: { select: { address: true } } },
+    }),
+  ]);
   const goal = goalOf(user);
   const places = new Map(portfolios.map((p, i) => [p.id, i]));
   const placeOf = (id: string | null) => (id === null ? null : (places.get(id) ?? null));
@@ -189,6 +205,13 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     })),
     targets: targets.map(({ contract, percent }) => ({ contract, percent })),
     goal: goal && { ...goal, isReached: user.goalReachedAt !== null },
+    plans: plans.map(({ contract, name, usd, every, startsAt }) => ({
+      contract,
+      name,
+      usd,
+      every: parseEvery(every),
+      startsAt: startsAt.toISOString(),
+    })),
     history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
       at: s.createdAt.toISOString(),
       totalUsd: s.totalUsd,
@@ -373,6 +396,18 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       const { isReached, ...goal } = v as Fields;
       return { ...parseGoal(goal), isReached: isReached === true };
     }),
+    plans: list(file.plans ?? [], MAX_PLANS).map((p) => {
+      const startsAt = new Date(typeof p.startsAt === "string" ? p.startsAt : NaN);
+      // Counting on from long ago would take forever.
+      if (!(Math.abs(startsAt.getTime() - Date.now()) < 50 * 366 * DAY_MS)) throw broken();
+      return {
+        contract: contractOf(p.contract),
+        name: text(p.name, 60),
+        usd: parsePlanUsd(p.usd),
+        every: parseEvery(p.every),
+        startsAt: startsAt.toISOString(),
+      };
+    }),
     history: list(file.history, MAX_POINTS).map((h) => ({
       ...readPoint(h),
       portfolio: placeOf(h.portfolio),
@@ -411,6 +446,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.alert.deleteMany({ where });
     await tx.marketPick.deleteMany({ where });
     await tx.target.deleteMany({ where });
+    await tx.buyingPlan.deleteMany({ where });
     await tx.portfolioSnapshot.deleteMany({ where });
     await tx.wallet.deleteMany({ where });
     await tx.portfolio.deleteMany({ where });
@@ -482,6 +518,15 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
       data: backup.picks.map((pick, i) => ({ ...pick, userId, createdAt: inOrder(i) })),
     });
     await tx.target.createMany({ data: backup.targets.map((t) => ({ ...t, userId })) });
+    await tx.buyingPlan.createMany({
+      data: backup.plans.map((p, i) => ({
+        ...p,
+        userId,
+        // What was missed in the meantime isn't made up for.
+        nextAt: nextTime(new Date(p.startsAt), p.every, new Date()),
+        createdAt: inOrder(i),
+      })),
+    });
     await tx.portfolioSnapshot.createMany({
       data: backup.history.map(({ at, totalUsd, portfolio }) => ({
         userId,

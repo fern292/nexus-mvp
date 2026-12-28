@@ -219,6 +219,118 @@ export function MoverBars({ movers }: { movers: Mover[] }) {
   );
 }
 
+/** What was paid so far, in steps, and what it was worth on those days. */
+export function PlanChart({
+  points,
+}: {
+  points: Array<{ at: string; paidUsd: number; worthUsd: number }>;
+}) {
+  const tr = useTr();
+  const { perUsd, code } = tr.currency;
+  const say = (amount: number) => tr.usd(amount / perUsd);
+  const data = points.map((p) => ({
+    at: Date.parse(p.at),
+    paid: p.paidUsd * perUsd,
+    worth: p.worthUsd * perUsd,
+  }));
+  const month = (at: number) =>
+    new Date(at).toLocaleDateString(tr.locale, {
+      month: "short",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  const words = { paid: tr("Paid"), worth: tr("Worth") };
+  const last = data[data.length - 1];
+  return (
+    <figure>
+      <figcaption className="sr-only">
+        {tr(
+          "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.",
+          month(data[0].at),
+          say(last.paid),
+          say(last.worth),
+          say(Math.min(...data.map((d) => d.worth))),
+          say(Math.max(...data.map((d) => d.worth)))
+        )}
+      </figcaption>
+      <div className="h-60 xl:h-[17.5rem]">
+        <ResponsiveContainer width="100%" height="100%">
+          <AreaChart data={data} margin={{ top: 10, right: 18, bottom: 0, left: 0 }}>
+            <CartesianGrid stroke={paint.line} strokeDasharray="2 6" vertical={false} />
+            <XAxis
+              dataKey="at"
+              type="number"
+              scale="time"
+              domain={["dataMin", "dataMax"]}
+              tickFormatter={month}
+              tick={{ fill: paint.mute, fontSize: "0.8125rem" }}
+              tickLine={false}
+              axisLine={false}
+              minTickGap={56}
+            />
+            <YAxis
+              domain={[0, "auto"]}
+              tickFormatter={(v: number) =>
+                v.toLocaleString("en-US", {
+                  style: "currency",
+                  currency: code,
+                  notation: "compact",
+                  maximumFractionDigits: 1,
+                })
+              }
+              tick={{ fill: paint.mute, fontSize: "0.8125rem" }}
+              tickLine={false}
+              axisLine={false}
+              width={62}
+            />
+            <Tooltip
+              contentStyle={{ background: paint.rail, border: "none", borderRadius: 12 }}
+              labelStyle={{ color: paint.mute }}
+              itemStyle={{ color: paint.ink }}
+              cursor={{ stroke: paint.mute, strokeDasharray: "2 4" }}
+              labelFormatter={(at) => tr.day(new Date(Number(at)).toISOString().slice(0, 10))}
+              formatter={(value, key) => [say(Number(value)), words[key as keyof typeof words]]}
+            />
+            <Area
+              type="monotone"
+              dataKey="worth"
+              stroke={paint.accent}
+              strokeWidth={2.5}
+              fill={paint.accent}
+              fillOpacity={0.14}
+              isAnimationActive={false}
+            />
+            <Area
+              type="stepAfter"
+              dataKey="paid"
+              stroke={paint.mute}
+              strokeWidth={2}
+              strokeDasharray="6 4"
+              fill="none"
+              isAnimationActive={false}
+            />
+          </AreaChart>
+        </ResponsiveContainer>
+      </div>
+      <ul className="mt-3 flex gap-5 text-sm text-mute" aria-hidden>
+        {(["worth", "paid"] as const).map((key) => (
+          <li key={key} className="flex items-center gap-2">
+            <svg viewBox="0 0 24 4" className="h-1 w-6">
+              <path
+                d="M0 2h24"
+                stroke={key === "worth" ? paint.accent : paint.mute}
+                strokeWidth={3}
+                strokeDasharray={key === "paid" ? "6 4" : undefined}
+              />
+            </svg>
+            {words[key]}
+          </li>
+        ))}
+      </ul>
+    </figure>
+  );
+}
+
 /** Shares of the total as labeled bars, which stay readable with tiny slices. */
 /** Names of coins and portfolios stay as they are, only what Nexus says about them changes. */
 function sliceName(name: string, tr: Tr): string {
