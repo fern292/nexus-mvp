@@ -7,7 +7,8 @@ const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: b
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
 import { DELETE as remove } from "@/app/api/moves/[id]/route";
-import { GET as list, POST as add } from "@/app/api/moves/route";
+import { DELETE as removeAll, GET as list, POST as add } from "@/app/api/moves/route";
+import { POST as importFile } from "@/app/api/purchases/import/route";
 import { GET as readHistory } from "@/app/api/wallets/[id]/history/route";
 import { readTaxReport } from "@/lib/purchases";
 
@@ -109,4 +110,30 @@ it("finds moves between own wallets, and keeps one once", async () => {
   const back = await read(ledger.id);
   expect(back.moves).toEqual(out.moves);
   expect((await post(back.moves)).data.ids).toHaveLength(0);
+});
+
+it("finds the coin of moves in a file, and takes back what an import wrote down", async () => {
+  const moves = [
+    { day: "2025-04-01", symbol: "LINK", amount: 4, isIn: false },
+    { day: "2025-04-02", symbol: "NOSUCHCOIN", amount: 4, isIn: true },
+    { day: "2025-04-31", symbol: "LINK", amount: 4, isIn: true },
+  ];
+  const send = (body: unknown, status = 200) =>
+    answer(importFile(request("/api/purchases/import", body)), status);
+  expect((await send({ trades: [], moves })).data).toMatchObject({
+    moves: [{ contract: LINK, day: "2025-04-01", amount: 4, isIn: false }],
+    unknownSymbols: ["NOSUCHCOIN"],
+    unreadable: 1,
+    coins: [],
+  });
+  // Nothing is written down before someone says where they went.
+  expect(await prisma.move.count()).toBe(0);
+  await send({ trades: [], moves: [] }, 400);
+
+  const { ids } = (await post([MOVE, { ...MOVE, day: "2025-04-05" }])).data;
+  const takeBack = () => answer(removeAll(request("/api/moves", { ids })), 200);
+  session.user = { id: (await createUser(LEDGER)).id, isDemo: false };
+  expect((await takeBack()).data.count).toBe(0);
+  session.user = { id: user.id, isDemo: false };
+  expect((await takeBack()).data.count).toBe(2);
 });

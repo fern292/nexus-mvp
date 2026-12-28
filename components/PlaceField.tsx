@@ -3,12 +3,13 @@
 import { useId } from "react";
 import { inputClass } from "@/components/ui";
 
-const EXCHANGES = ["Coinbase", "Binance", "Kraken"];
+const EXCHANGES = ["Coinbase", "Binance", "Kraken", "Crypto.com"];
 
 /** The wallet or exchange that coins were bought or sold in, with the ones they likely mean. */
 export function PlaceField({
   label = "In which wallet or exchange?",
   usual,
+  hint,
   known = [],
   value,
   onChange,
@@ -16,6 +17,8 @@ export function PlaceField({
   label?: string;
   /** What it counts as when nothing is written. */
   usual?: string;
+  /** What to say below it, in place of what it is for. */
+  hint?: string;
   /** Places this person has coins in. */
   known?: string[];
   value: string;
@@ -44,9 +47,11 @@ export function PlaceField({
         ))}
       </datalist>
       <p className="mt-2 text-sm text-mute">
-        {usual
-          ? `Without one it counts as ${usual}.`
-          : "US taxes are worked out for each one on its own."}
+        {hint
+          ? hint
+          : usual
+            ? `Without one it counts as ${usual}.`
+            : "US taxes are worked out for each one on its own."}
       </p>
     </div>
   );

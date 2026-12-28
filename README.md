@@ -46,9 +46,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   and what you gained or lost since, for each coin and for the whole portfolio, and what your sales made. The
   coin's price chart marks both. In a portfolio kept by hand a purchase adds to
   what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Nexus points
-  out when the two don't match. Purchases and sales can also be brought in from the files Coinbase
-  and Binance let you download, or from a simple table. Your browser reads the file, and only the
-  trades in it are sent to Nexus. Rewards and staking come along, counted at
+  out when the two don't match. Purchases and sales can also be brought in from the files Coinbase,
+  Binance, Kraken and the Crypto.com app let you download, or from a simple table. Your browser reads
+  the file, and only the trades, deposits and withdrawals in it are sent to Nexus. If you say where
+  coins were sent or came from, those are written down as moves. Rewards and staking come along, counted at
   what they were worth that day. With an Alchemy key Nexus also
   reads what a wallet swapped in the past, and fills in those purchases and sales. Everything can be
   downloaded as an Excel file, with holdings,

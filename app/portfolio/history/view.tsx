@@ -99,8 +99,8 @@ export function HistoryView() {
         <Skeleton className="h-96" />
       ) : trades.length === 0 ? (
         <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
-          Nothing here yet. Import a file from Coinbase or Binance, or open a coin in your portfolio
-          to add when you bought it.
+          Nothing here yet. Import a file from an exchange such as Coinbase or Kraken, or open a
+          coin in your portfolio to add when you bought it.
         </p>
       ) : (
         <section aria-label="All purchases and sales" className={`${cardClass} p-4 sm:p-5`}>

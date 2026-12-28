@@ -21,11 +21,12 @@ const MAX_BYTES = 10_000_000;
 const count = (n: number, one: string, many = `${one}s`) =>
   `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
 /** "3 purchases, 1 sale and 12 rewards", without the parts there are none of. */
-const describe = (of: { purchases: number; sales: number; rewards: number }) =>
+const describe = (of: { purchases: number; sales: number; rewards: number; moves?: number }) =>
   [
     of.purchases && count(of.purchases, "purchase"),
     of.sales && count(of.sales, "sale"),
     of.rewards && count(of.rewards, "reward"),
+    of.moves && count(of.moves, "move"),
   ]
     .filter(Boolean)
     .join(", ")
@@ -37,6 +38,8 @@ type Target = { portfolioId: string | null };
 const send = (file: TradeFile, leaveOut: string[], target?: Target & { place: string }) =>
   api<{ data: ImportAnswer }>("/api/purchases/import", "POST", {
     trades: file.trades,
+    // They are saved on their own, with where they went.
+    moves: target ? [] : file.moves,
     leaveOut,
     save: target !== undefined,
     ...target,
@@ -51,17 +54,22 @@ const NOTHING: ImportAnswer = {
   unknownSymbols: [],
   unpriced: [],
   oversold: [],
+  moves: [],
   saved: null,
 };
+
+const saveMoves = (
+  moves: Array<{ contract: string; day: string; amount: number; from: string; to: string }>
+) => api<{ data: { ids: string[] } }>("/api/moves", "POST", { moves }).then(({ data }) => data.ids);
 
 /** Moves between someone's own wallets, which the tax report can use. */
 function FoundMoves({ moves }: { moves: WalletHistory["moves"] }) {
   const queryClient = useQueryClient();
   const save = useMutation({
-    mutationFn: () => api<{ data: { ids: string[] } }>("/api/moves", "POST", { moves }),
+    mutationFn: () => saveMoves(moves),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/moves"] }),
   });
-  const added = save.data?.data.ids.length;
+  const added = save.data?.length;
   return (
     <div className="space-y-2 rounded-2xl bg-raised/50 p-4">
       <p>
@@ -84,6 +92,14 @@ function FoundMoves({ moves }: { moves: WalletHistory["moves"] }) {
   );
 }
 
+/** What an import wrote down, to be able to take it back. */
+interface Added {
+  trades: string[];
+  moves: string[];
+  oversold: string[];
+}
+const NOTHING_ADDED: Added = { trades: [], moves: [], oversold: [] };
+
 function ImportForm({
   wallet,
   onSaved,
@@ -91,7 +107,7 @@ function ImportForm({
 }: {
   /** Read this wallet's past in place of a file. */
   wallet?: { id: string; name: string };
-  onSaved: (ids: string[], oversold: string[]) => void;
+  onSaved: (added: Added) => void;
   onClose: () => void;
 }) {
   const queryClient = useQueryClient();
@@ -104,6 +120,8 @@ function ImportForm({
   /** Kept, so that a change of mind doesn't read it all again. */
   const [past, setPast] = useState<WalletHistory>();
   const [place, setPlace] = useState("");
+  const [cameFrom, setCameFrom] = useState("");
+  const [wentTo, setWentTo] = useState("");
 
   const read = useMutation({
     mutationFn: async (chosen: File | { withReceived: boolean }) => {
@@ -115,6 +133,7 @@ function ImportForm({
           source: wallet!.name,
           isExchange: true,
           trades: chosen.withReceived ? [...trades, ...received] : trades,
+          moves: [],
           left,
         };
         const answer = file.trades.length > 0 ? await send(file, []) : NOTHING;
@@ -122,7 +141,7 @@ function ImportForm({
       }
       if (chosen.size > MAX_BYTES) throw new FileProblem("That file is too large");
       const file = readTradeFile(await chosen.text());
-      if (file.trades.length === 0) {
+      if (file.trades.length + file.moves.length === 0) {
         throw new FileProblem("There are no purchases, sales or rewards of coins in that file");
       }
       return { file, answer: await send(file, []) };
@@ -130,20 +149,37 @@ function ImportForm({
     onSuccess: ({ file }) => setPlace(file.isExchange ? file.source : ""),
     onMutate: () => {
       setLeaveOut([]);
+      setCameFrom("");
+      setWentTo("");
       if (!wallet) setTarget(undefined);
     },
   });
   const save = useMutation({
-    mutationFn: () => send(read.data!.file, leaveOut, { ...target!, place }),
-    onSuccess: async ({ saved, oversold }) => {
+    mutationFn: async (): Promise<Added> => {
+      // These go first: if the rest fails, trying again passes over the ones that are there.
+      const moved = moves.length > 0 ? await saveMoves(moves) : [];
+      if (chosen.length === 0) return { ...NOTHING_ADDED, moves: moved };
+      const { saved, oversold } = await send(read.data!.file, leaveOut, { ...target!, place });
+      return { trades: saved ?? [], moves: moved, oversold };
+    },
+    onSuccess: async (added) => {
       await refreshHoldings(queryClient);
-      onSaved(saved ?? [], oversold);
+      onSaved(added);
     },
   });
 
   const found = read.data;
   const coins = found?.answer.coins ?? [];
   const chosen = coins.filter((c) => !leaveOut.includes(c.contract));
+  const ways = (found?.answer.moves ?? []).filter((m) => !leaveOut.includes(m.contract));
+  const own = place.trim() || found?.file.source || "";
+  /** Only those with a place at the other end can be written down. */
+  const moves = ways.flatMap(({ contract, day, amount, isIn }) => {
+    const other = (isIn ? cameFrom : wentTo).trim();
+    if (!other) return [];
+    return [{ contract, day, amount, from: isIn ? other : own, to: isIn ? own : other }];
+  });
+  const received = ways.filter((m) => m.isIn).length;
   const sum = (of: "purchases" | "sales" | "rewards" | "estimated") =>
     chosen.reduce((total, coin) => total + coin[of], 0);
   const left = found
@@ -225,14 +261,22 @@ function ImportForm({
               Convert history works too. For rewards, also choose the Transaction History.
             </li>
             <li>
+              <b className="font-semibold text-ink">Kraken:</b> an export of your Ledgers, under
+              Documents. It has everything in it, so you don&apos;t need the Trades as well.
+            </li>
+            <li>
+              <b className="font-semibold text-ink">Crypto.com app:</b> the transactions of your
+              crypto wallet, with the export button in your transaction history.
+            </li>
+            <li>
               <b className="font-semibold text-ink">Anywhere else:</b> a table with the columns Date
               (like 2026-03-14), Type (Buy, Sell or Reward), Coin (like BTC), Amount and Total in
               dollars.
             </li>
           </ul>
           <p className="text-mute">
-            The file stays on your device. Only the purchases, sales and rewards in it are sent to
-            Nexus.
+            The file stays on your device. Only the purchases, sales, rewards, deposits and
+            withdrawals of coins in it are sent to Nexus, without names or addresses.
           </p>
         </div>
       )}
@@ -292,7 +336,7 @@ function ImportForm({
           </ul>
         </fieldset>
       )}
-      {found && coins.length === 0 && (
+      {found && coins.length === 0 && ways.length === 0 && (
         <Notice tone="info">
           {found.answer.known > 0
             ? "Everything found is already here."
@@ -365,17 +409,49 @@ function ImportForm({
         />
       )}
 
+      {ways.length > 0 && (
+        <fieldset disabled={save.isPending} className="space-y-4 rounded-2xl bg-raised/50 p-4">
+          <legend className="sr-only">Coins that went in or out</legend>
+          <p>
+            Coins also went in or out of {own} {count(ways.length, "time")}. That isn&apos;t buying
+            or selling, but the tax report is more exact when it knows where they went. Leave empty
+            what you don&apos;t know, or what you gave to someone else.
+          </p>
+          {ways.length > received && (
+            <PlaceField
+              label={`Where did you send them? (${count(ways.length - received, "time")})`}
+              hint="Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              value={wentTo}
+              onChange={setWentTo}
+            />
+          )}
+          {received > 0 && (
+            <PlaceField
+              label={`Where did they come from? (${count(received, "time")})`}
+              hint="Your own wallet or exchange. It counts for all of them, so leave it empty if there were several."
+              value={cameFrom}
+              onChange={setCameFrom}
+            />
+          )}
+        </fieldset>
+      )}
+
       {error && <Notice tone="error">{errorMessage(error)}</Notice>}
       <div className="flex flex-wrap gap-2">
-        {coins.length > 0 && (
+        {coins.length + ways.length > 0 && (
           <button
             onClick={() => save.mutate()}
-            disabled={chosen.length === 0 || !target || save.isPending || read.isPending}
+            disabled={
+              chosen.length + moves.length === 0 ||
+              (chosen.length > 0 && !target) ||
+              save.isPending ||
+              read.isPending
+            }
             className={primaryButton}
           >
             {save.isPending
               ? "Adding..."
-              : `Add ${describe({ purchases: sum("purchases"), sales: sum("sales"), rewards: sum("rewards") }) || "nothing"}`}
+              : `Add ${describe({ purchases: sum("purchases"), sales: sum("sales"), rewards: sum("rewards"), moves: moves.length }) || "nothing"}`}
           </button>
         )}
         <button onClick={onClose} className={secondaryButton}>
@@ -393,13 +469,16 @@ function ImportForm({
 export function ImportTrades({ wallet }: { wallet?: { id: string; name: string } }) {
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
-  const [saved, setSaved] = useState<string[]>([]);
-  const [oversold, setOversold] = useState<string[]>([]);
+  const [added, setAdded] = useState(NOTHING_ADDED);
+  const { oversold } = added;
+  const total = added.trades.length + added.moves.length;
   const undo = useMutation({
-    mutationFn: () => api("/api/purchases", "DELETE", { ids: saved }),
+    mutationFn: async () => {
+      if (added.moves.length > 0) await api("/api/moves", "DELETE", { ids: added.moves });
+      if (added.trades.length > 0) await api("/api/purchases", "DELETE", { ids: added.trades });
+    },
     onSuccess: async () => {
-      setSaved([]);
-      setOversold([]);
+      setAdded(NOTHING_ADDED);
       await refreshHoldings(queryClient);
     },
   });
@@ -409,9 +488,9 @@ export function ImportTrades({ wallet }: { wallet?: { id: string; name: string }
         {!wallet && <Icon name="plus" />}
         {wallet ? "Find purchases" : "Import from a file"}
       </button>
-      {saved.length > 0 && (
+      {total > 0 && (
         <button onClick={() => undo.mutate()} disabled={undo.isPending} className={secondaryButton}>
-          Undo adding {saved.length.toLocaleString("en-US")}
+          Undo adding {total.toLocaleString("en-US")}
         </button>
       )}
       {oversold.length > 0 && (
@@ -428,9 +507,8 @@ export function ImportTrades({ wallet }: { wallet?: { id: string; name: string }
         >
           <ImportForm
             wallet={wallet}
-            onSaved={(ids, sold) => {
-              setSaved(ids);
-              setOversold(sold);
+            onSaved={(all) => {
+              setAdded(all);
               setOpen(false);
             }}
             onClose={() => setOpen(false)}

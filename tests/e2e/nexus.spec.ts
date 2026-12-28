@@ -479,8 +479,9 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
     "1,2025-03-04 09:12:00 UTC,Buy,LINK,10,USD,$14.00,$140.00,$142.00,$2.00,Bought 10 LINK for $142.00 USD",
     "2,2025-05-20 16:45:10 UTC,Sell,LINK,-4,USD,$20.00,-$80.00,-$79.00,$1.00,Sold 4 LINK for $79.00 USD",
     "3,2025-05-21 16:45:10 UTC,Buy,BTC,0.01,USD,$90000,$900.00,$905.00,$5.00,Bought 0.01 BTC for $905.00 USD",
-    "4,2025-06-01 08:00:00 UTC,Send,BTC,-0.001,USD,$90000,-$90.00,-$90.00,$0.00,Sent 0.001 BTC",
+    "4,2025-06-01 08:00:00 UTC,Send,LINK,-3,USD,$20.00,-$60.00,-$60.00,$0.00,Sent 3 LINK",
     "5,2025-06-02 08:00:00 UTC,Staking Income,SOL,0.02,USD,$150,$3.00,$3.00,$0.00,",
+    "6,2025-06-03 08:00:00 UTC,Deposit,USD,100,USD,$1,$100,$100,$0.00,",
   ].join("\n");
   const sent = page.waitForRequest("**/api/purchases/import");
   await choose("coinbase.csv", file);
@@ -491,10 +492,12 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expect(form.getByRole("listitem").filter({ hasText: "Solana" })).toContainText("1 reward");
   await form.getByRole("checkbox", { name: /Bitcoin/ }).uncheck();
   await form.getByText("What is left out").click();
-  await expect(form.getByText(/1 × coins moved in or out/)).toBeVisible();
+  await expect(form.getByText(/1 × money paid in or out/)).toBeVisible();
   await expect(form.getByLabel(/Which wallet or exchange/)).toHaveValue("Coinbase");
   await shot(page, "import-found", project.name);
-  const save = form.getByRole("button", { name: "Add 1 purchase, 1 sale and 1 reward" });
+  await expect(form.getByLabel(/Where did they come from/)).toHaveCount(0);
+  await form.getByLabel(/Where did you send them/).fill("Ledger");
+  const save = form.getByRole("button", { name: "Add 1 purchase, 1 sale, 1 reward and 1 move" });
   await expect(save).toBeDisabled();
   await form.getByRole("radio", { name: /Only add the history/ }).check();
   await save.click();
@@ -503,6 +506,8 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expect(list).toContainText("Sold 4 LINK on May 20, 2025 in Coinbase");
   await expectNoSidewaysScroll(page);
   await shot(page, "history", project.name);
+
+  await expect(page.getByText(/3 LINK.*Coinbase.*Ledger/).first()).toBeVisible();
 
   for (const [link, ending] of [
     ["everything for Excel", /^nexus-.+\.xlsx$/],
@@ -513,7 +518,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
     expect((await download).suggestedFilename()).toMatch(ending);
   }
 
-  await page.getByRole("button", { name: "Undo adding 3" }).click();
+  await page.getByRole("button", { name: "Undo adding 4" }).click();
   await expect(list.getByRole("listitem")).toHaveCount(before);
 
   await page.getByRole("link", { name: "tax report" }).click();

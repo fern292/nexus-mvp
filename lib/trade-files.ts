@@ -19,11 +19,20 @@ export interface FoundTrade {
   usd: number | null;
 }
 
+/** Coins that went in or out. The file doesn't say which wallet or exchange was at the other end. */
+export interface FoundMove {
+  day: string;
+  symbol: string;
+  amount: number;
+  isIn: boolean;
+}
+
 export interface TradeFile {
   source: string;
   /** Whether the source is an exchange, so that everything in it happened there. */
   isExchange: boolean;
   trades: FoundTrade[];
+  moves: FoundMove[];
   /** Lines that were left out, by why. */
   left: Array<{ reason: string; count: number }>;
 }
@@ -58,11 +67,12 @@ const isDollar = (symbol: string) => DOLLARS.includes(symbol);
 const isMoney = (symbol: string) => isDollar(symbol) || OTHER_MONEY.includes(symbol);
 
 const REASONS = {
-  moved: "coins moved in or out, or money paid in or out",
+  moved: "money paid in or out, or coins moved within the exchange",
   reward: "rewards in dollar coins like USDC, which can count as income too",
   elsewhere: "trades, which are in Binance's Trade History instead",
   dollar: "dollar coins like USDC, which count as dollars",
   unfinished: "trades that weren't completed",
+  margin: "trades with borrowed money, which Nexus can't work out",
   other: "neither a purchase nor a sale",
   unreadable: "lines that couldn't be read",
 };
@@ -119,9 +129,14 @@ function dayOf(text: string | undefined): string | null {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day) ? day : null;
 }
 
+interface Side {
+  symbol: string;
+  amount: number;
+}
 type Cells = (...names: string[]) => string | undefined;
 interface Notes {
   add: (trade: FoundTrade) => void;
+  move: (move: FoundMove) => void;
   leave: (reason: Reason) => void;
 }
 interface Format {
@@ -136,13 +151,7 @@ const clean = (symbol: string | undefined) => {
 };
 
 /** One coin swapped for another is a sale and a purchase. Money on either side is neither. */
-function addSwap(
-  { add }: Notes,
-  day: string,
-  from: { symbol: string; amount: number },
-  to: { symbol: string; amount: number },
-  usd: number | null
-) {
+function addSwap({ add }: Notes, day: string, from: Side, to: Side, usd: number | null) {
   const worth =
     usd ?? (isDollar(from.symbol) ? from.amount : isDollar(to.symbol) ? to.amount : null);
   if (!isMoney(from.symbol)) add({ kind: "SELL", day, ...from, usd: worth });
@@ -160,6 +169,19 @@ function addReward(
   if (isMoney(symbol)) leave("reward");
   else if (!day || !symbol || !amount) leave("unreadable");
   else add({ kind: "BUY", isReward: true, day, symbol, amount, usd: usd || null });
+}
+
+/** Coins that came in from somewhere else, or went there. Dollars and dollar coins don't matter. */
+function addMove(
+  { move, leave }: Notes,
+  day: string | null,
+  symbol: string,
+  amount: number | null,
+  isIn: boolean
+) {
+  if (isMoney(symbol)) leave("moved");
+  else if (!day || !symbol || !amount) leave("unreadable");
+  else move({ day, symbol, amount, isIn });
 }
 
 const totalOf = (cell: Cells) =>
@@ -192,6 +214,10 @@ const coinbase: Format = {
             const isUsd = isDollar(clean(cell("price currency", "spot price currency") ?? "USD"));
             addReward(notes, day, symbol, amount, isUsd ? totalOf(cell) : null);
           }
+          continue;
+        }
+        if (type === "send" || type === "receive") {
+          addMove(notes, day, symbol, amount, type === "receive");
           continue;
         }
         notes.leave(
@@ -313,7 +339,7 @@ const binanceConverts: Format = {
   },
 };
 
-/** Binance's list of every movement. It doesn't say what was paid, so only the rewards are of use. */
+/** Binance's list of every movement. It doesn't say what was paid, so trades aren't read from it. */
 const binanceStatement: Format = {
   source: "Binance",
   fits: (has) => has("operation") && has("coin") && has("change"),
@@ -324,12 +350,211 @@ const binanceStatement: Format = {
       if (/reward|interest|airdrop|^distribution$/.test(operation) && !change.startsWith("-")) {
         const day = dayOf(cell("utc_time", "time", "date(utc)"));
         addReward(notes, day, clean(cell("coin")), size(change), null);
+      } else if (/^(deposit|withdraw(al)?)$/.test(operation)) {
+        const day = dayOf(cell("utc_time", "time", "date(utc)"));
+        addMove(notes, day, clean(cell("coin")), size(change), operation === "deposit");
       } else if (/buy|sell|sold|trade|transaction|fee|convert|dust|small assets/.test(operation)) {
         notes.leave("elsewhere");
       } else {
         const isMoved = /deposit|withdraw|transfer|subscription|redemption|purchase/;
         notes.leave(isMoved.test(operation) ? "moved" : "other");
       }
+    }
+  },
+};
+
+/** A number with its sign. Nothing counts as zero. */
+const signed = (text: string | undefined) =>
+  (size(text) ?? 0) * ((text ?? "").trim().startsWith("-") ? -1 : 1);
+
+/** Kraken's own names for some coins, next to X or Z in front of the oldest ones. */
+const KRAKEN_NAMES: Record<string, string> = {
+  XBT: "BTC",
+  XDG: "DOGE",
+  LUNA: "LUNC",
+  LUNA2: "LUNA",
+};
+function krakenCoin(text: string | undefined): string {
+  const name = (text ?? "")
+    .trim()
+    .toUpperCase()
+    // Staked or set aside, such as DOT28.S and ETH.F. It is the same coin.
+    .replace(/(\d{2}\.S|\.(S|M|P|F|B|HOLD|CORE|INK))$/, "")
+    .replace(/^Z(?=(USD|EUR|GBP|CAD|JPY|AUD)$)/, "")
+    .replace(/^X(?=(XBT|XDG|ETH|ETC|LTC|MLN|REP|XLM|XMR|XRP|ZEC)$)/, "");
+  return clean(KRAKEN_NAMES[name] ?? name);
+}
+
+/** Kraken's list of every movement. A trade has a line for each side, with the same refid. */
+const krakenLedger: Format = {
+  source: "Kraken",
+  fits: (has) => has("txid") && has("refid") && has("asset") && has("amount") && has("fee"),
+  read(rows, notes) {
+    const trades = new Map<string, { time: string; sums: Map<string, number> }>();
+    const moves = new Map<string, { day: string | null; symbol: string; sum: number }>();
+    for (const cell of rows) {
+      // Without an id it is still waiting. It comes again, with one, once it is done.
+      if (!cell("txid")?.trim()) continue;
+      const time = (cell("time") ?? "").trim();
+      const day = dayOf(time);
+      const type = (cell("type") ?? "").trim().toLowerCase();
+      const subtype = (cell("subtype") ?? "").trim().toLowerCase();
+      const refid = (cell("refid") ?? "").trim();
+      const symbol = krakenCoin(cell("asset"));
+      const amount = signed(cell("amount"));
+      const fee = signed(cell("fee"));
+
+      if (/^(trade|spend|receive)$/.test(type)) {
+        // Points that pay for fees. They can't be bought or sold.
+        if (symbol === "KFEE") continue;
+        const trade = trades.get(refid) ?? { time, sums: new Map<string, number>() };
+        trades.set(refid, trade);
+        // A fee in a third coin has a line without an amount, and is too small to look up.
+        if (amount !== 0) {
+          trade.sums.set(symbol, (trade.sums.get(symbol) ?? 0) + amount - fee);
+        }
+      } else if (type === "deposit" || type === "withdrawal") {
+        // One that failed is taken back on a line of its own.
+        const key = `${refid}|${symbol}`;
+        const move = moves.get(key) ?? { day, symbol, sum: 0 };
+        move.sum = tidy(move.sum + amount - (type === "deposit" ? fee : 0));
+        moves.set(key, move);
+      } else if (
+        /^(staking|dividend|reward|invite bonus)$/.test(type) ||
+        (type === "earn" && (subtype === "reward" || (subtype === "" && fee > 0))) ||
+        (type === "transfer" && (subtype === "" || subtype === "airdrop"))
+      ) {
+        if (amount > 0) addReward(notes, day, symbol, tidy(amount - fee), null);
+        else notes.leave("other");
+      } else if (/^(margin|rollover|settled)$/.test(type)) notes.leave("margin");
+      else notes.leave(/^(earn|transfer)$/.test(type) ? "moved" : "other");
+    }
+
+    for (const { day, symbol, sum } of moves.values()) {
+      if (sum !== 0) addMove(notes, day, symbol, Math.abs(sum), sum > 0);
+    }
+
+    // One order is often filled in many small parts, all in the same second.
+    const orders = new Map<string, { day: string; sold: Side; bought: Side }>();
+    for (const { time, sums } of trades.values()) {
+      const day = dayOf(time);
+      const sold = [...sums].filter(([, amount]) => amount < 0);
+      const bought = [...sums].filter(([, amount]) => amount > 0);
+      if (!day || sold.length !== 1 || bought.length !== 1) {
+        notes.leave("unreadable");
+        continue;
+      }
+      const [[from, given], [to, got]] = [sold[0], bought[0]];
+      const key = [time.slice(0, 19), from, to].join("|");
+      const order = orders.get(key) ?? {
+        day,
+        sold: { symbol: from, amount: 0 },
+        bought: { symbol: to, amount: 0 },
+      };
+      order.sold.amount = tidy(order.sold.amount - given);
+      order.bought.amount = tidy(order.bought.amount + got);
+      orders.set(key, order);
+    }
+    for (const { day, sold, bought } of orders.values()) {
+      if (isMoney(sold.symbol) && isMoney(bought.symbol)) notes.leave("dollar");
+      else addSwap(notes, day, sold, bought, null);
+    }
+  },
+};
+
+/** The two sides of a pair as Kraken writes it: BTC/USD, SOLUSD, or XXBTZUSD for the oldest. */
+function splitKrakenPair(pair: string): [string, string] | null {
+  const name = pair.trim().toUpperCase();
+  const [base, quote] = name.split("/");
+  if (base && quote) return [krakenCoin(base), krakenCoin(quote)];
+  const [, old, oldQuote] = /^(X[A-Z]{3})([XZ][A-Z]{3})$/.exec(name) ?? [];
+  if (old) return [krakenCoin(old), krakenCoin(oldQuote)];
+  const sides = name.endsWith("XBT")
+    ? ([name.slice(0, -3), "XBT"] satisfies [string, string])
+    : splitPair(name);
+  return sides && [krakenCoin(sides[0]), krakenCoin(sides[1])];
+}
+
+const krakenTrades: Format = {
+  source: "Kraken",
+  fits: (has) => has("ordertxid") && has("pair") && has("type") && has("cost") && has("vol"),
+  read(rows, notes) {
+    const orders = new Map<
+      string,
+      { day: string; isBuy: boolean; base: string; quote: string; amount: number; total: number }
+    >();
+    for (const cell of rows) {
+      const day = dayOf(cell("time"));
+      const side = (cell("type") ?? "").trim().toLowerCase();
+      const pair = splitKrakenPair(cell("pair") ?? "");
+      const amount = size(cell("vol"));
+      const cost = size(cell("cost"));
+      if (size(cell("margin"))) {
+        notes.leave("margin");
+        continue;
+      }
+      if (!day || !pair || !amount || cost === null || !/^(buy|sell)$/.test(side)) {
+        notes.leave("unreadable");
+        continue;
+      }
+      const [base, quote] = pair;
+      if (isMoney(base) && isMoney(quote)) {
+        notes.leave("dollar");
+        continue;
+      }
+      const isBuy = side === "buy";
+      const fee = size(cell("fee")) ?? 0;
+      const key = [cell("ordertxid"), day, base, quote, side].join("|");
+      const order = orders.get(key) ?? { day, isBuy, base, quote, amount: 0, total: 0 };
+      order.amount += amount;
+      order.total += isBuy ? cost + fee : cost - fee;
+      orders.set(key, order);
+    }
+    for (const { day, isBuy, base, quote, amount, total } of orders.values()) {
+      const coin = { symbol: base, amount: tidy(amount) };
+      const other = { symbol: quote, amount: tidy(Math.max(0, total)) };
+      addSwap(notes, day, isBuy ? other : coin, isBuy ? coin : other, null);
+    }
+  },
+};
+
+/** The app of Crypto.com. Its exchange has other files. */
+const cryptoCom: Format = {
+  source: "Crypto.com",
+  fits: (has) => has("timestamp (utc)") && has("transaction kind") && has("to currency"),
+  read(rows, notes) {
+    const isSwap =
+      /^(viban_purchase|van_purchase|crypto_viban_exchange|crypto_exchange|crypto_to_van_sell_order|recurring_buy_order|trading\.limit_order\.(fiat_wallet\.sell_commit|cash_account\.purchase_commit|crypto_wallet\.exchange))$/;
+    const isTrade =
+      /^(crypto_purchase|dust_conversion_(de|cre)dited|trading\.crypto_purchase\..+)$/;
+    const isReward =
+      /interest_paid|compound_interest|stake_reward|reward_to_app|^(rewards_platform_deposit_credited|referral_bonus|referral_gift|referral_card_cashback|transfer_cashback|reimbursement|gift_card_reward|admin_wallet_credited|campaign_reward)$/;
+    // Paying with coins is selling them, also in the eyes of the tax office.
+    const isSpent = /^(crypto_payment|card_top_up)$/;
+    for (const cell of rows) {
+      const kind = (cell("transaction kind") ?? "").trim().toLowerCase();
+      const day = dayOf(cell("timestamp (utc)"));
+      const symbol = clean(cell("currency"));
+      const amount = size(cell("amount"));
+      const isOut = (cell("amount") ?? "").trim().startsWith("-");
+      const isUsd = isDollar(clean(cell("native currency")));
+      const usd =
+        size(cell("native amount (in usd)")) || (isUsd && size(cell("native amount"))) || null;
+      if (kind === "crypto_withdrawal" || kind === "crypto_deposit") {
+        addMove(notes, day, symbol, amount, kind === "crypto_deposit");
+      } else if (isReward.test(kind) && !isOut) addReward(notes, day, symbol, amount, usd);
+      else if (isSwap.test(kind) || isTrade.test(kind) || isSpent.test(kind)) {
+        const other = clean(cell("to currency"));
+        const got = size(cell("to amount"));
+        const own = { symbol, amount: amount ?? 0 };
+        if (!day || !symbol || !amount || (isSwap.test(kind) && (!other || !got))) {
+          notes.leave("unreadable");
+        } else if (isSwap.test(kind)) {
+          if (isMoney(symbol) && isMoney(other)) notes.leave("dollar");
+          else addSwap(notes, day, own, { symbol: other, amount: got! }, usd);
+        } else if (isMoney(symbol)) notes.leave("dollar");
+        else notes.add({ kind: isOut ? "SELL" : "BUY", day, ...own, usd });
+      } else notes.leave(kind === "" || /transfer|deposit|withdraw/.test(kind) ? "moved" : "other");
     }
   },
 };
@@ -376,7 +601,16 @@ const plain: Format = {
   },
 };
 
-const FORMATS = [coinbase, binanceTrades, binanceConverts, binanceStatement, plain];
+const FORMATS = [
+  coinbase,
+  binanceTrades,
+  binanceConverts,
+  binanceStatement,
+  krakenLedger,
+  krakenTrades,
+  cryptoCom,
+  plain,
+];
 
 /** Read a file, whatever it turns out to be. Throws a FileProblem when it is of no use. */
 export function readTradeFile(text: string): TradeFile {
@@ -399,6 +633,7 @@ export function readTradeFile(text: string): TradeFile {
     if (!format) continue;
 
     const trades: FoundTrade[] = [];
+    const moves: FoundMove[] = [];
     const counts = new Map<Reason, number>();
     const leave = (reason: Reason) => void counts.set(reason, (counts.get(reason) ?? 0) + 1);
     const lines = table.slice(at + 1).map((cells): Cells => {
@@ -410,20 +645,22 @@ export function readTradeFile(text: string): TradeFile {
     });
     const add = (trade: FoundTrade) =>
       trade.amount > 0 ? trades.push(trade) : leave("unreadable");
-    format.read(lines, { add, leave }, separator === ";");
-    if (format === binanceStatement && trades.length === 0) {
+    const move = (found: FoundMove) => void moves.push(found);
+    format.read(lines, { add, move, leave }, separator === ";");
+    if (format === binanceStatement && trades.length === 0 && moves.length === 0) {
       throw new FileProblem(
-        "That's Binance's list of every movement. It has no rewards in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead."
+        "That's Binance's list of every movement. It has no rewards, deposits or withdrawals of coins in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead."
       );
     }
     return {
       source: format.source,
       isExchange: format !== plain,
       trades,
+      moves,
       left: [...counts].map(([reason, count]) => ({ reason: REASONS[reason], count })),
     };
   }
   throw new FileProblem(
-    "Nexus doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, or a table with the columns Date, Type, Coin, Amount and Total."
+    "Nexus doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total."
   );
 }

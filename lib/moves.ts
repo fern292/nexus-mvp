@@ -98,6 +98,14 @@ export async function addMoves(userId: string, input: unknown): Promise<{ ids: s
   });
 }
 
+/** Take back several at once, such as those of an import. */
+export async function removeMoves(userId: string, ids: string[]): Promise<number> {
+  const { count } = await prisma.move.deleteMany({
+    where: { userId, id: { in: ids.slice(0, MAX_MOVES) } },
+  });
+  return count;
+}
+
 export async function removeMove(userId: string, id: string) {
   const { count } = await prisma.move.deleteMany({ where: { id, userId } });
   if (count === 0) throw new ApiError(404, "Move not found");

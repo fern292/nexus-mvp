@@ -10,6 +10,7 @@ import { applyTrades } from "@/lib/typed-amounts";
 import { allowAttempt } from "@/lib/rate-limit";
 import { withLock } from "@/lib/scope";
 import { logError } from "@/lib/log";
+import type { FoundMove } from "@/lib/trade-files";
 
 interface Trade {
   kind: "BUY" | "SELL";
@@ -42,6 +43,8 @@ export interface ImportAnswer {
   unpriced: string[];
   /** Symbols of coins the file sells more of than there are, so that they end at nothing. */
   oversold: string[];
+  /** Coins that went in or out. Someone has to say where before they can be written down. */
+  moves: Array<FoundMove & { contract: string }>;
   /** The new ones, by id, once they are saved. */
   saved: string[] | null;
 }
@@ -68,6 +71,18 @@ function parseTrade(input: unknown): Trade | null {
       usd,
       place: parsePlace(place) ?? null,
     };
+  } catch {
+    return null;
+  }
+}
+
+/** A move as the browser read it. Null when it makes no sense. */
+function parseFoundMove(input: unknown): FoundMove | null {
+  const { day, symbol, amount, isIn } = (input ?? {}) as Record<string, unknown>;
+  if (typeof symbol !== "string" || symbol === "" || symbol.length > 40) return null;
+  if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) return null;
+  try {
+    return { day: dayText(parseDay(day)), symbol, amount, isIn: isIn === true };
   } catch {
     return null;
   }
@@ -116,8 +131,11 @@ export async function importTrades(
   body: Record<string, unknown>
 ): Promise<ImportAnswer> {
   const input = Array.isArray(body.trades) ? body.trades : [];
-  if (input.length === 0) throw new ApiError(400, "There are no purchases or sales in that file");
-  if (input.length > MAX_PURCHASES) {
+  const inputMoves = Array.isArray(body.moves) ? body.moves : [];
+  if (input.length + inputMoves.length === 0) {
+    throw new ApiError(400, "There are no purchases or sales in that file");
+  }
+  if (Math.max(input.length, inputMoves.length) > MAX_PURCHASES) {
     throw new ApiError(
       400,
       `That file has more than ${MAX_PURCHASES} purchases and sales. Download a shorter period.`
@@ -152,6 +170,13 @@ export async function importTrades(
     const coin = trade.contract ? byContract.get(trade.contract) : bySymbol.get(trade.symbol);
     if (!coin) unknownSymbols.add(trade.symbol);
     return coin && !leaveOut.has(coin.contract) ? [{ ...trade, coin }] : [];
+  });
+
+  const foundMoves = inputMoves.map(parseFoundMove).filter((m) => m !== null);
+  const moves = foundMoves.flatMap((move) => {
+    const coin = bySymbol.get(move.symbol);
+    if (!coin) unknownSymbols.add(move.symbol);
+    return coin ? [{ ...move, contract: coin.contract }] : [];
   });
 
   // Two equal trades on one day are two trades, so each one written down stands for only one.
@@ -217,10 +242,11 @@ export async function importTrades(
   return {
     coins: [...coins.values()].sort((a, b) => count(b) - count(a) || a.name.localeCompare(b.name)),
     known: matched.length - fresh.length,
-    unreadable: input.length - trades.length,
+    unreadable: input.length - trades.length + inputMoves.length - foundMoves.length,
     unknownSymbols: [...unknownSymbols].sort(),
     unpriced: [...unpriced].sort(),
     oversold: oversold.map((contract) => coins.get(contract)?.symbol ?? contract).sort(),
+    moves,
     saved,
   };
 }

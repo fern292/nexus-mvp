@@ -88,7 +88,10 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       prisma.portfolio.findMany({
         where,
         ...oldestFirst,
-        include: { wallets: { select: { address: true } }, assets: true },
+        include: {
+          wallets: { select: { address: true }, orderBy: { address: asc } },
+          assets: { orderBy: [{ contract: asc }, { id: asc }] },
+        },
       }),
       prisma.wallet.findMany({ where, ...oldestFirst }),
       prisma.purchase.findMany({ where, ...oldestFirst }),

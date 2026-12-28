@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { readJson, withUser } from "@/lib/api";
-import { addMoves, listMoves } from "@/lib/moves";
+import { addMoves, listMoves, removeMoves } from "@/lib/moves";
 
 /** GET /api/moves: coins you moved between wallets and exchanges, the latest first */
 export const GET = withUser(async (user) => NextResponse.json({ data: await listMoves(user.id) }));
@@ -13,4 +13,11 @@ export const GET = withUser(async (user) => NextResponse.json({ data: await list
 export const POST = withUser(async (user, request: NextRequest) => {
   const { moves } = await readJson(request);
   return NextResponse.json({ data: await addMoves(user.id, moves) }, { status: 201 });
+});
+
+/** DELETE /api/moves: take back several at once, such as those of an import. Body: { ids } */
+export const DELETE = withUser(async (user, request: NextRequest) => {
+  const { ids } = await readJson(request);
+  const count = await removeMoves(user.id, Array.isArray(ids) ? ids.map(String) : []);
+  return NextResponse.json({ data: { count } });
 });
