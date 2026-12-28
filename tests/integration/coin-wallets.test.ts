@@ -55,7 +55,7 @@ it("reads a Bitcoin wallet, and notices when more comes in", async () => {
   const { data: wallets } = await answer(listWallets());
   expect(wallets.find((w: { id: string }) => w.id === data.id)).toMatchObject({
     network: "Bitcoin",
-    hasHistory: false,
+    hasHistory: true,
     isPrimary: false,
   });
 
@@ -112,9 +112,6 @@ it("doesn't take a wrong address, or the key to all of them", async () => {
   expect((await follow(`${BTC.slice(0, -1)}5`, 400)).error).toContain("Bitcoin or Solana address");
   const xpub = `xpub${"6CUGRUonZSQ4TWtTMmzXdrXDtypWKiKrhko4egpiMZbpiaQL2jkwSB1icqYh2cfDfVxdx4df189oLKnC5fSwqPfgyP3hooxujYzAu3fDVmz"}`;
   expect((await follow(xpub, 400)).error).toContain("Enter one Bitcoin address");
-  const { data } = await follow(BTC);
-  const params = Promise.resolve({ id: data.id as string });
-  expect((await answer(readHistory(request("/"), { params }), 400)).error).toContain("Ethereum");
 });
 
 it("puts these wallets in a backup as they are written", async () => {
@@ -124,3 +121,188 @@ it("puts these wallets in a backup as they are written", async () => {
   const backup = readBackup(JSON.parse(JSON.stringify(await makeBackup(me))), me);
   expect(backup.wallets.map((w) => w.address)).toEqual(expect.arrayContaining([BTC, SOL]));
 });
+
+const past = (id: string, status = 200) =>
+  answer(readHistory(request("/"), { params: Promise.resolve({ id }) }), status);
+const NOON = Date.UTC(2025, 2, 14, 12) / 1000;
+const OTHER_BTC = "1BvBMSEYstWetqTFn5Au4m4GFg7xJaNVN2";
+
+it("finds what came into a Bitcoin wallet, and moves to their own", async () => {
+  const { data } = await follow(BTC);
+  await follow(OTHER_BTC);
+  const out = (address: string, value: number) => ({ scriptpubkey_address: address, value });
+  const tx = (n: number, from: string, vout: ReturnType<typeof out>[], spent = 1e8) => ({
+    txid: `t${n}`,
+    vin: [{ prevout: out(from, spent) }],
+    vout,
+    status: { block_time: NOON - n * 86_400 },
+  });
+  fake.state.bitcoinPast[BTC] = [
+    // The rest came back, and 1,000 went to the miners.
+    tx(1, BTC, [out(OTHER_BTC, 4e7), out("bc1qshop", 1e7), out(BTC, 5e7 - 1000)]),
+    tx(2, "bc1qexchange", [out(BTC, 1e8), out("bc1qchange", 5e8)]),
+  ];
+  const { data: found } = await past(data.id);
+  expect(found.trades).toEqual([]);
+  expect(found.received).toMatchObject([
+    { kind: "BUY", symbol: "BTC", amount: 1, day: "2025-03-12", usd: null },
+  ]);
+  expect(found.moves).toMatchObject([{ symbol: "BTC", amount: 0.4, day: "2025-03-13" }]);
+  expect(found.left).toMatchObject([{ count: 1 }]);
+  expect(found.since).toBeNull();
+
+  fake.state.bitcoinPast[BTC] = Array.from({ length: 600 }, (_, i) =>
+    tx(i, "bc1qexchange", [out(BTC, 1000)])
+  );
+  const long = (await past(data.id)).data;
+  expect(long.received).toHaveLength(500);
+  expect(long.since).toBe(new Date((NOON - 499 * 86_400) * 1000).toISOString().slice(0, 10));
+  fake.state.unreachable.add("bitcoin");
+  expect((await past(data.id, 502)).error).toContain("can't be read just now");
+});
+
+it("finds swaps on Solana, and passes over staking, fees and dust", async () => {
+  fake.state.solana[SOL] = { sol: 1e9, staked: [2e9], tokens: [[BONK, "20000000", 5]] };
+  const { data } = await follow(SOL);
+  const token = (
+    accountIndex: number,
+    mint: string,
+    owner: string,
+    amount: number,
+    decimals: number
+  ) => ({
+    accountIndex,
+    mint,
+    owner,
+    uiTokenAmount: { amount: String(amount), decimals },
+  });
+  const tx = (
+    n: number,
+    accounts: Array<[string, number, number]>,
+    more: Record<string, unknown> = {},
+    instructions: unknown[] = []
+  ) => ({
+    signature: `s${n}`,
+    accounts: accounts.map(([a]) => a),
+    blockTime: NOON - n * 86_400,
+    meta: {
+      err: null,
+      fee: 5000,
+      preBalances: accounts.map(([, before]) => before),
+      postBalances: accounts.map(([, , after]) => after),
+      ...more,
+    },
+    transaction: {
+      message: { accountKeys: accounts.map(([pubkey]) => ({ pubkey })), instructions },
+    },
+  });
+  const rent = 2_039_280;
+  fake.state.solanaPast = [
+    // Bonk for dollars, with a tip, and an account opened for it.
+    tx(
+      1,
+      [
+        [SOL, 5e9, 5e9 - 5000 - rent - 100_000],
+        [`account-${BONK}`, 0, rent],
+        ["mine", rent, rent],
+        ["pool", 0, 0],
+        ["pool2", 0, 0],
+        ["tips", 1, 100_001],
+      ],
+      {
+        preTokenBalances: [
+          token(2, USDC_ON_SOLANA, SOL, 50e6, 6),
+          token(3, BONK, "POOL", 9e9, 5),
+          token(4, USDC_ON_SOLANA, "POOL", 0, 6),
+        ],
+        postTokenBalances: [
+          token(1, BONK, SOL, 4e9, 5),
+          token(2, USDC_ON_SOLANA, SOL, 10e6, 6),
+          token(3, BONK, "POOL", 5e9, 5),
+          token(4, USDC_ON_SOLANA, "POOL", 40e6, 6),
+        ],
+      }
+    ),
+    // One SOL for Bonk, which went through an account for wrapped SOL that is theirs.
+    tx(
+      2,
+      [
+        [SOL, 5e9, 4e9 - 5000],
+        ["wrapped", 0, 0],
+        [`account-${BONK}`, rent, rent],
+        ["pool", 7e9, 8e9],
+        ["pool2", rent, rent],
+      ],
+      {
+        preTokenBalances: [
+          token(2, BONK, SOL, 0, 5),
+          token(3, WRAPPED, "POOL", 7e9, 9),
+          token(4, BONK, "POOL", 9e9, 5),
+        ],
+        postTokenBalances: [
+          token(2, BONK, SOL, 6e9, 5),
+          token(3, WRAPPED, "POOL", 8e9, 9),
+          token(4, BONK, "POOL", 3e9, 5),
+        ],
+      }
+    ),
+    // Staked, in an account that is gone by now, and taken out again.
+    tx(
+      3,
+      [
+        [SOL, 1e9, 4e9 - 5000],
+        ["old-stake", 3e9, 0],
+      ],
+      {},
+      [
+        {
+          program: "stake",
+          parsed: { type: "withdraw", info: { stakeAccount: "old-stake", withdrawAuthority: SOL } },
+        },
+      ]
+    ),
+    tx(4, [
+      [SOL, 4e9, 1e9 - 5000],
+      ["old-stake", 0, 3e9],
+    ]),
+    tx(5, [
+      ["spammer", 1e9, 1e9 - 5001],
+      [SOL, 1e9, 1e9 + 1],
+    ]),
+    { ...tx(6, [[SOL, 5e9, 1e9]]), meta: { ...tx(6, [[SOL, 5e9, 1e9]]).meta, err: {} } },
+    // Only the account for Bonk is named here, not the wallet.
+    tx(
+      7,
+      [
+        ["friend", 1e9, 1e9 - 5000],
+        ["friends-account", rent, rent],
+        [`account-${BONK}`, rent, rent],
+      ],
+      {
+        preTokenBalances: [token(1, BONK, "friend", 5e5, 5), token(2, BONK, SOL, 0, 5)],
+        postTokenBalances: [token(1, BONK, "friend", 0, 5), token(2, BONK, SOL, 5e5, 5)],
+      }
+    ),
+    tx(8, [
+      ["exchange", 9e12, 9e12 - 2e9 - 5000],
+      [SOL, 0, 2e9],
+    ]),
+    tx(9, [
+      [SOL, 5e9, 4e9 - 5000],
+      ["shop", 0, 1e9],
+    ]),
+  ];
+  const { data: found } = await past(data.id);
+  expect(found.trades).toMatchObject([
+    { kind: "BUY", symbol: "BONK", amount: 40_000, usd: 40, day: "2025-03-13" },
+    { kind: "SELL", symbol: "SOL", amount: 1, usd: null, day: "2025-03-12" },
+    { kind: "BUY", symbol: "BONK", amount: 60_000, usd: null },
+  ]);
+  expect(found.received).toMatchObject([
+    { symbol: "BONK", amount: 5, day: "2025-03-07" },
+    { symbol: "SOL", amount: 2, day: "2025-03-06" },
+  ]);
+  expect(found).toMatchObject({ moves: [], left: [{ count: 1 }], since: null });
+  fake.state.unreachable.add("solana");
+  await past(data.id, 502);
+}, 30_000);

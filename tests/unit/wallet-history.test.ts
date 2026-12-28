@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { findTrades, type Transfer } from "@/lib/wallet-history";
+import { findTrades, toSteps, type Transfer } from "@/lib/wallet-history";
 
 const ME = "0x00000000000000000000000000000000000000aa";
 const OTHER = "0x00000000000000000000000000000000000000bb";
@@ -39,7 +39,8 @@ const move = (
     metadata: { blockTimestamp: "2025-03-14T23:59:59.000Z" },
   };
 };
-const find = (...transfers: Transfer[]) => findTrades(ME, transfers, names, new Set([ME, OTHER]));
+const find = (...transfers: Transfer[]) =>
+  findTrades(ME, toSteps(ME, transfers), names, new Set([ME, OTHER]));
 
 it("reads a purchase with dollar coins, and one with ETH that gave some back", () => {
   const { trades, received, left } = find(

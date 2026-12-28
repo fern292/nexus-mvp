@@ -50,8 +50,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Binance, Kraken and the Crypto.com app let you download, or from a simple table. Your browser reads
   the file, and only the trades, deposits and withdrawals in it are sent to Nexus. If you say where
   coins were sent or came from, those are written down as moves. Rewards and staking come along, counted at
-  what they were worth that day. With an Alchemy key Nexus also
-  reads what a wallet swapped in the past, and fills in those purchases and sales. Everything can be
+  what they were worth that day. Nexus also
+  reads what a wallet swapped in the past, and fills in those purchases and sales. On Ethereum and its
+  networks that needs an Alchemy key. Everything can be
   downloaded as an Excel file, with holdings,
   purchases and sales, and what sales made each year. A page of its own compares it all with the
   same dollars in Bitcoin or Ethereum, and with a free FRED key in the S&P 500. For taxes in the United States there is a
@@ -192,6 +193,10 @@ A few choices worth knowing about:
 - **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts) reads
   one Bitcoin address at a time, and SOL together with what is staked. Solana's tokens count when
   CoinGecko knows them. Nobody tells Nexus when something moves there, so open pages keep looking.
+  [`lib/coin-history.ts`](lib/coin-history.ts) reads their past: swaps on Solana, without counting
+  fees, staking or dust, and on Bitcoin only what came in, as nothing there says what was paid. It
+  goes back 500 transactions on Bitcoin and 300 on Solana. Staking rewards on Solana aren't in any
+  transaction, so they aren't found.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 

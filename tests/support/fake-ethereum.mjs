@@ -159,6 +159,10 @@ export function createFakeEthereum() {
     bitcoin: {},
     /** @type {Record<string, { sol?: number, staked?: number[], tokens?: Array<[string, string, number]> }>} in lamports; mint, amount, decimals */
     solana: {},
+    /** @type {Record<string, Array<{ txid: string }>>} by address, the latest first */
+    bitcoinPast: {},
+    /** @type {Array<{ signature: string, accounts: string[], blockTime: number, meta: { err: unknown } }>} transactions as Solana writes them, the latest first */
+    solanaPast: [],
     /** Networks other than Ethereum that don't answer. */
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
@@ -361,6 +365,12 @@ export function createFakeEthereum() {
     }
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});
+      const [, , , address, isPast, , after] = req.url.split("/");
+      if (isPast) {
+        const all = state.bitcoinPast[address] ?? [];
+        const start = after ? all.findIndex((t) => t.txid === after) + 1 : 0;
+        return send(200, all.slice(start, start + 25));
+      }
       // Some of what ever came in was spent again.
       const held = state.bitcoin[req.url.split("/").pop()] ?? 0;
       return send(200, { chain_stats: { funded_txo_sum: held + 700, spent_txo_sum: 700 } });
@@ -373,13 +383,25 @@ export function createFakeEthereum() {
       const [first, second] = params;
       const reply = (result) => send(200, { jsonrpc: "2.0", id, result });
       if (method === "getBalance") return reply({ value: state.solana[first]?.sol ?? 0 });
+      if (method === "getSignaturesForAddress") {
+        const own = state.solanaPast.filter((t) => t.accounts.includes(first));
+        return reply(
+          own.map(({ signature, blockTime, meta }) => ({ signature, blockTime, err: meta.err }))
+        );
+      }
+      if (method === "getTransaction") {
+        return reply(state.solanaPast.find((t) => t.signature === first));
+      }
       if (method === "getProgramAccounts") {
         const { staked = [] } = state.solana[second.filters[0].memcmp.bytes] ?? {};
-        return reply(staked.map((lamports) => ({ account: { lamports } })));
+        return reply(
+          staked.map((lamports, i) => ({ pubkey: `stake-${i}`, account: { lamports } }))
+        );
       }
       const { tokens = [] } = state.solana[first] ?? {};
       const isOlder = second.programId.startsWith("Tokenkeg");
       const value = (isOlder ? tokens : []).map(([mint, amount, decimals]) => ({
+        pubkey: `account-${mint}`,
         account: { data: { parsed: { info: { mint, tokenAmount: { amount, decimals } } } } },
       }));
       return reply({ value });

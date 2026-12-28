@@ -46,6 +46,8 @@ export function setUpTestWorld() {
       elsewhere: {},
       bitcoin: {},
       solana: {},
+      bitcoinPast: {},
+      solanaPast: [],
       transfersElsewhere: {},
       accounts: {},
       tokenInfo: {},

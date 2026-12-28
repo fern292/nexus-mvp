@@ -123,17 +123,19 @@ function netOf(address: string, transfers: Transfer[]) {
   return net;
 }
 
-/**
- * Work out from a wallet's movements what was bought and sold. In one transaction something has
- * to go out and something else come in. `names` has the symbols of the coins Nexus knows, and
- * `own` the addresses of this person's wallets, between which coins are only moved.
- */
-export function findTrades(
-  address: string,
-  transfers: Transfer[],
-  names: Map<string, string>,
-  own: Set<string>
-): Pick<WalletHistory, "trades" | "received" | "moves" | "left"> {
+/** What one transaction did to a wallet, on any network. */
+export interface Step {
+  day: string;
+  /** How much more or less there was of each coin after it. */
+  net: Map<string, number>;
+  /** Who the coins came from, if they only came in. */
+  from: string[];
+  /** Who they went to, if they only went out. */
+  to: string[];
+}
+
+/** The steps in a list of transfers on Ethereum and its networks. */
+export function toSteps(address: string, transfers: Transfer[]): Step[] {
   const byHash = new Map<string, Transfer[]>();
   for (const transfer of transfers) {
     const same = byHash.get(transfer.hash);
@@ -141,13 +143,30 @@ export function findTrades(
     else byHash.set(transfer.hash, [transfer]);
   }
 
+  return [...byHash.values()].map((list) => ({
+    day: list[0].metadata.blockTimestamp.slice(0, 10),
+    net: netOf(address, list),
+    from: list.map((t) => t.from.toLowerCase()),
+    to: list.map((t) => (t.to ?? "").toLowerCase()),
+  }));
+}
+
+/**
+ * Work out from what happened in a wallet what was bought and sold. In one transaction something
+ * has to go out and something else come in. `names` has the symbols of the coins Nexus knows, and
+ * `own` the addresses of this person's wallets, between which coins are only moved.
+ */
+export function findTrades(
+  address: string,
+  steps: Step[],
+  names: Map<string, string>,
+  own: Set<string>
+): Pick<WalletHistory, "trades" | "received" | "moves" | "left"> {
   const trades: FoundTrade[] = [];
   const received: FoundTrade[] = [];
   const moves: FoundMove[] = [];
   const counts = { sent: 0, unknown: 0 };
-  for (const list of byHash.values()) {
-    const day = list[0].metadata.blockTimestamp.slice(0, 10);
-    const net = netOf(address, list);
+  for (const { day, net, from: senders, to: takers } of steps) {
     let dollars = 0;
     const [ins, outs]: Array<Array<[string, number]>> = [[], []];
     let hasUnknown = false;
@@ -176,8 +195,8 @@ export function findTrades(
     const isIn = outs.length === 0 && dollars >= 0;
     const isOut = ins.length === 0 && dollars <= 0;
     if (isIn || isOut) {
-      const others = list.map((t) => (isIn ? t.from : (t.to ?? "")).toLowerCase());
-      if (others.every((other) => own.has(other))) {
+      const others = isIn ? senders : takers;
+      if (others.length > 0 && others.every((other) => own.has(other))) {
         const [from, to] = isIn ? [others[0], address] : [address, others[0]];
         for (const [contract, amount] of isIn ? ins : outs) {
           moves.push({ day, symbol: names.get(contract)!, contract, amount, from, to });
@@ -238,7 +257,10 @@ export async function readMovements(address: string) {
     })
   );
   return {
-    transfers: parts.flatMap((p) => p.transfers),
+    steps: toSteps(
+      address,
+      parts.flatMap((p) => p.transfers)
+    ),
     // Before the latest of these days, something can be missing.
     since:
       parts

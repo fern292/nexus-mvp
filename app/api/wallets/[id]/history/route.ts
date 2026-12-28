@@ -4,7 +4,9 @@ import { findsEveryToken } from "@/lib/chain";
 import { nameCoins } from "@/lib/coin-names";
 import { formatAddress } from "@/lib/format";
 import { getMarket } from "@/lib/market-data";
-import { isEthereumAddress } from "@/lib/networks";
+import { readCoinHistory } from "@/lib/coin-history";
+import { placeOf } from "@/lib/coin-wallets";
+import { BITCOIN, ETHEREUM, isEthereumAddress, SOLANA } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
 import { NATIVE } from "@/lib/tokens";
@@ -12,6 +14,10 @@ import { findTrades, readMovements, type WalletHistory } from "@/lib/wallet-hist
 import { logError } from "@/lib/log";
 
 export const maxDuration = 60;
+
+/** Capitals only mean something in the addresses of Bitcoin and Solana. */
+const keyOfWallet = (address: string) =>
+  isEthereumAddress(address) ? address.toLowerCase() : address;
 
 /**
  * GET /api/wallets/[id]/history: what this wallet bought and sold, going by its transactions.
@@ -23,18 +29,18 @@ export const GET = withUser(
     const { id } = await params;
     const wallet = wallets.find((w) => w.id === id);
     if (!wallet) throw new ApiError(404, "Wallet not found");
-    if (!isEthereumAddress(wallet.address)) {
-      throw new ApiError(400, "Nexus can only read past transactions on Ethereum and its networks");
-    }
-    if (!findsEveryToken()) throw new ApiError(503, "Nexus can't read past transactions here yet");
+    const place = placeOf(wallet.address);
+    if (!place && !findsEveryToken())
+      throw new ApiError(503, "Nexus can't read past transactions here yet");
     if (!(await allowAttempt("wallet-history", user.id, { max: 6 }))) {
       throw new ApiError(429, "That's a lot of reading. Wait a minute.");
     }
-    const address = wallet.address.toLowerCase();
-    let movements;
+    const address = keyOfWallet(wallet.address);
+    const own = new Set(wallets.map((w) => keyOfWallet(w.address)));
+    let past;
     try {
-      [movements] = await Promise.all([
-        readMovements(address),
+      [past] = await Promise.all([
+        place ? readCoinHistory(address, place, own) : readMovements(address),
         // Coins are named from the list, which may not have been read yet.
         getMarket().catch(() => null),
       ]);
@@ -42,15 +48,14 @@ export const GET = withUser(
       logError("[wallets] History failed:", err);
       throw new ApiError(502, "The wallet's past can't be read just now. Try again in a minute.");
     }
-    const { transfers, since, unread } = movements;
-    const contracts = transfers.flatMap((t) => t.rawContract.address ?? []);
+    const { steps, since, unread } = past;
+    const contracts = steps.flatMap((step) => [...step.net.keys()]);
     const coins = await nameCoins(user.id, [NATIVE, ...contracts]);
     const names = new Map([...coins].map(([contract, { symbol }]) => [contract, symbol]));
-    names.set(NATIVE, "ETH");
-    const own = new Set(wallets.map((w) => w.address.toLowerCase()));
-    const found = findTrades(address, transfers, names, own);
+    for (const { native } of [ETHEREUM, BITCOIN, SOLANA]) names.set(native.contract, native.symbol);
+    const found = findTrades(address, steps, names, own);
     const nameOf = (owner: string) => {
-      const { label, ensName } = wallets.find((w) => w.address.toLowerCase() === owner)!;
+      const { label, ensName } = wallets.find((w) => keyOfWallet(w.address) === owner)!;
       return label || ensName || formatAddress(owner);
     };
     const moves = found.moves

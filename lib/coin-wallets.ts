@@ -57,7 +57,7 @@ export const placeOf = (address: string): Place | null =>
   isEthereumAddress(address) ? null : (readCoinAddress(address)?.place ?? null);
 
 /** Ask one service after the other, until one answers. */
-async function askInTurn<T>(urls: string[], ask: (url: string) => Promise<T>): Promise<T> {
+export async function askInTurn<T>(urls: string[], ask: (url: string) => Promise<T>): Promise<T> {
   const errors: string[] = [];
   for (const url of urls) {
     try {
@@ -70,7 +70,7 @@ async function askInTurn<T>(urls: string[], ask: (url: string) => Promise<T>): P
   throw new Error(errors.join("; "));
 }
 
-const bitcoinUrls = () =>
+export const bitcoinUrls = () =>
   process.env.BITCOIN_API_URL
     ? [process.env.BITCOIN_API_URL]
     : ["https://mempool.space/api", "https://blockstream.info/api"];
@@ -93,7 +93,7 @@ async function readBitcoin(address: string): Promise<Holding[]> {
   return balance > BigInt(0) ? [{ ...BITCOIN.native, balance: balance.toString() }] : [];
 }
 
-function solanaUrls(): string[] {
+export function solanaUrls(): string[] {
   if (process.env.SOLANA_RPC_URL) return [process.env.SOLANA_RPC_URL];
   const key = process.env.ALCHEMY_API_KEY;
   return [
@@ -102,22 +102,29 @@ function solanaUrls(): string[] {
   ];
 }
 
-const TOKEN_PROGRAMS = [
+export const TOKEN_PROGRAMS = [
   "TokenkegQfeZyiNwAJbNbGKPFXCWuBvf9Ss623VQ5DA",
   "TokenzQdBNbLqP5VEhdkAS6EPFLC1PHnBqCXEpPxuEb",
 ];
-const STAKE_PROGRAM = "Stake11111111111111111111111111111111111111";
+export const STAKE_PROGRAM = "Stake11111111111111111111111111111111111111";
 /** Where a stake account says who may take the coins out. */
-const WITHDRAWER_AT = 44;
-const WRAPPED_SOL = "So11111111111111111111111111111111111111112";
+export const WITHDRAWER_AT = 44;
+export const WRAPPED_SOL = "So11111111111111111111111111111111111111112";
 
-interface TokenAccount {
+export interface TokenAccount {
+  pubkey: string;
   account: {
     data: { parsed: { info: { mint: string; tokenAmount: { amount: string; decimals: number } } } };
   };
 }
 
-async function askSolana<T>(url: string, method: string, params: unknown[]): Promise<T> {
+export async function askSolana<T>(
+  url: string,
+  method: string,
+  params: unknown[],
+  /** How often to try again when it was asked too much at once. */
+  triesLeft = 0
+): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -125,6 +132,12 @@ async function askSolana<T>(url: string, method: string, params: unknown[]): Pro
     cache: "no-store",
     signal: AbortSignal.timeout(10_000),
   });
+  if (res.status === 429 && triesLeft > 0) {
+    // The public service says how long to stay away, and starts over for whoever doesn't.
+    const seconds = Number(res.headers.get("retry-after")) || 1;
+    await new Promise((done) => setTimeout(done, Math.min(seconds, 10) * 1_000));
+    return askSolana(url, method, params, triesLeft - 1);
+  }
   if (!res.ok) throw new Error(`Solana answered ${method} with HTTP ${res.status}`);
   const { result } = (await res.json()) as { result?: T };
   if (!result) throw new Error(`Solana didn't answer ${method}`);

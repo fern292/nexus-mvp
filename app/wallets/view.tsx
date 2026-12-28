@@ -114,7 +114,11 @@ function WalletCard({
           <div className="flex flex-wrap justify-end gap-2">
             {wallet.hasHistory && (
               <ImportTrades
-                wallet={{ id: wallet.id, name: name ?? formatAddress(wallet.address) }}
+                wallet={{
+                  id: wallet.id,
+                  name: name ?? formatAddress(wallet.address),
+                  network: wallet.network,
+                }}
               />
             )}
             {isSynced && (

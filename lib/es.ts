@@ -1382,4 +1382,9 @@ export const es: Words = {
     "Funciona con Ethereum, Bitcoin y Solana. La mayoría de las billeteras de Bitcoin usan una dirección nueva cada vez, así que agrega cada dirección que tenga monedas.",
   "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service.":
     "Para una dirección de Bitcoin consulta a mempool.space o Blockstream, y para una de Solana, a Alchemy o al servicio público de Solana.",
+  "Bitcoin only shows coins coming in and going out, not what was paid for them. Nexus lists the times coins came in, and you can count those as bought that day.":
+    "Bitcoin solo muestra las monedas que entran y salen, no lo que se pagó por ellas. Nexus muestra cuándo entraron monedas, y puedes contarlas como compradas ese día.",
+  "Tick the box above to count what came in.":
+    "Marca la casilla de arriba para contar lo que entró.",
+  "No coins came in from outside your wallets.": "No entraron monedas de fuera de tus billeteras.",
 };

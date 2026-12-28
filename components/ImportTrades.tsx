@@ -109,18 +109,26 @@ interface Added {
 }
 const NOTHING_ADDED: Added = { trades: [], moves: [], oversold: [] };
 
+interface PastWallet {
+  id: string;
+  name: string;
+  /** Set for one outside Ethereum. */
+  network: string | null;
+}
+
 function ImportForm({
   wallet,
   onSaved,
   onClose,
 }: {
   /** Read this wallet's past in place of a file. */
-  wallet?: { id: string; name: string };
+  wallet?: PastWallet;
   onSaved: (added: Added) => void;
   onClose: () => void;
 }) {
   const tr = useTr();
   const queryClient = useQueryClient();
+  const isBitcoin = wallet?.network === "Bitcoin";
   const { portfolios } = usePortfolio();
   const typed = (portfolios ?? []).filter((p) => !p.isSynced);
   const [leaveOut, setLeaveOut] = useState<string[]>([]);
@@ -210,9 +218,13 @@ function ImportForm({
       {wallet && (
         <>
           <p className="text-soft">
-            {tr(
-              "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it."
-            )}
+            {isBitcoin
+              ? tr(
+                  "Bitcoin only shows coins coming in and going out, not what was paid for them. Nexus lists the times coins came in, and you can count those as bought that day."
+                )
+              : tr(
+                  "Nexus looks for coins this wallet swapped for others or for dollar coins like USDC. The price is what they cost that day, unless dollars were part of it."
+                )}
           </p>
           {!past && (
             <button
@@ -370,7 +382,11 @@ function ImportForm({
           {found.answer.known > 0
             ? tr("Everything found is already here.")
             : wallet
-              ? tr("No swaps found.")
+              ? isBitcoin
+                ? past!.received.length > 0
+                  ? tr("Tick the box above to count what came in.")
+                  : tr("No coins came in from outside your wallets.")
+                : tr("No swaps found.")
               : tr("Nothing in this file can be added.")}
         </Notice>
       )}
@@ -516,7 +532,7 @@ function ImportForm({
  * A button that brings in purchases and sales from an exchange's file, or from what a wallet did,
  * and can take them back.
  */
-export function ImportTrades({ wallet }: { wallet?: { id: string; name: string } }) {
+export function ImportTrades({ wallet }: { wallet?: PastWallet }) {
   const tr = useTr();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
