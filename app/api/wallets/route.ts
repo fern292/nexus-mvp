@@ -41,6 +41,8 @@ export const GET = withUser(async (user) => {
       syncError: w.syncError,
       // A made-up wallet has no past.
       hasHistory: !sample && (findsEveryToken() || !isEthereumAddress(w.address)),
+      // Only Ethereum and its networks let apps take coins by themselves.
+      hasPermissions: isEthereumAddress(w.address) && (Boolean(sample) || findsEveryToken()),
       network: placeOf(w.address)?.name ?? null,
       tokenCount: assets.length,
       valueUsd: assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0),

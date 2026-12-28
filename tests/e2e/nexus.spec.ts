@@ -1338,6 +1338,24 @@ test("someone adds a whole Bitcoin wallet, after reading what that shows", async
   await expect(page.locator("main")).not.toContainText("zpub6rFR7y4Q2AijBEqTU");
 });
 
+test("a visitor sees who may take coins out of a wallet", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  const wallet = page.getByRole("listitem").filter({ hasText: "Signs in" });
+  await wallet.getByRole("button", { name: "Permissions" }).click();
+  await expect(wallet.getByText("These are examples")).toBeVisible();
+  await expect(wallet.getByText("A personal address")).toBeVisible();
+  await expect(wallet.getByText("May take all your USDC on Ethereum")).toBeVisible();
+  // There is nothing to cancel in a pretend wallet.
+  await expect(wallet.getByRole("link")).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "permissions", project.name);
+  const savings = page.getByRole("listitem").filter({ hasText: "Demo savings" });
+  await savings.getByRole("button", { name: "Permissions" }).click();
+  await expect(savings.getByText("Nexus found nobody")).toBeVisible();
+});
+
 test("a visitor sees what one wallet was worth over time", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

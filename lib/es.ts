@@ -1411,4 +1411,41 @@ export const es: Words = {
   "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
     "Si añades una billetera de Bitcoin completa, Nexus guarda su clave pública hasta que la quites. Esa clave no puede gastar nada, pero muestra todo lo que hace la billetera. A esos servicios se les pregunta por sus direcciones una a una, y nunca reciben la clave.",
   "Value over time": "Valor a lo largo del tiempo",
+  Permissions: "Permisos",
+  "Cancel it": "Cancelarlo",
+  "Cancel {0} for {1}": "Cancelar {0} para {1}",
+  "A personal address": "Una dirección personal",
+  "An app Nexus doesn't know": "Una aplicación que Nexus no conoce",
+  "May take everything you have of {0} on {1}": "Puede tomar todo lo que tengas de {0} en {1}",
+  "May take all your {0} on {1}, without a limit": "Puede tomar todos tus {0} en {1}, sin límite",
+  "May take up to {0} {1} on {2}": "Puede tomar hasta {0} {1} en {2}",
+  "Nexus doesn't know what a collection is worth.": "Nexus no sabe cuánto vale una colección.",
+  "That is {0} right now.": "Ahora mismo son {0}.",
+  "There is nothing to take right now, but there is once you receive some.":
+    "Ahora mismo no hay nada que tomar, pero lo habrá en cuanto recibas algo.",
+  "Apps don't use personal addresses for this, but thieves do. Cancel it if you don't know who this is.":
+    "Las aplicaciones no usan direcciones personales para esto, pero los ladrones sí. Cancélalo si no sabes de quién es.",
+  "Looking through everything this wallet did. This can take half a minute.":
+    "Revisando todo lo que hizo esta billetera. Puede tardar medio minuto.",
+  "To swap or lend a coin, an app asks your wallet for permission to take it. That permission stays after you're done, so if the app is broken into, or was a trick, your coins can be taken later.":
+    "Para cambiar o prestar una moneda, una aplicación le pide permiso a tu billetera para tomarla. Ese permiso sigue ahí cuando terminas, así que si alguien ataca la aplicación, o si era un engaño, pueden quitarte las monedas más tarde.",
+  "These are examples, as this is a pretend wallet. The first one is what a trick looks like.":
+    "Son ejemplos, porque esta billetera es ficticia. El primero muestra cómo se ve un engaño.",
+  "Couldn't read {0} just now, so permissions there are missing.":
+    "No se pudo leer {0} ahora mismo, así que faltan los permisos de ahí.",
+  "Nexus found nobody who may take coins out of this wallet.":
+    "Nexus no encontró a nadie que pueda sacar monedas de esta billetera.",
+  "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Nexus. Connect this wallet there and press “Revoke”. The network asks a small fee. Nexus can't do it for you, because it never moves or changes anything.":
+    "“Cancelarlo” abre Revoke.cash, un sitio conocido que no es parte de Nexus. Conecta allí esta billetera y pulsa “Revoke”. La red cobra una pequeña comisión. Nexus no puede hacerlo por ti, porque nunca mueve ni cambia nada.",
+  "This wallet did a lot, so Nexus only looked back to {0}.":
+    "Esta billetera tiene mucha actividad, así que Nexus solo revisó hasta el {0}.",
+  "Permissions that were given by only signing a message can be missing here. <0>Revoke.cash</0> looks for those too.":
+    "Aquí pueden faltar permisos que se dieron con solo firmar un mensaje. <0>Revoke.cash</0> también busca esos.",
+  "Only wallets on Ethereum and its networks have permissions":
+    "Solo las billeteras de Ethereum y sus redes tienen permisos",
+  "Nexus can't read permissions here yet": "Nexus todavía no puede leer permisos aquí",
+  "The permissions can't be read just now. Try again in a minute.":
+    "No se pueden leer los permisos ahora mismo. Inténtalo de nuevo en un minuto.",
+  "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.":
+    "De vez en cuando, abre Billeteras y pulsa “Permisos” para ver qué aplicaciones pueden sacar monedas de tu billetera. Cancela las que no uses.",
 };

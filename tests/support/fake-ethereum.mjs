@@ -14,6 +14,11 @@ import {
 
 const GET_ETH_BALANCE = toFunctionSelector("getEthBalance(address)");
 
+const PERMISSIONS = parseAbi([
+  "function supportsInterface(bytes4 id) view returns (bool)",
+  "function isApprovedForAll(address owner, address operator) view returns (bool)",
+]);
+const TOKEN_ABI = [...erc20Abi, ...PERMISSIONS];
 const NAMES = parseAbi([
   "function reverseWithGateways(bytes reverseName, uint256 coinType, string[] gateways) view returns (string resolvedName, address resolver, address reverseResolver)",
 ]);
@@ -190,6 +195,12 @@ export function createFakeEthereum() {
     names: {},
     /** What moved, the way Alchemy lists it, the latest first. */
     transfers: /** @type {any[]} */ ([]),
+    /** @type {Record<string, string>} what each transaction asked a contract to do, by hash */
+    inputs: {},
+    /** @type {Record<string, bigint>} by "coin owner spender", or "network:coin owner spender" */
+    allowed: {},
+    /** @type {Set<string>} contracts of collections, such as pictures */
+    collections: new Set(),
     transfersElsewhere: /** @type {Record<string, any[]>} */ ({}),
     rpcDown: false,
     pricesDown: false,
@@ -245,11 +256,27 @@ export function createFakeEthereum() {
           returnData: numberToHex(walletOf(owner, network)?.eth ?? 0n, { size: 32 }),
         };
       }
-      const { functionName, args: inner } = decodeFunctionData({ abi: erc20Abi, data: callData });
+      const { functionName, args: inner } = decodeFunctionData({ abi: TOKEN_ABI, data: callData });
+      const contract = target.toLowerCase();
+      const says = (result) => ({
+        success: true,
+        returnData: encodeFunctionResult({ abi: TOKEN_ABI, functionName, result }),
+      });
+      if (functionName === "supportsInterface") {
+        return state.collections.has(contract)
+          ? says(inner[0] === "0x80ac58cd")
+          : { success: false, returnData: "0x" };
+      }
+      if (functionName === "allowance" || functionName === "isApprovedForAll") {
+        const key = `${network ? `${network}:` : ""}${contract} ${inner.join(" ").toLowerCase()}`;
+        const amount = state.allowed[key] ?? 0n;
+        return says(functionName === "allowance" ? amount : amount > 0n);
+      }
       if (functionName !== "balanceOf") {
         const info = { totalSupply: 1n, ...state.tokenInfo[target.toLowerCase()] };
         if (info.symbol === undefined) return { success: false, returnData: "0x" };
         const result = info[functionName];
+        if (result === undefined) return { success: false, returnData: "0x" };
         return {
           success: true,
           returnData: encodeFunctionResult({ abi: erc20Abi, functionName, result }),
@@ -283,6 +310,9 @@ export function createFakeEthereum() {
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
     if (method === "eth_call") return reply(call(params[0], network));
+    if (method === "eth_getTransactionByHash") {
+      return reply(state.inputs[params[0]] ? { input: state.inputs[params[0]] } : null);
+    }
     if (method === "alchemy_getTokenBalances" && state.listsTokens) {
       const held = Object.entries(walletOf(params[0], network)?.tokens ?? {});
       const tokenBalances = held.map(([contractAddress, n]) => ({
@@ -292,9 +322,13 @@ export function createFakeEthereum() {
       return reply({ tokenBalances });
     }
     if (method === "alchemy_getAssetTransfers") {
-      const [{ fromAddress, toAddress, maxCount, pageKey }] = params;
+      const [{ fromAddress, toAddress, maxCount, pageKey, excludeZeroValue }] = params;
       const all = network ? (state.transfersElsewhere[network] ?? []) : state.transfers;
-      const own = all.filter((t) => (fromAddress ? t.from === fromAddress : t.to === toAddress));
+      const own = all.filter(
+        (t) =>
+          (fromAddress ? t.from === fromAddress : t.to === toAddress) &&
+          (!excludeZeroValue || Number(t.rawContract.value) !== 0)
+      );
       const start = Number(pageKey ?? 0);
       const end = start + Number(maxCount);
       const next = end < own.length ? { pageKey: String(end) } : {};

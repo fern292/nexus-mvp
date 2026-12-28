@@ -91,6 +91,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings, for each device.
 - **Wallets:** the one you sign in with and any address or ENS name you want to follow, up to
   twenty. One wallet can be in several portfolios.
+- **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
+  out of it, how much that is, and whether one of them is a person and not an app, which is what a
+  trick looks like. Canceling is done at Revoke.cash, as Nexus never moves or changes anything.
 - **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
   of your own, and a Help page that explains wallets, the words Nexus uses and how to stay safe in
   plain language. The tour can be taken again from there.
@@ -202,6 +205,10 @@ A few choices worth knowing about:
   addresses here, so that the services in [`lib/bitcoin-network.ts`](lib/bitcoin-network.ts) are only
   ever asked about single ones. It says what the key shows before it is added, and private keys and
   recovery phrases are stopped in the browser.
+- **Permissions are looked up, never kept.** [`lib/permissions.ts`](lib/permissions.ts) opens the
+  calls a wallet made to coins and collections to see who was given what, and then asks each
+  contract what still stands. A permission given by only signing a message isn't such a call. Those
+  are found for well-known apps and the coins that are there, and the page says some can be missing.
 - **Spam tokens are left out:** a token nobody prices only shows up if it is on the known list in
   [`lib/tokens.ts`](lib/tokens.ts).
 

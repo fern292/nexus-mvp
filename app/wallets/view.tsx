@@ -27,6 +27,10 @@ const WalletHistory = dynamic(
   { loading: () => <div className="mx-2 h-60 animate-pulse rounded-xl bg-raised" /> }
 );
 
+const Permissions = dynamic(() => import("@/components/Permissions").then((m) => m.Permissions), {
+  loading: () => <div className="h-24 animate-pulse rounded-xl bg-raised" />,
+});
+
 /** Pick a portfolio, then the wallet it should sync with. */
 function AddWallet() {
   const tr = useTr();
@@ -71,7 +75,9 @@ function WalletCard({
   const tr = useTr();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
-  const [showsValue, setShowsValue] = useState(false);
+  /** What is open below the wallet. One at a time, as both are long on a phone. */
+  const [open, setOpen] = useState<"value" | "permissions" | null>(null);
+  const toggle = (part: "value" | "permissions") => setOpen(open === part ? null : part);
   const remove = useMutation({
     mutationFn: () => api(`/api/wallets/${wallet.id}`, "DELETE"),
     onSuccess: () => queryClient.invalidateQueries(),
@@ -116,7 +122,7 @@ function WalletCard({
             )}
           </p>
         </div>
-        <div className="flex items-center justify-between gap-4 sm:justify-end">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-end sm:gap-4">
           <div className="sm:text-right">
             <p className="text-xl font-medium tabular-nums text-ink">
               {formatUsd(wallet.valueUsd)}
@@ -125,7 +131,7 @@ function WalletCard({
               {wallet.tokenCount} {wallet.tokenCount === 1 ? tr("token") : tr("tokens")}
             </p>
           </div>
-          <div className="flex flex-wrap justify-end gap-2">
+          <div className="flex flex-wrap gap-2 sm:justify-end">
             {wallet.hasHistory && (
               <ImportTrades
                 wallet={{
@@ -137,11 +143,20 @@ function WalletCard({
             )}
             {isSynced && (
               <button
-                onClick={() => setShowsValue(!showsValue)}
-                aria-expanded={showsValue}
+                onClick={() => toggle("value")}
+                aria-expanded={open === "value"}
                 className={secondaryButton}
               >
                 {tr("Value over time")}
+              </button>
+            )}
+            {wallet.hasPermissions && (
+              <button
+                onClick={() => toggle("permissions")}
+                aria-expanded={open === "permissions"}
+                className={secondaryButton}
+              >
+                {tr("Permissions")}
               </button>
             )}
             {isSynced && (
@@ -155,9 +170,13 @@ function WalletCard({
           </div>
         </div>
       </div>
-      {showsValue && (
+      {open && (
         <div className="mt-4 border-t border-line pt-4">
-          <WalletHistory id={wallet.id} />
+          {open === "value" ? (
+            <WalletHistory id={wallet.id} />
+          ) : (
+            <Permissions id={wallet.id} address={wallet.address} />
+          )}
         </div>
       )}
       {confirming && (

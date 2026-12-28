@@ -1,0 +1,151 @@
+"use client";
+
+import { useTr } from "@/components/Language";
+import { linkClass, Notice, secondaryButton } from "@/components/ui";
+import { useApi } from "@/lib/client-api";
+import { formatAddress, formatUsd } from "@/lib/format";
+import type { Permission, Permissions as Found } from "@/lib/permissions";
+
+/** Where the owner of a wallet can cancel what it allowed on one network. */
+const cancelPage = (address: string, chainId: number) =>
+  `https://revoke.cash/address/${address}?chainId=${chainId}`;
+
+function Row({ permission, address }: { permission: Permission; address: string | null }) {
+  const tr = useTr();
+  const { symbol, network, app, spender, isPerson, isCollection, amount, atRiskUsd } = permission;
+  return (
+    <li className="flex flex-col gap-3 py-4 sm:flex-row sm:items-center sm:justify-between">
+      <div className="min-w-0 space-y-1">
+        <p className="text-base font-semibold text-ink">
+          {app ?? (isPerson ? tr("A personal address") : tr("An app Nexus doesn't know"))}{" "}
+          <span className="font-mono text-sm font-normal text-mute" title={spender}>
+            {formatAddress(spender)}
+          </span>
+        </p>
+        <p className="text-[0.9375rem] text-soft">
+          {isCollection
+            ? tr("May take everything you have of {0} on {1}", symbol, network)
+            : amount === null
+              ? tr("May take all your {0} on {1}, without a limit", symbol, network)
+              : tr(
+                  "May take up to {0} {1} on {2}",
+                  amount.toLocaleString(tr.locale, { maximumSignificantDigits: 6 }),
+                  symbol,
+                  network
+                )}
+        </p>
+        <p className="text-sm text-mute">
+          {isCollection
+            ? tr("Nexus doesn't know what a collection is worth.")
+            : atRiskUsd > 0
+              ? tr("That is {0} right now.", formatUsd(atRiskUsd))
+              : tr("There is nothing to take right now, but there is once you receive some.")}
+        </p>
+        {isPerson && (
+          <p className="text-[0.9375rem] font-medium text-loss">
+            {tr(
+              "Apps don't use personal addresses for this, but thieves do. Cancel it if you don't know who this is."
+            )}
+          </p>
+        )}
+      </div>
+      {address && (
+        <a
+          href={cancelPage(address, permission.chainId)}
+          target="_blank"
+          rel="noreferrer"
+          aria-label={tr("Cancel {0} for {1}", symbol, app ?? formatAddress(spender))}
+          className={`${secondaryButton} shrink-0 self-start text-center sm:self-center`}
+        >
+          {tr("Cancel it")}
+        </a>
+      )}
+    </li>
+  );
+}
+
+/** Who may take coins out of a wallet without asking again. */
+export function Permissions({ id, address }: { id: string; address: string }) {
+  const tr = useTr();
+  const { data, error } = useApi<{ data: Found }>(`/api/wallets/${id}/permissions`);
+  if (error && !data) return <Notice tone="error">{tr.any(error.message)}</Notice>;
+  if (!data) {
+    return (
+      <p role="status" className="text-[0.9375rem] text-soft">
+        {tr("Looking through everything this wallet did. This can take half a minute.")}
+      </p>
+    );
+  }
+  const { permissions, since, unread, isExample } = data.data;
+  return (
+    <section aria-label={tr("Permissions")} className="space-y-3">
+      <p className="text-[0.9375rem] text-soft">
+        {tr(
+          "To swap or lend a coin, an app asks your wallet for permission to take it. That permission stays after you're done, so if the app is broken into, or was a trick, your coins can be taken later."
+        )}
+      </p>
+      {isExample && permissions.length > 0 && (
+        <Notice tone="warning">
+          {tr(
+            "These are examples, as this is a pretend wallet. The first one is what a trick looks like."
+          )}
+        </Notice>
+      )}
+      {unread.length > 0 && (
+        <Notice tone="warning">
+          {tr("Couldn't read {0} just now, so permissions there are missing.", unread.join(", "))}
+        </Notice>
+      )}
+      {permissions.length === 0 ? (
+        <p className="py-2 text-base font-medium text-ink">
+          {tr("Nexus found nobody who may take coins out of this wallet.")}
+        </p>
+      ) : (
+        <ul className="divide-y divide-line">
+          {permissions.map((p) => (
+            <Row
+              key={`${p.chainId} ${p.symbol} ${p.spender} ${p.amount}`}
+              permission={p}
+              address={isExample ? null : address}
+            />
+          ))}
+        </ul>
+      )}
+      {permissions.length > 0 && !isExample && (
+        <p className="text-sm text-mute">
+          {tr(
+            "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Nexus. Connect this wallet there and press “Revoke”. The network asks a small fee. Nexus can't do it for you, because it never moves or changes anything."
+          )}
+        </p>
+      )}
+      {!isExample && (
+        <p className="text-sm text-mute">
+          {since && (
+            <>
+              {tr(
+                "This wallet did a lot, so Nexus only looked back to {0}.",
+                new Date(`${since}T00:00:00Z`).toLocaleDateString(tr.locale, {
+                  dateStyle: "long",
+                  timeZone: "UTC",
+                })
+              )}{" "}
+            </>
+          )}
+          {tr.rich(
+            "Permissions that were given by only signing a message can be missing here. <0>Revoke.cash</0> looks for those too.",
+            (s) => (
+              <a
+                href={cancelPage(address, 1)}
+                target="_blank"
+                rel="noreferrer"
+                className={linkClass}
+              >
+                {s}
+              </a>
+            )
+          )}
+        </p>
+      )}
+    </section>
+  );
+}

@@ -92,6 +92,7 @@ const SAFETY = [
   "Never tell anyone your recovery phrase, and never type it into a website. Nexus will never ask for it.",
   "Nexus only looks. It can't move, spend or sell your coins.",
   "If your wallet ever asks you to send coins or approve spending when you only wanted to sign in, say no.",
+  "Now and then, open Wallets and press “Permissions” to see which apps may take coins out of your wallet. Cancel the ones you don't use.",
   "Be careful with coins you didn't expect. Strangers send them to lure people to fake websites.",
 ];
 

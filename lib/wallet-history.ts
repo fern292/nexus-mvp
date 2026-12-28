@@ -49,7 +49,13 @@ const DOLLAR_COINS = new Set(
 );
 
 /** The movements into or out of a wallet, the latest first, and whether there are more. */
-async function listTransfers(network: Network, side: "fromAddress" | "toAddress", address: string) {
+export async function listTransfers(
+  network: Network,
+  side: "fromAddress" | "toAddress",
+  address: string,
+  /** Such as calls that moved nothing, which are left out otherwise. */
+  more: { category?: string[]; excludeZeroValue?: boolean } = {}
+) {
   const url = alchemyUrl(network);
   if (!url) throw new Error("There is no Alchemy key");
   const found: Transfer[] = [];
@@ -60,6 +66,7 @@ async function listTransfers(network: Network, side: "fromAddress" | "toAddress"
       category: ["external", ...(network.hasInternal ? ["internal"] : []), "erc20"],
       withMetadata: true,
       excludeZeroValue: true,
+      ...more,
       order: "desc",
       maxCount: `0x${PAGE.toString(16)}`,
       ...(pageKey && { pageKey }),

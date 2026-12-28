@@ -57,6 +57,8 @@ export function setUpTestWorld() {
       names: {},
       prices: {},
       transfers: [],
+      inputs: {},
+      allowed: {},
       rpcDown: false,
       pricesDown: false,
       marketDown: false,
@@ -65,6 +67,7 @@ export function setUpTestWorld() {
       events: [],
     });
     fake.state.broken.clear();
+    fake.state.collections.clear();
     fake.state.unreachable.clear();
     vi.spyOn(console, "error").mockImplementation(() => undefined);
   });

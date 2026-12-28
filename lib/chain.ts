@@ -56,7 +56,7 @@ export function alchemyUrl(network: Network): string | null {
   return key ? `${start}/${key}` : null;
 }
 
-function client(network = ETHEREUM) {
+export function client(network = ETHEREUM) {
   // Nobody should wait long for a network they may have nothing on.
   const patience =
     network === ETHEREUM ? { timeout: 10_000, retryCount: 1 } : { timeout: 6_000, retryCount: 0 };
@@ -274,7 +274,7 @@ export async function readToken(contract: string): Promise<Token | null> {
 }
 
 /** Anyone can deploy a token with any name, so keep names short and printable. */
-function cleanLabel(value: unknown): string {
+export function cleanLabel(value: unknown): string {
   return String(value)
     .replace(/[^\x20-\x7e]/g, "")
     .trim()
@@ -307,7 +307,7 @@ export async function readName(address: string): Promise<string | null> {
 const ERC1271_VALID = "0x1626ba7e";
 
 /** What EIP-7702 leaves on an account that also runs wallet code but keeps its original key. */
-const isKeyKeepingDelegation = (code: Hex) => /^0xef0100[0-9a-f]{40}$/i.test(code);
+export const isKeyKeepingDelegation = (code: Hex) => /^0xef0100[0-9a-f]{40}$/i.test(code);
 
 /**
  * Whether an account stands behind a signed message right now. Throws when Ethereum can't be
