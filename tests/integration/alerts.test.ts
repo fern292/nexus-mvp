@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkAlerts } from "@/lib/alert-checker";
 import { runScheduledCheck } from "@/lib/cron";
+import { checkEveryAlert } from "@/lib/total-alerts";
 import { createDemoUser } from "@/lib/demo-user";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -93,5 +94,52 @@ describe("runScheduledCheck", () => {
     expect(asset.balance).toBe(tokens(25).toString());
     const left = await prisma.user.findMany({ where: { isDemo: true } });
     expect(left.map((u) => u.id)).toEqual([newDemo.id]);
+  });
+});
+
+describe("alerts about all coins together", () => {
+  // Prices are only asked for again once they are a minute old.
+  const setDay = async (change24h: number) => {
+    fake.state.prices = { [LINK]: { usd: 8, change24h } };
+    await prisma.asset.updateMany({ data: { priceUpdatedAt: new Date(0) } });
+  };
+  const watchTotal = async () => {
+    fake.state.wallets[WALLET] = { eth: tokens(0), tokens: { [LINK]: tokens(10) } };
+    fake.state.prices = { [LINK]: { usd: 8, change24h: 0 } };
+    const { id, walletId } = await createUser();
+    await syncWallet(walletId);
+    await prisma.alert.create({ data: { userId: id, type: "TOTAL_DROP", threshold: "10" } });
+    return id;
+  };
+
+  it("fire once per fall, and again only after the total came back a little", async () => {
+    const id = await watchTotal();
+    expect(await checkEveryAlert(id)).toMatchObject({ checked: 1, triggered: [], unknown: 0 });
+    for (const [day, fired] of [
+      [-20, 1],
+      [-20, 0],
+      [-9.5, 0],
+      [-10.5, 0],
+      [-3, 0],
+      [-20, 1],
+    ]) {
+      await setDay(day);
+      expect((await checkEveryAlert(id)).triggered).toHaveLength(fired);
+    }
+    const [first] = await prisma.notification.findMany();
+    expect(first).toMatchObject({
+      title: "Your coins fell 20.0% in a day",
+      message: "Together they are worth $80.00 now, $20.00 less than 24 hours ago.",
+    });
+  });
+
+  it("don't guess while prices are missing, and are part of the scheduled check", async () => {
+    const id = await watchTotal();
+    fake.state.pricesDown = true;
+    await prisma.asset.updateMany({ data: { change24h: -50, priceUpdatedAt: new Date(0) } });
+    expect(await checkEveryAlert(id)).toMatchObject({ unknown: 1, triggered: [] });
+    fake.state.pricesDown = false;
+    await setDay(-20);
+    expect((await runScheduledCheck()).alerts.triggered).toHaveLength(1);
   });
 });

@@ -1,5 +1,6 @@
 import { timingSafeEqual } from "node:crypto";
-import { checkAlerts, type CheckResult } from "@/lib/alert-checker";
+import type { CheckResult } from "@/lib/alert-checker";
+import { checkEveryAlert } from "@/lib/total-alerts";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
@@ -112,7 +113,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
   const [alerts, summariesSent, driftAlertsSent, remindersSent] = await Promise.all([
-    checkAlerts(),
+    checkEveryAlert(),
     sendDueSummaries().catch((err) => {
       logError("[cron] Summaries failed:", err);
       return 0;

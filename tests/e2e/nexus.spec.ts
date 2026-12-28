@@ -239,6 +239,16 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Create alert" }).click();
   await expect(page.getByText("Uniswap goes above $3.00")).toBeVisible();
 
+  // One about everything needs no token.
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^My total falls/ }).click();
+  await expect(page.getByLabel("Find a token to watch")).toHaveCount(0);
+  await page.getByLabel("Drop in percent").fill("15");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-alert-total", project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("All your coins together fall 15% in 24 hours")).toBeVisible();
+
   await page.getByRole("button", { name: "Leave demo" }).click();
   await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
   expect(problems).toEqual([]);

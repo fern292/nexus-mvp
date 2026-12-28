@@ -1652,4 +1652,26 @@ export const es: Words = {
   "Signs of a scam": "Señales de estafa",
   "Don't buy it. If you already have it, you can still add it to keep track of it.":
     "No la compres. Si ya la tienes, puedes añadirla igual para seguirla.",
+  "My total falls": "Mi total baja",
+  "My total rises": "Mi total sube",
+  "When all your coins together lose a percentage in a day":
+    "Cuando todas tus monedas juntas pierden un porcentaje en un día",
+  "When all your coins together gain a percentage in a day":
+    "Cuando todas tus monedas juntas ganan un porcentaje en un día",
+  "All your coins together fall {0}% in 24 hours":
+    "Todas tus monedas juntas bajan {0}% en 24 horas",
+  "All your coins together rise {0}% in 24 hours":
+    "Todas tus monedas juntas suben {0}% en 24 horas",
+  "Your coins fell {0}% in a day": "Tus monedas bajaron {0}% en un día",
+  "Your coins rose {0}% in a day": "Tus monedas subieron {0}% en un día",
+  "Together they are worth {0} now, {1} less than 24 hours ago.":
+    "Juntas valen ahora {0}, {1} menos que hace 24 horas.",
+  "Together they are worth {0} now, {1} more than 24 hours ago.":
+    "Juntas valen ahora {0}, {1} más que hace 24 horas.",
+  "Rise in percent": "Subida en porcentaje",
+  "Enter a rise of up to 1000%": "Escribe una subida de hasta 1000%",
+  "It goes by prices, so buying or selling doesn't set it off.":
+    "Se guía por los precios, así que comprar o vender no la activa.",
+  "Fired, ready again once your total moves back":
+    "Activada, lista de nuevo cuando tu total vuelva atrás",
 };

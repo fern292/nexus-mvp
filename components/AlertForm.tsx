@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
-import { TYPES, type Alert, type AlertType } from "@/lib/alert-text";
+import { isAboutToken, isPercent, TYPES, type Alert, type AlertType } from "@/lib/alert-text";
 import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
 
@@ -38,7 +38,7 @@ export function AlertForm({
     mutationFn: () =>
       api<{ data: Alert }>("/api/alerts", "POST", {
         type,
-        contract: token?.contract,
+        contract: isAboutToken(type) ? token?.contract : undefined,
         threshold,
       }),
     onSuccess: async ({ data }) => {
@@ -48,7 +48,7 @@ export function AlertForm({
     },
   });
 
-  const isAboutPrice = type !== "NEW_ASSET";
+  const needsToken = isAboutToken(type);
 
   return (
     <form
@@ -62,8 +62,8 @@ export function AlertForm({
         <legend className="mb-2 text-[0.9375rem] font-medium text-soft">
           {tr("Tell me when")}
         </legend>
-        <div className={`grid gap-2 ${coin ? "" : "sm:grid-cols-2 lg:grid-cols-4"}`}>
-          {TYPES.filter((t) => !coin || t.value !== "NEW_ASSET").map((t) => (
+        <div className={`grid gap-2 ${coin ? "" : "sm:grid-cols-2 lg:grid-cols-3"}`}>
+          {TYPES.filter((t) => !coin || isAboutToken(t.value)).map((t) => (
             <button
               key={t.value}
               type="button"
@@ -78,53 +78,59 @@ export function AlertForm({
                   : "border-edge text-soft hover:border-ink"
               }`}
             >
-              <span className="block font-medium">{t.label}</span>
-              <span className="mt-0.5 block text-sm text-mute">{t.description}</span>
+              <span className="block font-medium">{tr(t.label)}</span>
+              <span className="mt-0.5 block text-sm text-mute">{tr(t.description)}</span>
             </button>
           ))}
         </div>
       </fieldset>
-      {isAboutPrice && (
+      {type !== "NEW_ASSET" && (
         <div className="space-y-4">
-          <div>
-            <p className="mb-2 text-[0.9375rem] font-medium text-soft">{tr("Token")}</p>
-            {token ? (
-              <div className="space-y-2">
-                <div className="flex items-center gap-3">
-                  <TokenDetails token={token} />
-                  {!coin && (
-                    <button type="button" onClick={() => setToken(null)} className={quietButton}>
-                      {tr("Change")}
-                    </button>
+          {needsToken && (
+            <div>
+              <p className="mb-2 text-[0.9375rem] font-medium text-soft">{tr("Token")}</p>
+              {token ? (
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3">
+                    <TokenDetails token={token} />
+                    {!coin && (
+                      <button type="button" onClick={() => setToken(null)} className={quietButton}>
+                        {tr("Change")}
+                      </button>
+                    )}
+                  </div>
+                  {token.priceUsd === null && (
+                    <Notice tone="warning">
+                      {tr(
+                        "Nexus has no price for this token now. The alert can only fire once there is one."
+                      )}
+                    </Notice>
                   )}
                 </div>
-                {token.priceUsd === null && (
-                  <Notice tone="warning">
-                    {tr(
-                      "Nexus has no price for this token now. The alert can only fire once there is one."
-                    )}
-                  </Notice>
-                )}
-              </div>
-            ) : (
-              <TokenPicker
-                label={tr("Find a token to watch")}
-                held={(held?.data ?? []).map((t) => ({
-                  ...t,
-                  name: t.name ?? "",
-                  symbol: t.symbol ?? "",
-                  listed: true,
-                }))}
-                onPick={setToken}
-              />
-            )}
-          </div>
+              ) : (
+                <TokenPicker
+                  label={tr("Find a token to watch")}
+                  held={(held?.data ?? []).map((t) => ({
+                    ...t,
+                    name: t.name ?? "",
+                    symbol: t.symbol ?? "",
+                    listed: true,
+                  }))}
+                  onPick={setToken}
+                />
+              )}
+            </div>
+          )}
           <div className="sm:max-w-sm">
             <label
               htmlFor="alert-threshold"
               className="block text-[0.9375rem] font-medium text-soft"
             >
-              {type === "VALUE_DROP" ? tr("Drop in percent") : tr("Price in dollars")}
+              {type === "TOTAL_RISE"
+                ? tr("Rise in percent")
+                : isPercent(type)
+                  ? tr("Drop in percent")
+                  : tr("Price in dollars")}
             </label>
             <input
               id="alert-threshold"
@@ -132,14 +138,19 @@ export function AlertForm({
               inputMode="decimal"
               step="any"
               min="0"
-              max={type === "VALUE_DROP" ? 100 : undefined}
+              max={type === "TOTAL_RISE" ? 1000 : isPercent(type) ? 100 : undefined}
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
-              placeholder={type === "VALUE_DROP" ? "10" : ""}
-              required={type !== "VALUE_DROP"}
+              placeholder={isPercent(type) ? "10" : ""}
+              required={!isPercent(type)}
               className={`${inputClass} mt-2`}
             />
-            {token?.priceUsd != null && type !== "VALUE_DROP" && (
+            {!needsToken && (
+              <p className="mt-1 text-sm text-mute">
+                {tr("It goes by prices, so buying or selling doesn't set it off.")}
+              </p>
+            )}
+            {token?.priceUsd != null && !isPercent(type) && (
               <p className="mt-1 text-sm text-mute">
                 {tr("Now at {0}", formatUsd(token.priceUsd))}
               </p>
@@ -151,7 +162,7 @@ export function AlertForm({
       <div className="flex gap-2">
         <button
           type="submit"
-          disabled={create.isPending || (isAboutPrice && !token)}
+          disabled={create.isPending || (needsToken && !token)}
           className={primaryButton}
         >
           {create.isPending ? tr("Creating...") : tr("Create alert")}

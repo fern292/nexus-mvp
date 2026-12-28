@@ -1,15 +1,17 @@
+import type { Alert } from "@prisma/client";
 import { formatUsd } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { getPrices, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-
-export type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
+import type { AlertType } from "@/lib/alert-text";
 
 export const DEFAULT_DROP_PERCENT = 10;
 
 export interface Evaluation {
   /** Null when there is no price to judge by. */
   met: boolean | null;
+  /** Not met, but too near for the alert to be ready again. */
+  isNear?: boolean;
   title?: string;
   message?: string;
 }
@@ -58,6 +60,37 @@ export interface CheckResult {
   unknown: number;
 }
 
+/** Tell about an alert whose condition became true, and make it ready again when it no longer is. */
+export async function settle(
+  alert: Pick<Alert, "id" | "userId" | "armed">,
+  evaluation: Evaluation,
+  result: CheckResult,
+  notice: { isPublic?: boolean; path?: string }
+): Promise<void> {
+  if (evaluation.met === null) {
+    result.unknown++;
+    return;
+  }
+  if (!evaluation.met) {
+    if (!alert.armed && !evaluation.isNear) {
+      await prisma.alert.update({ where: { id: alert.id }, data: { armed: true } });
+    }
+    return;
+  }
+
+  // Only the run that disarms the alert sends it, even when two runs overlap.
+  const claim = await prisma.alert.updateMany({
+    where: { id: alert.id, armed: true, isActive: true },
+    data: { armed: false, triggeredAt: new Date() },
+  });
+  if (claim.count === 0) return;
+
+  const title = evaluation.title!;
+  const message = evaluation.message!;
+  await notify({ userId: alert.userId, alertId: alert.id, title, message, ...notice });
+  result.triggered.push({ alertId: alert.id, message });
+}
+
 /**
  * Check active price alerts, for one user or for everyone. An alert fires once when its
  * condition becomes true, and is ready again after the condition has stopped being true.
@@ -88,32 +121,7 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
       prices.get(contract)
     );
 
-    if (evaluation.met === null) {
-      result.unknown++;
-      continue;
-    }
-    if (!evaluation.met) {
-      if (!alert.armed) {
-        await prisma.alert.update({ where: { id: alert.id }, data: { armed: true } });
-      }
-      continue;
-    }
-
-    // Only the run that disarms the alert sends it, even when two runs overlap.
-    const claim = await prisma.alert.updateMany({
-      where: { id: alert.id, armed: true, isActive: true },
-      data: { armed: false, triggeredAt: new Date() },
-    });
-    if (claim.count === 0) continue;
-
-    await notify({
-      userId: alert.userId,
-      alertId: alert.id,
-      title: evaluation.title!,
-      message: evaluation.message!,
-      isPublic: true,
-    });
-    result.triggered.push({ alertId: alert.id, message: evaluation.message! });
+    await settle(alert, evaluation, result, { isPublic: true });
   }
 
   return result;

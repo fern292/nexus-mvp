@@ -80,7 +80,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   any network. Each coin has its own page, with its price over a day, a week, a month or a year,
   its key numbers, what it is, its links and contract addresses, and how much of it you have.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
-  and a new token arriving in a wallet. Each crossing sends one notification, and the alert is
+  all of someone's coins together falling or rising by a percentage in a day, and a new token
+  arriving in a wallet. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or
   press its cross.
   A switch on the Alerts page shows them as notifications on a phone or computer, also while Nexus
@@ -215,6 +216,8 @@ A few choices worth knowing about:
   Pasting an address finds any token, and says when it borrows the name of a known one.
 - **An outage never looks like an empty wallet.** If a network or one token's contract doesn't
   answer, the last balances stay. If prices are down, the last prices stay.
+- **An alert about the total goes by prices.** It compares what someone has now at today's prices
+  and at yesterday's, so buying more or sending some away doesn't set it off.
 - **Alerts are claimed before they are sent,** so two overlapping checks send one notification.
 - **Only Nexus's own scripts run on a page.** A fresh script nonce per visit keeps an injected
   script from asking a visitor's wallet for something Nexus never would.

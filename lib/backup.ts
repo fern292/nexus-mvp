@@ -2,6 +2,7 @@ import type { AlertType, Prisma, TradeKind } from "@prisma/client";
 import { isAddress } from "viem";
 import { readCoinAddress } from "@/lib/coin-wallets";
 import { parseThreshold, parseType } from "@/lib/alert-input";
+import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { type Every, nextTime } from "@/lib/buying-plan";
 import { MAX_PLANS, parseEvery, parsePlanUsd } from "@/lib/plans";
@@ -361,7 +362,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       const type = parseType(a.type);
       return {
         type,
-        contract: type === "NEW_ASSET" ? null : contractOf(a.contract),
+        contract: !isAboutToken(type) ? null : contractOf(a.contract),
         name: maybe(a.name, (v) => text(v, 60)),
         symbol: maybe(a.symbol, (v) => text(v, 60)),
         threshold: parseThreshold(a.threshold, type),

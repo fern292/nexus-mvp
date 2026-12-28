@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseThreshold, parseType } from "@/lib/alert-input";
+import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { findToken } from "@/lib/find-token";
 import { getPrices, type PriceMap } from "@/lib/prices";
@@ -49,7 +50,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
   const threshold = parseThreshold(body.threshold, type);
 
   let token = {};
-  if (type !== "NEW_ASSET") {
+  if (isAboutToken(type)) {
     if (typeof body.contract !== "string" || !body.contract)
       throw new ApiError(400, "Pick a token");
     const { contract, name, symbol } = await findToken(body.contract);

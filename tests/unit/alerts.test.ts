@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { evaluateAlert, type AlertType } from "@/lib/alert-checker";
+import { evaluateAlert } from "@/lib/alert-checker";
+import { evaluateTotal } from "@/lib/total-alerts";
+import type { AlertType } from "@/lib/alert-text";
 import { parseThreshold } from "@/lib/alert-input";
 
 const alert = (type: AlertType, threshold: number | null) => ({
@@ -35,6 +37,30 @@ describe("evaluateAlert", () => {
   });
 });
 
+describe("evaluateTotal", () => {
+  const move = (percent: number) => ({
+    totalUsd: 900,
+    change24hUsd: percent > 0 ? 100 : -100,
+    change24hPercent: percent,
+  });
+
+  it("fires on its own side only, with 10% as the default", () => {
+    expect(evaluateTotal("TOTAL_DROP", null, move(-10)).met).toBe(true);
+    expect(evaluateTotal("TOTAL_DROP", 5, move(12)).met).toBe(false);
+    expect(evaluateTotal("TOTAL_RISE", 5, move(12)).met).toBe(true);
+    expect(evaluateTotal("TOTAL_RISE", 5, null).met).toBeNull();
+    expect(evaluateTotal("TOTAL_DROP", 10, move(-10))).toMatchObject({
+      title: "Your coins fell 10.0% in a day",
+      message: "Together they are worth $900.00 now, $100.00 less than 24 hours ago.",
+    });
+  });
+
+  it("isn't ready again while the total stays on the edge", () => {
+    expect(evaluateTotal("TOTAL_DROP", 10, move(-9.5)).isNear).toBe(true);
+    expect(evaluateTotal("TOTAL_DROP", 10, move(-8)).isNear).toBe(false);
+  });
+});
+
 describe("parseThreshold", () => {
   it("accepts prices as people type them", () => {
     expect(parseThreshold("0.0154", "PRICE_ABOVE")).toBe("0.0154");
@@ -48,5 +74,8 @@ describe("parseThreshold", () => {
 
   it("refuses a drop of more than 100%", () => {
     expect(() => parseThreshold("150", "VALUE_DROP")).toThrow();
+    expect(() => parseThreshold("150", "TOTAL_DROP")).toThrow();
+    expect(parseThreshold("150", "TOTAL_RISE")).toBe("150");
+    expect(() => parseThreshold("1001", "TOTAL_RISE")).toThrow();
   });
 });

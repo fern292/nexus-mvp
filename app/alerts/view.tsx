@@ -47,7 +47,10 @@ function AlertRow({ alert }: { alert: Alert }) {
 
   let status = "Watching";
   if (!alert.isActive) status = "Paused";
-  else if (!alert.armed) status = "Fired, ready again once the price moves back";
+  else if (!alert.armed)
+    status = alert.type.startsWith("TOTAL")
+      ? "Fired, ready again once your total moves back"
+      : "Fired, ready again once the price moves back";
 
   return (
     <li className={`${cardClass} p-4`}>
@@ -55,7 +58,10 @@ function AlertRow({ alert }: { alert: Alert }) {
         {alert.contract ? (
           <TokenMark contract={alert.contract} className="hidden h-9 w-9 sm:block" />
         ) : (
-          <Icon name="arrive" className="hidden h-9 w-9 p-1 text-accent sm:block" />
+          <Icon
+            name={alert.type === "NEW_ASSET" ? "arrive" : "stack"}
+            className="hidden h-9 w-9 p-1 text-accent sm:block"
+          />
         )}
         <div className="min-w-0 flex-1">
           <p className={`font-medium ${alert.isActive ? "text-ink" : "text-mute"}`}>

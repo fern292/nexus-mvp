@@ -1,6 +1,15 @@
 import { formatUsd } from "@/lib/format";
 
-export type AlertType = "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP";
+export type AlertType =
+  "PRICE_ABOVE" | "PRICE_BELOW" | "NEW_ASSET" | "VALUE_DROP" | "TOTAL_DROP" | "TOTAL_RISE";
+
+/** Whether an alert watches one coin. The others are about everything someone has. */
+export const isAboutToken = (type: AlertType) =>
+  type === "PRICE_ABOVE" || type === "PRICE_BELOW" || type === "VALUE_DROP";
+
+/** Whether it waits for a percentage. The others with a level wait for a price. */
+export const isPercent = (type: AlertType) =>
+  type === "VALUE_DROP" || type === "TOTAL_DROP" || type === "TOTAL_RISE";
 
 export interface Alert {
   id: string;
@@ -20,6 +29,16 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   { value: "PRICE_ABOVE", label: "Price goes above", description: "When a token reaches a price" },
   { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
+  {
+    value: "TOTAL_DROP",
+    label: "My total falls",
+    description: "When all your coins together lose a percentage in a day",
+  },
+  {
+    value: "TOTAL_RISE",
+    label: "My total rises",
+    description: "When all your coins together gain a percentage in a day",
+  },
   { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
 ];
 
@@ -33,6 +52,10 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return `${name} goes below ${formatUsd(Number(alert.threshold))}`;
     case "VALUE_DROP":
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "TOTAL_DROP":
+      return `All your coins together fall ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "TOTAL_RISE":
+      return `All your coins together rise ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "NEW_ASSET":
       return "A new token arrives in a synced wallet";
   }

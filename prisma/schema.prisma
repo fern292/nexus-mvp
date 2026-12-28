@@ -234,6 +234,9 @@ enum AlertType {
   PRICE_BELOW
   NEW_ASSET
   VALUE_DROP
+  /// All coins together, in a day
+  TOTAL_DROP
+  TOTAL_RISE
 }
 
 model PortfolioSnapshot {
