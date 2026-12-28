@@ -346,6 +346,12 @@ model PushDevice {
   @@index([userId])
 }
 
+// A wallet where so much moves that Alchemy isn't asked to tell about it for a day.
+model QuietAddress {
+  address String   @id
+  until   DateTime
+}
+
 // How often one visitor tried something lately, such as signing in. Holds no IP addresses.
 model Attempt {
   key     String   @id

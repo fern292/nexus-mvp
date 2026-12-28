@@ -1,5 +1,6 @@
 // Starts the fake network, then the built app pointed at it. Used by Playwright.
 import { spawn } from "node:child_process";
+import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
 import { privateKeyToAccount } from "viem/accounts";
 import { createFakeEthereum } from "../support/fake-ethereum.mjs";
@@ -36,17 +37,30 @@ fake.state.prices = {
 };
 const upstream = await fake.listen();
 
-// Lets a test send coins to a wallet: POST /<address> with an amount of ETH.
+const port = process.env.PORT || "3100";
+fake.state.webhookUrl = `http://localhost:${port}/api/webhooks/alchemy`;
+
+// Lets a test send coins to a wallet: POST /<address> with an amount of ETH. If Nexus asked to be
+// told about that wallet, it is.
 createServer(async (req, res) => {
   let amount = "";
   for await (const chunk of req) amount += chunk;
   const address = req.url.slice(1).toLowerCase();
   const wallet = (fake.state.wallets[address] ??= structuredClone(fake.state.everyoneElse));
   wallet.eth += units(Number(amount));
+  if (fake.state.watched.has(address)) {
+    const body = JSON.stringify({
+      id: `whevt_${Date.now()}`,
+      type: "ADDRESS_ACTIVITY",
+      event: { network: "ETH_MAINNET", activity: [{ fromAddress: "0x0", toAddress: address }] },
+    });
+    const signature = createHmac("sha256", "sign-key").update(body).digest("hex");
+    const headers = { "X-Alchemy-Signature": signature };
+    await fetch(fake.state.webhookUrl, { method: "POST", body, headers });
+  }
   res.end();
 }).listen(Number(process.env.GIFT_PORT || 3199), "127.0.0.1");
 
-const port = process.env.PORT || "3100";
 const app = spawn("npx", ["next", "start", "-p", port], {
   stdio: "inherit",
   env: {
@@ -56,6 +70,9 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     MARKET_API_URL: upstream,
     INDEX_API_URL: upstream,
     LIVE_API_URL: upstream,
+    ALCHEMY_DASHBOARD_URL: upstream,
+    ALCHEMY_AUTH_TOKEN: "dashboard-token",
+    ALCHEMY_WEBHOOK_SIGNING_KEY: "sign-key",
     ABLY_API_KEY: "app.key:secret",
     FRED_API_KEY: "index-key",
     TOKEN_LIST_URL: `${upstream}/token-list`,

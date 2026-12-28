@@ -10,10 +10,12 @@ import { playCoins, playCoinsOnce, unlockSound } from "@/lib/coin-feedback";
 import { coinSize, type CoinSize } from "@/lib/coin-size";
 import { formatBalance, formatUsd } from "@/lib/format";
 import { every, watchUse } from "@/lib/in-use";
+import { hearsWallets } from "@/lib/live-client";
 import { ETH } from "@/lib/tokens";
 
-const LOOK_EVERY_MS = 60_000;
-const LOOK_LEFT_OPEN_MS = 10 * 60_000;
+const look = every(60_000, 10 * 60_000);
+/** Only to be sure, when Nexus is told about coins that move. */
+const lookAnyway = every(10 * 60_000, 60 * 60_000);
 const SHOWN_FOR_MS = 15_000;
 const MAX_LINES = 3;
 
@@ -151,7 +153,7 @@ export function Arrivals({ children }: { children: React.ReactNode }) {
       return answer.data.length;
     },
     enabled: Boolean(session),
-    refetchInterval: every(LOOK_EVERY_MS, LOOK_LEFT_OPEN_MS),
+    refetchInterval: () => (hearsWallets() ? lookAnyway() : look()),
     // Coins are worth hearing about while looking at another tab.
     refetchIntervalInBackground: true,
   });

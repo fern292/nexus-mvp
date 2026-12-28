@@ -19,8 +19,8 @@ function CoinSettings() {
       <div>
         <h2 className="text-lg font-semibold">When coins arrive</h2>
         <p className="text-mute">
-          Nexus looks at your synced wallets about once a minute while you use it, and every ten
-          minutes while it&apos;s open in the background.
+          Nexus usually notices within a minute while it&apos;s open. In the background it can take
+          longer.
         </p>
       </div>
 

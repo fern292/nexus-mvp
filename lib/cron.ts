@@ -6,6 +6,7 @@ import { sendDriftAlerts } from "@/lib/drift";
 import { getMarket } from "@/lib/market-data";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
+import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -110,6 +111,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
       console.error("[cron] Drift alerts failed:", err);
       return 0;
     }),
+    // Wallets that were removed, and what went wrong when one was added.
+    watchWallets().catch((err) =>
+      console.error("[cron] Watching wallets failed:", err instanceof Error ? err.message : err)
+    ),
     // So that whoever opens the market page next finds a recent list waiting.
     // One category first, as the list uses up what the service answers in a minute.
     refreshOneCategory()

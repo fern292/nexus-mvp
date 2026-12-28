@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-import { isLive, listen, TAB } from "@/lib/live-client";
+import { hearsWallets, isLive, listen, TAB } from "@/lib/live-client";
 
 class FakeSource {
   static all: FakeSource[] = [];
@@ -19,7 +19,11 @@ const last = () => FakeSource.all.at(-1)!;
 const flush = () => vi.advanceTimersByTimeAsync(0);
 let passes = 0;
 const listener = {
-  getPass: vi.fn(async () => ({ url: `pass-${++passes}`, expiresAt: Date.now() + HOUR })),
+  getPass: vi.fn(async () => ({
+    url: `pass-${++passes}`,
+    expiresAt: Date.now() + HOUR,
+    hearsWallets: true,
+  })),
   onChange: vi.fn(),
   onGap: vi.fn(),
 };
@@ -42,8 +46,9 @@ afterEach(() => {
 });
 
 it("passes on what others changed, and ignores the rest", () => {
+  expect(hearsWallets()).toBe(false);
   last().onopen();
-  expect(isLive()).toBe(true);
+  expect([isLive(), hearsWallets()]).toEqual([true, true]);
   const send = (name: string, data = "") =>
     last().onmessage({ data: JSON.stringify({ name, data }) });
   send("holdings");
@@ -71,7 +76,7 @@ it("connects again with a new pass, and waits longer each time", async () => {
   vi.spyOn(Math, "random").mockReturnValue(0.5);
   last().onopen();
   last().onerror();
-  expect(isLive()).toBe(false);
+  expect([isLive(), hearsWallets()]).toEqual([false, false]);
   expect(listener.onGap).toHaveBeenCalledTimes(1);
   await vi.advanceTimersByTimeAsync(2_000);
   expect(last().url).toBe("pass-2");

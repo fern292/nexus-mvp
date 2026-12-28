@@ -7,9 +7,11 @@ import { addUpGains, readGains, type TotalGain } from "@/lib/gains";
 import { announce } from "@/lib/live";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
+import { runAfter } from "@/lib/run-after";
 import { assetsIn, walletsIn, withLock, type Scope } from "@/lib/scope";
 import { notifyNewAssets } from "@/lib/alert-checker";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
+import { watchWallets } from "@/lib/wallet-events";
 
 const SYNC_COOLDOWN_MS = 30_000;
 const PRICE_MAX_AGE_MS = 60_000;
@@ -193,7 +195,7 @@ export async function syncWallet(walletId: string): Promise<SyncResult> {
   if (wallet.lastSyncedAt) {
     if (added.length > 0) await notifyNewAssets(wallet.userId, added);
     await recordArrivals(walletId, arrived);
-  }
+  } else if (!wallet.user.isDemo) runAfter(watchWallets);
 
   await takeSnapshot(wallet.userId);
   if (result.added + result.updated + result.removed > 0) announce(wallet.userId, "holdings");

@@ -1,5 +1,5 @@
 import { createHmac } from "node:crypto";
-import { after } from "next/server";
+import { runAfter } from "@/lib/run-after";
 
 /**
  * Telling open pages that something changed, through Ably, as the servers Nexus runs on can't keep
@@ -12,6 +12,8 @@ export type LiveTopic = "holdings" | "notifications";
 export interface LivePass {
   url: string;
   expiresAt: number;
+  /** Whether coins that move are heard of too, so that nobody has to look for them. */
+  hearsWallets: boolean;
 }
 
 const PASS_SECONDS = 60 * 60;
@@ -29,11 +31,11 @@ function readKey() {
 export const liveOrigin = () => (readKey() ? new URL(baseUrl()).origin : null);
 
 /** Null when there is no key, and pages look by themselves now and then. */
-export function createPass(userId: string, now = Date.now()): LivePass | null {
+export function createPass(userId: string, hearsWallets = false): LivePass | null {
   const key = readKey();
   if (!key) return null;
   const channel = channelOf(userId);
-  const issued = Math.floor(now / 1000);
+  const issued = Math.floor(Date.now() / 1000);
   const encode = (part: object) => Buffer.from(JSON.stringify(part)).toString("base64url");
   const content = [
     encode({ typ: "JWT", alg: "HS256", kid: key.name }),
@@ -49,7 +51,11 @@ export function createPass(userId: string, now = Date.now()): LivePass | null {
     channels: channel,
     accessToken: `${content}.${signature}`,
   });
-  return { url: `${baseUrl()}/sse?${params}`, expiresAt: (issued + PASS_SECONDS) * 1000 };
+  return {
+    url: `${baseUrl()}/sse?${params}`,
+    expiresAt: (issued + PASS_SECONDS) * 1000,
+    hearsWallets,
+  };
 }
 
 async function publish(key: string, userId: string, topic: LiveTopic, tab: string) {
@@ -81,14 +87,7 @@ async function publish(key: string, userId: string, topic: LiveTopic, tab: strin
 export function announce(userId: string, topic: LiveTopic, tab = ""): void {
   const key = readKey();
   if (!key) return;
-  const work = () => publish(`${key.name}:${key.secret}`, userId, topic, tab);
-  try {
-    // Keeps the server going until it is sent, also when the answer is out before that.
-    after(work);
-  } catch {
-    // Outside of a request, such as in a test.
-    void work();
-  }
+  runAfter(() => publish(`${key.name}:${key.secret}`, userId, topic, tab));
 }
 
 const QUIET = /^\/api\/(live|push|purchases\/match)(\/|$)/;

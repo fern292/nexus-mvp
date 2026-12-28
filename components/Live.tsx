@@ -41,7 +41,10 @@ export function Live() {
     const stop = listen({
       getPass: async () => (await api<{ data: LivePass | null }>("/api/live")).data,
       onChange,
-      onGap: () => onChange("notifications"),
+      onGap: () => {
+        onChange("notifications");
+        void queryClient.refetchQueries({ queryKey: ["/api/arrivals"], exact: true });
+      },
     });
     return () => {
       clearTimeout(timer);

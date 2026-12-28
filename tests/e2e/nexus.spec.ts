@@ -796,14 +796,14 @@ test("a page that was left open hardly asks for anything", async ({ page }) => {
     }
   };
   await pass(5);
-  expect(looks()).toBeGreaterThanOrEqual(4);
-  expect(looks()).toBeLessThanOrEqual(6);
+  // Prices are read again, and Nexus would be told about coins that move.
+  expect(asked.length).toBeGreaterThan(5);
+  expect(looks()).toBeLessThanOrEqual(1);
 
   await pass(8);
   asked.length = 0;
   await pass(40);
-  expect(looks()).toBeGreaterThanOrEqual(3);
-  expect(asked.length).toBeLessThanOrEqual(5);
+  expect(asked.length).toBeLessThanOrEqual(1);
 
   asked.length = 0;
   await page.mouse.move(200, 200);

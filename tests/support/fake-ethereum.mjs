@@ -165,6 +165,9 @@ export function createFakeEthereum() {
     totalsDown: false,
     /** How often the market was asked for anything. */
     marketCalls: 0,
+    /** The addresses Alchemy tells about, and where to. */
+    watched: /** @type {Set<string>} */ (new Set()),
+    webhookUrl: "https://nexus.test/api/webhooks/alchemy",
     /** @type {Array<{ channel: string, name: string, data: string }>} */
     events: [],
     /** Contracts whose balanceOf reverts. */
@@ -261,6 +264,21 @@ export function createFakeEthereum() {
       state.events.push(event);
       listeners.get(event.channel)?.forEach((l) => l.write(`data: ${JSON.stringify(event)}\n\n`));
       return send(201, {});
+    }
+    if (/^\/api\/(team-webhooks|webhook-addresses|update-webhook-addresses)/.test(req.url)) {
+      if (req.headers["x-alchemy-token"] !== "dashboard-token") return send(401, {});
+      if (req.method === "PATCH") {
+        let text = "";
+        for await (const chunk of req) text += chunk;
+        const change = JSON.parse(text);
+        change.addresses_to_add.forEach((a) => state.watched.add(a));
+        change.addresses_to_remove.forEach((a) => state.watched.delete(a));
+        return send(200, {});
+      }
+      if (req.url === "/api/team-webhooks") {
+        return send(200, { data: [{ id: "wh_1", webhook_url: state.webhookUrl }] });
+      }
+      return send(200, { data: [...state.watched], pagination: { cursors: {} } });
     }
     if (req.url.startsWith("/sse?")) {
       const params = new URL(req.url, "http://localhost").searchParams;

@@ -121,10 +121,15 @@ A few choices worth knowing about:
 - **Charts only show what was recorded.** Nexus saves the value about once an hour while it is
   used, and offers a longer range once there is enough history to fill it. A token's seven-day line
   comes from the price service, and is left out when the week isn't complete.
-- **One look covers every wallet.** A page in use asks once a minute whether anything arrived, and one that was left open
-  or is behind another tab every ten minutes, so that the server and the database can sleep.
-  The server reads all synced wallets in one request to Ethereum, at most every 20 seconds per
-  account, and only syncs a wallet whose balance changed. Several open tabs play one sound.
+- **Pages are told, and hardly ask.** Alchemy calls Nexus when something moves in a followed
+  wallet, and Nexus tells the open pages through Ably that something changed, never what. Messages
+  from Alchemy are signed and count once, and what a wallet holds is still read from Ethereum. A
+  browser's pass lasts an hour and can only listen to its own account. Both are optional: without
+  them a page in use asks once a minute, and one that was left open every ten minutes. Only prices
+  are always asked for, by pages someone is looking at.
+- **One look covers every wallet.** The server reads all synced wallets in one request to Ethereum,
+  at most every 20 seconds per account, and only syncs a wallet whose balance changed. Several open
+  tabs play one sound.
 - **The coin sounds are real coins.** Both start from public domain (CC0) recordings, and
   [docs/coin-sounds.md](docs/coin-sounds.md) names them. `BIG_ARRIVAL_USD` in
   `lib/coin-size.ts` sets when the longer one plays, by the total that arrived together.

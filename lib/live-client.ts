@@ -13,6 +13,10 @@ let connected = false;
 /** Whether changes are being heard as they happen. */
 export const isLive = () => connected;
 
+let wallets = false;
+/** Whether coins that move are heard of as well. */
+export const hearsWallets = () => connected && wallets;
+
 interface Listener {
   getPass: () => Promise<LivePass | null>;
   onChange: (topic: LiveTopic) => void;
@@ -65,6 +69,7 @@ export function listen({ getPass, onChange, onGap }: Listener): () => void {
       // The old one is only let go now, so that nothing falls in between.
       old?.close();
       openedAt = Date.now();
+      wallets = pass.hearsWallets;
       if (!connected) {
         connected = true;
         if (hasOpened) onGap();
