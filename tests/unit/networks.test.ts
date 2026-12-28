@@ -1,7 +1,7 @@
 import { expect, it } from "vitest";
 import { addressOn, isCoinKey, keyOf, NETWORKS } from "@/lib/networks";
 
-const [ethereum, base, arbitrum] = NETWORKS;
+const [ethereum, base, arbitrum, , polygon] = NETWORKS;
 const USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const OTHER = "0x00000000000000000000000000000000000000aa";
 
@@ -31,6 +31,17 @@ it("keeps the same coin under one key, and other tokens apart", () => {
   // The same address on another network can be anybody's token.
   expect(addressOn(arbitrum, `base:${OTHER}`)).toBeNull();
   expect(addressOn(base, OTHER)).toBeNull();
+});
+
+it("has one key for the coin a network runs on, also where it looks like a token", () => {
+  for (const { native, tokens, wrapped } of NETWORKS) {
+    expect(isCoinKey(native.contract)).toBe(true);
+    expect(tokens.some((t) => t.symbol === wrapped && !t.lentOn)).toBe(true);
+  }
+  expect(keyOf(polygon, "0x0000000000000000000000000000000000001010")).toBe(
+    polygon.native.contract
+  );
+  expect(polygon.native.symbol).toBe("POL");
 });
 
 it("knows a coin's key from anything else", () => {

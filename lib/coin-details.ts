@@ -26,6 +26,7 @@ const MAIN_NETWORKS = [
   "binance-smart-chain",
   "base",
   "arbitrum-one",
+  "optimistic-ethereum",
   "polygon-pos",
 ];
 const place = (id: string) => MAIN_NETWORKS.indexOf(id) + 1 || 99;

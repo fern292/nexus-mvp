@@ -26,9 +26,7 @@ const SECOND_LOOK_MS = 31_000;
 const KEYS_FOR_MS = 60_000;
 const TRY_AGAIN_SECONDS = 10 * 60;
 
-/** What Alchemy calls a network where it is about webhooks: "ETH_MAINNET". */
-const webhookNetwork = (network: Network) => network.alchemy.toUpperCase().replace("-", "_");
-const WATCHED_NETWORKS = new Set(NETWORKS.map(webhookNetwork));
+const WATCHED_NETWORKS = new Set(NETWORKS.map((network) => network.webhook));
 
 const dashboardUrl = () => process.env.ALCHEMY_DASHBOARD_URL || "https://dashboard.alchemy.com";
 
@@ -192,7 +190,7 @@ async function watchOn(network: Network, webhook: Webhook | undefined, wanted: S
     const made = await dashboard<{ data: Webhook }>("create-webhook", {
       method: "POST",
       body: JSON.stringify({
-        network: webhookNetwork(network),
+        network: network.webhook,
         webhook_type: "ADDRESS_ACTIVITY",
         webhook_url: `${appUrl()}${PATH}`,
         name: `Nexus ${network.name}`,
@@ -234,8 +232,8 @@ export async function watchWallets(): Promise<void> {
   // Trouble with one network is no reason to leave the others as they are.
   const results = await Promise.allSettled(
     NETWORKS.map((network) => {
-      const name = webhookNetwork(network);
-      const webhook = webhooks.find((w) => (w.network ?? webhookNetwork(ETHEREUM)) === name);
+      const name = network.webhook;
+      const webhook = webhooks.find((w) => (w.network ?? ETHEREUM.webhook) === name);
       return watchOn(network, webhook, wanted);
     })
   );

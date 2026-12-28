@@ -4,7 +4,7 @@ import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 import { DOLLARS, type FoundTrade } from "@/lib/trade-files";
 
-/** One movement of ETH or a token, the way Alchemy lists it. */
+/** One movement of a network's own coin or a token, the way Alchemy lists it. */
 export interface Transfer {
   blockNum: string;
   hash: string;
@@ -102,11 +102,12 @@ function netOf(address: string, transfers: Transfer[]) {
   const most = new Map<string, number>();
   for (const { from, to, category, rawContract } of transfers) {
     const [source, target] = [from.toLowerCase(), to?.toLowerCase()];
-    const token = category === "erc20" ? rawContract.address?.toLowerCase() : NATIVE;
+    const isToken = category === "erc20";
+    const token = rawContract.address?.toLowerCase() ?? (isToken ? null : NATIVE);
     if (!token || !rawContract.value || source === target) continue;
-    // Wrapping and unwrapping, where only the ETH side is listed.
-    if (token === NATIVE && (source === WETH || target === WETH)) continue;
-    const decimals = category === "erc20" ? Number(rawContract.decimal ?? NaN) : 18;
+    // Wrapping and unwrapping, where only the side of the coin itself is listed.
+    if (!isToken && (source === WETH || target === WETH)) continue;
+    const decimals = isToken ? Number(rawContract.decimal ?? NaN) : 18;
     const amount = Number(BigInt(rawContract.value)) / 10 ** decimals;
     if (!Number.isFinite(amount)) continue;
     const owed = owedCoin(token);
@@ -196,12 +197,20 @@ export function findTrades(
   return { trades, received, moves, left };
 }
 
-/** A transfer with its token, and wrapped ETH's contract, by the keys Nexus knows them under. */
+/**
+ * A transfer with its coin by the key Nexus knows it under. The contract that wraps the network's
+ * own coin is always called WETH here, and what it wraps is that coin.
+ */
 function withKeys(network: Network, transfer: Transfer): Transfer {
-  const wrapper = network.tokens.find((t) => t.contract === WETH)!.address;
+  const wrapper = network.tokens.find((t) => t.symbol === network.wrapped)!.address;
   const swap = (address: string) => (address.toLowerCase() === wrapper ? WETH : address);
-  const { from, to, rawContract } = transfer;
-  const contract = rawContract.address && keyOf(network, rawContract.address);
+  const { from, to, category, rawContract } = transfer;
+  const token = category === "erc20" ? rawContract.address?.toLowerCase() : wrapper;
+  const contract = token
+    ? token === wrapper
+      ? network.native.contract
+      : keyOf(network, token)
+    : null;
   return {
     ...transfer,
     from: swap(from),
@@ -254,6 +263,8 @@ async function readNetwork(network: Network, address: string) {
   const transfers = sides
     .flatMap((s) => s.found)
     .filter((t) => block(t) > cut)
+    // The network's own coin is listed by itself, and would count twice.
+    .filter((t) => !network.nativeAddress || t.rawContract.address !== network.nativeAddress)
     .map((t) => withKeys(network, t));
   const days = transfers.map((t) => t.metadata.blockTimestamp.slice(0, 10)).sort();
   return { transfers, since: cut > 0 ? (days[0] ?? null) : null };

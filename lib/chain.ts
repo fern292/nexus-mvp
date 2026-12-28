@@ -15,10 +15,10 @@ import {
   type Address,
   type Hex,
 } from "viem";
-import { arbitrum, base, mainnet } from "viem/chains";
+import { arbitrum, base, mainnet, optimism, polygon } from "viem/chains";
 import { normalize } from "viem/ens";
 import { addressOn, ETHEREUM, keyOf, type Network } from "@/lib/networks";
-import { ETH, NATIVE, type Token } from "@/lib/tokens";
+import type { Token } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
 export interface Holding extends Token {
@@ -38,11 +38,11 @@ export interface HoldingsResult {
   unread: string[];
 }
 
-const CHAINS = [mainnet, base, arbitrum];
+const CHAINS = [mainnet, base, arbitrum, optimism, polygon];
 const MAX_DISCOVERED = 400;
 
 function rpcUrls(network: Network): string[] {
-  // ETHEREUM_RPC_URL, BASE_RPC_URL and ARBITRUM_RPC_URL.
+  // ETHEREUM_RPC_URL, BASE_RPC_URL and so on.
   const own = process.env[`${network.key.toUpperCase()}_RPC_URL`];
   if (own) return [own];
   const alchemy = alchemyUrl(network);
@@ -107,7 +107,7 @@ async function discoverContracts(address: string, network: Network): Promise<str
 }
 
 /**
- * Read a wallet's ETH and ERC-20 balances from one network.
+ * Read a wallet's balances from one network: the coin it runs on and its ERC-20 tokens.
  * Throws when the network cannot be reached at all, so callers never mistake an outage
  * for an empty wallet.
  */
@@ -129,9 +129,11 @@ export async function getHoldings(
   }
 
   const known = new Set(network.tokens.map((token) => token.address));
+  // The coin the network runs on is read by itself, and would count twice.
+  if (network.nativeAddress) known.add(network.nativeAddress);
   const extra = discovered.filter((contract) => !known.has(contract));
 
-  const [ethBalance, knownBalances, extraDetails] = await Promise.all([
+  const [nativeBalance, knownBalances, extraDetails] = await Promise.all([
     rpc.getBalance({ address }),
     rpc.multicall({
       contracts: network.tokens.map((token) => ({
@@ -159,7 +161,9 @@ export async function getHoldings(
   const holdings: Holding[] = [];
   const unread: string[] = [];
 
-  if (ethBalance > BigInt(0)) holdings.push({ ...ETH, balance: ethBalance.toString() });
+  if (nativeBalance > BigInt(0)) {
+    holdings.push({ ...network.native, balance: nativeBalance.toString() });
+  }
 
   network.tokens.forEach(({ contract, symbol, name, decimals, lentOn }, i) => {
     const result = knownBalances[i];
@@ -212,15 +216,16 @@ export async function peekBalances(
 ): Promise<Map<string, Map<string, string>>> {
   const asked = wallets.flatMap(({ address, contracts }) =>
     contracts.flatMap((contract) => {
-      const token = contract === NATIVE ? NATIVE : addressOn(network, contract);
-      return token ? [{ address, contract, token }] : [];
+      const isNative = contract === network.native.contract;
+      const token = isNative ? null : addressOn(network, contract);
+      return isNative || token ? [{ address, contract, token }] : [];
     })
   );
   const results = await client(network).multicall({
     // About 300 balances a request, where the default would be 28.
     batchSize: 12_000,
     contracts: asked.map(({ address, token }) =>
-      token === NATIVE
+      token === null
         ? {
             address: mainnet.contracts.multicall3.address,
             abi: multicall3Extras,

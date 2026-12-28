@@ -1254,8 +1254,8 @@ export const es: Words = {
     "No hay anuncios ni rastreadores. Nexus no vende ni comparte lo que guardas en él. Las cookies son solo para iniciar sesión, y para el tamaño del texto y el idioma que elegiste.",
   "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse.":
     "Vercel aloja el sitio web, y Neon su base de datos. Como cualquier servicio de alojamiento, Vercel ve la dirección de internet de los visitantes y la anota en sus registros por poco tiempo. Nexus solo guarda un código cifrado de ella durante unos minutos, para evitar abusos.",
-  "To read what is in a wallet, Nexus asks services that read the Ethereum, Base and Arbitrum networks, such as Alchemy, about its address. They aren't told whose it is.":
-    "Para leer lo que hay en una billetera, Nexus consulta su dirección a servicios que leen las redes Ethereum, Base y Arbitrum, como Alchemy. No se les dice de quién es.",
+  "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is.":
+    "Para leer lo que hay en una billetera, Nexus consulta su dirección a servicios que leen las redes Ethereum, Base, Arbitrum, Optimism y Polygon, como Alchemy. No se les dice de quién es.",
   "Prices are looked up by coin, without your wallet or how much you have.":
     "Los precios se consultan por moneda, sin tu billetera ni cuánto tienes.",
   "When you're signed in with your own wallet, your browser may stay connected to Ably. It only says that something changed, not what.":

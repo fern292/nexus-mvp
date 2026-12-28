@@ -42,6 +42,7 @@ interface CurrentResponse {
 /**
  * Current prices, by coin key. Tokens without a trustworthy price are left out.
  * Throws when the price service cannot be reached, so callers can keep the prices they have.
+ * What someone owes costs as much as the coin they borrowed, below zero.
  */
 export async function getPrices(contracts: string[]): Promise<PriceMap> {
   const unique = Array.from(new Set(contracts.map((c) => c.toLowerCase())));
@@ -53,7 +54,8 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
 
   await Promise.all(
     batches.map(async (batch) => {
-      const coins = batch.map(toCoin).join(",");
+      const coinOf = (contract: string) => toCoin(owedCoin(contract) ?? contract);
+      const coins = [...new Set(batch.map(coinOf))].join(",");
       const [current, change] = await Promise.all([
         getJson<CurrentResponse>(`/prices/current/${coins}`),
         // The 24h change is nice to have; the price is not worth losing over it.
@@ -63,15 +65,13 @@ export async function getPrices(contracts: string[]): Promise<PriceMap> {
       ]);
 
       for (const contract of batch) {
-        const quote = current.coins[toCoin(contract)];
-        // What someone owes has a price below zero, and nothing else can.
-        const isRight = owedCoin(contract) ? quote?.price < 0 : quote?.price > 0;
-        if (!quote || !Number.isFinite(quote.price) || !isRight) continue;
+        const quote = current.coins[coinOf(contract)];
+        if (!quote || !Number.isFinite(quote.price) || quote.price <= 0) continue;
         if ((quote.confidence ?? 1) < MIN_CONFIDENCE) continue;
         if (quote.timestamp && now - quote.timestamp > MAX_AGE_SECONDS) continue;
-        const pct = change.coins[toCoin(contract)];
+        const pct = change.coins[coinOf(contract)];
         prices.set(contract, {
-          usd: quote.price,
+          usd: owedCoin(contract) ? -quote.price : quote.price,
           change24h: typeof pct === "number" && Number.isFinite(pct) ? pct : null,
         });
       }

@@ -97,7 +97,12 @@ const onBase = (id: string) => {
 it("makes a webhook for each other network, and listens to it", async () => {
   await watchWallets();
   const made = fake.state.madeWebhooks;
-  expect(Object.keys(made).sort()).toEqual(["ARB_MAINNET", "BASE_MAINNET"]);
+  expect(Object.keys(made).sort()).toEqual([
+    "ARB_MAINNET",
+    "BASE_MAINNET",
+    "MATIC_MAINNET",
+    "OPT_MAINNET",
+  ]);
   expect([...made.BASE_MAINNET.watched]).toEqual([WALLET]);
   expect(made.BASE_MAINNET.url).toBe(HOOK);
 
@@ -117,7 +122,7 @@ it("makes a webhook for each other network, and listens to it", async () => {
   await prisma.wallet.deleteMany();
   await watchWallets();
   expect([...made.BASE_MAINNET.watched]).toEqual([]);
-  expect(Object.keys(fake.state.madeWebhooks)).toHaveLength(2);
+  expect(Object.keys(fake.state.madeWebhooks)).toHaveLength(4);
 });
 
 it("hardly asks Alchemy anything because of messages with a wrong signature", async () => {

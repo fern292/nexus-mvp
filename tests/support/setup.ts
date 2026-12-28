@@ -20,6 +20,8 @@ export function setUpTestWorld() {
     process.env.ETHEREUM_RPC_URL = base;
     process.env.BASE_RPC_URL = `${base}/base`;
     process.env.ARBITRUM_RPC_URL = `${base}/arbitrum`;
+    process.env.OPTIMISM_RPC_URL = `${base}/optimism`;
+    process.env.POLYGON_RPC_URL = `${base}/polygon`;
     process.env.ALCHEMY_API_URL = base;
     process.env.PRICE_API_URL = base;
     process.env.INDEX_API_URL = base;

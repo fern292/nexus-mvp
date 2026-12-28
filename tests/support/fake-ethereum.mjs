@@ -188,6 +188,8 @@ export function createFakeEthereum() {
     refusedWebhooks: /** @type {string[]} */ ([]),
     /** @type {Array<{ channel: string, name: string, data: string }>} */
     events: [],
+    /** Whether Alchemy lists every token a wallet has, or refuses to. */
+    listsTokens: false,
     /** Contracts whose balanceOf reverts. */
     broken: /** @type {Set<string>} */ (new Set()),
   };
@@ -263,6 +265,14 @@ export function createFakeEthereum() {
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
     if (method === "eth_call") return reply(call(params[0], network));
+    if (method === "alchemy_getTokenBalances" && state.listsTokens) {
+      const held = Object.entries(walletOf(params[0], network)?.tokens ?? {});
+      const tokenBalances = held.map(([contractAddress, n]) => ({
+        contractAddress,
+        tokenBalance: numberToHex(n, { size: 32 }),
+      }));
+      return reply({ tokenBalances });
+    }
     if (method === "alchemy_getAssetTransfers") {
       const [{ fromAddress, toAddress, maxCount, pageKey }] = params;
       const all = network ? (state.transfersElsewhere[network] ?? []) : state.transfers;
@@ -342,7 +352,7 @@ export function createFakeEthereum() {
       return req.on("close", () => here.delete(res));
     }
     if (req.method === "POST") {
-      const network = req.url.match(/^\/(base|arbitrum)(\/|$)/)?.[1];
+      const network = req.url.match(/^\/(base|arbitrum|optimism|polygon)(\/|$)/)?.[1];
       if (state.rpcDown || state.unreachable.has(network)) return send(503, {});
       let text = "";
       for await (const chunk of req) text += chunk;

@@ -66,7 +66,7 @@ export default async function PrivacyPage() {
               "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Nexus itself only keeps a scrambled code of it for a few minutes, to stop abuse."
             ),
             tr(
-              "To read what is in a wallet, Nexus asks services that read the Ethereum, Base and Arbitrum networks, such as Alchemy, about its address. They aren't told whose it is."
+              "To read what is in a wallet, Nexus asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is."
             ),
             tr("Prices are looked up by coin, without your wallet or how much you have."),
             tr(

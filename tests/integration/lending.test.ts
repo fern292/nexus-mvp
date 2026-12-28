@@ -19,6 +19,8 @@ const USDC = "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48";
 const LENT_USDC = "0x98c23e9d8f34fefb1b7bd6a91b7ff122f4e16f5c";
 const LENT_ON_BASE = "0x4e65fe4dba92790696d040ac24aa414708f5c0ab";
 const OWED_ETH = "0xea51d7853eefb32b6ee06b1c12e6dcca88be0ffe";
+const WETH = "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2";
+const OWED_USDC_ON_OPTIMISM = "0x5d557b07776d12967914379c71a1310e917c7555";
 const STETH = "0xae7ab96520de3a18e5e111b5eaab095312d7fe84";
 const dollars = (n: number) => BigInt(Math.round(n * 1e6));
 
@@ -35,7 +37,7 @@ beforeEach(async () => {
     native: { usd: 1000, change24h: 0 },
     [USDC]: { usd: 1, change24h: 0 },
     [STETH]: { usd: 1000, change24h: 0 },
-    [OWED_ETH]: { usd: -1000, change24h: 0 },
+    [WETH]: { usd: 1000, change24h: 0 },
   };
   user = await createUser();
   session.user = { id: user.id, isDemo: false };
@@ -140,4 +142,15 @@ it("knows each token once, and finds the coin itself and not what stands for it"
   expect(addressOn(ethereum, USDC)).toBe(USDC);
   const weeth = "0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee";
   expect(addressOn(ethereum, weeth)).toBe(weeth);
+});
+
+it("takes a loan off the total where the price service knows nothing of loans", async () => {
+  const before = (await getSummary({ userId: user.id })).totalUsd;
+  const owed = { [OWED_USDC_ON_OPTIMISM]: dollars(200) };
+  fake.state.elsewhere.optimism = { [WALLET]: { eth: BigInt(0), tokens: owed } };
+  await sync();
+  expect(await getSummary({ userId: user.id })).toMatchObject({
+    totalUsd: before - 200,
+    owedUsd: 200,
+  });
 });

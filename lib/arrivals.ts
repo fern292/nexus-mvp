@@ -3,7 +3,6 @@ import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { walletsIn } from "@/lib/scope";
 import { ETHEREUM, NETWORKS, owedCoin } from "@/lib/networks";
-import { NATIVE } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
 const CHECK_INTERVAL_MS = 20_000;
@@ -52,7 +51,7 @@ export async function checkForArrivals(userId: string): Promise<void> {
   const looks = await Promise.all(
     NETWORKS.map(async (network) => {
       const watched = [
-        NATIVE,
+        network.native.contract,
         ...network.tokens.filter((t) => !isGrowing(t)).map((t) => t.contract),
       ];
       const look = peekBalances(

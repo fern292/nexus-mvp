@@ -81,6 +81,40 @@ export const LENT: Record<string, Record<"Aave" | "Compound", Record<string, str
       USDT: "0xd98be00b5d27fc98112bde293e487f8d4ca57d07",
     },
   },
+  optimism: {
+    Aave: {
+      DAI: "0x82e64f49ed5ec1bc6e43dad4fc8af9bb3a2312ee",
+      LINK: "0x191c10aa4af7c30e871e70c95db0e4eb77237530",
+      WBTC: "0x078f358208685046a11c85e8ad32895ded33a249",
+      WETH: "0xe50fa9b3c56ffb159cb0fca61f5c9d750e8128c8",
+      USDT: "0x6ab707aca953edaefbc4fd23ba73294241490620",
+      AAVE: "0xf329e36c7bf6e5e86ce2150875a84ce77f477375",
+      OP: "0x513c7e3a9c69ca3e22550ef58ac1c0088e918fff",
+      wstETH: "0xc45a479877e1e9dfe9fcd4056c699575a1045daa",
+      rETH: "0x724dc807b04555b71ed48a6896b6f41593b8c637",
+      USDC: "0x38d693ce1df5aadf7bc62595a37d667ad57922e5",
+    },
+    Compound: {
+      USDC: "0x2e44e174f7d53f0212823acc11c01a11d58c5bcb",
+      USDT: "0x995e394b8b2437ac8ce61ee0bc610d617962b214",
+      WETH: "0xe36a30d249f7761327fd973001a32010b521b6fd",
+    },
+  },
+  polygon: {
+    Aave: {
+      DAI: "0x82e64f49ed5ec1bc6e43dad4fc8af9bb3a2312ee",
+      LINK: "0x191c10aa4af7c30e871e70c95db0e4eb77237530",
+      WBTC: "0x078f358208685046a11c85e8ad32895ded33a249",
+      WETH: "0xe50fa9b3c56ffb159cb0fca61f5c9d750e8128c8",
+      USDT: "0x6ab707aca953edaefbc4fd23ba73294241490620",
+      AAVE: "0xf329e36c7bf6e5e86ce2150875a84ce77f477375",
+      WPOL: "0x6d80113e533a2c0fe82eabd35f1875dcea89ea97",
+      wstETH: "0xf59036caebea7dc4b86638dfa2e3c97da9fccd40",
+      USDC: "0xa4d94019934d8333ef880abffbf2fdd611c762bd",
+    },
+    // Its USDC market there is for an older kind that was brought over, which is another coin.
+    Compound: { USDT: "0xaeb318360f27748acb200ce616e389a6c9409a07" },
+  },
 };
 
 /** Tokens that count what someone owes to Aave, by the symbol of the coin they borrowed. */
@@ -115,5 +149,25 @@ export const OWED: Record<string, Record<string, string>> = {
     USDC: "0xf611aeb5013fd2c0511c9cd55c7dc5c1140741a6",
     ARB: "0x44705f578135cc5d703b4c9c122528c73eb87145",
     GHO: "0x18248226c16bf76c032817854e7c83a2113b4f06",
+  },
+  optimism: {
+    DAI: "0x8619d80fb0141ba7f184cbf22fd724116d9f7ffc",
+    LINK: "0x953a573793604af8d41f306feb8274190db4ae0e",
+    WBTC: "0x92b42c66840c7ad907b4bf74879ff3ef7c529473",
+    WETH: "0x0c84331e39d6658cd6e6b9ba04736cc4c4734351",
+    USDT: "0xfb00ac187a8eb5afae4eace434f493eb62672df7",
+    OP: "0x77ca01483f379e58174739308945f044e1a764dc",
+    wstETH: "0x34e2ed44ef7466d5f9e0b782b5c08b57475e7907",
+    USDC: "0x5d557b07776d12967914379c71a1310e917c7555",
+  },
+  polygon: {
+    DAI: "0x8619d80fb0141ba7f184cbf22fd724116d9f7ffc",
+    LINK: "0x953a573793604af8d41f306feb8274190db4ae0e",
+    WBTC: "0x92b42c66840c7ad907b4bf74879ff3ef7c529473",
+    WETH: "0x0c84331e39d6658cd6e6b9ba04736cc4c4734351",
+    USDT: "0xfb00ac187a8eb5afae4eace434f493eb62672df7",
+    WPOL: "0x4a1c3ad6ed28a636ee1751c69071f6be75deb8b8",
+    wstETH: "0x77fa66882a8854d883101fb8501bd3cad347fc32",
+    USDC: "0xe701126012ec0290822eea17b794454d1af8b030",
   },
 };
