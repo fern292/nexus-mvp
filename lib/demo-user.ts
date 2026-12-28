@@ -208,7 +208,6 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
     data: purchases.map((purchase) => ({ userId: user.id, ...purchase })),
   });
 
-  const assets = user.wallets.flatMap((w) => w.assets);
   const priceOf = (symbol: string) => {
     const { contract } = demoToken(symbol);
     return (prices.get(contract) ?? fallbackPrices().get(contract)!).usd;
@@ -260,8 +259,9 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
     ],
   });
 
-  const worth = (list: typeof assets) => list.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
-  const history = (portfolioId: string, total: number, seed: number) =>
+  const worth = (list: Array<{ valueUsd: number | null }>) =>
+    list.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
+  const history = (total: number, seed: number) =>
     // A point a day for three months, then one an hour since yesterday.
     [
       ...Array.from({ length: 89 }, (_, i) => 90 - i),
@@ -270,26 +270,39 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
       const day = 30 - daysAgo;
       const wave = 0.05 * Math.sin(day / 3.2 + seed) + 0.018 * Math.sin(day * 1.7);
       return {
-        userId: user.id,
-        portfolioId,
         // Fades into what the account is worth now.
         value: total * (1 - (0.005 * daysAgo - wave) * Math.min(1, daysAgo / 6)),
         createdAt: new Date(now.getTime() - daysAgo * DAY_MS),
       };
     });
-  const wallets = history(synced.id, worth(assets), 0);
-  const longTerm = history(typed.id, worth(typed.assets), 2);
-  const everything = wallets.map((point, i) => ({
-    ...point,
-    portfolioId: null,
-    value: point.value + longTerm[i].value,
-  }));
-  await prisma.portfolioSnapshot.createMany({
-    data: [...everything, ...wallets, ...longTerm].map(({ value, ...point }) => ({
+  const each = user.wallets.map((w, i) => ({ id: w.id, points: history(worth(w.assets), i / 2) }));
+  const sum = (lists: Array<typeof longTerm>) =>
+    lists[0].map((point, i) => ({
       ...point,
-      totalUsd: value.toFixed(2),
-      data: {},
-    })),
+      value: lists.reduce((total, list) => total + list[i].value, 0),
+    }));
+  const longTerm = history(worth(typed.assets), 2);
+  const wallets = sum(each.map((w) => w.points));
+  const snapshots = [
+    { portfolioId: null, points: sum([wallets, longTerm]) },
+    { portfolioId: synced.id, points: wallets },
+    { portfolioId: typed.id, points: longTerm },
+  ];
+  await prisma.portfolioSnapshot.createMany({
+    data: snapshots.flatMap(({ portfolioId, points }) =>
+      points.map(({ value, createdAt }) => ({
+        userId: user.id,
+        portfolioId,
+        createdAt,
+        totalUsd: value.toFixed(2),
+        data: {},
+      }))
+    ),
+  });
+  await prisma.walletValue.createMany({
+    data: each.flatMap(({ id, points }) =>
+      points.map(({ value, createdAt }) => ({ walletId: id, totalUsd: value, createdAt }))
+    ),
   });
 
   return { id: user.id };

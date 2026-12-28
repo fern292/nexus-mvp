@@ -9,6 +9,7 @@ import { prisma } from "@/lib/prisma";
 import { deleteOldProblems } from "@/lib/problems";
 import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
+import { thinOutWalletValues } from "@/lib/value-history";
 import { logError } from "@/lib/log";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -66,6 +67,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
   });
   await deleteExpiredDemoUsers();
   await deleteOldProblems();
+  await thinOutWalletValues();
 
   const olderThan = (hours: number) => [
     { syncStartedAt: null },

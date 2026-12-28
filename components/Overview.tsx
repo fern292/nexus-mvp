@@ -3,7 +3,8 @@
 import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
-import { MoverBars, ValueChart, type Point } from "@/components/charts";
+import { MoverBars } from "@/components/charts";
+import { HistoryChart, type History } from "@/components/ValueHistory";
 import { RangePicker } from "@/components/RangePicker";
 import { TokenMark } from "@/components/icons";
 import { PortfolioButton } from "@/components/PortfolioForms";
@@ -12,13 +13,6 @@ import { useApi, type Mover, type Summary } from "@/lib/client-api";
 import { formatGain, formatPercent } from "@/lib/format";
 import type { Range } from "@/lib/history";
 import { usePortfolio } from "@/lib/use-portfolio";
-
-interface History {
-  range: Range;
-  ranges: Range[];
-  recordedSince: string | null;
-  points: Point[];
-}
 
 /** The total, large, over how it got there. */
 export function ValueHero({ compact = false }: { compact?: boolean }) {
@@ -63,34 +57,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
         )}
       </div>
       <div className={compact ? "mt-3" : "mt-4 px-3 sm:px-4"}>
-        {historyError && !history ? (
-          <div className="p-3">
-            <Notice tone="error">{tr.any(historyError.message)}</Notice>
-          </div>
-        ) : !history ? (
-          <div className={`${compact ? "h-28" : "mx-2 h-60"} animate-pulse rounded-xl bg-raised`} />
-        ) : history.points.length < 2 ? (
-          <p className={`px-5 text-mute sm:px-6 ${compact ? "pb-6" : "py-16 text-center"}`}>
-            {tr(
-              "No history yet. Nexus records your value about once an hour while you use it, and the chart starts with the second point."
-            )}
-          </p>
-        ) : (
-          <>
-            <ValueChart points={history.points} range={history.range} compact={compact} />
-            {!compact && history.recordedSince && (
-              <p className="px-2 pt-2 text-sm text-mute">
-                {tr(
-                  "Recorded since {0}. Longer views appear as the history grows.",
-                  new Date(history.recordedSince).toLocaleDateString(tr.locale, {
-                    month: "long",
-                    day: "numeric",
-                  })
-                )}
-              </p>
-            )}
-          </>
-        )}
+        <HistoryChart history={history} error={historyError} compact={compact} />
       </div>
     </section>
   );

@@ -84,6 +84,7 @@ model Wallet {
   assets     Asset[]
   arrivals   Arrival[]
   sample     SampleWallet?
+  values     WalletValue[]
 
   @@unique([userId, address])
   @@index([address])
@@ -225,6 +226,18 @@ model PortfolioSnapshot {
   @@index([userId])
   @@index([portfolioId])
   @@index([createdAt])
+}
+
+// What one wallet was worth, once an hour and once a day after a month. Apart from the snapshots,
+// which are of portfolios and of everything.
+model WalletValue {
+  id        String   @id @default(cuid())
+  walletId  String
+  wallet    Wallet   @relation(fields: [walletId], references: [id], onDelete: Cascade)
+  totalUsd  Float
+  createdAt DateTime @default(now())
+
+  @@index([walletId, createdAt])
 }
 
 model VerificationToken {

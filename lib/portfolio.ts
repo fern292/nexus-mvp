@@ -364,7 +364,7 @@ export async function refreshPrices(userId: string): Promise<void> {
   if (priced.length > 0) await takeSnapshot(userId);
 }
 
-/** Record the value of everything and of each portfolio, at most one point an hour. */
+/** Record the value of everything, each portfolio and each wallet, at most one point an hour. */
 export async function takeSnapshot(userId: string): Promise<void> {
   await withLock(userId, async (tx) => {
     const assets = await tx.asset.findMany({
@@ -398,6 +398,27 @@ export async function takeSnapshot(userId: string): Promise<void> {
         assets.filter((a) => (isSynced ? inside.has(a.walletId ?? "") : a.portfolioId === id))
       );
     }
+
+    const perWallet = new Map<string, number>();
+    for (const { walletId, valueUsd } of assets) {
+      if (walletId) perWallet.set(walletId, (perWallet.get(walletId) ?? 0) + (valueUsd ?? 0));
+    }
+    const recorded = await tx.walletValue.findMany({
+      where: { wallet: { userId }, createdAt: { gt: new Date(Date.now() - SNAPSHOT_INTERVAL_MS) } },
+      orderBy: { createdAt: "asc" },
+      select: { id: true, walletId: true },
+    });
+    const newest = new Map(recorded.map((v) => [v.walletId, v.id]));
+    for (const [walletId, id] of newest) {
+      // One that was emptied is worth nothing now.
+      const totalUsd = perWallet.get(walletId) ?? 0;
+      await tx.walletValue.update({ where: { id }, data: { totalUsd } });
+    }
+    await tx.walletValue.createMany({
+      data: [...perWallet]
+        .filter(([walletId]) => !newest.has(walletId))
+        .map(([walletId, totalUsd]) => ({ walletId, totalUsd })),
+    });
   });
 }
 

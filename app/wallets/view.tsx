@@ -5,6 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { ImportTrades } from "@/components/ImportTrades";
 import { AddWalletForm } from "@/components/AddWallet";
+import dynamic from "next/dynamic";
 import { Select } from "@/components/PortfolioPicker";
 import { useSync } from "@/components/SyncButton";
 import {
@@ -19,6 +20,12 @@ import { api, errorMessage, useApi, type Wallet } from "@/lib/client-api";
 import { formatAddress, formatUsd } from "@/lib/format";
 import { looksLikeWalletKey } from "@/lib/key-text";
 import { usePortfolio } from "@/lib/use-portfolio";
+
+/** The chart is only fetched by those who want to see it. */
+const WalletHistory = dynamic(
+  () => import("@/components/ValueHistory").then((m) => m.WalletHistory),
+  { loading: () => <div className="mx-2 h-60 animate-pulse rounded-xl bg-raised" /> }
+);
 
 /** Pick a portfolio, then the wallet it should sync with. */
 function AddWallet() {
@@ -64,6 +71,7 @@ function WalletCard({
   const tr = useTr();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
+  const [showsValue, setShowsValue] = useState(false);
   const remove = useMutation({
     mutationFn: () => api(`/api/wallets/${wallet.id}`, "DELETE"),
     onSuccess: () => queryClient.invalidateQueries(),
@@ -128,6 +136,15 @@ function WalletCard({
               />
             )}
             {isSynced && (
+              <button
+                onClick={() => setShowsValue(!showsValue)}
+                aria-expanded={showsValue}
+                className={secondaryButton}
+              >
+                {tr("Value over time")}
+              </button>
+            )}
+            {isSynced && (
               <button onClick={onSync} disabled={syncing} className={secondaryButton}>
                 {syncing ? tr("Syncing...") : tr("Sync")}
               </button>
@@ -138,6 +155,11 @@ function WalletCard({
           </div>
         </div>
       </div>
+      {showsValue && (
+        <div className="mt-4 border-t border-line pt-4">
+          <WalletHistory id={wallet.id} />
+        </div>
+      )}
       {confirming && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[0.9375rem]">
           <span className="text-soft">

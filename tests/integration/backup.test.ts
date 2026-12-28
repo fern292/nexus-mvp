@@ -72,11 +72,16 @@ it("brings everything back as it was, also in another demo", async () => {
   expect((await post(backup, true)).status).toBe(200);
   const again = await backUp();
   // Today's value is written down again.
-  expect({ ...again, history: [] }).toEqual({ ...backup, history: [] });
+  const noValues = { history: [], walletHistory: [] };
+  expect({ ...again, ...noValues }).toEqual({ ...backup, ...noValues });
+  expect(backup.walletHistory.length).toBeGreaterThan(100);
+  expect(again.walletHistory.length).toBeGreaterThanOrEqual(backup.walletHistory.length);
   expect(again.history.length).toBeGreaterThanOrEqual(backup.history.length);
 
   // A file from before there were moves.
-  expect((await post({ ...backup, moves: undefined }, true)).status).toBe(200);
+  expect((await post({ ...backup, moves: undefined, walletHistory: undefined }, true)).status).toBe(
+    200
+  );
   expect((await backUp()).moves).toEqual([]);
 
   await openDemo(OTHER);
@@ -119,6 +124,7 @@ it("refuses files that are damaged or from somewhere else, and changes nothing",
     { ...own, trades: [{ ...trade, amount: "1" }] },
     { ...own, targets: [{ contract: LINK, percent: 101 }] },
     { ...own, history: [{ at: "2999-01-01", totalUsd: "1", portfolio: null }] },
+    { ...own, walletHistory: [{ at: "2025-01-01", totalUsd: "1", wallet: `0x${"9".repeat(40)}` }] },
     { ...own, alerts: Array(51).fill({ type: "NEW_ASSET" }) },
   ];
   for (const file of bad) {

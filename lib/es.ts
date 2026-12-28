@@ -1410,4 +1410,5 @@ export const es: Words = {
     "Esta billetera nunca ha recibido nada, así que Nexus no puede saber qué direcciones usa. Añádela cuando haya entrado algo.",
   "If you add a whole Bitcoin wallet, Nexus keeps its public key until you remove it. That key can't spend anything, but it shows everything the wallet does. Those services are asked about its addresses one by one, and never get the key.":
     "Si añades una billetera de Bitcoin completa, Nexus guarda su clave pública hasta que la quites. Esa clave no puede gastar nada, pero muestra todo lo que hace la billetera. A esos servicios se les pregunta por sus direcciones una a una, y nunca reciben la clave.",
+  "Value over time": "Valor a lo largo del tiempo",
 };

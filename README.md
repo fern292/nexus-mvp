@@ -144,8 +144,9 @@ A few choices worth knowing about:
   how the account is controlled today, and lets the account's own contract decide when it has one
   (ERC-1271). That also lets contract wallets sign in.
 - **Charts only show what was recorded.** Nexus saves the value about once an hour while it is
-  used, and offers a longer range once there is enough history to fill it. A token's seven-day line
-  comes from the price service, and is left out when the week isn't complete.
+  used, and offers a longer range once there is enough history to fill it. Each wallet has a chart
+  of its own, with one point a day once they are a month old. A token's seven-day line comes from
+  the price service, and is left out when the week isn't complete.
 - **Pages are told, and hardly ask.** Alchemy calls Nexus when something moves in a followed
   wallet, and Nexus tells the open pages through Ably that something changed, never what. Messages
   from Alchemy are signed and count once, and what a wallet holds is still read from the network. A

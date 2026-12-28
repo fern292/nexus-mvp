@@ -78,14 +78,16 @@ interface Backup {
   targets: Array<{ contract: string; percent: number }>;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
+  /** The same for each wallet. Older files don't have it. */
+  walletHistory: Array<{ at: string; totalUsd: string; wallet: string }>;
 }
 
 export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<Backup> {
   const asc = "asc" as const;
   const oldestFirst = { orderBy: [{ createdAt: asc }, { id: asc }] };
   const where = { userId };
-  const [portfolios, wallets, trades, moves, alerts, picks, targets, snapshots] = await Promise.all(
-    [
+  const [portfolios, wallets, trades, moves, alerts, picks, targets, snapshots, values] =
+    await Promise.all([
       prisma.portfolio.findMany({
         where,
         ...oldestFirst,
@@ -105,12 +107,19 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
         orderBy: { createdAt: "asc" },
         select: { createdAt: true, totalUsd: true, portfolioId: true },
       }),
-    ]
-  );
+      prisma.walletValue.findMany({
+        where: { wallet: where },
+        orderBy: { createdAt: "asc" },
+        select: { createdAt: true, totalUsd: true, wallet: { select: { address: true } } },
+      }),
+    ]);
   const places = new Map(portfolios.map((p, i) => [p.id, i]));
   const placeOf = (id: string | null) => (id === null ? null : (places.get(id) ?? null));
   const perDay = new Map(
     snapshots.map((s) => [`${s.portfolioId} ${s.createdAt.toISOString().slice(0, 10)}`, s])
+  );
+  const valuePerDay = new Map(
+    values.map((v) => [`${v.wallet.address} ${v.createdAt.toISOString().slice(0, 10)}`, v])
   );
   return {
     app: "nexus",
@@ -175,6 +184,11 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       totalUsd: s.totalUsd,
       portfolio: placeOf(s.portfolioId),
     })),
+    walletHistory: [...valuePerDay.values()].slice(-MAX_POINTS).map((v) => ({
+      at: v.createdAt.toISOString(),
+      totalUsd: v.totalUsd.toFixed(2),
+      wallet: v.wallet.address,
+    })),
   };
 }
 
@@ -214,6 +228,14 @@ function addressOf(value: unknown): string {
 function unique<T>(rows: T[], key: (row: T) => string): T[] {
   if (new Set(rows.map(key)).size !== rows.length) throw broken();
   return rows;
+}
+
+function readPoint({ at, totalUsd }: Record<string, unknown>) {
+  const time = new Date(typeof at === "string" ? at : NaN);
+  if (!(time.getTime() < Date.now() + DAY_MS)) throw broken();
+  // What someone owes can be more than what they have.
+  if (typeof totalUsd !== "string" || !/^-?\d{1,18}(\.\d{1,8})?$/.test(totalUsd)) throw broken();
+  return { at: time.toISOString(), totalUsd };
 }
 
 /** Check a file from someone's computer, which can hold anything, down to every field. */
@@ -336,13 +358,14 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       }),
       (t) => t.contract
     ),
-    history: list(file.history, MAX_POINTS).map((h) => {
-      const at = new Date(typeof h.at === "string" ? h.at : NaN);
-      if (!(at.getTime() < Date.now() + DAY_MS)) throw broken();
-      if (typeof h.totalUsd !== "string" || !/^\d{1,18}(\.\d{1,8})?$/.test(h.totalUsd)) {
-        throw broken();
-      }
-      return { at: at.toISOString(), totalUsd: h.totalUsd, portfolio: placeOf(h.portfolio) };
+    history: list(file.history, MAX_POINTS).map((h) => ({
+      ...readPoint(h),
+      portfolio: placeOf(h.portfolio),
+    })),
+    walletHistory: list(file.walletHistory ?? [], MAX_POINTS).map((h) => {
+      const wallet = addressOf(h.wallet);
+      if (!known.has(wallet)) throw broken();
+      return { ...readPoint(h), wallet };
     }),
   };
 }
@@ -446,6 +469,13 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
         portfolioId: idOf(portfolio),
         createdAt: new Date(at),
         data: {} as Prisma.InputJsonValue,
+      })),
+    });
+    await tx.walletValue.createMany({
+      data: backup.walletHistory.map(({ at, totalUsd, wallet }) => ({
+        walletId: walletIds.get(addressNow(wallet))!,
+        totalUsd: Number(totalUsd),
+        createdAt: new Date(at),
       })),
     });
     return made;

@@ -1337,3 +1337,23 @@ test("someone adds a whole Bitcoin wallet, after reading what that shows", async
   await expect(page.getByText("The whole wallet, with all its addresses")).toBeVisible();
   await expect(page.locator("main")).not.toContainText("zpub6rFR7y4Q2AijBEqTU");
 });
+
+test("a visitor sees what one wallet was worth over time", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/wallets");
+  const savings = page.getByRole("listitem").filter({ hasText: "Demo savings" });
+  const button = savings.getByRole("button", { name: "Value over time" });
+  await button.click();
+  await expect(savings.getByText(/Value from \$/)).toBeAttached();
+  await savings.getByRole("button", { name: /^1Y/ }).click();
+  await expect(savings.getByRole("button", { name: /^1Y/ })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await expect(savings.locator("svg.recharts-surface").first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "wallet-value", project.name);
+  await button.click();
+  await expect(savings.getByText(/Value from \$/)).toHaveCount(0);
+});
