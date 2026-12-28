@@ -41,12 +41,17 @@ it("gives a pass that can only listen to one's own account, for an hour", async 
   expect(read(head)).toEqual({ typ: "JWT", alg: "HS256", kid: "app.key" });
   const { iat, exp, ...rest } = read(claims);
   expect(exp - iat).toBe(3600);
-  expect(rest).toEqual({ "x-ably-capability": `{"user:${userId}":["subscribe"]}` });
+  expect(rest).toEqual({
+    "x-ably-clientId": userId,
+    "x-ably-capability": `{"user:${userId}":["subscribe"]}`,
+  });
   expect(signature).toBe(
     createHmac("sha256", "secret").update(`${head}.${claims}`).digest("base64url")
   );
   expect(params.get("channels")).toBe(`user:${userId}`);
 
+  session.user = { id: userId, isDemo: true };
+  expect((await answer(getPass())).data).toBeNull();
   session.user = null;
   await answer(getPass(), 401);
 });

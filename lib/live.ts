@@ -42,6 +42,8 @@ export function createPass(userId: string, hearsWallets = false): LivePass | nul
     encode({
       iat: issued,
       exp: issued + PASS_SECONDS,
+      // Ably counts people, by this. It is the account's own number, which says nothing by itself.
+      "x-ably-clientId": userId,
       "x-ably-capability": JSON.stringify({ [channel]: ["subscribe"] }),
     }),
   ].join(".");
@@ -61,7 +63,7 @@ export function createPass(userId: string, hearsWallets = false): LivePass | nul
 async function publish(key: string, userId: string, topic: LiveTopic, tab: string) {
   try {
     const res = await fetch(
-      `${baseUrl()}/channels/${encodeURIComponent(channelOf(userId))}/messages`,
+      `${baseUrl()}/channels/${encodeURIComponent(channelOf(userId))}/messages?clientType=server`,
       {
         method: "POST",
         headers: {

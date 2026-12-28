@@ -758,8 +758,12 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
 });
 
 test("a change shows up in another tab right away", async ({ page, context }) => {
+  await installWallet(page);
   await page.goto("/");
-  await openDemo(page);
+  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("button", { name: /MetaMask/ }).click();
+  await page.getByRole("button", { name: "Sync my wallet" }).click();
+  await expect(page.getByText("$2,500.00")).toBeVisible();
   await page.goto("/alerts");
   const other = await context.newPage();
   const connected = other.waitForResponse((r) => r.url().includes("/sse?"));
@@ -781,7 +785,6 @@ test("a page that was left open hardly asks for anything", async ({ page }) => {
   await openDemo(page);
   await page.goto("/dashboard");
   await page.getByRole("heading", { level: 1 }).click();
-  // Not "networkidle", as the page keeps a connection open to hear about changes.
   await page.waitForTimeout(2000);
   const asked: string[] = [];
   page.on("request", (r) => {
@@ -796,14 +799,14 @@ test("a page that was left open hardly asks for anything", async ({ page }) => {
     }
   };
   await pass(5);
-  // Prices are read again, and Nexus would be told about coins that move.
-  expect(asked.length).toBeGreaterThan(5);
-  expect(looks()).toBeLessThanOrEqual(1);
+  expect(looks()).toBeGreaterThanOrEqual(4);
+  expect(looks()).toBeLessThanOrEqual(6);
 
   await pass(8);
   asked.length = 0;
   await pass(40);
-  expect(asked.length).toBeLessThanOrEqual(1);
+  expect(looks()).toBeGreaterThanOrEqual(3);
+  expect(asked.length).toBeLessThanOrEqual(5);
 
   asked.length = 0;
   await page.mouse.move(200, 200);

@@ -254,7 +254,7 @@ export function createFakeEthereum() {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body));
     };
-    const channel = req.url.match(/^\/channels\/([^/]+)\/messages$/);
+    const channel = req.url.match(/^\/channels\/([^/]+)\/messages\?clientType=server$/);
     if (channel) {
       let text = "";
       for await (const chunk of req) text += chunk;
@@ -284,7 +284,9 @@ export function createFakeEthereum() {
       const params = new URL(req.url, "http://localhost").searchParams;
       const name = params.get("channels");
       const claims = JSON.parse(Buffer.from(params.get("accessToken").split(".")[1], "base64url"));
-      const allowed = JSON.parse(claims["x-ably-capability"])[name]?.includes("subscribe");
+      const allowed =
+        JSON.parse(claims["x-ably-capability"])[name]?.includes("subscribe") &&
+        claims["x-ably-clientId"];
       res.writeHead(200, {
         "Content-Type": "text/event-stream",
         "Access-Control-Allow-Origin": req.headers.origin ?? "*",
