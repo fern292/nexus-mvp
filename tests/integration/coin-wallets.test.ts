@@ -333,17 +333,18 @@ it("finds what staked SOL earned, about once a month", async () => {
     // SOL was put in along the way, which is no reward.
     "stake-1": { from: 940, until: 990, start: 3e9, each: 2e6, added: [[970, 1e9]] },
   };
+  fake.state.solanaEpoch = 1050;
   const { data } = await follow(SOL);
   const { data: found } = await past(data.id);
-  // The whole steps of fourteen end at 994, 980, 966 and 952.
+  // The whole steps of 28 end at 1036, 1008, 980 and 952.
   const day = (epoch: number) =>
-    new Date(Date.now() - (1000 - epoch) * 2 * 86_400_000).toISOString().slice(0, 10);
+    new Date(Date.now() - (1050 - epoch) * 2 * 86_400_000).toISOString().slice(0, 10);
   expect(found.staking).toEqual({ isUnread: false, since: null });
   expect(found.trades).toEqual(
     [
-      [994, 0.014 + 0.02],
-      [980, 0.014 + 0.028],
-      [966, 0.006 + 0.028],
+      [1036, 0.028],
+      [1008, 0.028 + 0.02],
+      [980, 0.02 + 0.056],
       [952, 0.024],
     ].map(([epoch, amount]) => ({
       kind: "BUY",
@@ -357,7 +358,7 @@ it("finds what staked SOL earned, about once a month", async () => {
     }))
   );
   // Later on the same ones have the same day, so that they aren't added twice.
-  fake.state.solanaEpoch = 1005;
+  fake.state.solanaEpoch = 1060;
   expect((await past(data.id)).data.trades).toHaveLength(4);
 
   fake.state.solanaRewardsDown = true;

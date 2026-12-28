@@ -5,12 +5,13 @@ import { getDailyPrices } from "@/lib/prices";
 import type { FoundTrade } from "@/lib/trade-files";
 
 /**
- * Solana pays for staking at the end of each epoch, about every two days, without a transaction.
- * It can be asked what an account got in one of them. That is slow, so Nexus asks about every
- * fourteenth, and what an account grew by in between is what it got.
+ * Solana pays for staking at the end of each epoch, without a transaction. It can be asked what an
+ * account got in one of them. That is slow, so Nexus asks about every 28th, and what an account
+ * grew by in between is what it got. An epoch took two days for years, and about one since the end
+ * of 2026.
  */
-export const STEP = 14;
-/** About two years. */
+export const STEP = 28;
+/** Two years or more. */
 const MAX_STEPS = 26;
 const MAX_ACCOUNTS = 40;
 /** How far growth can be from what the rewards at both ends say, before it was something else. */
