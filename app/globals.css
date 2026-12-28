@@ -20,6 +20,13 @@
   outline-offset: 2px;
 }
 
+/* What the keyboard moves to stays clear of the bar at the bottom of a phone. */
+@media (max-width: 1023px) {
+  :root {
+    scroll-padding-block: 1rem 6rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

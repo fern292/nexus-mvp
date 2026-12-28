@@ -162,6 +162,8 @@ A few choices worth knowing about:
 - **Every color is in one file.** Change `lib/theme.ts` and the pages, charts and token marks follow.
 - **Up and down never rely on color.** Every change has a sign and an arrow too, text colors are
   tested for contrast, and the fonts and icons are served from the app.
+- **Everyone can use it.** A test looks at every page and window with axe, the usual checker for
+  screen readers, and walks through the pages with the Tab key to see that nothing stays hidden.
 - **Token logos go by contract address,** never by symbol, so a look-alike doesn't get the real one's
   logo. Known tokens come with theirs in `public/tokens`. The server fetches any other, so no
   outside service learns what a visitor holds, and a token without a logo gets a plain shape.

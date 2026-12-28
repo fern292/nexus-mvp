@@ -35,6 +35,7 @@
     "write-excel-file": "^4.1.23"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10",
     "@next/eslint-plugin-next": "^16.5.3",
     "@playwright/test": "^1.66.1",

@@ -89,13 +89,16 @@ export function Nav() {
           })}
         </ul>
       </nav>
-      <div className="mt-auto hidden w-full space-y-3 pt-6 lg:block">
+      <section
+        aria-label={tr("Your account")}
+        className="mt-auto hidden w-full space-y-3 pt-6 lg:block"
+      >
         <div>
           <ExtraLink to="help" stacked />
           <ExtraLink to="settings" stacked />
         </div>
         <AccountMenu stacked />
-      </div>
+      </section>
     </div>
   );
 }

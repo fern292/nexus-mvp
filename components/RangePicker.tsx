@@ -30,7 +30,8 @@ export function RangePicker({
             key={range}
             onClick={() => onChoose(range)}
             aria-pressed={range === chosen}
-            aria-label={tr(RANGE_NAMES[range])}
+            // Whoever says what they see to their computer says "1D".
+            aria-label={`${range}, ${tr(RANGE_NAMES[range])}`}
             className={`rounded-full px-3.5 py-1.5 text-[0.9375rem] font-medium transition-colors ${
               range === chosen ? "bg-raised text-ink" : "text-mute hover:text-ink"
             }`}

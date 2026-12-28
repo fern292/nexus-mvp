@@ -36,7 +36,10 @@ function DemoBanner() {
   const link =
     "rounded font-medium text-ink underline underline-offset-4 hover:text-warn disabled:opacity-60";
   return (
-    <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4">
+    <section
+      aria-label={tr("About this demo")}
+      className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4"
+    >
       <p>
         {tr.rich(
           "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>.",
@@ -66,7 +69,7 @@ function DemoBanner() {
           {tr.any(errorMessage(receive.error))}
         </p>
       )}
-    </div>
+    </section>
   );
 }
 

@@ -1,0 +1,90 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, type Page } from "@playwright/test";
+import { openDemo, test } from "./helpers";
+
+/** What a program can tell about how well a page works for people who hear it or use only keys. */
+async function expectAccessible(page: Page, where: string) {
+  await page.waitForLoadState("networkidle");
+  await expect(page.locator(".animate-pulse")).toHaveCount(0);
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  const found = violations.flatMap(({ id, nodes }) =>
+    nodes.map((n) => `${id}: ${n.target.join(" ")} ${n.failureSummary?.split("\n")[1]?.trim()}`)
+  );
+  // Every page is looked at, so that one run finds all of them.
+  expect.soft(found, where).toEqual([]);
+}
+
+test("every page works with a screen reader", async ({ page }) => {
+  await page.goto("/");
+  await expectAccessible(page, "front");
+  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await expectAccessible(page, "connect");
+  await page.keyboard.press("Escape");
+  await openDemo(page);
+  const paths =
+    " dashboard portfolio portfolio/native portfolio/history portfolio/taxes portfolio/targets " +
+    "portfolio/compare market market/bitcoin alerts wallets settings help privacy nowhere";
+  for (const path of paths.split(" ")) {
+    await page.goto(`/${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+    await expectAccessible(page, path || "home");
+  }
+});
+
+test("every window works with a screen reader", async ({ page }) => {
+  await page.goto("/");
+  await openDemo(page);
+  const windows: Array<[string, string]> = [
+    ["portfolio", "Give feedback"],
+    ["portfolio/native", "Add a purchase"],
+    ["portfolio/native", "Add a sale"],
+    ["portfolio/history", "Import from a file"],
+    ["portfolio/history", "Write down a move"],
+    ["market", "Set an alert for"],
+    ["settings", "Restore a backup"],
+    ["settings", "Delete my account and all data"],
+  ];
+  for (const [path, button] of windows) {
+    await page.goto(`/${path}`);
+    const opener = page.getByRole("button", { name: button }).first();
+    await opener.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await expectAccessible(page, button);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    // Whoever uses the keyboard goes on where they were.
+    await expect.soft(opener, button).toBeFocused();
+  }
+});
+
+test("the keyboard reaches everything, and always shows where it is", async ({ page }) => {
+  await page.goto("/");
+  await openDemo(page);
+  for (const path of ["", "portfolio", "market", "alerts", "settings"]) {
+    await page.goto(`/${path}`);
+    await page.waitForLoadState("networkidle");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
+    const hidden: string[] = [];
+    for (let i = 0; i < 45; i++) {
+      await page.keyboard.press("Tab");
+      const problem = await page.evaluate(() => {
+        const at = document.activeElement;
+        if (!at || at === document.body) return null;
+        // A radio button or a file field is drawn by the label around it.
+        const shown = at.closest("label") ?? at;
+        const { left, top, right, bottom } = shown.getBoundingClientRect();
+        // The middle of the part that is on the screen, as a table can be larger than that.
+        const x = (Math.max(left, 0) + Math.min(right, innerWidth)) / 2;
+        const y = (Math.max(top, 0) + Math.min(bottom, innerHeight)) / 2;
+        const over = document.elementFromPoint(x, y);
+        const isVisible = over !== null && (shown.contains(over) || over.contains(shown));
+        return isVisible
+          ? null
+          : `${at.tagName} ${at.getAttribute("aria-label") ?? at.textContent}`;
+      });
+      if (problem) hidden.push(problem);
+    }
+    expect.soft(hidden, path || "home").toEqual([]);
+  }
+});

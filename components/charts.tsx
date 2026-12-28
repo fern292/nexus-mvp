@@ -150,7 +150,7 @@ export function ValueChart({
                   ? `${day(Number(at))}, ${hour(Number(at))}`
                   : day(Number(at))
               }
-              formatter={(value) => [formatUsd(Number(value)), isPrice ? "Price" : "Value"]}
+              formatter={(value) => [formatUsd(Number(value)), tr(isPrice ? "Price" : "Value")]}
             />
           )}
           <Area

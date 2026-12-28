@@ -1367,4 +1367,6 @@ export const es: Words = {
   "Open MetaMask": "Abrir MetaMask",
   "Another wallet app": "Otra billetera",
   "Use a wallet app on your phone": "Usa la billetera de tu teléfono",
+  "Your account": "Tu cuenta",
+  "About this demo": "Sobre esta demostración",
 };

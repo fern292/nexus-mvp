@@ -482,7 +482,8 @@ export function MarketView() {
               <Empty view={view} query={query.trim()} category={category} />
             ) : (
               <div
-                className="relative overflow-x-auto"
+                // The names stay in place at the left, so what gets the focus has to clear them.
+                className="relative scroll-pl-[15rem] overflow-x-auto lg:scroll-pl-[20rem]"
                 tabIndex={0}
                 role="region"
                 aria-label={tr("Coins")}
