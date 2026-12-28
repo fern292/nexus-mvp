@@ -363,12 +363,16 @@ describe("purchases", () => {
     expect(after).toMatchObject({ takenUsd: 40, gain: { costUsd: 50, gainUsd: 30 } });
     expect((await answer(readSummary(request(`/?portfolioId=${typed.id}`)))).takenUsd).toBeNull();
     await prisma.purchase.deleteMany({ where: { kind: "SELL" } });
-    const { data } = await answer(listAssets(request("/?sort=name&order=asc")));
-    expect(data.map((a: { gain: { gainUsd: number } | null }) => a.gain?.gainUsd).sort()).toEqual([
-      15,
-      45,
-      undefined,
-    ]);
+    // One line for all forty, which says where they are, and one for the other coin.
+    const { data, pagination } = await answer(listAssets(request("/?sort=name&order=asc")));
+    expect(pagination.total).toBe(2);
+    const held = data.find((a: { contract: string }) => a.contract === LINK);
+    expect(held).toMatchObject({ balance: "40", gain: { gainUsd: 60 } });
+    expect(held.places.map((p: { balance: string }) => p.balance)).toEqual(["30", "10"]);
+    const part = await answer(listAssets(request(`/?walletId=${user.walletId}`)));
+    const inWallet = part.data.find((a: { contract: string }) => a.contract === LINK);
+    expect(inWallet).toMatchObject({ balance: "30", gain: { gainUsd: 45 } });
+    expect(inWallet.places).toHaveLength(1);
   });
 
   it("have to make sense", async () => {

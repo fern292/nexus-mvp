@@ -14,7 +14,7 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { Icon, TokenMark, Trend } from "@/components/icons";
-import { api, errorMessage, useApi, type Asset } from "@/lib/client-api";
+import { api, errorMessage, useApi, type Asset, type HeldCoin } from "@/lib/client-api";
 import { formatAddress, formatBalance, formatGain, formatPercent, formatUsd } from "@/lib/format";
 import { elsewhere } from "@/lib/networks";
 import { usePortfolio } from "@/lib/use-portfolio";
@@ -23,7 +23,7 @@ export const walletName = (w: { label: string | null; ensName: string | null; ad
   w.label || w.ensName || formatAddress(w.address);
 
 /** Where a holding comes from: a wallet's name, or the portfolio it was typed into. */
-const sourceName = ({ wallet, portfolio }: Asset) =>
+const sourceName = ({ wallet, portfolio }: Omit<Asset, "gain">) =>
   wallet ? walletName(wallet) : `${portfolio?.name}, by hand`;
 
 /** A coin's own page, with when it was bought and how it did since. */
@@ -90,12 +90,31 @@ function useTrends(): Record<string, number[]> {
   return useApi<{ data: Record<string, number[]> }>(scoped("/api/assets/trends")).data?.data ?? {};
 }
 
+/** One of the places a coin is kept in, under the line with all of it. */
+function Place({ place, coin }: { place: HeldCoin["places"][number]; coin: HeldCoin }) {
+  const network = elsewhere(place.chainId);
+  return (
+    <li className="flex items-baseline justify-between gap-4 py-2">
+      <span className="min-w-0 break-words">
+        {sourceName(place)}
+        {network && <span className="text-mute"> on {network}</span>}
+      </span>
+      <span className="shrink-0 text-right font-mono text-sm tabular-nums">
+        {formatBalance(place.balance, place.decimals)} {coin.symbol}
+        <span className="block text-mute">
+          {place.valueUsd === null ? "No price" : formatUsd(place.valueUsd)}
+        </span>
+      </span>
+    </li>
+  );
+}
+
 export function HoldingsTable({
   assets,
   totalUsd,
   editable = false,
 }: {
-  assets: Asset[];
+  assets: HeldCoin[];
   /** Everything on screen together, for each token's share. */
   totalUsd: number;
   /** Lets the amounts of typed-in tokens be changed. */
@@ -103,7 +122,9 @@ export function HoldingsTable({
 }) {
   const router = useRouter();
   const [editing, setEditing] = useState<string | null>(null);
+  const [open, setOpen] = useState<string[]>([]);
   const trends = useTrends();
+  const isOpen = ({ contract, places }: HeldCoin) => places.length > 1 && open.includes(contract);
   const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
   const head = "px-3 pb-2 text-right font-medium";
   return (
@@ -126,7 +147,7 @@ export function HoldingsTable({
       </thead>
       <tbody>
         {assets.map((asset) => (
-          <Fragment key={asset.id}>
+          <Fragment key={asset.contract}>
             <tr
               // The name is a link for everyone. The rest of the row is there to make it easy to hit.
               onClick={(e) => {
@@ -148,9 +169,33 @@ export function HoldingsTable({
                       <span className="tabular-nums">
                         {formatBalance(asset.balance, asset.decimals)} {asset.symbol}
                       </span>
-                      {elsewhere(asset.chainId) && ` on ${elsewhere(asset.chainId)}`}
-                      <span className="hidden sm:inline"> · {sourceName(asset)}</span>
+                      {asset.places.length === 1 && (
+                        <>
+                          {elsewhere(asset.chainId) && ` on ${elsewhere(asset.chainId)}`}
+                          <span className="hidden sm:inline"> · {sourceName(asset)}</span>
+                        </>
+                      )}
                     </p>
+                    {asset.places.length > 1 && (
+                      <button
+                        onClick={() =>
+                          setOpen(
+                            isOpen(asset)
+                              ? open.filter((contract) => contract !== asset.contract)
+                              : [...open, asset.contract]
+                          )
+                        }
+                        aria-expanded={isOpen(asset)}
+                        aria-label={`${asset.name || asset.symbol} is in ${asset.places.length} places`}
+                        className={`${linkClass} -mb-2 inline-flex items-center gap-1 py-1.5 text-sm`}
+                      >
+                        In {asset.places.length} places
+                        <Icon
+                          name="down"
+                          className={`h-4 w-4 ${isOpen(asset) ? "rotate-180" : ""}`}
+                        />
+                      </button>
+                    )}
                   </div>
                 </div>
               </td>
@@ -211,6 +256,20 @@ export function HoldingsTable({
                 </td>
               )}
             </tr>
+            {isOpen(asset) && (
+              <tr>
+                <td colSpan={8} className="pb-4 sm:pl-[3.25rem]">
+                  <ul
+                    aria-label={`Where your ${asset.name || asset.symbol} is`}
+                    className="divide-y divide-line rounded-xl bg-raised/40 px-4 py-1"
+                  >
+                    {asset.places.map((place) => (
+                      <Place key={place.id} place={place} coin={asset} />
+                    ))}
+                  </ul>
+                </td>
+              </tr>
+            )}
             {editable && editing === asset.id && (
               <tr>
                 <td colSpan={8} className="pb-4">

@@ -40,7 +40,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **By hand or synced, your choice:** search for a token by symbol, name or contract address and
   type in how much you have, or sync the portfolio with one or more wallets. Typed amounts never
   change because of a wallet. Turning sync on hides them, and turning it off brings them back.
-- **Holdings:** price, the last seven days, 24-hour change, value and share of the total. Search,
+- **Holdings:** one line for each coin, which opens to show where it is, with price, the last seven days, 24-hour change, value and share of the total. Search,
   sort, or look at one wallet. Press a coin for its own page, where you can write down when you
   bought or sold it and for how much. Nexus suggests what it cost that day, and shows your average price
   and what you gained or lost since, for each coin and for the whole portfolio, and what your sales made. The

@@ -154,8 +154,8 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   }
 
   await page.goto("/portfolio");
-  // Nine tokens in two wallets, three typed in by hand, and the header.
-  await expect(page.getByRole("row")).toHaveCount(13);
+  // Ten coins, two of which are in two places, and the header.
+  await expect(page.getByRole("row")).toHaveCount(11);
   await expect(page.getByRole("button", { name: /^My wallets .*Synced/ })).toBeVisible();
   await shot(page, "portfolio", project.name);
   await expectNoSidewaysScroll(page);
@@ -605,8 +605,14 @@ test("a wallet shows what it holds on other networks", async ({ page }, { projec
   await page.getByRole("button", { name: "Add wallet" }).click();
   await expect(page.getByText("Two places").first()).toBeVisible();
   await page.goto("/portfolio");
-  await expect(page.getByText("3 ETH on Base")).toBeVisible();
-  await expect(page.getByText("2,500 USDC on Base")).toBeVisible();
+  // One line for all ETH, which opens to show where it is.
+  const row = page.getByRole("row", { name: /Ethereum/ });
+  await expect(row).toHaveCount(1);
+  await row.getByRole("button", { name: /Ethereum is in \d places/ }).click();
+  await expect(page).toHaveURL(/\/portfolio$/);
+  const places = page.getByRole("list", { name: "Where your Ethereum is" });
+  await expect(places.getByText("Two places on Base")).toBeVisible();
+  await expect(places.getByText("3 ETH")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "networks", project.name);
 });
@@ -781,7 +787,9 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
   expect(await lastSound(page)).toBe("few");
   // They are really in the demo wallet now, next to the ones in the other wallet.
   await page.getByRole("link", { name: "Portfolio", exact: true }).click();
-  await expect(page.getByRole("row", { name: /Uniswap/ })).toHaveCount(2);
+  const uniswap = page.getByRole("row", { name: /Uniswap/ });
+  await expect(uniswap).toHaveCount(1);
+  await expect(uniswap.getByRole("button", { name: /is in 2 places/ })).toBeVisible();
 
   await page.getByRole("link", { name: "Settings" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Settings");

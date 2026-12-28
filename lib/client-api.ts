@@ -102,8 +102,13 @@ export interface Asset {
   gain: Gain | null;
 }
 
+/** All of a coin together, and what is where. */
+export interface HeldCoin extends Asset {
+  places: Array<Omit<Asset, "gain">>;
+}
+
 export interface AssetPage {
-  data: Asset[];
+  data: HeldCoin[];
   pagination: { page: number; limit: number; total: number; totalPages: number };
 }
 
