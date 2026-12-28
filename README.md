@@ -153,6 +153,7 @@ Next.js API routes ◀───────────────────�
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
    ├─ safety     GoPlus, asked about a coin at most once a day for everyone together, no key
+   ├─            Honeypot.is, for a second try when GoPlus says that a coin can't be sold, no key
    ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address
    ├─ events     Ably, which only hears that something changed and not what (optional)
    ├─ storage    PostgreSQL through Prisma
@@ -208,7 +209,8 @@ A few choices worth knowing about:
 - **Alerts are about a token, not a holding.** One can watch a token nobody here owns, and it stays
   when the portfolio or wallet that held the token goes.
 - **A coin's page warns of scams.** GoPlus looks at the coin's contract, for example whether people
-  can sell it again. Nexus puts that in plain words, and never calls a coin safe: only that nothing
+  can sell it again. It gets that wrong for some good coins, such as SAND, so Nexus only believes it when
+  Honeypot.is couldn't sell the coin either. That goes for every coin alike. Nexus puts that in plain words, and never calls a coin safe: only that nothing
   was found, or that nobody checked. Powers the makers of well-known coins openly have, such as
   freezing stolen USDC, aren't held against them. The list of coins marks the ones that look like
   scams, and adding one by hand comes with the same warning.

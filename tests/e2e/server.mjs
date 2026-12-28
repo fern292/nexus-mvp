@@ -98,6 +98,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
     SAFETY_API_URL: upstream,
+    SALE_TEST_API_URL: upstream,
     INDEX_API_URL: upstream,
     LIVE_API_URL: upstream,
     ALCHEMY_DASHBOARD_URL: upstream,

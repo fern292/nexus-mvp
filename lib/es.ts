@@ -1540,8 +1540,6 @@ export const es: Words = {
   "Its makers can change how much of it you have, or take it away.":
     "Sus creadores pueden cambiar cuánto tienes de ella, o quitártela.",
   "It can't be sent on or sold.": "No se puede enviar ni vender.",
-  "Its maker also made a coin that people couldn't sell.":
-    "Su creador también hizo una moneda que la gente no podía vender.",
   "Selling it costs a fee of {0}%, on top of the usual ones.":
     "Venderla cuesta una comisión del {0}%, además de las habituales.",
   "Buying it costs a fee of {0}%, on top of the usual ones.":
@@ -1569,8 +1567,8 @@ export const es: Words = {
   "This can't be checked just now. It will appear here once it can.":
     "Esto no se puede comprobar ahora mismo. Aparecerá aquí en cuanto se pueda.",
   "Looked at on {0}.": "Revisada en {0}.",
-  "An automatic check by <0>GoPlus</0>. It can miss things or be wrong, and it doesn't say whether the price will rise.":
-    "Una revisión automática de <0>GoPlus</0>. Puede pasar cosas por alto o equivocarse, y no dice si el precio va a subir.",
+  "An automatic check by <0>GoPlus</0>. When it says that a coin can't be sold, Honeypot.is tries that too. Both can miss things or be wrong, and they don't say whether the price will rise.":
+    "Una revisión automática de <0>GoPlus</0>. Cuando dice que una moneda no se puede vender, Honeypot.is también lo prueba. Los dos pueden pasar cosas por alto o equivocarse, y no dicen si el precio va a subir.",
   NFTs: "NFT",
   "No picture": "Sin imagen",
   "Looking for NFTs": "Buscando NFT",

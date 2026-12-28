@@ -10,7 +10,6 @@ export type SignId =
   | "copy"
   | "can-take"
   | "stuck"
-  | "same-maker"
   | "sell-fee"
   | "buy-fee"
   | "sell-part"
@@ -53,8 +52,11 @@ const NETWORK_NAMES: Record<string, string> = {
   "137": "Polygon",
 };
 
-/** Signs that most often mean people lose their money. The others only ask for care. */
-const DANGERS = new Set<SignId>(["cannot-sell", "scam", "copy", "can-take", "stuck", "same-maker"]);
+/**
+ * What takes people's money. The others only ask for care: that makers could change balances is
+ * also true of coins like USDT, and says nothing about whether they ever will.
+ */
+const DANGERS = new Set<SignId>(["cannot-sell", "scam", "copy", "stuck"]);
 const HIGH_FEE = 10;
 const LOSING_FEE = 50;
 const FRESH_MS = 24 * 60 * 60 * 1000;
@@ -68,8 +70,41 @@ const isSet = (value: unknown) => value === "1" || value === 1;
 const percentOf = (value: unknown) =>
   typeof value === "string" && value !== "" ? Math.round(Number(value) * 1000) / 10 || 0 : 0;
 
-/** Signs in a contract on Ethereum or a network that works like it. */
-export function ethereumSigns(token: Flags): Sign[] {
+/** Whether people can sell a coin, as far as a second test could tell. */
+export type Sale = "works" | "fails" | "unknown";
+
+/** Of the holders it looked at, enough to say something about all of them. */
+const MIN_HOLDERS = 20;
+/** Some always fail, for reasons of their own. */
+const FEW = 0.05;
+const MANY = 0.2;
+
+/**
+ * What the second test found: it buys and sells the coin on a copy of the network, and tries the
+ * same for people who have it.
+ */
+export function readSale(answer: {
+  simulationSuccess?: boolean;
+  honeypotResult?: { isHoneypot?: boolean } | null;
+  simulationResult?: { sellTax?: number } | null;
+  holderAnalysis?: { holders?: string; failed?: string } | null;
+}): Sale {
+  const holders = Number(answer.holderAnalysis?.holders ?? 0);
+  const failing =
+    holders >= MIN_HOLDERS ? Number(answer.holderAnalysis?.failed ?? 0) / holders : null;
+  if (answer.honeypotResult?.isHoneypot) return "fails";
+  if ((answer.simulationResult?.sellTax ?? 0) >= LOSING_FEE) return "fails";
+  if (failing !== null && failing > MANY) return "fails";
+  if (answer.simulationSuccess && answer.honeypotResult?.isHoneypot === false) return "works";
+  return failing !== null && failing <= FEW ? "works" : "unknown";
+}
+
+/**
+ * Signs in a contract on Ethereum or a network that works like it. The first service sometimes
+ * says of a good coin that it can't be sold, so that only counts when the second test didn't
+ * manage to sell it either.
+ */
+export function ethereumSigns(token: Flags, sale: Sale = "unknown"): Sign[] {
   const signs: Sign[] = [];
   const add = (id: SignId, isFound: boolean) => isFound && signs.push({ id });
   const isTrusted = isSet(token.trust_list);
@@ -77,7 +112,7 @@ export function ethereumSigns(token: Flags): Sign[] {
   const buyFee = percentOf(token.buy_tax);
   const fake = token.fake_token as { value?: unknown } | undefined;
 
-  add("cannot-sell", isSet(token.is_honeypot) || sellFee >= LOSING_FEE);
+  add("cannot-sell", (isSet(token.is_honeypot) && sale !== "works") || sellFee >= LOSING_FEE);
   add("scam", isSet(token.is_airdrop_scam));
   add("copy", isSet(fake?.value));
   if (sellFee >= HIGH_FEE) signs.push({ id: "sell-fee", percent: sellFee });
@@ -85,7 +120,6 @@ export function ethereumSigns(token: Flags): Sign[] {
   // Makers of well-known coins, such as USDC, can do these things too, and say so openly.
   if (isTrusted) return signs;
 
-  add("same-maker", isSet(token.honeypot_with_same_creator));
   add("sell-part", isSet(token.cannot_sell_all));
   add("hidden-code", token.is_open_source === "0");
   add("hidden-owner", isSet(token.hidden_owner) || isSet(token.can_take_back_ownership));
@@ -121,6 +155,24 @@ export function solanaSigns(token: Flags): Sign[] {
 export const levelOf = (signs: Sign[]): Safety["level"] =>
   signs.some((s) => DANGERS.has(s.id)) ? "danger" : signs.length > 0 ? "caution" : "clear";
 
+/** The networks the second test knows. */
+const SALE_CHAINS = new Set(["1", "56", "8453"]);
+
+/** Asks for a second test, about the coin only. */
+async function testSale(chain: string, address: string): Promise<Sale> {
+  if (!SALE_CHAINS.has(chain)) return "unknown";
+  const base = process.env.SALE_TEST_API_URL || "https://api.honeypot.is/v2";
+  const query = new URLSearchParams({ address, chainID: chain });
+  const res = await fetch(`${base}/IsHoneypot?${query}`, {
+    cache: "no-store",
+    signal: AbortSignal.timeout(15_000),
+  });
+  // It doesn't know the coin, or found nowhere to trade it.
+  if (res.status === 404) return "unknown";
+  if (!res.ok) throw new Error(`Sale test answered HTTP ${res.status}`);
+  return readSale(await res.json());
+}
+
 /** Asks about the coin only. Null when the service doesn't know it. */
 async function ask(chain: string, address: string): Promise<Safety | null> {
   const base = process.env.SAFETY_API_URL || "https://api.gopluslabs.io/api/v1";
@@ -137,7 +189,12 @@ async function ask(chain: string, address: string): Promise<Safety | null> {
   if (!token || Object.keys(token).length === 0) return null;
   // Before it has read a contract it only knows its name, which is no reason to call it safe.
   if (chain !== "solana" && token.is_open_source === undefined) return null;
-  const signs = chain === "solana" ? solanaSigns(token) : ethereumSigns(token);
+  if (chain === "solana") {
+    const signs = solanaSigns(token);
+    return { level: levelOf(signs), signs, network: NETWORK_NAMES[chain] };
+  }
+  const sale = isSet(token.is_honeypot) ? await testSale(chain, address) : "unknown";
+  const signs = ethereumSigns(token, sale);
   return { level: levelOf(signs), signs, network: NETWORK_NAMES[chain] };
 }
 
@@ -158,6 +215,9 @@ export type SafetyAnswer =
   /** The coin has no contract that could be looked at, or nobody looked at it yet. */
   | { state: "none" | "unknown" };
 
+/** Where an answer is kept. The number goes up when the same answer would be read differently. */
+const keyOf = (chain: string | number, address: string) => `safety:2:${chain}:${address}`;
+
 /** Warning signs of a coin, asked at most once a day for everyone together. */
 export async function readSafety(coin: {
   id: string | null;
@@ -166,7 +226,7 @@ export async function readSafety(coin: {
   const place = await placeOf(coin);
   if (place === undefined) return { state: "later" };
   if (place === null) return { state: "none" };
-  const key = `safety:${place.chain}:${place.address}`;
+  const key = keyOf(place.chain, place.address);
   const row = await prisma.marketData.findUnique({ where: { key } });
   const stored = (row?.data ?? null) as unknown as SafetyAnswer | null;
   if (stored && row?.fetchedAt && row.fetchedAt.getTime() > Date.now() - FRESH_MS) return stored;
@@ -190,7 +250,7 @@ export async function findDangers(contracts: string[]): Promise<string[]> {
   const keys = new Map<string, string>();
   for (const contract of contracts) {
     const place = owedCoin(contract) ? null : splitKey(contract);
-    if (place) keys.set(contract, `safety:${place.network.id}:${place.address}`);
+    if (place) keys.set(contract, keyOf(place.network.id, place.address));
   }
   const rows = await prisma.marketData.findMany({ where: { key: { in: [...keys.values()] } } });
   const stored = new Map(rows.map((row) => [row.key, row]));

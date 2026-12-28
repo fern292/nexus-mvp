@@ -209,6 +209,9 @@ export function createFakeEthereum() {
     // What the safety service says about a contract, by address.
     safety: /** @type {Record<string, object>} */ ({}),
     safetyDown: false,
+    // What a second test found out about selling a coin, by address.
+    saleTests: /** @type {Record<string, object>} */ ({}),
+    saleTestDown: false,
     /** @type {Record<string, object>} What a transaction cost, by its hash. */
     receipts: {},
     /** @type {Record<string, any[]>} By network. */
@@ -523,6 +526,11 @@ export function createFakeEthereum() {
       const address = url.searchParams.get("contract_addresses");
       const token = state.safety[address];
       return send(200, { code: 1, message: "OK", result: token ? { [address]: token } : {} });
+    }
+    if (pathname === "/IsHoneypot") {
+      if (state.saleTestDown) return send(500, {});
+      const test = state.saleTests[url.searchParams.get("address")];
+      return test ? send(200, test) : send(404, { code: 404, error: "Token not found" });
     }
     if (pathname.startsWith("/coins/") || pathname === "/global") {
       state.marketCalls++;

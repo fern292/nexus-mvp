@@ -18,8 +18,6 @@ function useSignText() {
         return tr("Its makers can change how much of it you have, or take it away.");
       case "stuck":
         return tr("It can't be sent on or sold.");
-      case "same-maker":
-        return tr("Its maker also made a coin that people couldn't sell.");
       case "sell-fee":
         return tr("Selling it costs a fee of {0}%, on top of the usual ones.", percent);
       case "buy-fee":
@@ -94,7 +92,7 @@ export function CoinSafety({ name, answer }: { name: string; answer: SafetyAnswe
         <p className="text-sm text-mute">
           {safety && tr("Looked at on {0}.", safety.network)}{" "}
           {tr.rich(
-            "An automatic check by <0>GoPlus</0>. It can miss things or be wrong, and it doesn't say whether the price will rise.",
+            "An automatic check by <0>GoPlus</0>. When it says that a coin can't be sold, Honeypot.is tries that too. Both can miss things or be wrong, and they don't say whether the price will rise.",
             (s) => (
               <a
                 href="https://gopluslabs.io"

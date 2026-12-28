@@ -372,6 +372,18 @@ describe("what the dashboard draws", () => {
     expect((await answer(risk(request("/?contract=native")))).data).toEqual({ state: "none" });
     await answer(risk(request("/?contract=https://example.com")), 400);
 
+    // A coin that a second test could sell isn't marked. Without that test, it waits.
+    await prisma.marketData.deleteMany({ where: { key: { startsWith: "safety:" } } });
+    fake.state.saleTestDown = true;
+    expect((await answer(risk(request(`/?contract=${LINK}`)))).data).toEqual({ state: "later" });
+    fake.state.saleTestDown = false;
+    fake.state.saleTests[LINK] = { simulationSuccess: true, honeypotResult: { isHoneypot: false } };
+    await prisma.marketData.deleteMany({ where: { key: { startsWith: "safety:" } } });
+    expect((await answer(risks(request("/")))).data).toEqual([]);
+    fake.state.saleTests[LINK] = { simulationSuccess: true, honeypotResult: { isHoneypot: true } };
+    await prisma.marketData.deleteMany({ where: { key: { startsWith: "safety:" } } });
+    expect((await answer(risks(request("/")))).data).toEqual([LINK]);
+
     // While it can't be checked again, the mark from before stays.
     await prisma.marketData.updateMany({
       data: { fetchedAt: new Date(0), startedAt: new Date(0) },
