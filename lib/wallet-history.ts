@@ -56,7 +56,9 @@ export async function listTransfers(
   side: "fromAddress" | "toAddress",
   address: string,
   /** Such as calls that moved nothing, which are left out otherwise. */
-  more: { category?: string[]; excludeZeroValue?: boolean } = {}
+  more: { category?: string[]; excludeZeroValue?: boolean } = {},
+  /** Whatever happened before this day isn't needed. */
+  from?: string
 ) {
   const url = alchemyUrl(network);
   if (!url) throw new Error("There is no Alchemy key");
@@ -94,7 +96,8 @@ export async function listTransfers(
     if (!result) throw new Error(error?.message ?? "Alchemy returned no result");
     found.push(...result.transfers);
     pageKey = result.pageKey || undefined;
-    if (!pageKey) break;
+    const last = result.transfers.at(-1);
+    if (!pageKey || (from && last && last.metadata.blockTimestamp.slice(0, 10) < from)) break;
   }
   return { found, hasMore: pageKey !== undefined };
 }
@@ -249,12 +252,12 @@ function withKeys(network: Network, transfer: Transfer): Transfer {
 
 /**
  * Everything that went in and out of a wallet, on every network. Throws when Ethereum's part
- * can't be read.
+ * can't be read. With `from`, a day, it may stop once it is back there.
  */
-export async function readMovements(address: string) {
+export async function readMovements(address: string, from?: string) {
   const parts = await Promise.all(
     NETWORKS.map(async (network) => {
-      const part = readNetwork(network, address);
+      const part = readNetwork(network, address, from);
       if (network === ETHEREUM) return { ...(await part), isRead: true, network };
       return part.then(
         (read) => ({ ...read, isRead: true, network }),
@@ -280,10 +283,10 @@ export async function readMovements(address: string) {
   };
 }
 
-async function readNetwork(network: Network, address: string) {
+async function readNetwork(network: Network, address: string, from?: string) {
   const sides = await Promise.all([
-    listTransfers(network, "fromAddress", address),
-    listTransfers(network, "toAddress", address),
+    listTransfers(network, "fromAddress", address, {}, from),
+    listTransfers(network, "toAddress", address, {}, from),
   ]);
   // Both sides are needed to tell a purchase, so it goes back as far as the shorter list does.
   const block = (t: Transfer) => Number(t.blockNum);

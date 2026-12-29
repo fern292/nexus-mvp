@@ -30,6 +30,8 @@ const dayOf = (seconds: number) => new Date(seconds * 1000).toISOString().slice(
 
 /** Reading stops here, in time for an answer within the minute there is for one. */
 const TIME_TO_READ_MS = 40_000;
+/** For the few days since the last look, which have to fit in a check of many things. */
+const QUICK_READ_MS = 15_000;
 
 /** What a wallet outside Ethereum paid for its transactions, each in the network's coin. */
 export async function readCoinFees(address: string, place: typeof BITCOIN | typeof SOLANA) {
@@ -255,7 +257,7 @@ export function solanaStep(
   return step;
 }
 
-async function listSolana(url: string, owner: string, until: number) {
+async function listSolana(url: string, owner: string, until: number, from = 0) {
   const ask: Ask = <T>(method: string, params: unknown[]) =>
     askSolana<T>(url, method, params, { tries: RETRIES, until });
   const lists = await Promise.all(
@@ -279,11 +281,11 @@ async function listSolana(url: string, owner: string, until: number) {
   const pages =
     url === PUBLIC_SOLANA
       ? null
-      : await readPages(url, accounts, until).catch((err: unknown) => {
+      : await readPages(url, accounts, until, from).catch((err: unknown) => {
           logError("[wallets] Reading Solana by the page failed:", err);
           return null;
         });
-  return pages ?? readOneByOne(ask, accounts, until);
+  return pages ?? readOneByOne(ask, accounts, until, from);
 }
 
 const PAGE = 100;
@@ -291,7 +293,7 @@ const MAX_PAGES = 5;
 const MAX_PAGED_ACCOUNTS = 15;
 
 /** What Alchemy offers: a hundred whole transactions of an account at a time. */
-async function readPages(url: string, accounts: string[], until: number) {
+async function readPages(url: string, accounts: string[], until: number, from: number) {
   const byId = new Map<string, SolanaTransaction>();
   let cut = 0;
   const asked = accounts.slice(0, MAX_PAGED_ACCOUNTS);
@@ -327,6 +329,7 @@ async function readPages(url: string, accounts: string[], until: number) {
       }
       paginationToken = answer.paginationToken ?? undefined;
       if (!paginationToken) return;
+      if (last < from) break;
     }
     if (Number.isFinite(last)) cut = Math.max(cut, last);
   });
@@ -340,7 +343,7 @@ async function readPages(url: string, accounts: string[], until: number) {
 type Ask = <T>(method: string, params: unknown[]) => Promise<T>;
 
 /** What every Solana service offers: a list of signatures, and then each transaction. */
-async function readOneByOne(ask: Ask, all: string[], until: number) {
+async function readOneByOne(ask: Ask, all: string[], until: number, from: number) {
   const accounts = all.slice(0, MAX_TOKEN_ACCOUNTS + 1);
   const times = new Map<string, number>();
   let cut = 0;
@@ -359,7 +362,7 @@ async function readOneByOne(ask: Ask, all: string[], until: number) {
     }
   });
   const latest = [...times]
-    .filter(([, time]) => time >= cut)
+    .filter(([, time]) => time >= Math.max(cut, from))
     .sort(([, a], [, b]) => b - a)
     .map(([signature]) => signature);
   if (asked.count < accounts.length) throw asked.error ?? new Error("Solana took too long");
@@ -383,23 +386,26 @@ async function readOneByOne(ask: Ask, all: string[], until: number) {
   };
 }
 
-async function readSolanaPast(owner: string): Promise<Past> {
-  const until = Date.now() + TIME_TO_READ_MS;
+async function readSolanaPast(owner: string, from?: string): Promise<Past> {
+  const until = Date.now() + (from ? QUICK_READ_MS : TIME_TO_READ_MS);
+  const start = from ? Date.parse(from) / 1000 : 0;
   const asked = askAboutStakes(owner, { tries: RETRIES, until });
   const [{ transactions, hasMore }, stakes, rewards] = await Promise.all([
-    askInTurn(solanaUrls(), (url) => listSolana(url, owner, until)),
+    askInTurn(solanaUrls(), (url) => listSolana(url, owner, until, start)),
     asked,
-    asked
-      .then((found) =>
-        readStakeRewards(
-          found.map((s) => s.pubkey),
-          until
-        )
-      )
-      .catch((err: unknown) => {
-        logError("[wallets] Reading staking rewards failed:", err);
-        return null;
-      }),
+    from
+      ? undefined
+      : asked
+          .then((found) =>
+            readStakeRewards(
+              found.map((s) => s.pubkey),
+              until
+            )
+          )
+          .catch((err: unknown) => {
+            logError("[wallets] Reading staking rewards failed:", err);
+            return null;
+          }),
   ]);
   const mints = transactions.flatMap(({ meta }) =>
     [...(meta.preTokenBalances ?? []), ...(meta.postTokenBalances ?? [])].map((b) => b.mint)
@@ -422,11 +428,15 @@ async function readSolanaPast(owner: string): Promise<Past> {
 
 /**
  * Everything that went in and out of a wallet outside Ethereum. `own` has the addresses of this
- * person's wallets. Throws when its network can't be read.
+ * person's wallets. With `from`, a day, Solana's may stop once it is back there, and leaves rewards
+ * out. Throws when its network can't be read.
  */
 export const readCoinHistory = (
   address: string,
   place: typeof BITCOIN | typeof SOLANA,
-  own: Set<string>
+  own: Set<string>,
+  from?: string
 ): Promise<Past> =>
-  place === BITCOIN ? readBitcoinPast(address, walletsByAddress(own)) : readSolanaPast(address);
+  place === BITCOIN
+    ? readBitcoinPast(address, walletsByAddress(own))
+    : readSolanaPast(address, from);

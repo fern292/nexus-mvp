@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { settleKey } from "@/lib/bitcoin-network";
+import { hasSwaps } from "@/lib/auto-swaps";
 import { findsEveryToken, resolveAddress } from "@/lib/chain";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { refillSampleWallet } from "@/lib/demo-wallet";
@@ -48,6 +49,7 @@ export const GET = withUser(async (user) => {
       network: placeOf(w.address)?.name ?? null,
       // Only Solana pays rewards that belong to no transaction and can be read.
       addsRewards: placeOf(w.address) === SOLANA ? w.rewardsUntil !== null : null,
+      writesSwaps: !sample && hasSwaps(w.address) ? w.swapsUntil !== null : null,
       tokenCount: assets.length,
       valueUsd: assets.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0),
     })),

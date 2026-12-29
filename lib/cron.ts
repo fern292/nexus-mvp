@@ -2,6 +2,7 @@ import { timingSafeEqual } from "node:crypto";
 import type { CheckResult } from "@/lib/alert-checker";
 import { checkEveryAlert } from "@/lib/total-alerts";
 import { addDueRewards } from "@/lib/auto-rewards";
+import { addDueSwaps } from "@/lib/auto-swaps";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
@@ -41,6 +42,8 @@ export interface CronResult {
   driftAlertsSent: number;
   remindersSent: number;
   rewardsAdded: number;
+  /** Purchases and sales that were written down from swaps in a wallet. */
+  swapsAdded: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -118,34 +121,39 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent, driftAlertsSent, remindersSent, rewardsAdded] = await Promise.all([
-    checkEveryAlert(),
-    sendDueSummaries().catch((err) => {
-      logError("[cron] Summaries failed:", err);
-      return 0;
-    }),
-    sendDriftAlerts().catch((err) => {
-      logError("[cron] Drift alerts failed:", err);
-      return 0;
-    }),
-    sendPlanReminders().catch((err) => {
-      logError("[cron] Reminders failed:", err);
-      return 0;
-    }),
-    addDueRewards().catch((err) => {
-      logError("[cron] Staking rewards failed:", err);
-      return 0;
-    }),
-    // Wallets that were removed, and what went wrong when one was added.
-    watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
-    // So that whoever opens the market page next finds a recent list waiting.
-    // The list leaves one request over in a minute. A category gets it, or else the totals.
-    refreshOneCategory()
-      .then((hadOne) => (hadOne ? undefined : refreshTotals()))
-      .catch((err) => logError("[cron] Category failed:", err))
-      .then(getMarket)
-      .catch((err) => logError("[cron] Market failed:", err)),
-  ]);
+  const [alerts, summariesSent, driftAlertsSent, remindersSent, rewardsAdded, swapsAdded] =
+    await Promise.all([
+      checkEveryAlert(),
+      sendDueSummaries().catch((err) => {
+        logError("[cron] Summaries failed:", err);
+        return 0;
+      }),
+      sendDriftAlerts().catch((err) => {
+        logError("[cron] Drift alerts failed:", err);
+        return 0;
+      }),
+      sendPlanReminders().catch((err) => {
+        logError("[cron] Reminders failed:", err);
+        return 0;
+      }),
+      addDueRewards().catch((err) => {
+        logError("[cron] Staking rewards failed:", err);
+        return 0;
+      }),
+      addDueSwaps().catch((err) => {
+        logError("[cron] Swaps failed:", err);
+        return 0;
+      }),
+      // Wallets that were removed, and what went wrong when one was added.
+      watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
+      // So that whoever opens the market page next finds a recent list waiting.
+      // The list leaves one request over in a minute. A category gets it, or else the totals.
+      refreshOneCategory()
+        .then((hadOne) => (hadOne ? undefined : refreshTotals()))
+        .catch((err) => logError("[cron] Category failed:", err))
+        .then(getMarket)
+        .catch((err) => logError("[cron] Market failed:", err)),
+    ]);
   await save(LAST_CHECK, {});
   return {
     walletsSynced,
@@ -155,5 +163,6 @@ export async function runScheduledCheck(): Promise<CronResult> {
     driftAlertsSent,
     remindersSent,
     rewardsAdded,
+    swapsAdded,
   };
 }

@@ -1759,6 +1759,18 @@ export const pt: Words = {
     "Para o SOL que você pôs em staking a partir desta carteira, começando agora. Para recompensas anteriores, toque em “Buscar compras” uma vez.",
   "If you switch on writing down staking rewards: what your staked SOL earned each month.":
     "Se você ligar a anotação das recompensas de staking: o que seu SOL em staking rendeu a cada mês.",
+  "Write down swaps every day": "Anotar as trocas todos os dias",
+  "Coins you trade for others in this wallet, starting today. For earlier ones, press “Find purchases” once. Coins you send or receive aren't trades, so they are left out.":
+    "As moedas que você troca por outras nesta carteira, a partir de hoje. Para as anteriores, toque em “Buscar compras” uma vez. Moedas que você envia ou recebe não são trocas, por isso ficam de fora.",
+  "Folioheron can't read swaps in this wallet":
+    "O Folioheron não consegue ler trocas nesta carteira",
+  "Swaps written down": "Trocas anotadas",
+  "Traded in {0}: {1}. It's under Purchases and sales. Nobody knows what this cost that day, so write it down yourself: {2}.":
+    "Troca em {0}: {1}. Está em Compras e vendas. Ninguém sabe quanto isto custava nesse dia, então anote você: {2}.",
+  "Traded in {0}: {1}. It's under Purchases and sales.":
+    "Troca em {0}: {1}. Está em Compras e vendas.",
+  "If you switch on writing down swaps: which coins you traded in that wallet, when, and what they were worth.":
+    "Se você ligar a anotação de trocas: quais moedas você trocou nessa carteira, quando e quanto valiam.",
   "Say on or off": "Diga ligado ou desligado",
   Neutral: "Neutro",
 };

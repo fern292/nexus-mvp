@@ -1788,6 +1788,18 @@ export const fr: Words = {
     "Pour les SOL mis en staking depuis ce portefeuille, à partir de maintenant. Pour les récompenses plus anciennes, appuyez une fois sur « Chercher les achats ».",
   "If you switch on writing down staking rewards: what your staked SOL earned each month.":
     "Si vous activez la notation des récompenses de staking : ce que vos SOL en staking ont rapporté chaque mois.",
+  "Write down swaps every day": "Noter les échanges chaque jour",
+  "Coins you trade for others in this wallet, starting today. For earlier ones, press “Find purchases” once. Coins you send or receive aren't trades, so they are left out.":
+    "Les cryptos que vous échangez contre d'autres dans ce portefeuille, à partir d'aujourd'hui. Pour les précédents, appuyez une fois sur « Chercher les achats ». Les cryptos que vous envoyez ou recevez ne sont pas des échanges, elles sont donc laissées de côté.",
+  "Folioheron can't read swaps in this wallet":
+    "Folioheron ne peut pas lire les échanges de ce portefeuille",
+  "Swaps written down": "Échanges notés",
+  "Traded in {0}: {1}. It's under Purchases and sales. Nobody knows what this cost that day, so write it down yourself: {2}.":
+    "Échange dans {0} : {1}. Il est dans Achats et ventes. Personne ne sait combien ceci coûtait ce jour-là, notez-le vous-même : {2}.",
+  "Traded in {0}: {1}. It's under Purchases and sales.":
+    "Échange dans {0} : {1}. Il est dans Achats et ventes.",
+  "If you switch on writing down swaps: which coins you traded in that wallet, when, and what they were worth.":
+    "Si vous activez la note des échanges : quelles cryptos vous avez échangées dans ce portefeuille, quand et ce qu'elles valaient.",
   "Say on or off": "Dites activé ou désactivé",
   Neutral: "Neutre",
 };

@@ -1,15 +1,21 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { setAutoRewards } from "@/lib/auto-rewards";
+import { setAutoSwaps } from "@/lib/auto-swaps";
 import { takeSnapshot } from "@/lib/portfolio";
 import { removeWallet } from "@/lib/tracking";
 
-/** PATCH /api/wallets/[id]: write down staking rewards by themselves. Body: { addsRewards } */
+/**
+ * PATCH /api/wallets/[id]: write down staking rewards or swaps by themselves. Body: { addsRewards? }
+ * or { writesSwaps? }
+ */
 export const PATCH = withUser(
   async (user, request: NextRequest, { params }: { params: Promise<{ id: string }> }) => {
-    const { addsRewards } = await readJson(request);
-    if (typeof addsRewards !== "boolean") throw new ApiError(400, "Say on or off");
-    await setAutoRewards(user.id, (await params).id, addsRewards);
+    const { addsRewards, writesSwaps } = await readJson(request);
+    const { id } = await params;
+    if (typeof addsRewards === "boolean") await setAutoRewards(user.id, id, addsRewards);
+    else if (typeof writesSwaps === "boolean") await setAutoSwaps(user.id, id, writesSwaps);
+    else throw new ApiError(400, "Say on or off");
     return NextResponse.json({ success: true });
   }
 );

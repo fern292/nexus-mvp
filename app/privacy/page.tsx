@@ -42,6 +42,9 @@ export default async function PrivacyPage() {
               "If you switch on writing down staking rewards: what your staked SOL earned each month."
             ),
             tr(
+              "If you switch on writing down swaps: which coins you traded in that wallet, when, and what they were worth."
+            ),
+            tr(
               "If you switch on the weekly summary: your time zone, so that it comes in the morning."
             ),
           ]}

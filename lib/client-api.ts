@@ -140,6 +140,8 @@ export interface Wallet {
   network: string | null;
   /** Whether staking rewards are written down by themselves. Null where that isn't possible. */
   addsRewards: boolean | null;
+  /** Whether swaps are written down by themselves. Null where Folioheron can't read any. */
+  writesSwaps: boolean | null;
   tokenCount: number;
   valueUsd: number;
 }

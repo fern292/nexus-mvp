@@ -4,7 +4,7 @@ import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { AutoRewards } from "@/components/AutoRewards";
+import { WalletSwitches } from "@/components/WalletSwitches";
 import { ImportTrades } from "@/components/ImportTrades";
 import { AddWalletForm } from "@/components/AddWallet";
 import dynamic from "next/dynamic";
@@ -179,7 +179,7 @@ function WalletCard({
           )}
         </div>
       )}
-      {wallet.addsRewards !== null && isSynced && <AutoRewards wallet={wallet} />}
+      {isSynced && <WalletSwitches wallet={wallet} />}
       {confirming && (
         <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-line pt-4 text-[0.9375rem]">
           <span className="text-soft">

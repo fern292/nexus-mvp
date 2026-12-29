@@ -104,6 +104,9 @@ model Wallet {
   // The last day staking rewards were written down for. Empty while that isn't switched on.
   rewardsUntil     DateTime? @db.Date
   rewardsCheckedAt DateTime?
+  // The last day swaps were written down for. Empty while that isn't switched on.
+  swapsUntil       DateTime? @db.Date
+  swapsCheckedAt   DateTime?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt

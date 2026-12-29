@@ -1,6 +1,7 @@
 import type { AlertType, Prisma, TradeKind } from "@prisma/client";
 import { isAddress } from "viem";
 import { rewardsFromNow } from "@/lib/auto-rewards";
+import { hasSwaps, swapsFromNow } from "@/lib/auto-swaps";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutToken } from "@/lib/alert-text";
@@ -53,6 +54,8 @@ interface Backup {
     isPrimary: boolean;
     /** Whether staking rewards are written down by themselves. */
     addsRewards: boolean;
+    /** Whether swaps are. */
+    writesSwaps: boolean;
   }>;
   trades: Array<{
     contract: string;
@@ -167,12 +170,13 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
         balance,
       })),
     })),
-    wallets: wallets.map(({ address, label, ensName, isPrimary, rewardsUntil }) => ({
+    wallets: wallets.map(({ address, label, ensName, isPrimary, rewardsUntil, swapsUntil }) => ({
       address,
       label,
       ensName,
       isPrimary,
       addsRewards: rewardsUntil !== null,
+      writesSwaps: swapsUntil !== null,
     })),
     trades: trades.map((t) => ({
       contract: t.contract,
@@ -296,6 +300,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       ensName: maybe(w.ensName, (v) => text(v, 255)) || null,
       isPrimary: w.isPrimary === true,
       addsRewards: w.addsRewards === true,
+      writesSwaps: w.writesSwaps === true,
     })),
     (w) => w.address
   );
@@ -466,7 +471,10 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     const start = Date.now() - 60_000;
     const inOrder = (i: number) => new Date(start + i);
     const made: Array<{ id: string; address: string }> = [];
-    for (const [i, { address, label, ensName, addsRewards }] of backup.wallets.entries()) {
+    for (const [
+      i,
+      { address, label, ensName, addsRewards, writesSwaps },
+    ] of backup.wallets.entries()) {
       const now = addressNow(address);
       made.push(
         await tx.wallet.create({
@@ -478,6 +486,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
             isPrimary: now === ownAddress,
             createdAt: inOrder(i),
             rewardsUntil: addsRewards && placeOf(now) === SOLANA ? rewardsFromNow() : null,
+            swapsUntil: writesSwaps && hasSwaps(now) ? swapsFromNow() : null,
           },
           select: { id: true, address: true },
         })
