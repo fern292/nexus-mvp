@@ -1977,4 +1977,39 @@ export const fr: Words = {
   "It is meant to stay at $1.": "Cette crypto devrait rester à $1.",
   "This can pass by itself, but such a coin can also fall further.":
     "Cela peut passer tout seul, mais une telle crypto peut aussi baisser davantage.",
+  "Year in review": "Bilan de l'année",
+  "What you bought, sold, earned and paid in fees":
+    "Ce que vous avez acheté, vendu, gagné et payé en frais",
+  "Network fees": "Frais de réseau",
+  "Folioheron goes through everything your wallets did for this, which can take a minute.":
+    "Pour cela, Folioheron parcourt tout ce que vos portefeuilles ont fait, ce qui peut prendre une minute.",
+  "Add up my fees": "Additionner mes frais",
+  "For one transaction": "Pour une transaction",
+  "For {0} transactions": "Pour {0} transactions",
+  "Some couldn't be read, so it was more than this.":
+    "Certains n'ont pas pu être lus, c'était donc plus que cela.",
+  "See all fees": "Voir tous les frais",
+  Rewards: "Récompenses",
+  "In one purchase": "En un achat",
+  "In {0} purchases": "En {0} achats",
+  "In one sale": "En une vente",
+  "In {0} sales": "En {0} ventes",
+  "Made by selling": "Gagné en vendant",
+  "Without one sale of unknown cost": "Sans une vente au coût inconnu",
+  "Without {0} sales of unknown cost": "Sans {0} ventes au coût inconnu",
+  "Above what those coins cost": "Au-dessus de ce que ces cryptos ont coûté",
+  "Came in once": "Reçues une fois",
+  "Came in {0} times": "Reçues {0} fois",
+  "What stood out": "Ce qui ressort",
+  "You spent the most on": "Ce pour quoi vous avez le plus dépensé",
+  "Selling this made the most": "La vente qui a le plus rapporté",
+  "Selling this lost the most": "La vente qui a le plus perdu",
+  "New to you": "Nouveau pour vous",
+  "You first got {0} in {1}.": "Vous avez eu {0} pour la première fois en {1}.",
+  "You first got {0} and {1} more in {2}.":
+    "Vous avez eu {0} et {1} autres pour la première fois en {2}.",
+  "This page adds up what you wrote down. Import a file or add a purchase under <0>Purchases and sales</0>.":
+    "Cette page additionne ce que vous avez noté. Importez un fichier ou ajoutez un achat dans <0>Achats et ventes</0>.",
+  "It counts what you wrote down or imported. A swap is a sale and a purchase. What a sale made goes by the average cost of the coin, so the <0>tax report</0> can say something else.":
+    "Cela compte ce que vous avez noté ou importé. Un échange est une vente et un achat. Le gain d'une vente se calcule avec le coût moyen de la crypto, le <0>rapport fiscal</0> peut donc dire autre chose.",
 };

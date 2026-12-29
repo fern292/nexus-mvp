@@ -1226,7 +1226,7 @@ test("all of Folioheron can have larger text", async ({ page }, { project }) => 
 // In parts, as looking at every page takes longer than one test may.
 const TRANSLATED = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
-  ["portfolio/sell", "portfolio/losses", "portfolio/notes"],
+  ["portfolio/sell", "portfolio/losses", "portfolio/notes", "portfolio/year"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
@@ -1986,6 +1986,25 @@ test("someone hears when a coin that should stay at a dollar doesn't", async ({ 
   await page.getByRole("button", { name: "Create alert" }).click();
   await expect(page.getByText("A dollar coin you have slips below $1")).toBeVisible();
   await shot(page, "alerts-stable", info.project.name);
+});
+
+test("a visitor looks back on a year", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Year in review" }).click();
+  await expect(page.getByRole("heading", { name: "Year in review" })).toBeVisible();
+  const years = page.getByRole("group", { name: "Year" });
+  await expect(years.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByText("Made by selling").locator("+ dd")).toContainText("$");
+  await expect(page.getByRole("region", { name: "By month" }).getByRole("row")).not.toHaveCount(1);
+  await page.getByRole("button", { name: "Add up my fees" }).click();
+  await expect(page.getByText(/^For (one|\d+) transactions?$/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "year-review", project.name);
+  await years.getByRole("button").last().click();
+  await expect(years.getByRole("button").last()).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("button", { name: "Add up my fees" })).toBeVisible();
 });
 
 test("someone can watch for the highest price in a year", async ({ page }, { project }) => {

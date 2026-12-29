@@ -1944,4 +1944,38 @@ export const es: Words = {
   "It is meant to stay at $1.": "Debería seguir a $1.",
   "This can pass by itself, but such a coin can also fall further.":
     "Puede pasar solo, pero una moneda así también puede seguir bajando.",
+  "Year in review": "Resumen del año",
+  "What you bought, sold, earned and paid in fees":
+    "Lo que compraste, vendiste, ganaste y pagaste en comisiones",
+  "Network fees": "Comisiones de red",
+  "Folioheron goes through everything your wallets did for this, which can take a minute.":
+    "Para esto, Folioheron revisa todo lo que hicieron tus billeteras, y puede tardar un minuto.",
+  "Add up my fees": "Sumar mis comisiones",
+  "For one transaction": "Por una transacción",
+  "For {0} transactions": "Por {0} transacciones",
+  "Some couldn't be read, so it was more than this.":
+    "Algunas no se pudieron leer, así que fue más que esto.",
+  "See all fees": "Ver todas las comisiones",
+  Rewards: "Recompensas",
+  "In one purchase": "En una compra",
+  "In {0} purchases": "En {0} compras",
+  "In one sale": "En una venta",
+  "In {0} sales": "En {0} ventas",
+  "Made by selling": "Ganado al vender",
+  "Without one sale of unknown cost": "Sin una venta de coste desconocido",
+  "Without {0} sales of unknown cost": "Sin {0} ventas de coste desconocido",
+  "Above what those coins cost": "Por encima de lo que costaron esas monedas",
+  "Came in once": "Llegaron una vez",
+  "Came in {0} times": "Llegaron {0} veces",
+  "What stood out": "Lo que destacó",
+  "You spent the most on": "En lo que más gastaste",
+  "Selling this made the most": "Vender esto te hizo ganar más",
+  "Selling this lost the most": "Vender esto te hizo perder más",
+  "New to you": "Nuevo para ti",
+  "You first got {0} in {1}.": "Tuviste por primera vez {0} en {1}.",
+  "You first got {0} and {1} more in {2}.": "Tuviste por primera vez {0} y {1} más en {2}.",
+  "This page adds up what you wrote down. Import a file or add a purchase under <0>Purchases and sales</0>.":
+    "Esta página suma lo que anotaste. Importa un archivo o añade una compra en <0>Compras y ventas</0>.",
+  "It counts what you wrote down or imported. A swap is a sale and a purchase. What a sale made goes by the average cost of the coin, so the <0>tax report</0> can say something else.":
+    "Cuenta lo que anotaste o importaste. Un intercambio es una venta y una compra. Lo que ganó una venta se calcula con el coste medio de la moneda, así que el <0>informe fiscal</0> puede decir otra cosa.",
 };
