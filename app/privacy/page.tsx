@@ -30,7 +30,7 @@ export default async function PrivacyPage() {
               "The address of the wallet you sign in with. It's how Folioheron knows you when you come back."
             ),
             tr(
-              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want."
+              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want."
             ),
             tr(
               "What your coins were worth over time, for the charts, and the messages Folioheron sent you."

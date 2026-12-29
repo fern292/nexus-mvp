@@ -108,3 +108,16 @@ export const formatDay = (day: string, locale = "en-US") =>
     day: "numeric",
     timeZone: "UTC",
   });
+
+/** The day it is somewhere at a moment, by the clock of this device, as a date field wants it. */
+export function localDay(at: Date): string {
+  const two = (n: number) => String(n).padStart(2, "0");
+  return `${at.getFullYear()}-${two(at.getMonth() + 1)}-${two(at.getDate())}`;
+}
+
+/** Tomorrow where the visitor is, as 2026-03-14. */
+export function tomorrow(): string {
+  const day = new Date();
+  day.setDate(day.getDate() + 1);
+  return localDay(day);
+}

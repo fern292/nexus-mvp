@@ -339,7 +339,7 @@ export function CoinView({
     );
   }
 
-  const { coin, held, purchases, note } = page.data.data;
+  const { coin, held, purchases, note, remindAt } = page.data.data;
   const isWatched = Boolean(byContract.get(coin.contract)?.isWatched);
   const alerts = alertCounts.get(coin.contract) ?? 0;
   const found = safety.data?.data;
@@ -387,7 +387,7 @@ export function CoinView({
       {(held || purchases.length > 0) && (
         <PositionPanel coin={coin} held={held} purchases={purchases} />
       )}
-      <CoinNote coin={coin} note={note} />
+      <CoinNote coin={coin} note={note} remindAt={remindAt} />
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">
         <PriceChart path={path} coin={coin} purchases={purchases} />
         <KeyNumbers coin={coin} details={details.data?.data} />

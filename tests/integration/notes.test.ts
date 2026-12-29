@@ -1,7 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 import { makeBackup, readBackup, restoreBackup } from "@/lib/backup";
 import { noteProblem } from "@/lib/note-text";
-import { MAX_NOTES } from "@/lib/notes";
+import { MAX_NOTES, sendNoteReminders } from "@/lib/notes";
 import { prisma } from "@/lib/prisma";
 import { answer, request } from "../support/http";
 import { createUser, LINK, setUpTestWorld, WALLET } from "../support/setup";
@@ -22,10 +22,12 @@ beforeEach(async () => {
   session.user = { id: user.id, isDemo: false, address: WALLET };
 });
 
-const put = (text: unknown, status = 200, contract = LINK) =>
-  answer(write(request("/", { contract, text })), status);
-const read = async () =>
-  (await answer(readCoin(request("/"), { params: Promise.resolve({ id: LINK }) }))).data.note;
+const put = (text: unknown, status = 200, contract = LINK, rest = {}) =>
+  answer(write(request("/", { contract, text, ...rest })), status);
+const readAll = async () =>
+  (await answer(readCoin(request("/"), { params: Promise.resolve({ id: LINK }) }))).data;
+const read = async () => (await readAll()).note;
+const inDays = (days: number) => new Date(Date.now() + days * 24 * 60 * 60 * 1000);
 const PHRASE = "legal winner thank year wave sausage worth useful legal winner thank yellow";
 
 it("keeps one note for each coin, for its writer only", async () => {
@@ -83,10 +85,52 @@ it("has a limit", async () => {
   await put("One more", 400);
 });
 
+it("reminds of a note once, without saying what is in it", async () => {
+  const remindAt = inDays(30).toISOString();
+  await put("Sell in March", 200, LINK, { remindAt });
+  expect((await readAll()).remindAt).toBe(remindAt);
+  // Changing only the words keeps the day.
+  await put("Sell half in March");
+  expect((await readAll()).remindAt).toBe(remindAt);
+
+  expect(await sendNoteReminders(inDays(29))).toBe(0);
+  const both = await Promise.all([sendNoteReminders(inDays(31)), sendNoteReminders(inDays(31))]);
+  expect(both.sort()).toEqual([0, 1]);
+  const [notice, ...others] = await prisma.notification.findMany();
+  expect(others).toEqual([]);
+  expect(notice).toMatchObject({ userId: user.id, title: "Your note about Chainlink" });
+  expect(notice.message).not.toContain("half");
+  expect(await readAll()).toMatchObject({ note: "Sell half in March", remindAt: null });
+  expect(await sendNoteReminders(inDays(60))).toBe(0);
+});
+
+it("forgets a reminder with its note, or when the day is taken away", async () => {
+  await put("Sell", 200, LINK, { remindAt: inDays(5).toISOString() });
+  await put("Sell", 200, LINK, { remindAt: null });
+  expect(await sendNoteReminders(inDays(6))).toBe(0);
+  await put("Sell", 200, LINK, { remindAt: inDays(5).toISOString() });
+  await put("");
+  expect(await sendNoteReminders(inDays(6))).toBe(0);
+  for (const bad of [inDays(-1).toISOString(), inDays(3000).toISOString(), "soon", 5]) {
+    expect((await put("Sell", 400, LINK, { remindAt: bad })).error).toMatch(/from tomorrow on/);
+  }
+});
+
+it("backs up a day to come, and lets one that passed go", async () => {
+  const remindAt = inDays(30).toISOString();
+  await put("Sell", 200, LINK, { remindAt });
+  const file = JSON.parse(JSON.stringify(await makeBackup(session.user!)));
+  await put("");
+  await restoreBackup(session.user!, readBackup(file, session.user!));
+  expect((await readAll()).remindAt).toBe(remindAt);
+  const old = { ...file, notes: [{ ...file.notes[0], remindAt: inDays(-3).toISOString() }] };
+  expect(readBackup(old, session.user!).notes[0].remindAt).toBeNull();
+});
+
 it("is in the backup, and goes with the account", async () => {
   await put("Sell above $30");
   const file = JSON.parse(JSON.stringify(await makeBackup(session.user!)));
-  expect(file.notes).toEqual([{ contract: LINK, text: "Sell above $30" }]);
+  expect(file.notes).toEqual([{ contract: LINK, text: "Sell above $30", remindAt: null }]);
   await put("Something else");
   await restoreBackup(session.user!, readBackup(file, session.user!));
   expect(await read()).toBe("Sell above $30");

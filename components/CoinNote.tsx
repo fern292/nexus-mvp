@@ -13,30 +13,38 @@ import {
   secondaryButton,
 } from "@/components/ui";
 import { api, errorMessage, type MarketCoin } from "@/lib/client-api";
+import { localDay, tomorrow } from "@/lib/format";
 import { coverAmounts } from "@/lib/hidden";
 
 // The same as MAX_NOTE_LENGTH on the server.
 const MAX_LENGTH = 1000;
 
-function NoteForm({
-  coin,
-  note,
-  onClose,
-}: {
+interface NoteProps {
   coin: MarketCoin;
   note: string | null;
-  onClose: () => void;
-}) {
+  remindAt: string | null;
+}
+
+function NoteForm({ coin, note, remindAt, onClose }: NoteProps & { onClose: () => void }) {
   const tr = useTr();
   const queryClient = useQueryClient();
   const [text, setText] = useState(note ?? "");
+  const oldDay = remindAt ? localDay(new Date(remindAt)) : "";
+  const [day, setDay] = useState(oldDay);
   const save = useMutation({
     mutationFn: async (value: string) => {
       // A secret mustn't even be sent.
       const { noteProblem } = await import("@/lib/note-text");
       const problem = noteProblem(value);
       if (problem) throw new Error(problem);
-      return api("/api/notes", "PUT", { contract: coin.contract, text: value });
+      return api("/api/notes", "PUT", {
+        contract: coin.contract,
+        text: value,
+        // Left out when it stays as it was.
+        ...(day !== oldDay && {
+          remindAt: day ? new Date(`${day}T09:00:00`).toISOString() : null,
+        }),
+      });
     },
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["/api/market/coins"] });
@@ -69,6 +77,26 @@ function NoteForm({
           )}
         </p>
       </div>
+      <div>
+        <label htmlFor="note-day" className="mb-2 block text-[0.9375rem] font-medium text-soft">
+          {tr("Remind me on")}
+          <span className="font-normal text-mute"> {tr("(optional)")}</span>
+        </label>
+        <input
+          id="note-day"
+          type="date"
+          min={tomorrow()}
+          value={day}
+          onChange={(e) => setDay(e.target.value)}
+          aria-describedby="note-day-hint"
+          className={`${inputClass} sm:max-w-xs`}
+        />
+        <p id="note-day-hint" className="mt-2 text-sm text-mute">
+          {tr(
+            "At 9 in the morning, under Alerts and on devices with alerts on. The reminder doesn't show what you wrote."
+          )}
+        </p>
+      </div>
       {save.error && <Notice tone="error">{tr.any(errorMessage(save.error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button
@@ -97,7 +125,7 @@ function NoteForm({
 }
 
 /** What someone wrote down about a coin, or a way to. */
-export function CoinNote({ coin, note }: { coin: MarketCoin; note: string | null }) {
+export function CoinNote({ coin, note, remindAt }: NoteProps) {
   const tr = useTr();
   const [isOpen, setIsOpen] = useState(false);
   if (!note && !isOpen) {
@@ -121,11 +149,18 @@ export function CoinNote({ coin, note }: { coin: MarketCoin; note: string | null
       }
     >
       {isOpen ? (
-        <NoteForm coin={coin} note={note} onClose={() => setIsOpen(false)} />
+        <NoteForm coin={coin} note={note} remindAt={remindAt} onClose={() => setIsOpen(false)} />
       ) : (
-        <p className="max-w-prose whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-soft">
-          {tr.isHidden ? coverAmounts(note!) : note}
-        </p>
+        <>
+          <p className="max-w-prose whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-soft">
+            {tr.isHidden ? coverAmounts(note!) : note}
+          </p>
+          {remindAt && (
+            <p className="mt-3 text-sm text-mute">
+              {tr("Reminder on {0}", tr.day(localDay(new Date(remindAt))))}
+            </p>
+          )}
+        </>
       )}
     </Panel>
   );

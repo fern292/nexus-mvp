@@ -7,6 +7,7 @@ import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
 import { getMarket, refreshTotals, save } from "@/lib/market-data";
+import { sendNoteReminders } from "@/lib/notes";
 import { sendPlanReminders } from "@/lib/plans";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -121,7 +122,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent, driftAlertsSent, remindersSent, rewardsAdded, swapsAdded] =
+  const [alerts, summariesSent, driftAlertsSent, plansSent, notesSent, rewardsAdded, swapsAdded] =
     await Promise.all([
       checkEveryAlert(),
       sendDueSummaries().catch((err) => {
@@ -134,6 +135,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
       }),
       sendPlanReminders().catch((err) => {
         logError("[cron] Reminders failed:", err);
+        return 0;
+      }),
+      sendNoteReminders().catch((err) => {
+        logError("[cron] Note reminders failed:", err);
         return 0;
       }),
       addDueRewards().catch((err) => {
@@ -161,7 +166,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     alerts,
     summariesSent,
     driftAlertsSent,
-    remindersSent,
+    remindersSent: plansSent + notesSent,
     rewardsAdded,
     swapsAdded,
   };

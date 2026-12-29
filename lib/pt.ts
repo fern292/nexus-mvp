@@ -1524,8 +1524,8 @@ export const pt: Words = {
   Worth: "Vale",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "De {0} até agora, foram pagos {1}, que viraram {2}. O mínimo que valeu é {3}, e o máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want.":
-    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, notas sobre moedas, lembretes de compra, seu objetivo e a composição desejada.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
+    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, notas sobre moedas e quando lembrar você delas, lembretes de compra, seu objetivo e a composição desejada.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Você pediu um lembrete toda semana. O Folioheron nunca compra nada sozinho.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -1841,4 +1841,12 @@ export const pt: Words = {
   "{0} rises {1}% in 24 hours": "{0} sobe {1}% em 24 horas",
   "{0} rose {1}%": "{0} subiu {1}%",
   "{0} rose {1}% in 24 hours and is now at {2}.": "{0} subiu {1}% em 24 horas e agora está a {2}.",
+  "Remind me on": "Lembrar em",
+  "At 9 in the morning, under Alerts and on devices with alerts on. The reminder doesn't show what you wrote.":
+    "Às 9 da manhã, em Alertas e nos dispositivos com alertas ativados. O lembrete não mostra o que você escreveu.",
+  "Reminder on {0}": "Lembrete em {0}",
+  "Choose a day from tomorrow on, within five years":
+    "Escolha um dia a partir de amanhã, dentro de cinco anos",
+  "You wanted to be reminded of it today.": "Você pediu para lembrar dela hoje.",
+  "Open the coin to read what you wrote.": "Abra a moeda para ler o que você escreveu.",
 };

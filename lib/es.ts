@@ -1523,8 +1523,8 @@ export const es: Words = {
   Worth: "Valor",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Desde {0} hasta ahora se pagaron {1}, que llegaron a valer {2}. Lo mínimo que valió fue {3} y lo máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want.":
-    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, notas sobre monedas, recordatorios de compra, tu meta y el reparto que quieres.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
+    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, notas sobre monedas y cuándo recordártelas, recordatorios de compra, tu meta y el reparto que quieres.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Querías que te lo recordara cada semana. Folioheron nunca compra nada por su cuenta.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -1839,4 +1839,12 @@ export const es: Words = {
   "{0} rises {1}% in 24 hours": "{0} sube {1}% en 24 horas",
   "{0} rose {1}%": "{0} subió {1}%",
   "{0} rose {1}% in 24 hours and is now at {2}.": "{0} subió {1}% en 24 horas y ahora está a {2}.",
+  "Remind me on": "Recuérdamelo el",
+  "At 9 in the morning, under Alerts and on devices with alerts on. The reminder doesn't show what you wrote.":
+    "A las 9 de la mañana, en Alertas y en los dispositivos con alertas activadas. El recordatorio no muestra lo que escribiste.",
+  "Reminder on {0}": "Recordatorio el {0}",
+  "Choose a day from tomorrow on, within five years":
+    "Elige un día a partir de mañana, dentro de cinco años",
+  "You wanted to be reminded of it today.": "Querías que te la recordara hoy.",
+  "Open the coin to read what you wrote.": "Abre la moneda para leer lo que escribiste.",
 };

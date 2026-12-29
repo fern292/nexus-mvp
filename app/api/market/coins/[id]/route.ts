@@ -13,6 +13,14 @@ export const GET = withUser(
       listPurchases(user.id, coin.contract),
       readNote(user.id, coin.contract),
     ]);
-    return NextResponse.json({ data: { coin, held, purchases, note } });
+    return NextResponse.json({
+      data: {
+        coin,
+        held,
+        purchases,
+        note: note?.text ?? null,
+        remindAt: note?.remindAt ?? null,
+      },
+    });
   }
 );

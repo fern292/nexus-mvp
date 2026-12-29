@@ -215,6 +215,8 @@ export interface CoinPage {
   purchases: Purchase[];
   /** What this person wrote down about it. */
   note: string | null;
+  /** When to be reminded of the note. */
+  remindAt: string | null;
 }
 
 /** Every coin there is, taken together. */

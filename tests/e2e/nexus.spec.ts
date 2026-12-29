@@ -1754,13 +1754,23 @@ test("keeps a note about a coin", async ({ page }, { project }) => {
   await shot(page, "note-form", project.name);
 
   await box.fill("For the long run.\nSell half above $9,000.");
+  const day = new Date(Date.now() + 40 * 86_400_000).toISOString().slice(0, 10);
+  await page.getByLabel(/^Remind me on/).fill(day);
   await page.getByRole("button", { name: "Save note" }).click();
   const note = page.getByRole("region", { name: "Your note" });
   await expect(note).toContainText("Sell half above $9,000.");
   await page.reload();
   await expect(note).toContainText("For the long run.");
+  await expect(note).toContainText(/Reminder on .*20\d\d/);
   await expectNoSidewaysScroll(page);
   await shot(page, "note", project.name);
+
+  await note.getByRole("button", { name: "Change note" }).click();
+  await expect(page.getByLabel(/^Remind me on/)).toHaveValue(day);
+  await page.getByLabel(/^Remind me on/).fill("");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(note).toContainText("For the long run.");
+  await expect(note).not.toContainText("Reminder on");
 
   await note.getByRole("button", { name: "Change note" }).click();
   await page.getByRole("button", { name: "Delete note" }).click();

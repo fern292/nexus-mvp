@@ -1552,8 +1552,8 @@ export const fr: Words = {
   Worth: "Vaut",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want.":
-    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, notes sur des cryptos, rappels d'achat, votre objectif et la répartition voulue.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre objectif et la répartition voulue.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Vous vouliez un rappel chaque semaine. Folioheron n'achète jamais rien de lui-même.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -1873,4 +1873,12 @@ export const fr: Words = {
   "{0} rose {1}%": "{0} a monté de {1}%",
   "{0} rose {1}% in 24 hours and is now at {2}.":
     "{0} a monté de {1}% en 24 heures et vaut maintenant {2}.",
+  "Remind me on": "Me le rappeler le",
+  "At 9 in the morning, under Alerts and on devices with alerts on. The reminder doesn't show what you wrote.":
+    "À 9 heures du matin, dans Alertes et sur les appareils où les alertes sont activées. Le rappel ne montre pas ce que vous avez écrit.",
+  "Reminder on {0}": "Rappel le {0}",
+  "Choose a day from tomorrow on, within five years":
+    "Choisissez un jour à partir de demain, dans les cinq ans",
+  "You wanted to be reminded of it today.": "Vous vouliez un rappel aujourd'hui.",
+  "Open the coin to read what you wrote.": "Ouvrez la crypto pour lire ce que vous avez écrit.",
 };

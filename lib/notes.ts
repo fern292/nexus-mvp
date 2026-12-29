@@ -1,9 +1,14 @@
 import { ApiError } from "@/lib/api";
+import { nameCoins } from "@/lib/coin-names";
+import { logError } from "@/lib/log";
 import { noteProblem } from "@/lib/note-text";
+import { notify } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
 import { withLock } from "@/lib/scope";
 
 export const MAX_NOTES = 500;
+const MAX_PER_RUN = 50;
+const MAX_AHEAD_MS = 5 * 366 * 24 * 60 * 60 * 1000;
 
 /** A note as it is kept. Lines stay, but characters that could disguise a text don't. */
 export function parseNote(value: unknown): string {
@@ -17,29 +22,81 @@ export function parseNote(value: unknown): string {
   return text;
 }
 
-export async function readNote(userId: string, contract: string): Promise<string | null> {
-  const note = await prisma.note.findUnique({
-    where: { userId_contract: { userId, contract } },
-    select: { text: true },
-  });
-  return note?.text ?? null;
+/** When to remind someone. Undefined leaves it as it was, and null takes it away. */
+function parseRemindAt(value: unknown): Date | null | undefined {
+  if (value === undefined || value === null) return value;
+  const at = new Date(typeof value === "string" ? value : NaN);
+  if (!(at.getTime() > Date.now() && at.getTime() < Date.now() + MAX_AHEAD_MS)) {
+    throw new ApiError(400, "Choose a day from tomorrow on, within five years");
+  }
+  return at;
 }
 
+export const readNote = (userId: string, contract: string) =>
+  prisma.note.findUnique({
+    where: { userId_contract: { userId, contract } },
+    select: { text: true, remindAt: true },
+  });
+
 /** Keep what someone wrote about a coin. Without any text, the note is deleted. */
-export async function saveNote(userId: string, contract: string, value: unknown) {
-  const text = parseNote(value);
+export async function saveNote(
+  userId: string,
+  contract: string,
+  input: { text?: unknown; remindAt?: unknown }
+) {
+  const text = parseNote(input.text);
   if (!text) {
     await prisma.note.deleteMany({ where: { userId, contract } });
     return null;
   }
+  const remindAt = parseRemindAt(input.remindAt);
   await withLock(userId, async (tx) => {
     const others = await tx.note.count({ where: { userId, contract: { not: contract } } });
     if (others >= MAX_NOTES) throw new ApiError(400, `You can have up to ${MAX_NOTES} notes`);
     await tx.note.upsert({
       where: { userId_contract: { userId, contract } },
-      create: { userId, contract, text },
-      update: { text },
+      create: { userId, contract, text, remindAt },
+      update: { text, remindAt },
     });
   });
   return text;
+}
+
+/**
+ * Remind people of notes whose day has come. What they wrote stays out of it, as others can see a
+ * phone's screen. Returns how many reminders went out.
+ */
+export async function sendNoteReminders(now = new Date()): Promise<number> {
+  const due = await prisma.note.findMany({
+    where: { remindAt: { lte: now }, user: { isDemo: false } },
+    orderBy: { remindAt: "asc" },
+    take: MAX_PER_RUN,
+  });
+  let sent = 0;
+  for (const { userId, contract, remindAt } of due) {
+    // Only the run that takes it away sends it, even when two overlap.
+    const { count } = await prisma.note.updateMany({
+      where: { userId, contract, remindAt },
+      data: { remindAt: null },
+    });
+    if (count === 0) continue;
+    try {
+      const name = (await nameCoins(userId, [contract])).get(contract)?.name ?? contract;
+      await notify({
+        userId,
+        path: `/portfolio/${encodeURIComponent(contract)}`,
+        title: `Your note about ${name}`,
+        message: "You wanted to be reminded of it today. Open the coin to read what you wrote.",
+      });
+      sent++;
+    } catch (err) {
+      logError("[notes] Reminder failed:", err);
+      // The next run tries again, unless another day was picked meanwhile.
+      await prisma.note.updateMany({
+        where: { userId, contract, remindAt: null },
+        data: { remindAt },
+      });
+    }
+  }
+  return sent;
 }

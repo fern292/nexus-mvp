@@ -93,7 +93,7 @@ interface Backup {
   /** Older files don't have them either. */
   plans: Array<{ contract: string; name: string; usd: number; every: Every; startsAt: string }>;
   /** Nor these. */
-  notes: Array<{ contract: string; text: string }>;
+  notes: Array<{ contract: string; text: string; remindAt: string | null }>;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
   /** The same for each wallet. Older files don't have it. */
@@ -140,7 +140,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     prisma.note.findMany({
       where,
       orderBy: { contract: asc },
-      select: { contract: true, text: true },
+      select: { contract: true, text: true, remindAt: true },
     }),
     prisma.portfolioSnapshot.findMany({
       where,
@@ -230,7 +230,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       every: parseEvery(every),
       startsAt: startsAt.toISOString(),
     })),
-    notes,
+    notes: notes.map((n) => ({ ...n, remindAt: n.remindAt?.toISOString() ?? null })),
     history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
       at: s.createdAt.toISOString(),
       totalUsd: s.totalUsd,
@@ -291,6 +291,12 @@ function readPoint({ at, totalUsd }: Record<string, unknown>) {
 }
 
 /** Check a file from someone's computer, which can hold anything, down to every field. */
+/** A day that passed since isn't made up for. */
+function readRemindAt(value: unknown): string | null {
+  const at = new Date(typeof value === "string" ? value : NaN).getTime();
+  return at > Date.now() && at < Date.now() + 6 * 366 * DAY_MS ? new Date(at).toISOString() : null;
+}
+
 export function readBackup(input: unknown, user: CurrentUser): Backup {
   const file = (input ?? {}) as Fields;
   if (typeof input !== "object" || file.app !== "nexus") {
@@ -433,6 +439,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       list(file.notes ?? [], MAX_NOTES).map((n) => ({
         contract: contractOf(n.contract),
         text: parseNote(n.text),
+        remindAt: readRemindAt(n.remindAt),
       })),
       (n) => n.contract
     ),

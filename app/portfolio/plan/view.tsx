@@ -23,7 +23,7 @@ import {
 } from "@/components/ui";
 import { EVERY, type Every, type PlanResult, YEARS } from "@/lib/buying-plan";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatGain, formatPercent } from "@/lib/format";
+import { formatGain, formatPercent, tomorrow } from "@/lib/format";
 
 const KEY = "/api/plans";
 
@@ -38,14 +38,6 @@ interface Plan {
 type Plans = { data: Plan[] };
 
 const labelClass = "mb-2 block text-[0.9375rem] font-medium text-soft";
-
-/** Tomorrow where the visitor is, as 2026-03-14. */
-function tomorrow() {
-  const day = new Date();
-  day.setDate(day.getDate() + 1);
-  const two = (n: number) => String(n).padStart(2, "0");
-  return `${day.getFullYear()}-${two(day.getMonth() + 1)}-${two(day.getDate())}`;
-}
 
 function Outcome({ result, name }: { result: PlanResult; name: string }) {
   const tr = useTr();

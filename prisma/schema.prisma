@@ -434,8 +434,11 @@ model Note {
   user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   contract String
   text     String
+  /// Empty again once the reminder went out
+  remindAt DateTime?
 
   @@id([userId, contract])
+  @@index([remindAt])
 }
 
 // Something that went wrong in Folioheron itself, for its owner to read. One row for each kind, without
