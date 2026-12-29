@@ -95,7 +95,7 @@ export function announce(userId: string, topic: LiveTopic, tab = ""): void {
 
 const QUIET = /^\/api\/(live|push|purchases\/match)(\/|$)/;
 const ABOUT_NOTIFICATIONS =
-  /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert)(\/|$)/;
+  /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert|famous)(\/|$)/;
 
 /** What a successful request changed for the person who made it. Null when that is nothing. */
 export function topicOf(method: string, pathname: string): LiveTopic | null {

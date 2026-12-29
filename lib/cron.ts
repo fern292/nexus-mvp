@@ -6,6 +6,7 @@ import { addDueSwaps } from "@/lib/auto-swaps";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
+import { checkFamous } from "@/lib/famous";
 import { getMarket, refreshTotals, save } from "@/lib/market-data";
 import { sendDueNews } from "@/lib/newsletter";
 import { sendNoteReminders } from "@/lib/notes";
@@ -48,6 +49,8 @@ export interface CronResult {
   /** Purchases and sales that were written down from swaps in a wallet. */
   swapsAdded: number;
   newsSent: number;
+  /** How many were told that a famous wallet made a big move. */
+  famousTold: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -136,6 +139,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     rewardsAdded,
     swapsAdded,
     newsSent,
+    famousTold,
   ] = await Promise.all([
     checkEveryAlert(),
     sendDueSummaries().catch((err) => {
@@ -166,6 +170,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
       logError("[cron] Newsletter failed:", err);
       return 0;
     }),
+    checkFamous().catch((err) => {
+      logError("[cron] Famous wallets failed:", err);
+      return 0;
+    }),
     // Wallets that were removed, and what went wrong when one was added.
     watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
     // So that whoever opens the market page next finds a recent list waiting.
@@ -187,5 +195,6 @@ export async function runScheduledCheck(): Promise<CronResult> {
     rewardsAdded,
     swapsAdded,
     newsSent,
+    famousTold,
   };
 }

@@ -101,8 +101,13 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   With a day to be reminded of it, if you like: the reminder names the coin, not what you wrote.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
   One page has all notes, and every reminder that is still to come.
-- **Looking around without an account:** Market Watch, the coin pages and comparing two coins are open
-  to everyone. Starring a coin, an alert or a portfolio asks to sign in first.
+- **Looking around without an account:** Market Watch, the coin pages, comparing two coins and
+  the famous wallets are open to everyone. Starring a coin, an alert or a portfolio asks to sign in first.
+- **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and two exchanges, and
+  their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
+  that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big
+  move only counts when a second look says the same. Someone signed in can hear about moves from
+  $1, $10 or $100 million. They only count the coins Folioheron knows by itself, and never in anyone's own total.
 - **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, or being the highest or lowest in a year,
   for any token, held or not, a coin someone has that is meant to stay at $1 slipping below it,
   all of someone's coins together falling or rising by a percentage in a day, a new token

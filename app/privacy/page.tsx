@@ -36,7 +36,7 @@ export default async function PrivacyPage() {
               "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings."
             ),
             tr(
-              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want."
+              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want."
             ),
             tr(
               "What your coins were worth over time, for the charts, and the messages Folioheron sent you."

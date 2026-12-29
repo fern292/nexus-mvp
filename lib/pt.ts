@@ -1510,8 +1510,8 @@ export const pt: Words = {
   Worth: "Vale",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "De {0} até agora, foram pagos {1}, que viraram {2}. O mínimo que valeu é {3}, e o máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
-    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, notas sobre moedas e quando lembrar você delas, lembretes de compra, seu objetivo e a composição desejada.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
+    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, carteiras famosas que você segue, notas sobre moedas e quando lembrar você delas, lembretes de compra, seu objetivo e a composição desejada.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Você pediu um lembrete toda semana. O Folioheron nunca compra nada sozinho.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -2089,4 +2089,52 @@ export const pt: Words = {
     "Se você usa seu e-mail, a Resend entrega o código, e as novidades se você pediu. Ela vê seu e-mail e essa mensagem, e nada do que você guarda aqui. Seu e-mail não é usado para mais nada.",
   "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings.":
     "Se você pede novidades do Folioheron: desde quando e quais e-mails recebeu. Um link em cada um deles para o envio, e Configurações também.",
+  "Famous wallets": "Carteiras famosas",
+  "All famous wallets": "Todas as carteiras famosas",
+  "What well-known owners hold, and when they move a lot of it":
+    "O que donos conhecidos têm, e quando movem muito",
+  "Big moves": "Grandes movimentos",
+  "Coins that leave aren't always sold. They may have been lent out, or gone to another wallet of the same owner that isn't listed here.":
+    "As moedas que saem nem sempre são vendidas. Podem ter sido emprestadas, ou ido para outra carteira do mesmo dono que não está na lista.",
+  "Folioheron looks about every 15 minutes, and sends you a notification.":
+    "O Folioheron olha a cada 15 minutos, mais ou menos, e envia uma notificação.",
+  "From ${0} million": "A partir de ${0} milhões",
+  "How big": "De que tamanho",
+  "Looked at {0}": "Visto {0}",
+  "None of $1 million or more since Folioheron started to look.":
+    "Nenhum de $1 milhão ou mais desde que o Folioheron começou a olhar.",
+  "Tell me about big moves": "Avise-me dos grandes movimentos",
+  "The owner said that these are theirs. <0>See where</0>.":
+    "O próprio dono disse que são dele. <0>Veja onde</0>.",
+  "The wallets": "As carteiras",
+  "What it holds": "O que tem",
+  "{0} came in ({1})": "Entraram {0} ({1})",
+  "{0} left ({1})": "Saíram {0} ({1})",
+  Following: "Seguindo",
+  "No big move seen yet": "Nenhum grande movimento visto ainda",
+  "Only wallets whose owner said in public that they are theirs. They count about fifty well-known coins, and may have others. None of it counts in your own total.":
+    "Só carteiras cujo dono disse em público que são dele. Contamos umas cinquenta moedas conhecidas, e elas podem ter outras. Nada disso conta no seu total.",
+  "{0} made a big move": "{0} fez um grande movimento",
+  "{0}, worth {1}, left its wallets.": "Saíram {0} das suas carteiras, no valor de {1}.",
+  "{0}, worth {1}, came into its wallets.": "Entraram {0} nas suas carteiras, no valor de {1}.",
+  "There is no such famous wallet": "Essa carteira famosa não existe",
+  "Choose how big a move has to be": "Escolha o tamanho que um movimento precisa ter",
+  "These wallets can't be read just now. Try again in a minute.":
+    "Não dá para ler essas carteiras agora. Tente de novo em um minuto.",
+  "The country's Bitcoin reserve, published by its Bitcoin Office.":
+    "A reserva de Bitcoin do país, publicada pelo seu Escritório do Bitcoin.",
+  "The company behind the dollar coin USDT. This is its main Bitcoin wallet.":
+    "A empresa por trás do USDT, a moeda do dólar. Esta é a sua principal carteira de Bitcoin.",
+  "The largest exchange. These are big wallets it published, mostly with its customers' coins.":
+    "A maior corretora. São carteiras grandes que ela publicou, principalmente com moedas dos clientes.",
+  "An exchange. These are the wallets where it stores coins, mostly its customers'.":
+    "Uma corretora. São as carteiras onde guarda moedas, principalmente dos clientes.",
+  "The treasury of the largest place to swap coins on Ethereum. Holders of UNI vote on it.":
+    "O tesouro do maior lugar para trocar moedas na Ethereum. Quem tem UNI vota sobre ele.",
+  "The treasury of a network on top of Ethereum. Holders of ARB vote on it.":
+    "O tesouro de uma rede sobre a Ethereum. Quem tem ARB vota sobre ele.",
+  "The treasury of the largest staking service. Holders of LDO vote on it.":
+    "O tesouro do maior serviço de staking. Quem tem LDO vota sobre ele.",
+  "A founder of Ethereum. This is the public wallet, called vitalik.eth.":
+    "Uma das pessoas que fundaram a Ethereum. É a carteira pública, chamada vitalik.eth.",
 };

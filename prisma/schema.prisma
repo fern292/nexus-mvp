@@ -39,6 +39,7 @@ model User {
   snapshots     PortfolioSnapshot[]
   arrivals      Arrival[]
   marketPicks   MarketPick[]
+  famousFollows FamousFollow[]
   purchases     Purchase[]
   moves         Move[]
   pushDevices   PushDevice[]
@@ -461,6 +462,29 @@ model MarketPick {
 
   @@unique([userId, contract])
   @@index([coinId])
+}
+
+// A big move of a well-known wallet. Below zero when it left. Which wallets is in lib/famous-list.ts.
+model FamousMove {
+  id        String   @id @default(cuid())
+  famousId  String
+  contract  String
+  amount    Float
+  valueUsd  Float
+  createdAt DateTime @default(now())
+
+  @@index([famousId, createdAt])
+}
+
+// Someone who wants to hear about its moves of at least so many dollars.
+model FamousFollow {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  famousId String
+  minUsd   Int
+
+  @@id([userId, famousId])
+  @@index([famousId])
 }
 
 // The share someone wants a coin to have of everything they own, in percent.

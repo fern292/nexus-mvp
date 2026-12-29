@@ -39,7 +39,17 @@ const PAGES = [
     "market/bitcoin",
     "portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",
   ],
-  ["market/compare", "alerts", "wallets", "settings", "help", "privacy", "nowhere"],
+  [
+    "market/compare",
+    "market/famous-wallets",
+    "market/famous-wallets/tether",
+    "alerts",
+    "wallets",
+    "settings",
+    "help",
+    "privacy",
+    "nowhere",
+  ],
 ];
 const LOOKS = ["dark", "light"];
 for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {

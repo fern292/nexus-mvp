@@ -49,6 +49,7 @@ export function setUpTestWorld() {
     await prisma.verificationToken.deleteMany();
     await prisma.emailCode.deleteMany();
     await prisma.newsletter.deleteMany();
+    await prisma.famousMove.deleteMany();
     await prisma.attempt.deleteMany();
     await prisma.marketData.deleteMany();
     forgetMarket();

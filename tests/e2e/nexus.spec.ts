@@ -306,6 +306,35 @@ test("someone without an account can look around", async ({ page }, { project })
   await expect(page.getByText("Sign in to see this page")).toBeVisible();
 });
 
+test("anyone can look at famous wallets, and someone signed in can follow them", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "Famous wallets" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Famous wallets");
+  await expect(page.getByRole("link", { name: /^Tether/ })).toContainText(/\$2\.5\d?B/);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "famous", project.name);
+  await page.getByRole("link", { name: /^Tether/ }).click();
+  await expect(page.getByText("50,000 BTC")).toBeVisible();
+  const tell = page.getByRole("switch", { name: "Tell me about big moves" });
+  await tell.click();
+  await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
+
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/famous-wallets/tether");
+  await tell.click();
+  await expect(tell).toBeChecked();
+  const from = page.getByRole("button", { name: "From $1 million" });
+  await from.click();
+  await expect(from).toHaveAttribute("aria-pressed", "true");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "famous-tether", project.name);
+  await page.getByRole("link", { name: "All famous wallets" }).click();
+  await expect(page.getByRole("link", { name: /^Tether/ })).toContainText("Following");
+});
+
 test("a visitor watches the market", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

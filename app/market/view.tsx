@@ -348,6 +348,9 @@ export function MarketView() {
         <Link href="/market/compare" className={secondaryButton}>
           {tr("Compare two coins")}
         </Link>
+        <Link href="/market/famous-wallets" className={secondaryButton}>
+          {tr("Famous wallets")}
+        </Link>
         <button onClick={() => first(() => setImporting(true))} className={primaryButton}>
           <Icon name="plus" />
           {tr("Add a coin")}

@@ -30,7 +30,7 @@ export async function api<T>(path: string, method = "GET", body?: unknown): Prom
 
 /** What only changes when something happens. The rest has prices in it, which always move. */
 const NO_PRICES =
-  /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert|plans|tax-report)($|[/?])/;
+  /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert|plans|tax-report|famous\/follows)($|[/?])/;
 
 /** Load something and keep it fresh while the page is in use: by being told, or once a minute. */
 export function useApi<T>(path: string, enabled = true) {

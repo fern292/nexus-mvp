@@ -1537,8 +1537,8 @@ export const fr: Words = {
   Worth: "Vaut",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
-    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre objectif et la répartition voulue.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, portefeuilles célèbres que vous suivez, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre objectif et la répartition voulue.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Vous vouliez un rappel chaque semaine. Folioheron n'achète jamais rien de lui-même.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -2122,4 +2122,53 @@ export const fr: Words = {
     "Si vous utilisez votre adresse e-mail, Resend achemine le code, et les nouvelles si vous les avez demandées. Il voit votre adresse et ce message, et rien de ce que vous gardez ici. Votre adresse ne sert à rien d'autre.",
   "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings.":
     "Si vous demandez des nouvelles de Folioheron : depuis quand, et quels e-mails vous avez reçus. Un lien dans chacun d'eux les arrête, et Réglages aussi.",
+  "Famous wallets": "Portefeuilles célèbres",
+  "All famous wallets": "Tous les portefeuilles célèbres",
+  "What well-known owners hold, and when they move a lot of it":
+    "Ce que détiennent des propriétaires connus, et quand ils en déplacent beaucoup",
+  "Big moves": "Gros déplacements",
+  "Coins that leave aren't always sold. They may have been lent out, or gone to another wallet of the same owner that isn't listed here.":
+    "Les cryptos qui partent ne sont pas toujours vendues. Elles ont peut-être été prêtées, ou sont allées vers un autre portefeuille du même propriétaire, qui n'est pas dans la liste.",
+  "Folioheron looks about every 15 minutes, and sends you a notification.":
+    "Folioheron regarde toutes les 15 minutes environ et vous envoie une notification.",
+  "From ${0} million": "À partir de {0} M$",
+  "How big": "De quelle taille",
+  "Looked at {0}": "Consulté {0}",
+  "None of $1 million or more since Folioheron started to look.":
+    "Aucun de 1 million de dollars ou plus depuis que Folioheron a commencé à regarder.",
+  "Tell me about big moves": "Prévenez-moi des gros déplacements",
+  "The owner said that these are theirs. <0>See where</0>.":
+    "Le propriétaire a dit lui-même qu'ils sont à lui. <0>Voir où</0>.",
+  "The wallets": "Les portefeuilles",
+  "What it holds": "Ce qu'il détient",
+  "{0} came in ({1})": "{0} reçus ({1})",
+  "{0} left ({1})": "{0} envoyés ({1})",
+  Following: "Suivi",
+  "No big move seen yet": "Aucun gros déplacement vu pour l'instant",
+  "Only wallets whose owner said in public that they are theirs. They count about fifty well-known coins, and may have others. None of it counts in your own total.":
+    "Seulement des portefeuilles dont le propriétaire a dit en public qu'ils sont à lui. Une cinquantaine de cryptos connues sont comptées, et ils peuvent en avoir d'autres. Rien de cela ne compte dans votre total.",
+  "{0} made a big move": "{0} a fait un gros déplacement",
+  "{0}, worth {1}, left its wallets.": "{0}, d'une valeur de {1}, ont quitté ses portefeuilles.",
+  "{0}, worth {1}, came into its wallets.":
+    "{0}, d'une valeur de {1}, sont arrivés dans ses portefeuilles.",
+  "There is no such famous wallet": "Ce portefeuille célèbre n'existe pas",
+  "Choose how big a move has to be": "Choisissez la taille qu'un déplacement doit avoir",
+  "These wallets can't be read just now. Try again in a minute.":
+    "Impossible de lire ces portefeuilles pour l'instant. Réessayez dans une minute.",
+  "The country's Bitcoin reserve, published by its Bitcoin Office.":
+    "La réserve de Bitcoin du pays, publiée par son Bureau du Bitcoin.",
+  "The company behind the dollar coin USDT. This is its main Bitcoin wallet.":
+    "L'entreprise derrière l'USDT, la crypto du dollar. Voici son principal portefeuille Bitcoin.",
+  "The largest exchange. These are big wallets it published, mostly with its customers' coins.":
+    "La plus grande plateforme d'échange. Ce sont de gros portefeuilles qu'elle a publiés, surtout avec les cryptos de ses clients.",
+  "An exchange. These are the wallets where it stores coins, mostly its customers'.":
+    "Une plateforme d'échange. Ce sont les portefeuilles où elle conserve des cryptos, surtout celles de ses clients.",
+  "The treasury of the largest place to swap coins on Ethereum. Holders of UNI vote on it.":
+    "La trésorerie du plus grand lieu d'échange de cryptos sur Ethereum. Les détenteurs d'UNI votent à son sujet.",
+  "The treasury of a network on top of Ethereum. Holders of ARB vote on it.":
+    "La trésorerie d'un réseau bâti sur Ethereum. Les détenteurs d'ARB votent à son sujet.",
+  "The treasury of the largest staking service. Holders of LDO vote on it.":
+    "La trésorerie du plus grand service de staking. Les détenteurs de LDO votent à son sujet.",
+  "A founder of Ethereum. This is the public wallet, called vitalik.eth.":
+    "L'une des personnes qui ont fondé Ethereum. C'est le portefeuille public, appelé vitalik.eth.",
 };

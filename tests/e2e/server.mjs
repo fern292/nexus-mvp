@@ -19,6 +19,8 @@ fake.state.everyoneElse = {
 fake.state.wallets["0x4444444444444444444444444444444444444444"] = { eth: units(2), tokens: {} };
 const TWO_NETWORKS = "0x6666666666666666666666666666666666666666";
 fake.state.bitcoin["bc1qw508d6qejxtdg4y5r3zarvary0c5xw7kv8f3t4"] = 25_000_000;
+// Tether's, on the page with famous wallets.
+fake.state.bitcoin["bc1qjasf9z3h7w3jspkhtgatgpyvvzgpa2wwd2lr0eh5tx44reyn2k7sfc27a4"] = 50_000 * 1e8;
 fake.state.wallets[TWO_NETWORKS] = { eth: units(1), tokens: {} };
 fake.state.elsewhere.base = {
   [TWO_NETWORKS]: {

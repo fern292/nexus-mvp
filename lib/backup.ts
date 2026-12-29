@@ -15,6 +15,8 @@ import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { type Goal } from "@/lib/goal-plan";
 import { goalColumns, goalOf, parseGoal } from "@/lib/goal";
 import { isCoinKey, SOLANA } from "@/lib/networks";
+import { isFollowFrom } from "@/lib/famous";
+import { famousOwner } from "@/lib/famous-list";
 import { MAX_NOTES, parseNote } from "@/lib/notes";
 import { prisma } from "@/lib/prisma";
 import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
@@ -98,6 +100,8 @@ interface Backup {
   plans: Array<{ contract: string; name: string; usd: number; every: Every; startsAt: string }>;
   /** Nor these. */
   notes: Array<{ contract: string; text: string; remindAt: string | null }>;
+  /** Nor whose big moves they hear about. */
+  famous: Array<{ id: string; minUsd: number }>;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
   /** The same for each wallet. Older files don't have it. */
@@ -118,6 +122,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     picks,
     targets,
     plans,
+    famous,
     notes,
     snapshots,
     values,
@@ -141,6 +146,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     prisma.marketPick.findMany({ where, ...oldestFirst }),
     prisma.target.findMany({ where }),
     prisma.buyingPlan.findMany({ where, ...oldestFirst }),
+    prisma.famousFollow.findMany({ where, orderBy: { famousId: asc } }),
     prisma.note.findMany({
       where,
       orderBy: { contract: asc },
@@ -237,6 +243,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       startsAt: startsAt.toISOString(),
     })),
     notes: notes.map((n) => ({ ...n, remindAt: n.remindAt?.toISOString() ?? null })),
+    famous: famous.map(({ famousId, minUsd }) => ({ id: famousId, minUsd })),
     history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
       at: s.createdAt.toISOString(),
       totalUsd: s.totalUsd,
@@ -446,6 +453,14 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         startsAt: startsAt.toISOString(),
       };
     }),
+    famous: unique(
+      // One that isn't on the list any more is left out.
+      list(file.famous ?? [], 200).flatMap(({ id, minUsd }) => {
+        if (typeof id !== "string" || !isFollowFrom(minUsd)) throw broken();
+        return famousOwner(id) ? [{ id, minUsd }] : [];
+      }),
+      (f) => f.id
+    ),
     notes: unique(
       list(file.notes ?? [], MAX_NOTES).map((n) => ({
         contract: contractOf(n.contract),
@@ -494,6 +509,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.target.deleteMany({ where });
     await tx.buyingPlan.deleteMany({ where });
     await tx.note.deleteMany({ where });
+    await tx.famousFollow.deleteMany({ where });
     await tx.portfolioSnapshot.deleteMany({ where });
     await tx.wallet.deleteMany({ where });
     await tx.portfolio.deleteMany({ where });
@@ -580,6 +596,9 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
       })),
     });
     await tx.note.createMany({ data: backup.notes.map((n) => ({ ...n, userId })) });
+    await tx.famousFollow.createMany({
+      data: backup.famous.map(({ id: famousId, minUsd }) => ({ userId, famousId, minUsd })),
+    });
     await tx.portfolioSnapshot.createMany({
       data: backup.history.map(({ at, totalUsd, portfolio }) => ({
         userId,
