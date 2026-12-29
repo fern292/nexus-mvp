@@ -5,7 +5,7 @@ import { checkLongTerm, describeSoon } from "@/lib/long-term";
 import { prisma } from "@/lib/prisma";
 import { checkEveryAlert } from "@/lib/total-alerts";
 import { answer, request } from "../support/http";
-import { createUser, LINK, setUpTestWorld, tokens } from "../support/setup";
+import { createUser, fake, LINK, setUpTestWorld, tokens } from "../support/setup";
 
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
@@ -94,6 +94,24 @@ it("counts only coins that are still there, and stays quiet while it is paused",
   await prisma.alert.updateMany({ data: { isActive: true } });
   await checkLongTerm();
   expect(await told()).toEqual([`1 ETH will be long-term in 5 days. ${MORE}`]);
+});
+
+it("counts all of a coin, also what was added a moment ago and has no price yet", async () => {
+  await buy("native", 10, 4);
+  await prisma.asset.create({
+    data: {
+      portfolioId: (await prisma.portfolio.create({ data: { userId: user.id, name: "Mine" } })).id,
+      chainId: 1,
+      contract: "native",
+      symbol: "ETH",
+      decimals: 18,
+      balance: tokens(5).toString(),
+    },
+  });
+  await buy("native", 5, 6);
+  fake.state.pricesDown = true;
+  await checkLongTerm();
+  expect(await told()).toEqual([`15 ETH will be long-term in 6 days. ${MORE}`]);
 });
 
 it("finds the words for it, also in another language", () => {

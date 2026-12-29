@@ -2,6 +2,7 @@ import type { CheckResult } from "@/lib/alert-checker";
 import { formatAmount } from "@/lib/format";
 import { logError } from "@/lib/log";
 import { notify } from "@/lib/notify";
+import { refreshPrices } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { listSellable } from "@/lib/sellable";
 import { becomingLong } from "@/lib/what-if";
@@ -83,6 +84,8 @@ export async function checkLongTerm(userId?: string): Promise<CheckResult> {
     try {
       result.checked++;
       const after = watchedUntil && watchedUntil > today ? watchedUntil : today;
+      // A coin without a price is left out, and each day is only looked at once.
+      await refreshPrices(owner);
       const coins = await listSoon(owner, after, until, today);
       // Only the run that moves the day tells about it, even when two overlap.
       const claim = await prisma.alert.updateMany({
