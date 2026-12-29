@@ -19,12 +19,15 @@ const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(
  * The sales at a loss of one coin that have a purchase within 30 days. Coins bought before the
  * sale only count when some of them were left after it: selling what you just bought isn't buying
  * it back. Rewards and gifts weren't bought.
+ *
+ * The UK has nothing to warn about, as its way of matching has done something with them already.
  */
 export function findBuyBacks(
   trades: Purchase[],
   method: TaxMethod = "first",
   moves: Move[] = []
 ): BuyBack[] {
+  if (method === "uk") return [];
   const lots = method === "average" ? matchAverage(null, trades) : matchSales(null, trades, moves);
   const losses = new Map<string, number>();
   for (const { soldOn, gainUsd } of lots) {

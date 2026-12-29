@@ -18,6 +18,8 @@ export interface SoldLot<Coin> {
   movedFrom?: string;
   /** Nobody wrote that move down. Folioheron only concludes it from the sale. */
   isAssumed?: boolean;
+  /** Which of the UK's rules the cost comes from. */
+  rule?: "same day" | "30 days" | "pool";
 }
 
 /**
@@ -157,12 +159,15 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
   return { sold, lots };
 }
 
-/** How the cost of what was sold is counted: the coins bought first, or the average of all. */
-export const TAX_METHODS = ["first", "average"] as const;
+/**
+ * How the cost of what was sold is counted: the coins bought first, the average of all, or the way
+ * the United Kingdom does it.
+ */
+export const TAX_METHODS = ["first", "average", "uk"] as const;
 export type TaxMethod = (typeof TAX_METHODS)[number];
 
 export const readMethod = (value: unknown): TaxMethod =>
-  value === "average" ? "average" : "first";
+  TAX_METHODS.find((method) => method === value) ?? "first";
 
 /**
  * What was sold of one coin, where each cost the average of all that were there. It doesn't matter
@@ -200,6 +205,115 @@ export function matchAverage<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin
   }
   return sold;
 }
+
+const UK_DAYS = 30;
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * What was sold of one coin, matched the way HMRC describes in its Cryptoassets Manual from
+ * CRYPTO22200 on: with what was bought the same day, then with what was bought in the 30 days
+ * after, where the earliest sale and the earliest purchase go first, and then with the average of
+ * everything else. All sales of a day are one, and so are all purchases.
+ */
+export function matchUk<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[] {
+  const days = new Map<string, { bought: number; cost: number; sold: number; received: number }>();
+  for (const { kind, boughtOn, amount, paidUsd } of trades) {
+    const day = days.get(boughtOn) ?? { bought: 0, cost: 0, sold: 0, received: 0 };
+    if (kind === "BUY") {
+      day.bought += amount;
+      day.cost += paidUsd;
+    } else {
+      day.sold += amount;
+      day.received += paidUsd;
+    }
+    days.set(boughtOn, day);
+  }
+  const list = [...days]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([day, sums]) => ({
+      day,
+      ...sums,
+      buysLeft: sums.bought,
+      salesLeft: sums.sold,
+      parts: [] as Array<Pick<SoldLot<Coin>, "amount" | "boughtOn" | "costUsd" | "rule">>,
+    }));
+  type Day = (typeof list)[number];
+
+  const match = (sale: Day, purchase: Day, rule: "same day" | "30 days") => {
+    const amount = Math.min(sale.salesLeft, purchase.buysLeft);
+    if (amount <= 0) return;
+    const costUsd = cents((purchase.cost * amount) / purchase.bought);
+    sale.parts.push({ amount, boughtOn: purchase.day, costUsd, rule });
+    // What is left after 0.1 + 0.2 - 0.3 isn't a coin.
+    const rest = (left: number, all: number) => (isSpeck(left - amount, all) ? 0 : left - amount);
+    sale.salesLeft = rest(sale.salesLeft, sale.sold);
+    purchase.buysLeft = rest(purchase.buysLeft, purchase.bought);
+  };
+  for (const day of list) match(day, day, "same day");
+  for (const sale of list) {
+    const isSoon = ({ day }: Day) =>
+      day > sale.day && Date.parse(day) - Date.parse(sale.day) <= UK_DAYS * DAY_MS;
+    for (const purchase of list.filter(isSoon)) match(sale, purchase, "30 days");
+  }
+
+  let pool = 0;
+  let poolCost = 0;
+  return list.flatMap((day) => {
+    if (day.buysLeft > 0) {
+      pool += day.buysLeft;
+      poolCost += (day.cost * day.buysLeft) / day.bought;
+    }
+    if (day.salesLeft > 0) {
+      const isAll = day.salesLeft >= pool || isSpeck(pool - day.salesLeft, pool);
+      const known = isSpeck(day.salesLeft - pool, day.sold)
+        ? day.salesLeft
+        : Math.min(day.salesLeft, pool);
+      if (pool > 0) {
+        const cost = isAll ? poolCost : (poolCost * known) / pool;
+        day.parts.push({ amount: known, boughtOn: null, costUsd: cents(cost), rule: "pool" });
+        pool = isAll ? 0 : pool - known;
+        poolCost = isAll ? 0 : poolCost - cost;
+      }
+      const rest = pool > 0 || known >= day.salesLeft ? 0 : day.salesLeft - known;
+      if (rest > 0) day.parts.push({ amount: rest, boughtOn: null, costUsd: null });
+    }
+    // The lines of a day have to add up to what its sales brought in, to the cent.
+    let left = cents(day.received);
+    return day.parts.map((part, i) => {
+      const isLast = i === day.parts.length - 1;
+      const receivedUsd = isLast ? left : cents((day.received * part.amount) / day.sold);
+      left = cents(left - receivedUsd);
+      const gainUsd = part.costUsd === null ? null : cents(receivedUsd - part.costUsd);
+      return { coin, ...part, soldOn: day.day, receivedUsd, gainUsd, isLong: null };
+    });
+  });
+}
+
+/** How many sales there were for the UK, where all of one coin on one day are one. */
+export const countDisposals = (lots: SoldLot<{ contract: string }>[]) =>
+  new Set(lots.map((lot) => `${lot.coin.contract} ${lot.soldOn}`)).size;
+
+/** The gains and losses of a year apart, as the UK asks for both. */
+export function splitGains(lots: SoldLot<{ contract: string }>[]) {
+  const sales = new Map<string, number>();
+  for (const { coin, soldOn, gainUsd } of lots) {
+    const key = `${coin.contract} ${soldOn}`;
+    sales.set(key, (sales.get(key) ?? 0) + (gainUsd ?? 0));
+  }
+  const sum = (sign: number) =>
+    cents([...sales.values()].reduce((total, gain) => total + Math.max(0, sign * gain), 0));
+  return { gainsUsd: sum(1), lossesUsd: sum(-1) };
+}
+
+/** The tax year a day is in. The UK's begins on April 6, and is named here after that year. */
+export function taxYearOf(day: string, method: TaxMethod = "first"): number {
+  const year = Number(day.slice(0, 4));
+  return method === "uk" && day.slice(5) < "04-06" ? year - 1 : year;
+}
+
+/** As people there write it: 2025/26 for the UK. */
+export const nameTaxYear = (year: number, method: TaxMethod) =>
+  method === "uk" ? `${year}/${String((year + 1) % 100).padStart(2, "0")}` : String(year);
 
 /** Coins that came in as a reward, with what they were worth that day. */
 export interface Reward<Coin> {
@@ -258,13 +372,16 @@ export interface TaxReport<Coin> {
 export function reportYear<Coin>(
   allLots: SoldLot<Coin>[],
   allRewards: Reward<Coin>[],
-  wanted: number | null
+  wanted: number | null,
+  method: TaxMethod = "first"
 ): TaxReport<Coin> {
-  const yearOf = (day: string) => Number(day.slice(0, 4));
+  const yearOf = (day: string) => taxYearOf(day, method);
   const days = [...allLots.map((l) => l.soldOn), ...allRewards.map((r) => r.day)];
   const years = [...new Set(days.map(yearOf))].sort((a, b) => b - a);
   const year =
-    wanted !== null && years.includes(wanted) ? wanted : (years[0] ?? new Date().getUTCFullYear());
+    wanted !== null && years.includes(wanted)
+      ? wanted
+      : (years[0] ?? yearOf(new Date().toISOString().slice(0, 10)));
   const lots = allLots
     .filter((lot) => yearOf(lot.soldOn) === year)
     .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
@@ -295,9 +412,26 @@ export const TAX_NOTES = [
 
 export const AVERAGE_NOTES = [
   "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.",
-  "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.",
+  "Canada works this way. The United Kingdom has rules of its own, which you can choose above. Other countries differ, so check which method yours wants.",
   "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.",
-  "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.",
+  "Years run from January to December. A few countries have a tax year of their own.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "This is a record to help you, not tax advice.",
 ];
+
+export const UK_NOTES = [
+  "Each coin you sell is matched with those you bought the same day, then with those you bought in the 30 days after, and then with all the others at their average cost. This is what HMRC asks for.",
+  "So buying a coin again within 30 days of selling it changes what that sale made.",
+  "The tax year runs from April 6 to April 5. 2025/26 is the one that began on April 6, 2025.",
+  "For 2026/27 the first £3,000 of all your gains together is tax-free. You may have to report what you sold even when you owe nothing, so check gov.uk.",
+  "A loss only counts once you report it to HMRC. You have up to four years after the end of the tax year for that.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "This is a record to help you, not tax advice.",
+];
+
+/** What to know before using a report, by the way its cost is counted. */
+export const METHOD_NOTES: Record<TaxMethod, string[]> = {
+  first: TAX_NOTES,
+  average: AVERAGE_NOTES,
+  uk: UK_NOTES,
+};

@@ -776,6 +776,14 @@ describe("purchases", () => {
     expect(other.headers.get("content-disposition")).toContain("folioheron-average-cost-2025.xlsx");
     expect((await other.arrayBuffer()).byteLength).toBeGreaterThan(1000);
 
+    // January is still in the tax year that began the April before.
+    expect(await read("?method=uk")).toMatchObject({
+      years: [2024, 2023],
+      lots: [{ amount: 15, receivedUsd: 300, costUsd: 114.47, rule: "pool" }],
+    });
+    const uk = await download(request("/?as=tax&year=2024&method=uk"));
+    expect(uk.headers.get("content-disposition")).toContain("folioheron-uk-taxes-2024-25.xlsx");
+
     // The service turns the first question away, so it is asked again a little later.
     fake.state.ratesBusy = 1;
     // In euros each amount has the rate of its own day: 0.5 before 2017, and 0.8 of the bank since.

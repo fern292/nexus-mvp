@@ -1851,8 +1851,8 @@ export const pt: Words = {
   "First bought, first sold": "Primeira comprada, primeira vendida",
   "Average cost": "Custo médio",
   "How the cost counts": "Como o custo é contado",
-  "The United States counts the coins you bought first. Canada counts the average cost.":
-    "Os Estados Unidos contam as moedas compradas primeiro. O Canadá conta o custo médio.",
+  "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom has rules of its own.":
+    "Os Estados Unidos contam primeiro as moedas que você comprou antes, e o Canadá o custo médio. O Reino Unido tem regras próprias.",
   "Tax report at average cost": "Relatório fiscal pelo custo médio",
   "What you made by selling, where each coin cost the average of all you had, and what came in as rewards.":
     "O que você ganhou ao vender, em que cada moeda custou a média de todas as que você tinha, e o que entrou como recompensas.",
@@ -1864,14 +1864,14 @@ export const pt: Words = {
     "{0} entraram como recompensas em {1}, contadas pelo que valiam no dia. Muitos países tributam isso como renda.",
   "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.":
     "Cada moeda que você vende conta com o custo médio de todas as que você tinha naquele dia, onde quer que estivessem. Comprar mais muda a média, e vender não.",
-  "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.":
-    "O Canadá faz assim. O Reino Unido quase sempre também, mas lá contam primeiro as moedas compradas no mesmo dia ou nos 30 dias depois de uma venda. Outros países são diferentes, então veja qual método o seu pede.",
+  "Canada works this way. The United Kingdom has rules of its own, which you can choose above. Other countries differ, so check which method yours wants.":
+    "O Canadá funciona assim. O Reino Unido tem regras próprias, que você pode escolher acima. Outros países são diferentes, então confira qual método o seu quer.",
   "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.":
     "O Canadá também não conta logo um prejuízo quando você compra a mesma moeda até 30 dias antes ou depois da venda. O Folioheron mostra essas vendas, mas continua contando o prejuízo inteiro.",
   "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.":
     "Todos os valores estão em dólares americanos. Seu país provavelmente os quer na própria moeda, pela cotação de cada dia.",
-  "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.":
-    "Os anos vão de janeiro a dezembro. Alguns países, como o Reino Unido, têm um ano fiscal próprio.",
+  "Years run from January to December. A few countries have a tax year of their own.":
+    "Os anos vão de janeiro a dezembro. Alguns países têm seu próprio ano fiscal.",
   "This sale is at a loss, and you bought the same coin within 30 days of it: {0}.":
     "Esta venda é com prejuízo, e você comprou a mesma moeda a menos de 31 dias dela: {0}.",
   "You sold this coin at a loss within 30 days of this purchase: {0}.":
@@ -1980,4 +1980,32 @@ export const pt: Words = {
     "Esta página soma o que você anotou. Importe um arquivo ou adicione uma compra em <0>Compras e vendas</0>.",
   "It counts what you wrote down or imported. A swap is a sale and a purchase. What a sale made goes by the average cost of the coin, so the <0>tax report</0> can say something else.":
     "Conta o que você anotou ou importou. Uma troca é uma venda e uma compra. O ganho de uma venda usa o custo médio da moeda, então o <0>relatório fiscal</0> pode dizer outra coisa.",
+  "Each coin you sell is matched with those you bought the same day, then with those you bought in the 30 days after, and then with all the others at their average cost. This is what HMRC asks for.":
+    "Cada moeda que você vende é comparada com as que comprou no mesmo dia, depois com as que comprou nos 30 dias seguintes, e depois com todas as outras pelo custo médio. É o que o HMRC pede.",
+  "So buying a coin again within 30 days of selling it changes what that sale made.":
+    "Então comprar de novo uma moeda até 30 dias depois de vendê-la muda o ganho dessa venda.",
+  "The tax year runs from April 6 to April 5. 2025/26 is the one that began on April 6, 2025.":
+    "O ano fiscal vai de 6 de abril a 5 de abril. 2025/26 é o que começou em 6 de abril de 2025.",
+  "For 2026/27 the first £3,000 of all your gains together is tax-free. You may have to report what you sold even when you owe nothing, so check gov.uk.":
+    "Para 2026/27, as primeiras £3,000 de todos os seus ganhos juntos são isentas de imposto. Talvez você precise declarar o que vendeu mesmo sem dever nada, então consulte gov.uk.",
+  "A loss only counts once you report it to HMRC. You have up to four years after the end of the tax year for that.":
+    "Uma perda só conta quando você a declara ao HMRC. Você tem até quatro anos depois do fim do ano fiscal para isso.",
+  "UK rules": "Regras do Reino Unido",
+  "UK tax report": "Relatório fiscal do Reino Unido",
+  "What you made by selling, matched with your purchases the way HMRC wants it, and what came in as rewards.":
+    "O que você ganhou vendendo, comparado com suas compras como o HMRC pede, e o que chegou como recompensa.",
+  "Cost of those bought the same day": "Custo das que você comprou no mesmo dia",
+  "Cost of those bought on {0}, within 30 days after":
+    "Custo das que você comprou em {0}, nos 30 dias seguintes",
+  "Average cost of the others": "Custo médio das outras",
+  "From one sale": "De uma venda",
+  "From {0} sales": "De {0} vendas",
+  Gains: "Ganhos",
+  Losses: "Perdas",
+  "Of the sales that made something": "Das vendas que deram lucro",
+  "Of the sales that lost something": "Das vendas que deram prejuízo",
+  "Together these sold for {0}. All sales of a coin on one day count as one, which can take more than one line here.":
+    "Juntas foram vendidas por {0}. Todas as vendas de uma moeda em um dia contam como uma, que aqui pode ocupar mais de uma linha.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. HMRC usually taxes that as income.":
+    "Chegaram {0} em recompensas em {1}, contadas pelo que valiam no dia. O HMRC costuma tributar isso como renda.",
 };

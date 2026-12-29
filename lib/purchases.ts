@@ -14,9 +14,11 @@ import {
   listRewards,
   matchAverage,
   matchSales,
+  matchUk,
   reportYear,
   type TaxMethod,
   type TaxReport,
+  taxYearOf,
 } from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
 import { readNumber } from "@/lib/typed-number";
@@ -352,16 +354,19 @@ export async function readTaxReport(
     coins.flatMap(({ coin, trades }) =>
       method === "average"
         ? matchAverage(coin, trades)
-        : matchSales(coin, trades, moves.get(coin.contract))
+        : method === "uk"
+          ? matchUk(coin, trades)
+          : matchSales(coin, trades, moves.get(coin.contract))
     ),
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
-    year
+    year,
+    method
   );
   const buyBacks = coins
     .flatMap(({ coin, trades }) =>
       findBuyBacks(trades, method, moves.get(coin.contract)).map((b) => ({ ...b, coin }))
     )
-    .filter((b) => Number(b.soldOn.slice(0, 4)) === report.year)
+    .filter((b) => taxYearOf(b.soldOn, method) === report.year)
     .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
   return { ...report, buyBacks, currency, bank: rates?.bank ?? null };
 }

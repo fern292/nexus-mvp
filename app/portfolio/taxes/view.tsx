@@ -19,10 +19,12 @@ import { DOLLARS } from "@/lib/currency";
 import {
   addUpLots,
   addUpRewards,
-  AVERAGE_NOTES,
+  countDisposals,
   DOLLAR_NOTE,
+  METHOD_NOTES,
+  nameTaxYear,
   RATE_NOTES,
-  TAX_NOTES,
+  splitGains,
   type TaxMethod,
 } from "@/lib/tax-report";
 import { useTaxMethod } from "@/lib/use-tax-method";
@@ -33,7 +35,16 @@ type Lot = TaxReport["lots"][number];
 const METHODS: Array<{ value: TaxMethod; label: string }> = [
   { value: "first", label: "First bought, first sold" },
   { value: "average", label: "Average cost" },
+  { value: "uk", label: "UK rules" },
 ];
+const POUNDS = "GBP";
+
+/** What the UK matched a sale with, in words. */
+const RULES = {
+  "same day": "Cost of those bought the same day",
+  "30 days": "Cost of those bought on {0}, within 30 days after",
+  pool: "Average cost of the others",
+};
 
 function LotRow({ lot, currency }: { lot: Lot; currency: string }) {
   const tr = useTr();
@@ -48,6 +59,7 @@ function LotRow({ lot, currency }: { lot: Lot; currency: string }) {
     place,
     movedFrom,
     isAssumed,
+    rule,
   } = lot;
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
@@ -60,10 +72,13 @@ function LotRow({ lot, currency }: { lot: Lot; currency: string }) {
           {tr.amount(amount)} {coin.symbol || coin.name}
         </Link>
         <p className="text-sm text-mute">
-          {boughtOn && <>{tr("Bought {0},", tr.day(boughtOn))} </>}
-          {boughtOn ? tr("sold") : tr("Sold")} {tr.day(soldOn)}
+          {boughtOn && !rule && <>{tr("Bought {0},", tr.day(boughtOn))} </>}
+          {boughtOn && !rule ? tr("sold") : tr("Sold")} {tr.day(soldOn)}
           {place && <> {tr("in {0}", place)}</>}
         </p>
+        {rule && (
+          <p className="text-sm text-mute">{tr(RULES[rule], boughtOn && tr.day(boughtOn))}</p>
+        )}
         {movedFrom && (
           <p className="text-sm text-mute">
             {tr(
@@ -163,7 +178,15 @@ function BuyBacks({ report, note }: { report: TaxReport; note: string }) {
 }
 
 /** What came in as a reward, which most countries look at apart from sales. */
-function Rewards({ report, note }: { report: TaxReport; note: string }) {
+function Rewards({
+  report,
+  note,
+  yearName = String(report.year),
+}: {
+  report: TaxReport;
+  note: string;
+  yearName?: string;
+}) {
   const tr = useTr();
   const { currency } = report;
   const rewards = addUpRewards(report.rewards);
@@ -172,7 +195,7 @@ function Rewards({ report, note }: { report: TaxReport; note: string }) {
   return (
     <Panel title={tr("Rewards and staking")}>
       <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
-        {tr(note, tr.dollars(income, currency), report.year)}
+        {tr(note, tr.dollars(income, currency), yearName)}
       </p>
       <ul>
         {rewards.map(({ coin, amount, usd, times }) => (
@@ -250,6 +273,71 @@ function AverageReport({ report }: { report: TaxReport }) {
       <Rewards
         report={report}
         note="{0} came in as rewards in {1}, counted at what they were worth on the day. Many countries tax that as income."
+      />
+    </>
+  );
+}
+
+/** What someone sold in a tax year of the United Kingdom, where gains and losses are told apart. */
+function UkReport({ report }: { report: TaxReport }) {
+  const tr = useTr();
+  const { year, lots, currency } = report;
+  const known = lots.filter((l) => l.costUsd !== null);
+  const { gainUsd, receivedUsd } = addUpLots(known);
+  const { gainsUsd, lossesUsd } = splitGains(known);
+  const count = countDisposals(lots);
+  const name = nameTaxYear(year, "uk");
+  const figures = [
+    [
+      tr("Gain or loss in {0}", name),
+      gainUsd,
+      count === 1 ? tr("From one sale") : tr("From {0} sales", count.toLocaleString("en-US")),
+    ],
+    [tr("Gains"), gainsUsd, tr("Of the sales that made something")],
+    [tr("Losses"), -lossesUsd, tr("Of the sales that lost something")],
+  ] as const;
+  return (
+    <>
+      <dl className="grid gap-4 sm:grid-cols-3">
+        {figures.map(([label, usd, note]) => (
+          <div key={label} className={`${cardClass} p-5`}>
+            <dt className="font-medium text-soft">{label}</dt>
+            <dd>
+              <span className="block text-2xl font-medium tabular-nums">
+                {known.length === 0 ? (
+                  <span className="text-mute">{tr("None")}</span>
+                ) : (
+                  <Change percent={usd} text={tr.dollarGain(usd, currency)} />
+                )}
+              </span>
+              <span className="mt-1 block text-sm text-mute">{note}</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
+      <Lots
+        key={`unknown ${year}`}
+        currency={currency}
+        title={tr("Cost unknown")}
+        note={tr(
+          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
+        )}
+        lots={lots.filter((l) => l.costUsd === null)}
+      />
+      <Lots
+        key={`sales ${year}`}
+        currency={currency}
+        title={tr("Sales")}
+        note={tr(
+          "Together these sold for {0}. All sales of a coin on one day count as one, which can take more than one line here.",
+          tr.dollars(receivedUsd, currency)
+        )}
+        lots={known}
+      />
+      <Rewards
+        report={report}
+        note="{0} came in as rewards in {1}, counted at what they were worth on the day. HMRC usually taxes that as income."
+        yearName={name}
       />
     </>
   );
@@ -353,10 +441,13 @@ export function TaxView() {
   const [year, setYear] = useState<number | null>(null);
   const [method, setMethod] = useTaxMethod();
   const isAverage = method === "average";
+  const isUk = method === "uk";
   /** Null until someone chooses. The US wants dollars, and other countries their own money. */
   const [asked, setAsked] = useState<string | null>(null);
   const own = tr.currency.code;
-  const currency = asked ?? (isAverage ? own : DOLLARS.code);
+  const choices = [...new Set([...(isUk ? [POUNDS] : []), DOLLARS.code, own])];
+  const usual = isUk ? POUNDS : isAverage ? own : DOLLARS.code;
+  const currency = asked && choices.includes(asked) ? asked : usual;
   const isDollars = currency === DOLLARS.code;
   const names = new Intl.DisplayNames(tr.locale, { type: "currency" });
   const { data, error } = useApi<{ data: TaxReport }>(
@@ -371,20 +462,26 @@ export function TaxView() {
       </Link>
       <PageHeader
         title={
-          isAverage
-            ? tr("Tax report at average cost")
-            : isDollars
-              ? tr("US tax report")
-              : tr("Tax report")
+          isUk
+            ? tr("UK tax report")
+            : isAverage
+              ? tr("Tax report at average cost")
+              : isDollars
+                ? tr("US tax report")
+                : tr("Tax report")
         }
         subtitle={
-          isAverage
+          isUk
             ? tr(
-                "What you made by selling, where each coin cost the average of all you had, and what came in as rewards."
+                "What you made by selling, matched with your purchases the way HMRC wants it, and what came in as rewards."
               )
-            : tr(
-                "What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
-              )
+            : isAverage
+              ? tr(
+                  "What you made by selling, where each coin cost the average of all you had, and what came in as rewards."
+                )
+              : tr(
+                  "What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
+                )
         }
       >
         {report && report.years.length > 0 && (
@@ -393,7 +490,7 @@ export function TaxView() {
             download
             className={secondaryButton}
           >
-            {tr("Download {0} for Excel", report.year)}
+            {tr("Download {0} for Excel", nameTaxYear(report.year, method))}
           </a>
         )}
       </PageHeader>
@@ -402,7 +499,11 @@ export function TaxView() {
           {METHODS.map(({ value, label }) => (
             <button
               key={value}
-              onClick={() => setMethod(value)}
+              onClick={() => {
+                setMethod(value);
+                setAsked(null);
+                setYear(null);
+              }}
               aria-pressed={value === method}
               className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
             >
@@ -412,12 +513,12 @@ export function TaxView() {
         </div>
         <p className="mt-2 text-sm text-mute">
           {tr(
-            "The United States counts the coins you bought first. Canada counts the average cost."
+            "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom has rules of its own."
           )}
         </p>
-        {own !== DOLLARS.code ? (
+        {choices.length > 1 ? (
           <div role="group" aria-label={tr("Currency")} className="mt-4 flex flex-wrap gap-2">
-            {[DOLLARS.code, own].map((code) => (
+            {choices.map((code) => (
               <button
                 key={code}
                 onClick={() => setAsked(code)}
@@ -447,7 +548,7 @@ export function TaxView() {
               aria-pressed={y === report.year}
               className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
             >
-              {y}
+              {nameTaxYear(y, method)}
             </button>
           ))}
         </div>
@@ -462,6 +563,8 @@ export function TaxView() {
             "You haven't written down any sales or rewards, so there is nothing to report. Buying coins and keeping them isn't taxed."
           )}
         </p>
+      ) : isUk ? (
+        <UkReport report={report} />
       ) : isAverage ? (
         <AverageReport report={report} />
       ) : (
@@ -478,9 +581,9 @@ export function TaxView() {
               )}
             </li>
           ) : (
-            isAverage && <li>{tr(DOLLAR_NOTE)}</li>
+            (isAverage || isUk) && <li>{tr(DOLLAR_NOTE)}</li>
           )}
-          {(isAverage ? AVERAGE_NOTES : TAX_NOTES).map((note) => (
+          {METHOD_NOTES[method].map((note) => (
             <li key={note}>{tr(note)}</li>
           ))}
         </ul>

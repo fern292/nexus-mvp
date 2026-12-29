@@ -8,7 +8,16 @@ import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
 import { DOLLARS as US_DOLLARS } from "@/lib/currency";
-import { addUpLots, AVERAGE_NOTES, DOLLAR_NOTE, RATE_NOTES, TAX_NOTES } from "@/lib/tax-report";
+import {
+  addUpLots,
+  AVERAGE_NOTES,
+  DOLLAR_NOTE,
+  nameTaxYear,
+  RATE_NOTES,
+  splitGains,
+  TAX_NOTES,
+  UK_NOTES,
+} from "@/lib/tax-report";
 import { salesByYear } from "@/lib/trade-table";
 
 type TaxReport = Awaited<ReturnType<typeof readTaxReport>>;
@@ -344,6 +353,83 @@ export async function writeAverageReport(userId: string, wanted: number | null, 
       `Sales in ${year}, at the average cost of each coin.`,
       rateNote(report) ?? DOLLAR_NOTE,
       ...AVERAGE_NOTES,
+    ]),
+  ]).toBuffer();
+  return { year, file };
+}
+
+const RULES = {
+  "same day": "Bought the same day",
+  "30 days": "Bought within 30 days after",
+  pool: "Average of the others",
+};
+
+/** What was sold in a UK tax year, matched the way HMRC wants it. */
+export async function writeUkReport(userId: string, wanted: number | null, asked?: string) {
+  const report = await readTaxReport(userId, wanted, "uk", asked);
+  const { year, lots, currency } = report;
+  const total = addUpLots(lots);
+  const { gainsUsd, lossesUsd } = splitGains(lots);
+  const bold = (value: string) => ({ value, fontWeight: "bold" as const });
+  const line = (label: string, usd: number) => [
+    bold(label),
+    null,
+    null,
+    null,
+    null,
+    null,
+    null,
+    number(usd, DOLLARS),
+  ];
+  const file = await writeExcelFile([
+    {
+      sheet: "Sales",
+      stickyRowsCount: 1,
+      columns: widths(18, 10, 26, 18, 28, 20, 20, 20),
+      data: [
+        head(
+          "Sold",
+          "Coin",
+          "Name",
+          "Amount",
+          "Matched with",
+          `Received (${currency})`,
+          `Cost (${currency})`,
+          `Gain or loss (${currency})`
+        ),
+        ...lots.map((lot) => [
+          date(lot.soldOn, "yyyy-mm-dd"),
+          text(lot.coin.symbol),
+          text(lot.coin.name),
+          number(lot.amount, COINS),
+          text(
+            lot.rule
+              ? `${RULES[lot.rule]}${lot.rule === "30 days" ? `, ${lot.boughtOn}` : ""}`
+              : "Unknown"
+          ),
+          number(lot.receivedUsd, DOLLARS),
+          lot.costUsd === null ? text("Unknown") : number(lot.costUsd, DOLLARS),
+          number(lot.gainUsd, DOLLARS),
+        ]),
+        [
+          bold("Total"),
+          null,
+          null,
+          null,
+          null,
+          number(total.receivedUsd, DOLLARS),
+          number(total.costUsd, DOLLARS),
+          number(total.gainUsd, DOLLARS),
+        ],
+        line("Gains", gainsUsd),
+        line("Losses", lossesUsd),
+      ],
+    },
+    ...rewardSheet(report),
+    aboutSheet([
+      `Sales in the UK tax year ${nameTaxYear(year, "uk")}.`,
+      rateNote(report) ?? DOLLAR_NOTE,
+      ...UK_NOTES,
     ]),
   ]).toBuffer();
   return { year, file };

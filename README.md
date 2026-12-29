@@ -61,7 +61,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   report of each year's sales in which the coins bought first are sold first, in each wallet or
   exchange on its own as the IRS wants since 2025, split into coins kept
   for up to a year and for longer, and what came in as rewards, with an Excel file in
-  the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
+  the columns of Form 8949. The United Kingdom has a report of its own, which matches sales with
+  purchases of the same day, then of the 30 days after, and then with the average of the rest, for each
+  tax year from April 6. Coins that were moved to another wallet or exchange keep the day they
   were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
   For countries that count the average cost, such as Canada, the same report can be switched to that,
   with an Excel file of its own. It can be in US dollars, or in the currency

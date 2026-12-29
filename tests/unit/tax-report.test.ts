@@ -7,7 +7,11 @@ import {
   listRewards,
   matchAverage,
   matchSales,
+  matchUk,
+  nameTaxYear,
   reportYear,
+  splitGains,
+  taxYearOf,
 } from "@/lib/tax-report";
 
 const trade = (kind: Purchase["kind"], boughtOn: string, amount: number, paidUsd: number) => ({
@@ -270,4 +274,126 @@ it("never makes or loses coins or costs by moving them", () => {
     expect(total.costUsd).toBeCloseTo(130, 1);
     expect(total.receivedUsd).toBeCloseTo(800);
   }
+});
+
+/** What a day's sales cost and made, in whole pounds as in HMRC's examples. */
+const ukGains = (trades: Purchase[]) => {
+  const days: Record<string, number> = {};
+  for (const { soldOn, gainUsd } of matchUk("TOKEN", trades)) {
+    days[soldOn] = (days[soldOn] ?? 0) + gainUsd!;
+  }
+  return Object.fromEntries(Object.entries(days).map(([day, gain]) => [day, Math.round(gain)]));
+};
+
+it("matches sales the way of the examples in HMRC's Cryptoassets Manual", () => {
+  // CRYPTO22252, the same day.
+  const same = [
+    buy("2025-01-01", 5000, 500),
+    sell("2025-06-23", 1000, 800),
+    buy("2025-06-23", 1600, 1000),
+    sell("2025-06-23", 500, 600),
+  ];
+  // They round the cost up to £938, which makes it £462.
+  expect(matchUk("B", same)).toMatchObject([
+    { amount: 1500, costUsd: 937.5, gainUsd: 462.5, rule: "same day" },
+  ]);
+  // 5,100 are left for £562.50.
+  expect(matchUk("B", [...same, sell("2025-12-01", 5100, 0)]).at(-1)).toMatchObject({
+    costUsd: 562.5,
+    rule: "pool",
+  });
+
+  // CRYPTO22253, the 30 days after.
+  const soon = [
+    buy("2024-01-01", 2000, 1000),
+    sell("2025-03-31", 1000, 400),
+    sell("2025-04-20", 500, 150),
+    buy("2025-04-21", 700, 175),
+    buy("2025-04-28", 500, 100),
+    buy("2025-05-01", 500, 150),
+  ];
+  expect(ukGains(soon)).toEqual({ "2025-03-31": 165, "2025-04-20": 20 });
+  expect(matchUk("C", soon).map((l) => [l.amount, l.boughtOn, l.costUsd])).toEqual([
+    [700, "2025-04-21", 175],
+    [300, "2025-04-28", 60],
+    [200, "2025-04-28", 40],
+    [300, "2025-05-01", 90],
+  ]);
+  expect(matchUk("C", [...soon, sell("2025-12-01", 2200, 0)]).at(-1)).toMatchObject({
+    costUsd: 1060,
+  });
+
+  // CRYPTO22254, the same day and the pool.
+  const both = [
+    buy("2024-01-01", 8000, 1000),
+    sell("2025-01-31", 5000, 500),
+    buy("2025-01-31", 4000, 320),
+    buy("2025-01-31", 1000, 75),
+    buy("2025-01-31", 1000, 70),
+    sell("2025-01-31", 2000, 142),
+    buy("2025-01-31", 500, 35),
+  ];
+  expect(matchUk("D", both)).toMatchObject([
+    { amount: 6500, costUsd: 500 },
+    { amount: 500, costUsd: 62.5 },
+  ]);
+  expect(addUpLots(matchUk("D", both))).toEqual({
+    receivedUsd: 642,
+    costUsd: 562.5,
+    gainUsd: 79.5,
+  });
+
+  // CRYPTO22255, the 30 days after and the pool.
+  expect(
+    ukGains([
+      buy("2024-01-01", 14000, 200000),
+      sell("2025-08-30", 4000, 160000),
+      buy("2025-09-11", 500, 17500),
+    ])
+  ).toEqual({ "2025-08-30": 92500 });
+
+  // CRYPTO22256, all three.
+  expect(
+    ukGains([
+      buy("2024-01-01", 100000, 300000),
+      buy("2025-07-31", 10000, 45000),
+      sell("2025-07-31", 30000, 150000),
+      sell("2025-08-05", 20000, 100000),
+      buy("2025-08-06", 50000, 225000),
+      sell("2025-08-07", 100000, 150000),
+    ])
+  ).toEqual({ "2025-07-31": 15000, "2025-08-05": 10000, "2025-08-07": -163636 });
+});
+
+it("leaves a purchase on day 31 out, and says what nobody knows the cost of", () => {
+  const trades = [buy("2025-01-01", 1, 10), sell("2025-03-01", 1, 30)];
+  expect(matchUk("X", [...trades, buy("2025-03-31", 1, 25)])[0]).toMatchObject({ costUsd: 25 });
+  expect(matchUk("X", [...trades, buy("2025-04-01", 1, 25)])[0]).toMatchObject({ costUsd: 10 });
+  expect(matchUk("X", [buy("2025-01-01", 1, 10), sell("2025-06-01", 4, 100)])).toMatchObject([
+    { amount: 1, receivedUsd: 25, costUsd: 10, gainUsd: 15 },
+    { amount: 3, receivedUsd: 75, costUsd: null, gainUsd: null },
+  ]);
+  // Three tenths are three tenths, however they were bought.
+  expect(
+    matchUk("X", [buy("2025-01-01", 0.1, 1), buy("2025-01-02", 0.2, 2), sell("2025-06-01", 0.3, 9)])
+  ).toMatchObject([{ costUsd: 3, gainUsd: 6 }]);
+});
+
+it("has a tax year that begins on April 6 for the UK", () => {
+  expect([taxYearOf("2026-04-05", "uk"), taxYearOf("2026-04-06", "uk")]).toEqual([2025, 2026]);
+  expect(taxYearOf("2026-04-05")).toBe(2026);
+  expect([nameTaxYear(2025, "uk"), nameTaxYear(1999, "uk"), nameTaxYear(2025, "first")]).toEqual([
+    "2025/26",
+    "1999/00",
+    "2025",
+  ]);
+  const coin = { contract: "x" };
+  const lots = matchUk(coin, [
+    buy("2024-01-01", 3, 30),
+    sell("2026-04-05", 1, 50),
+    sell("2026-04-06", 1, 4),
+  ]);
+  const report = reportYear(lots, [], null, "uk");
+  expect(report).toMatchObject({ years: [2026, 2025], year: 2026, lots: [{ gainUsd: -6 }] });
+  expect(splitGains(lots)).toEqual({ gainsUsd: 40, lossesUsd: 6 });
 });

@@ -6,7 +6,7 @@ import { readMethod } from "@/lib/tax-report";
 
 /**
  * GET /api/tax-report?year=2026: what was sold that year, the coins bought first going first. With
- * &method=average each costs the average of all. &currency=CAD has it in Canadian dollars, at the
+ * &method=average each costs the average of all, and &method=uk goes by the UK's rules and tax year. &currency=CAD has it in Canadian dollars, at the
  * rate of each day.
  */
 export const GET = withUser(async (user, request: NextRequest) => {

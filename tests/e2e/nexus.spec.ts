@@ -573,6 +573,18 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   const average = page.waitForEvent("download");
   await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
   expect((await average).suggestedFilename()).toMatch(/^folioheron-average-cost-\d+\.xlsx$/);
+  // The United Kingdom has its own matching, tax year and money.
+  await page.getByRole("button", { name: "UK rules" }).click();
+  await expect(page.getByRole("heading", { name: "UK tax report" })).toBeVisible();
+  await expect(page.getByText(/^Gain or loss in 20\d\d\/\d\d$/).locator("+ dd")).toContainText("£");
+  await expect(page.getByText("Average cost of the others").first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "taxes-uk", project.name);
+  const uk = page.waitForEvent("download");
+  await page.getByRole("link", { name: /^Download 20\d\d\/\d\d for Excel/ }).click();
+  expect((await uk).suggestedFilename()).toMatch(/^folioheron-uk-taxes-\d+-\d\d-gbp\.xlsx$/);
+  await page.getByRole("button", { name: "Average cost" }).click();
+  await expect(page.getByRole("heading", { name: "Tax report at average cost" })).toBeVisible();
   await page.reload();
   await expect(page.getByRole("button", { name: "Average cost" })).toHaveAttribute(
     "aria-pressed",
@@ -1620,6 +1632,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/taxes",
     "portfolio/sell",
     "portfolio/losses",
+    "portfolio/year",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
