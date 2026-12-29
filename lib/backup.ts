@@ -479,11 +479,11 @@ export type BackupSummary = ReturnType<typeof summarize>;
 /** Put a backup in place of what someone has now. All of it, or nothing when something fails. */
 export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<void> {
   const userId = user.id;
-  const ownAddress = user.address.toLowerCase();
+  const ownAddress = user.address;
   // Every demo has a wallet of its own, so the one of an earlier demo becomes this one's.
   const addressNow = (address: string) => {
     const isOwn = backup.wallets.some((w) => w.address === address && w.isPrimary);
-    return backup.isDemo && isOwn ? ownAddress : address;
+    return backup.isDemo && isOwn && ownAddress ? ownAddress : address;
   };
   const wallets = await withLock(userId, async (tx) => {
     const where = { userId };

@@ -205,7 +205,7 @@ export function YourData() {
       <h2 className="text-lg font-semibold">{tr("Your data")}</h2>
       <p className="text-[0.9375rem] text-mute">
         {tr.rich(
-          "Folioheron doesn't know your name, email address or phone number. Read <0>what it does keep</0>.",
+          "Folioheron never asks for your name or phone number. Read <0>what it does keep</0>.",
           (s) => (
             <Link href="/privacy" className={linkClass}>
               {s}

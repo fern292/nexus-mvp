@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import { cookies } from "next/headers";
 import { connection } from "next/server";
+import { emailEnabled } from "@/lib/email";
 import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/Language";
 import { appUrl } from "@/lib/config";
@@ -82,7 +83,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           currency={currency}
           startsHidden={readHidden((await cookies()).get(HIDDEN_COOKIE)?.value)}
         >
-          <AppShell>{children}</AppShell>
+          <AppShell hasEmail={emailEnabled()}>{children}</AppShell>
         </LanguageProvider>
       </body>
     </html>

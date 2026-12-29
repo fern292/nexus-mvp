@@ -6,12 +6,12 @@ import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { InstallApp } from "@/components/InstallApp";
 import { PlainList, PlainSection } from "@/components/PlainSection";
-import { ConnectButton, DemoButton } from "@/components/SignIn";
+import { SignInButton, DemoButton } from "@/components/SignIn";
 import { LookChoice } from "@/components/LookChoice";
 import { TextSize } from "@/components/TextSize";
 import { useTour } from "@/components/Tour";
 import { linkClass, PageHeader, primaryButton } from "@/components/ui";
-import { isDemoAvailable } from "@/lib/wallet";
+import { isDemoAvailable, useAuth } from "@/lib/wallet";
 
 const WORDS = [
   {
@@ -76,9 +76,9 @@ const ownSteps = (tr: RichTr) => [
     ),
   },
   {
-    title: tr("Press “Connect wallet” in Folioheron"),
+    title: tr("Press “Sign in” in Folioheron"),
     text: tr(
-      "Your wallet opens and asks you to sign in. The message says “Sign in to Folioheron. This is free and moves no funds.”"
+      "Choose your wallet there. It opens and shows a message: “Sign in to Folioheron. This is free and moves no funds.”"
     ),
   },
   {
@@ -108,6 +108,7 @@ const GONE = [
 export function HelpView() {
   const tr = useTr();
   const { status } = useSession();
+  const { hasEmail } = useAuth();
   const startTour = useTour();
   const isSignedIn = status === "authenticated";
   return (
@@ -156,6 +157,13 @@ export function HelpView() {
         </dl>
       </PlainSection>
       <PlainSection id="start" icon="wallet" title={tr("Use Folioheron with your own coins")}>
+        {hasEmail && (
+          <p className="mb-5">
+            {tr(
+              "You don't need a wallet. Sign in with your email address, and type in your coins by hand. If you do have coins in a wallet, or want one, this is how it goes:"
+            )}
+          </p>
+        )}
         <ol className="space-y-4">
           {ownSteps(tr).map(({ title, text }, i) => (
             <li key={title} className="flex gap-4">
@@ -174,7 +182,7 @@ export function HelpView() {
         </ol>
         {status === "unauthenticated" && (
           <div className="mt-6">
-            <ConnectButton size="lg" />
+            <SignInButton size="lg" />
           </div>
         )}
       </PlainSection>
@@ -193,7 +201,7 @@ export function HelpView() {
         <PlainList items={SAFETY.map((text) => tr(text))} />
         <p className="mt-5">
           {tr.rich(
-            "Folioheron doesn't know your name or email address. Read <0>what it does keep</0>.",
+            "Folioheron never asks for your name or phone number. Read <0>what it does keep</0>.",
             (s) => (
               <Link href="/privacy" className={linkClass}>
                 {s}

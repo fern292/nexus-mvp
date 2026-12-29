@@ -110,7 +110,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
     { address, ensName, label: label || null },
     user.address
   );
-  if (user.isDemo) await refillSampleWallet(id, address, user.address);
+  if (user.isDemo && user.address) await refillSampleWallet(id, address, user.address);
   // A wallet that was already followed may not have been read while no portfolio was synced with it.
   let sync: SyncResult | null = await syncWallet(id);
   if (sync.status === "skipped") {

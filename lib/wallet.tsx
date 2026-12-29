@@ -17,9 +17,9 @@ interface EIP1193Provider {
 
 interface AuthContextValue {
   /** What is happening right now, for buttons and spinners. */
-  busy: ConnectorId | "demo" | null;
+  busy: ConnectorId | "demo" | "email" | null;
   /** What went wrong last, and which way in it belongs to. */
-  error: { from: "wallet" | "noWallet" | "demo"; message: string } | null;
+  error: { from: "wallet" | "noWallet" | "demo" | "email"; message: string } | null;
   clearError: () => void;
   /** The link a phone wallet has to open, while one is being paired. */
   pairingUri: string | null;
@@ -28,6 +28,11 @@ interface AuthContextValue {
   signInWithWallet: (connector: ConnectorId) => Promise<boolean>;
   /** Sign in with a wallet from `createDemoWallet`. */
   signInToDemo: (wallet: Signer) => Promise<boolean>;
+  /** Whether codes can be sent to an email address. */
+  hasEmail: boolean;
+  /** Have a code sent. */
+  askForCode: (email: string) => Promise<boolean>;
+  signInWithCode: (email: string, code: string) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -112,7 +117,13 @@ function readableError(err: unknown): string {
   return err instanceof Error && err.message ? err.message : "Sign-in failed. Try again.";
 }
 
-export function AuthProvider({ children }: { children: React.ReactNode }) {
+export function AuthProvider({
+  hasEmail,
+  children,
+}: {
+  hasEmail: boolean;
+  children: React.ReactNode;
+}) {
   const [busy, setBusy] = useState<AuthContextValue["busy"]>(null);
   const [error, setError] = useState<AuthContextValue["error"]>(null);
 
@@ -166,6 +177,32 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
+  const withEmail = useCallback(async (step: () => Promise<unknown>) => {
+    setBusy("email");
+    setError(null);
+    try {
+      await step();
+      return true;
+    } catch (err) {
+      setError({ from: "email", message: readableError(err) });
+      return false;
+    } finally {
+      setBusy(null);
+    }
+  }, []);
+  const askForCode = useCallback(
+    (email: string) => withEmail(() => api("/api/auth/email", "POST", { email })),
+    [withEmail]
+  );
+  const signInWithCode = useCallback(
+    (email: string, code: string) =>
+      withEmail(async () => {
+        const result = await signIn("email", { email, code, redirect: false });
+        if (!result?.ok) throw new Error(signInError(result, "That code isn't right."));
+      }),
+    [withEmail]
+  );
+
   const value = useMemo<AuthContextValue>(
     () => ({
       busy,
@@ -175,12 +212,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       cancelPairing,
       signInWithWallet,
       signInToDemo,
+      hasEmail,
+      askForCode,
+      signInWithCode,
       signOut: async () => {
         await forgetThisDevice();
         await signOut({ redirect: false });
       },
     }),
-    [busy, error, pairingUri, cancelPairing, signInWithWallet, signInToDemo]
+    [
+      busy,
+      error,
+      pairingUri,
+      cancelPairing,
+      signInWithWallet,
+      signInToDemo,
+      hasEmail,
+      askForCode,
+      signInWithCode,
+    ]
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
@@ -189,7 +239,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 /** The signed-in wallet's ENS name, once it is known. */
 export function useEnsName(): string | null {
   const { data: session } = useSession();
-  const isOwn = session ? !session.user.isDemo : false;
+  const isOwn = Boolean(session?.user.address && !session.user.isDemo);
   const { data } = useQuery({
     queryKey: ["/api/ens"],
     queryFn: () => api<{ data: { name: string | null } }>("/api/ens"),

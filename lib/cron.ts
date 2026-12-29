@@ -71,6 +71,7 @@ async function recordTypedPortfolios(since: Date) {
 export async function runScheduledCheck(): Promise<CronResult> {
   const started = Date.now();
   await prisma.verificationToken.deleteMany({ where: { expires: { lt: new Date() } } });
+  await prisma.emailCode.deleteMany({ where: { expires: { lt: new Date() } } });
   await prisma.attempt.deleteMany({ where: { resetAt: { lt: new Date() } } });
   await prisma.arrival.deleteMany({
     where: { createdAt: { lt: new Date(started - 7 * 24 * HOUR_MS) } },

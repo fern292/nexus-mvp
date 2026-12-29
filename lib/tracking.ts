@@ -107,7 +107,7 @@ export function addWallet(
   userId: string,
   portfolioId: string,
   wallet: { address: string; ensName: string | null; label: string | null },
-  ownAddress: string
+  ownAddress: string | null
 ) {
   return withLock(userId, async (tx) => {
     await tx.portfolio.update({ where: { id: portfolioId }, data: { isSynced: true } });

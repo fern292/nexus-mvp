@@ -29,7 +29,7 @@ export function noteProblem(text: string): string | null {
     return "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.";
   }
   if (/[^\s@]+@[^\s@]+\.\p{L}{2,}/u.test(text)) {
-    return "Leave out email addresses. Folioheron keeps nothing that names a person.";
+    return "Leave out email addresses. A note is no place for who someone is.";
   }
   return null;
 }

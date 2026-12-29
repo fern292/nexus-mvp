@@ -17,7 +17,7 @@ async function expectAccessible(page: Page, where: string) {
 test("the front page works with a screen reader", async ({ page }) => {
   await page.goto("/");
   await expectAccessible(page, "front");
-  await page.getByRole("button", { name: "Connect wallet" }).first().click();
+  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
   await expectAccessible(page, "connect");
   for (const path of ["market", "market/bitcoin"]) {
     await page.goto(`/${path}`);

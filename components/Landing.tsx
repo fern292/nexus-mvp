@@ -5,7 +5,7 @@ import Link from "next/link";
 import { ValueChart, MoverBars } from "@/components/charts";
 import { Icon, TokenMark, type IconName } from "@/components/icons";
 import { SyncBadge } from "@/components/PortfolioPicker";
-import { ConnectButton, DemoButton } from "@/components/SignIn";
+import { SignInButton, DemoButton } from "@/components/SignIn";
 import { cardClass, Change, linkClass, quietButton, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
 
@@ -137,7 +137,7 @@ export function Landing() {
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
-          <ConnectButton size="lg" />
+          <SignInButton size="lg" />
           <DemoButton />
           <Link href="/market" className={`${quietButton} px-6 py-3 text-base`}>
             {tr("See the market")}
@@ -187,7 +187,7 @@ export function Landing() {
           icon="lock"
           title={tr("Read-only by design")}
           text={tr(
-            "You sign one free message to log in. Folioheron never asks to move your funds."
+            "Signing in is free and gives no access to your coins. Folioheron never asks to move your funds."
           )}
         >
           <div className="grid gap-5 text-[0.9375rem] sm:grid-cols-2">

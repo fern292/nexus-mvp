@@ -65,9 +65,9 @@ export function AddWalletForm({
     );
 
   const inside = new Set(portfolio.wallets.map((w) => w.address));
-  const own = session?.user.address.toLowerCase() ?? "";
+  const own = session?.user.address ?? "";
   const known = (wallets?.data ?? []).filter((w) => !inside.has(w.address));
-  const offerOwn = wallets && !inside.has(own) && !known.some((w) => w.address === own);
+  const offerOwn = own && wallets && !inside.has(own) && !known.some((w) => w.address === own);
 
   return (
     <div className="space-y-3">

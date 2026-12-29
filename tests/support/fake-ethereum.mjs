@@ -240,6 +240,9 @@ export function createFakeEthereum() {
     refusedWebhooks: /** @type {string[]} */ ([]),
     /** @type {Array<{ channel: string, name: string, data: string }>} */
     events: [],
+    /** What was handed to the email service. */
+    emails: [],
+    emailDown: false,
     /** Whether Alchemy lists every token a wallet has, or refuses to. */
     listsTokens: false,
     /** Contracts whose balanceOf reverts. */
@@ -369,6 +372,13 @@ export function createFakeEthereum() {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body));
     };
+    if (req.url === "/emails") {
+      let text = "";
+      for await (const chunk of req) text += chunk;
+      if (state.emailDown) return send(500, {});
+      state.emails.push({ ...JSON.parse(text), key: req.headers.authorization });
+      return send(200, { id: "email" });
+    }
     const channel = req.url.match(/^\/channels\/([^/]+)\/messages\?clientType=server$/);
     if (channel) {
       let text = "";

@@ -1,14 +1,18 @@
 import { NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
+import { ApiError } from "@/lib/api-error";
 import { authOptions } from "@/lib/auth";
 import { announce, tabOf, topicOf } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { logError } from "@/lib/log";
 
+export { ApiError };
+
 export interface CurrentUser {
   id: string;
-  address: string;
+  /** The wallet they sign in with. Someone who signs in by email may not have one. */
+  address: string | null;
   isDemo: boolean;
 }
 
@@ -17,27 +21,24 @@ const MAX_CHANGES = 240;
 /** Opening coin after coin takes about five requests each. */
 const MAX_LOOKS = 300;
 
-/** An error whose message is meant for the person using the app. */
-export class ApiError extends Error {
-  constructor(
-    readonly status: number,
-    message: string
-  ) {
-    super(message);
-  }
-}
-
 /** Whoever is signed in, whose account still has to be there. */
 async function findUser(): Promise<{ user: CurrentUser | null; isGone: boolean }> {
   const session = await getServerSession(authOptions);
   if (!session?.user?.id) return { user: null, isGone: false };
   // The session outlives the account when a demo user is cleaned up.
-  const isGone = (await prisma.user.count({ where: { id: session.user.id } })) === 0;
-  return { user: isGone ? null : session.user, isGone };
+  const known = await prisma.user.findUnique({
+    where: { id: session.user.id },
+    select: { signInAddress: true },
+  });
+  if (!known) return { user: null, isGone: true };
+  const { id, isDemo } = session.user;
+  // The wallet of a demo is only in its session. Anyone else can add or remove one meanwhile.
+  const address = isDemo ? session.user.address : known.signInAddress;
+  return { user: { id, isDemo, address }, isGone: false };
 }
 
 /** Turn errors into JSON, without leaking details. */
-async function answering(run: () => Promise<Response>): Promise<Response> {
+export async function answering(run: () => Promise<Response>): Promise<Response> {
   try {
     const response = await run();
     // What someone has is nobody else's business, also not of a cache in between.

@@ -12,6 +12,7 @@ import { createCipheriv, createDecipheriv, createHmac, hkdfSync, randomBytes } f
  */
 export const FINDABLE = [
   "signInAddress",
+  "email",
   "address",
   "endpoint",
   "place",

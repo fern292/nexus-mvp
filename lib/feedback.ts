@@ -17,7 +17,7 @@ export type Mood = (typeof MOODS)[number];
  * send is kept until there is someone.
  */
 export function isOwner({ address, isDemo }: CurrentUser): boolean {
-  return !isDemo && ownerAddresses().includes(address?.toLowerCase());
+  return !isDemo && address !== null && ownerAddresses().includes(address);
 }
 
 export function requireOwner(user: CurrentUser) {

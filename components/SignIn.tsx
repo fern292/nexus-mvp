@@ -1,7 +1,7 @@
 "use client";
 
 import { useTr } from "@/components/Language";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { QRCodeSVG } from "qrcode.react";
@@ -20,6 +20,7 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, type IconName } from "@/components/icons";
 import {
   cardClass,
+  inputClass,
   linkClass,
   Notice,
   primaryButton,
@@ -169,7 +170,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
     <div className="space-y-4">
       <p className="text-soft">
         {tr.rich(
-          "Folioheron shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.",
+          "Folioheron shows what people's digital coins are worth. Many people sign in with their own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.",
           (s) => (
             <b className="font-semibold text-ink">{s}</b>
           )
@@ -227,9 +228,106 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
   );
 }
 
-function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: () => void }) {
+/** Sign in with a code from an email: first the address, then the code. */
+function EmailSignIn({ onDone }: { onDone: () => void }) {
   const tr = useTr();
-  const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet } = useAuth();
+  const { busy, error, clearError, askForCode, signInWithCode } = useAuth();
+  const [email, setEmail] = useState("");
+  const [code, setCode] = useState("");
+  const [isSent, setIsSent] = useState(false);
+  const id = useId();
+  const isBusy = busy === "email";
+  const problem = error?.from === "email" && <Notice tone="error">{tr.any(error.message)}</Notice>;
+
+  if (!isSent) {
+    return (
+      <form
+        onSubmit={async (e) => {
+          e.preventDefault();
+          if (await askForCode(email)) setIsSent(true);
+        }}
+        className="space-y-3"
+      >
+        <label htmlFor={id} className="block font-medium">
+          {tr("Your email address")}
+        </label>
+        <input
+          id={id}
+          type="email"
+          autoComplete="email"
+          required
+          maxLength={254}
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className={inputClass}
+        />
+        <button type="submit" disabled={busy !== null} className={`${primaryButton} w-full`}>
+          {isBusy && <Spinner />}
+          {tr("Email me a code")}
+        </button>
+        {problem}
+        <p className="text-[0.9375rem] text-mute">
+          {tr("No password to remember. It works for new and existing accounts.")}
+        </p>
+      </form>
+    );
+  }
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (await signInWithCode(email, code)) onDone();
+      }}
+      className="space-y-3"
+    >
+      <p className="text-soft">
+        {tr.rich(
+          "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.",
+          () => (
+            <b className="break-all font-semibold text-ink">{email.trim()}</b>
+          )
+        )}
+      </p>
+      <label htmlFor={id} className="block font-medium">
+        {tr("The 6 digits")}
+      </label>
+      <input
+        id={id}
+        key="code"
+        autoFocus
+        inputMode="numeric"
+        autoComplete="one-time-code"
+        pattern="[0-9 ]{6,7}"
+        maxLength={7}
+        required
+        value={code}
+        onChange={(e) => setCode(e.target.value)}
+        className={`${inputClass} text-center font-mono text-2xl tracking-[0.3em]`}
+      />
+      <button type="submit" disabled={busy !== null} className={`${primaryButton} w-full`}>
+        {isBusy && <Spinner />}
+        {tr("Sign in")}
+      </button>
+      {problem}
+      <button
+        type="button"
+        onClick={() => {
+          clearError();
+          setCode("");
+          setIsSent(false);
+        }}
+        className={linkClass}
+      >
+        {tr("Another address, or a new code")}
+      </button>
+    </form>
+  );
+}
+
+function SignInModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: () => void }) {
+  const tr = useTr();
+  const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet, hasEmail } =
+    useAuth();
 
   const [showsDemo, setShowsDemo] = useState(isDemo);
   const close = () => {
@@ -244,11 +342,19 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
   }, []);
 
   return (
-    <Dialog title={showsDemo ? tr("Try the demo") : tr("Connect wallet")} onClose={close}>
+    <Dialog title={showsDemo ? tr("Try the demo") : tr("Sign in")} onClose={close}>
       {showsDemo ? (
         <DemoWallet onClose={close} />
       ) : (
         <>
+          {hasEmail && !pairingUri && (
+            <>
+              <EmailSignIn onDone={onClose} />
+              <p className="my-5 flex items-center gap-3 text-[0.9375rem] text-mute before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
+                {tr("or with your wallet")}
+              </p>
+            </>
+          )}
           {pairingUri && <PairingCode uri={pairingUri} />}
           <div className={pairingUri ? "hidden" : "space-y-3"}>
             {WALLETS.map((wallet) => (
@@ -294,7 +400,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
           )}
           <p className="mt-4 text-center text-[0.9375rem] text-mute">
             {tr(
-              "You'll sign a message to prove the wallet is yours. It's free and moves no funds."
+              "With a wallet, you sign a message to prove it's yours. It's free and moves no funds."
             )}
           </p>
           <p className="mt-2 text-center text-[0.9375rem]">
@@ -308,7 +414,7 @@ function WalletModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
   );
 }
 
-export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
+export function SignInButton({ size = "md" }: { size?: "md" | "lg" }) {
   const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
@@ -317,9 +423,9 @@ export function ConnectButton({ size = "md" }: { size?: "md" | "lg" }) {
         onClick={() => setOpen(true)}
         className={`${primaryButton} ${size === "lg" ? "px-6 py-3 text-base" : ""}`}
       >
-        {tr("Connect wallet")}
+        {tr("Sign in")}
       </button>
-      {open && <WalletModal onClose={() => setOpen(false)} />}
+      {open && <SignInModal onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -333,7 +439,7 @@ export function DemoButton() {
       <button onClick={() => setOpen(true)} className={`${secondaryButton} px-6 py-3 text-base`}>
         {tr("Try the demo")}
       </button>
-      {open && <WalletModal isDemo onClose={() => setOpen(false)} />}
+      {open && <SignInModal isDemo onClose={() => setOpen(false)} />}
     </>
   );
 }
@@ -345,7 +451,7 @@ export function useSignInFirst() {
   return {
     isSignedIn: status === "authenticated",
     first: (action: () => void) => (status === "authenticated" ? action() : setOpen(true)),
-    signIn: open && <WalletModal onClose={() => setOpen(false)} />,
+    signIn: open && <SignInModal onClose={() => setOpen(false)} />,
   };
 }
 
@@ -359,7 +465,7 @@ export function LookingAround() {
       <p className="text-soft">
         {tr("Look around freely. Sign in to star coins, set alerts and keep a portfolio.")}
       </p>
-      <ConnectButton />
+      <SignInButton />
     </div>
   );
 }
@@ -383,17 +489,19 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   const ensName = useEnsName();
 
   if (status === "loading") return <Spinner />;
-  if (!session) return <ConnectButton />;
-  const { isDemo, address } = session.user;
+  if (!session) return <SignInButton />;
+  const { isDemo, address, email } = session.user;
+  const name = ensName ?? (address ? formatAddress(address) : email);
   const label = isDemo ? tr("Leave demo") : tr("Sign out");
 
   if (stacked) {
     return (
       <div className="flex w-full flex-col items-center gap-1 px-1 text-sm">
-        <span className="max-w-full truncate text-soft" title={address}>
+        <span className="max-w-full truncate text-soft" title={address ?? email ?? undefined}>
           {isDemo
             ? tr("Demo wallet")
-            : (ensName ?? `${address.slice(0, 4)}...${address.slice(-4)}`)}
+            : (ensName ??
+              (address ? `${address.slice(0, 4)}...${address.slice(-4)}` : email?.split("@")[0]))}
         </span>
         <button
           onClick={signOut}
@@ -408,7 +516,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   return (
     <div className="flex min-w-0 items-center gap-4">
       <span className="hidden truncate text-[0.9375rem] text-soft sm:inline">
-        {isDemo ? tr("Demo wallet") : (ensName ?? formatAddress(address))}
+        {isDemo ? tr("Demo wallet") : name}
       </span>
       <button onClick={signOut} className={quietButton}>
         <Icon name="exit" />
@@ -432,16 +540,14 @@ export function RequireSession({ children }: { children: React.ReactNode }) {
   if (status === "unauthenticated") {
     return (
       <div className={`${cardClass} mx-auto mt-6 max-w-lg p-8 text-center sm:p-10`}>
-        <h1 className="text-xl font-semibold text-ink">
-          {tr("Connect your wallet to see this page")}
-        </h1>
+        <h1 className="text-xl font-semibold text-ink">{tr("Sign in to see this page")}</h1>
         <p className="mt-2 text-mute">
           {isDemoAvailable
             ? tr("Or try everything first with a demo wallet.")
             : tr("Folioheron reads your balances. It can never move your funds.")}
         </p>
         <div className="mt-6 flex flex-wrap items-start justify-center gap-3">
-          <ConnectButton size="lg" />
+          <SignInButton size="lg" />
           <DemoButton />
         </div>
       </div>

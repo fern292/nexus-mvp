@@ -66,6 +66,11 @@ fake.state.webhookUrl = `http://localhost:${port}/api/webhooks/alchemy`;
 // Lets a test send coins to a wallet: POST /<address> with an amount of ETH. If Folioheron asked to be
 // told about that wallet, it is.
 createServer(async (req, res) => {
+  // GET /emails/<address>: the last email that was sent there.
+  if (req.method === "GET") {
+    const to = decodeURIComponent(req.url.split("/")[2] ?? "");
+    return res.end(JSON.stringify(fake.state.emails.findLast((e) => e.to[0] === to) ?? null));
+  }
   let amount = "";
   for await (const chunk of req) amount += chunk;
   const address = req.url.slice(1).toLowerCase();
@@ -104,6 +109,9 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     SALE_TEST_API_URL: upstream,
     INDEX_API_URL: upstream,
     LIVE_API_URL: upstream,
+    EMAIL_API_URL: upstream,
+    RESEND_API_KEY: "email-key",
+    EMAIL_FROM: "Folioheron <hello@nexus.test>",
     ALCHEMY_DASHBOARD_URL: upstream,
     ALCHEMY_AUTH_TOKEN: "dashboard-token",
     ALCHEMY_WEBHOOK_SIGNING_KEY: "sign-key",

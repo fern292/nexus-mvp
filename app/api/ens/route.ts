@@ -8,11 +8,12 @@ import { logError } from "@/lib/log";
  * that nobody else sees a visitor's own connection and their wallet together.
  */
 export const GET = withUser(async ({ address, isDemo }) => {
-  const name = isDemo
-    ? null
-    : await readName(address).catch((err) => {
-        logError("[ens] Failed:", err);
-        return null;
-      });
+  const name =
+    isDemo || !address
+      ? null
+      : await readName(address).catch((err) => {
+          logError("[ens] Failed:", err);
+          return null;
+        });
   return NextResponse.json({ data: { name } });
 });

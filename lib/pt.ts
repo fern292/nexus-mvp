@@ -118,7 +118,6 @@ export const pt: Words = {
   "Write down your recovery phrase": "Anote sua frase de recuperação",
   "MetaMask gives you a list of secret words. Write them on paper and keep them somewhere safe. Anyone who has them can take your coins.":
     "A MetaMask dá uma lista de palavras secretas. Escreva-as em um papel e guarde em um lugar seguro. Quem tiver essas palavras pode levar suas moedas.",
-  "Press “Connect wallet” in Folioheron": "Toque em “Conectar carteira” no Folioheron",
   "Your wallet opens and asks you to sign in. The message says “Sign in to Folioheron. This is free and moves no funds.”":
     "Sua carteira abre e pede que você entre. A mensagem diz “Sign in to Folioheron. This is free and moves no funds.” (Entre no Folioheron. É grátis e não move dinheiro.)",
   "See your coins": "Veja suas moedas",
@@ -143,8 +142,6 @@ export const pt: Words = {
   "Words you'll see": "Palavras que você vai ver",
   "Use Folioheron with your own coins": "Use o Folioheron com suas próprias moedas",
   "Stay safe": "Fique em segurança",
-  "Folioheron doesn't know your name or email address. Read <0>what it does keep</0>.":
-    "O Folioheron não sabe seu nome nem seu e-mail. Leia <0>o que ele guarda</0>.",
   "Folioheron: Ethereum portfolio tracker": "Folioheron: acompanhe seu portfólio de Ethereum",
   "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move.":
     "Todas as moedas das suas carteiras de Ethereum, quanto valem agora, e alertas quando os preços se mexem.",
@@ -652,8 +649,6 @@ export const pt: Words = {
     "Defina um preço, ou uma alta ou queda em um dia. Saiba pelo aplicativo, ou no celular mesmo com o Folioheron fechado.",
   "Enjin Coin is above $0.015": "Enjin Coin está acima de $0.015",
   "Read-only by design": "Feito só para olhar",
-  "You sign one free message to log in. Folioheron never asks to move your funds.":
-    "Você assina uma mensagem grátis para entrar. O Folioheron nunca pede para mover seu dinheiro.",
   Language: "Idioma",
   "For all of Folioheron, on this device.": "Para todo o Folioheron, neste aparelho.",
   "None right now.": "Nenhum agora.",
@@ -870,8 +865,6 @@ export const pt: Words = {
     "Nada para instalar. Não precisa de nome, e-mail nem senha.",
   "Press anything you like. The demo is deleted after a day.":
     "Toque no que quiser. A demonstração é excluída depois de um dia.",
-  "Folioheron shows what people's digital coins are worth. Normally you'd sign in with your own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
-    "O Folioheron mostra quanto valem as moedas digitais das pessoas. Normalmente você entraria com sua própria <0>carteira</0>, um aplicativo que guarda suas moedas. Para a demonstração, emprestamos uma de prática.",
   "What happens when I open it?": "O que acontece quando eu abrir?",
   "With your own wallet, you'd be asked to approve the message below to sign in. The practice wallet does that for you.":
     "Com sua própria carteira, você teria que aprovar a mensagem abaixo para entrar. A carteira de prática faz isso por você.",
@@ -880,7 +873,6 @@ export const pt: Words = {
     "Não foi possível criar a carteira de demonstração. Recarregue a página e tente de novo.",
   "Open the demo": "Abrir a demonstração",
   "Try the demo": "Experimentar a demonstração",
-  "Connect wallet": "Conectar carteira",
   "Continue in your wallet...": "Continue na sua carteira...",
   "Pretend coins. You don't need a wallet": "Moedas de mentira. Você não precisa de carteira",
   "You'll sign a message to prove the wallet is yours. It's free and moves no funds.":
@@ -888,7 +880,6 @@ export const pt: Words = {
   "What is a wallet?": "O que é uma carteira?",
   "Leave demo": "Sair da demo",
   "Sign out": "Sair",
-  "Connect your wallet to see this page": "Conecte sua carteira para ver esta página",
   "Or try everything first with a demo wallet.":
     "Ou experimente tudo antes com uma carteira de demonstração.",
   "Folioheron reads your balances. It can never move your funds.":
@@ -992,8 +983,6 @@ export const pt: Words = {
   "Replace what I have now": "Substituir o que tenho agora",
   "Choose the file": "Escolher o arquivo",
   "Your data": "Seus dados",
-  "Folioheron doesn't know your name, email address or phone number. Read <0>what it does keep</0>.":
-    "O Folioheron não sabe seu nome, e-mail nem telefone. Leia <0>o que ele guarda</0>.",
   Backup: "Backup",
   "A file with your portfolios, purchases, wallets to follow and alerts. Folioheron keeps no copy of it, so put it somewhere safe.":
     "Um arquivo com seus portfólios, compras, carteiras seguidas e alertas. O Folioheron não fica com nenhuma cópia, então guarde-o em um lugar seguro.",
@@ -1234,8 +1223,6 @@ export const pt: Words = {
   purchase: "compra",
   sale: "venda",
   "Folioheron doesn't speak that language": "O Folioheron não fala esse idioma",
-  "Your name, email address, phone number or home address.":
-    "Seu nome, e-mail, telefone ou endereço de casa.",
   "A password, or the secret recovery phrase of your wallet.":
     "Uma senha, ou a frase secreta de recuperação da sua carteira.",
   "Permission to move or spend your coins.": "Permissão para mover ou gastar suas moedas.",
@@ -1796,8 +1783,6 @@ export const pt: Words = {
     "Ela fica salva na sua conta do Folioheron. Não coloque nomes, e nunca escreva uma senha ou frase de recuperação.",
   "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.":
     "Isso parece uma chave privada ou uma frase de recuperação, que pode gastar suas moedas. Nunca a escreva aqui.",
-  "Leave out email addresses. Folioheron keeps nothing that names a person.":
-    "Não coloque endereços de e-mail. O Folioheron não guarda nada que identifique uma pessoa.",
   "A note can have up to 1000 characters": "Uma nota pode ter até 1000 caracteres",
   "Write a note": "Escreva uma nota",
   "You can have up to {0} notes": "Você pode ter até {0} notas",
@@ -2014,4 +1999,54 @@ export const pt: Words = {
   "See the market": "Ver o mercado",
   "That coin isn't on the list. Sign in to add it by its address.":
     "Essa moeda não está na lista. Entre para adicioná-la pelo endereço.",
+  "Your email address": "Seu e-mail",
+  "Email me a code": "Enviar um código",
+  "No password to remember. It works for new and existing accounts.":
+    "Sem senha para lembrar. Funciona para contas novas e existentes.",
+  "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.":
+    "Enviamos um código para <0></0>. Pode levar um minuto. Veja também na pasta de spam.",
+  "The 6 digits": "Os 6 números",
+  "Another address, or a new code": "Outro e-mail, ou um novo código",
+  "or with your wallet": "ou com sua carteira",
+  "That code isn't right.": "Esse código não está certo.",
+  "With a wallet, you sign a message to prove it's yours. It's free and moves no funds.":
+    "Com uma carteira, você assina uma mensagem para provar que ela é sua. É grátis e não move fundos.",
+  "Sign in to see this page": "Entre para ver esta página",
+  "Paste a wallet's address to see the real tokens and amounts in it. Nothing to sign.":
+    "Cole o endereço de uma carteira para ver os tokens e valores reais dela. Nada para assinar.",
+  "Press “Sign in” in Folioheron": "Toque em “Entrar” no Folioheron",
+  "Choose your wallet there. It opens and shows a message: “Sign in to Folioheron. This is free and moves no funds.”":
+    "Escolha ali sua carteira. Ela abre e mostra uma mensagem: “Sign in to Folioheron. This is free and moves no funds.” Quer dizer que entrar é grátis e não move fundos.",
+  "Folioheron never asks for your name or phone number. Read <0>what it does keep</0>.":
+    "O Folioheron nunca pede seu nome nem telefone. Leia <0>o que ele guarda</0>.",
+  "You don't need a wallet. Sign in with your email address, and type in your coins by hand. If you do have coins in a wallet, or want one, this is how it goes:":
+    "Você não precisa de uma carteira. Entre com seu e-mail e digite suas moedas à mão. Se você tem moedas em uma carteira, ou quer uma, é assim:",
+  "Leave out email addresses. A note is no place for who someone is.":
+    "Não inclua e-mails. Uma nota não é lugar para dizer quem é alguém.",
+  "Signing in is free and gives no access to your coins. Folioheron never asks to move your funds.":
+    "Entrar é grátis e não dá acesso às suas moedas. O Folioheron nunca pede para mover seus fundos.",
+  "Your name, phone number or home address.": "Seu nome, telefone ou endereço de casa.",
+  "What you sign in with: the address of your wallet, or your email address. It's how Folioheron knows you when you come back.":
+    "Com o que você entra: o endereço da sua carteira ou seu e-mail. É assim que o Folioheron reconhece você quando volta.",
+  "If you ask for a code by email: that address and a scrambled form of the code, for a few minutes.":
+    "Se você pedir um código por e-mail: esse e-mail e uma forma embaralhada do código, por alguns minutos.",
+  "Wallet and email addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them.":
+    "Os endereços de carteiras e de e-mail, os nomes que você dá às coisas, as notas e as mensagens são trancados antes de serem guardados, com uma chave que não está no banco de dados. Quem tiver só uma cópia do banco de dados não consegue lê-los. Quais moedas, quantas e o que você pagou não são trancados, pois o Folioheron calcula com eles.",
+  "If you sign in with your email address, Resend delivers the code. It sees your address and that message, and nothing of what you keep here. Your address is only used for signing in.":
+    "Se você entra com seu e-mail, a Resend entrega o código. Ela vê seu e-mail e essa mensagem, e nada do que você guarda aqui. Seu e-mail só é usado para entrar.",
+  "That doesn't look like an email address": "Isso não parece um e-mail",
+  "That's a lot of codes. Use the last one you got, or try again later.":
+    "São muitos códigos. Use o último que recebeu, ou tente mais tarde.",
+  "The email couldn't be sent. Try again in a minute.":
+    "Não foi possível enviar o e-mail. Tente de novo em um minuto.",
+  "Type this code in Folioheron. It works for {0} minutes.":
+    "Digite este código no Folioheron. Ele vale por {0} minutos.",
+  "Never give it to anyone, also not to someone who says they are from Folioheron.":
+    "Nunca passe para ninguém, nem para quem disser que é do Folioheron.",
+  "If you didn't ask for it, you can ignore this email. Nobody gets in without the code.":
+    "Se você não pediu, pode ignorar este e-mail. Ninguém entra sem o código.",
+  "{0} is your Folioheron code": "{0} é seu código do Folioheron",
+  "Folioheron shows what people's digital coins are worth. Many people sign in with their own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
+    "O Folioheron mostra quanto valem as moedas digitais das pessoas. Muitas pessoas entram com a própria <0>carteira</0>, um app que guarda suas moedas. Para a demo, emprestamos uma de treino.",
+  "Sign in": "Entrar",
 };

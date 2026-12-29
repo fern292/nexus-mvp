@@ -151,10 +151,11 @@ function PerAccount({ children }: { children: React.ReactNode }) {
   return <QueryProvider key={session?.user.id ?? "signed-out"}>{children}</QueryProvider>;
 }
 
-export function AppShell({ children }: { children: React.ReactNode }) {
+/** `hasEmail` is whether this Folioheron can send codes to sign in with. */
+export function AppShell({ hasEmail, children }: { hasEmail: boolean; children: React.ReactNode }) {
   return (
     <SessionProvider>
-      <AuthProvider>
+      <AuthProvider hasEmail={hasEmail}>
         <PerAccount>
           <ErrorBoundary>
             <Live />

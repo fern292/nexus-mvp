@@ -3,8 +3,9 @@ import "next-auth/jwt";
 
 interface FolioheronUser {
   id: string;
-  /** The wallet that signed in, lower-case. */
-  address: string;
+  /** The wallet of the account, lower-case. It can have an email address instead, or both. */
+  address: string | null;
+  email: string | null;
   isDemo: boolean;
 }
 

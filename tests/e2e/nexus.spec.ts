@@ -265,7 +265,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await expect(page.getByText("All your coins together fall 15% in 24 hours")).toBeVisible();
 
   await page.getByRole("button", { name: "Leave demo" }).click();
-  await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
+  await expect(page.getByText("Sign in to see this page")).toBeVisible();
   expect(problems).toEqual([]);
 });
 
@@ -278,7 +278,7 @@ test("someone without an account can look around", async ({ page }, { project })
   await shot(page, "market-visitor", project.name);
 
   // What needs an account asks for one, and nothing else happens.
-  const dialog = page.getByRole("dialog", { name: "Connect wallet" });
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
   for (const name of ["Add a coin", "Watch list"]) {
     await page.getByRole("button", { name, exact: true }).click();
     await expect(dialog).toBeVisible();
@@ -302,7 +302,7 @@ test("someone without an account can look around", async ({ page }, { project })
   await page.getByRole("link", { name: "Compare with another coin" }).click();
   await expect(page.getByRole("heading", { name: "Compare two coins" })).toBeVisible();
   await page.goto("/portfolio");
-  await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
+  await expect(page.getByText("Sign in to see this page")).toBeVisible();
 });
 
 test("a visitor watches the market", async ({ page }, { project }) => {
@@ -819,7 +819,7 @@ test("a visitor says how much of each coin they want", async ({ page }, { projec
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await shot(page, "connect", project.name);
   await page.getByRole("button", { name: /MetaMask/ }).click();
 
@@ -889,7 +889,7 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
   await expect(page.getByText("No alerts yet")).toBeVisible();
 
   await page.getByRole("button", { name: "Sign out" }).click();
-  await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
+  await expect(page.getByText("Sign in to see this page")).toBeVisible();
 });
 
 test("a visitor can try the coin sound and turn it off", async ({ page }, { project }) => {
@@ -944,7 +944,7 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
 test("a change shows up in another tab right away", async ({ page, context }) => {
   await installWallet(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await page.getByRole("button", { name: "Sync my wallet" }).click();
   await expect(page.getByText("$2,500.00")).toBeVisible();
@@ -1005,7 +1005,7 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   const address = await installWallet(page);
   await listenIn(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await page.getByRole("button", { name: "Sync my wallet" }).click();
   await expect(page.getByText("$2,500.00")).toBeVisible();
@@ -1057,7 +1057,7 @@ test("trouble is said in words, with a way on", async ({ page }, { project }) =>
 test("declining in the wallet asks once and says what happened", async ({ page }) => {
   await installWallet(page, { declines: true });
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await expect(page.getByText("You declined the request in your wallet.")).toBeVisible();
   await expect(page.getByRole("button", { name: /MetaMask/ })).toBeEnabled();
@@ -1116,10 +1116,48 @@ test("a first-time visitor is shown around", async ({ page }, { project }) => {
   await expect(page.getByText("Step 1 of 6")).toBeVisible();
 });
 
+test("signs in with a code from an email", async ({ page }, { project }) => {
+  const email = `${project.name}-${Date.now()}@example.com`;
+  await page.goto("/portfolio");
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Sign in" });
+  await dialog.getByLabel("Your email address").fill(email);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "sign-in", project.name);
+  await dialog.getByRole("button", { name: "Email me a code" }).click();
+  await expect(dialog.getByText(`We sent a code to ${email}`)).toBeVisible();
+
+  const port = process.env.GIFT_PORT || 3199;
+  const sent = await page.request.get(
+    `http://127.0.0.1:${port}/emails/${encodeURIComponent(email)}`
+  );
+  const code: string = (await sent.json()).text.slice(0, 6);
+  const digits = dialog.getByLabel("The 6 digits");
+  await expect(digits).toBeFocused();
+  await digits.fill(code === "000000" ? "111111" : "000000");
+  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(dialog.getByRole("alert")).toHaveText("That code isn't right. Try again.");
+  await shot(page, "sign-in-code", project.name);
+  await digits.fill(code);
+  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
+
+  // No wallet, so nothing on these pages may lean on one.
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("heading", { name: "Sync with a wallet" })).toBeVisible();
+  await shot(page, "home-email", project.name);
+  for (const path of ["wallets", "settings", "alerts", "dashboard", "help"]) {
+    await page.goto(`/${path}`);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByText("Something went wrong")).toHaveCount(0);
+    await expectNoSidewaysScroll(page);
+  }
+});
+
 test("shows where to get a wallet when there is none", async ({ page }, { project }) => {
   await page.goto("/portfolio");
-  await page.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
-  const dialog = page.getByRole("dialog", { name: "Connect wallet" });
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
   await dialog.getByRole("button", { name: /^MetaMask/ }).click();
   await expect(dialog.getByRole("alert")).toHaveText("There's no wallet in this browser yet.");
   const get = dialog.getByRole("link", { name: /^(Get|Install) MetaMask$/ });
@@ -1142,10 +1180,10 @@ test("everything can be reached from the keyboard", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 
-  const connect = page.getByRole("main").getByRole("button", { name: "Connect wallet" });
+  const connect = page.getByRole("main").getByRole("button", { name: "Sign in", exact: true });
   await connect.focus();
   await page.keyboard.press("Enter");
-  const dialog = page.getByRole("dialog", { name: "Connect wallet" });
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
   await expect(dialog).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(dialog).toHaveCount(0);
@@ -1221,7 +1259,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   const owner = await context.newPage();
   await installWallet(owner, { key: OWNER_KEY });
   await owner.goto("/");
-  await owner.getByRole("main").getByRole("button", { name: "Connect wallet" }).click();
+  await owner.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await owner.getByRole("button", { name: /MetaMask/ }).click();
   await expect(owner.getByRole("button", { name: "Sign out" })).toBeVisible();
   await owner.goto("/settings");

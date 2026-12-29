@@ -28,7 +28,7 @@ function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
   const tr = useTr();
   const { data: session } = useSession();
   const add = useAddWallet();
-  const address = session?.user.address ?? "";
+  const address = session?.user.address;
   const choice = "flex flex-col items-start gap-3 rounded-2xl bg-raised p-5";
   return (
     <section className={`${cardClass} p-5 sm:p-7`}>
@@ -37,20 +37,32 @@ function StartPortfolio({ portfolio }: { portfolio: Portfolio }) {
       <div className="mt-5 grid gap-4 md:grid-cols-2">
         <div className={choice}>
           <Icon name="sync" className="h-7 w-7 text-accent" />
-          <h3 className="font-semibold">{tr("Sync with your wallet")}</h3>
+          <h3 className="font-semibold">
+            {address ? tr("Sync with your wallet") : tr("Sync with a wallet")}
+          </h3>
           <p className="flex-1 text-soft">
-            {tr(
-              "Shows the real tokens and amounts in {0}. Nothing to sign.",
-              formatAddress(address)
-            )}
+            {address
+              ? tr(
+                  "Shows the real tokens and amounts in {0}. Nothing to sign.",
+                  formatAddress(address)
+                )
+              : tr(
+                  "Paste a wallet's address to see the real tokens and amounts in it. Nothing to sign."
+                )}
           </p>
-          <button
-            onClick={() => add.mutate({ address, portfolioId: portfolio.id })}
-            disabled={add.isPending}
-            className={primaryButton}
-          >
-            {add.isPending ? tr("Reading your wallet...") : tr("Sync my wallet")}
-          </button>
+          {address ? (
+            <button
+              onClick={() => add.mutate({ address, portfolioId: portfolio.id })}
+              disabled={add.isPending}
+              className={primaryButton}
+            >
+              {add.isPending ? tr("Reading your wallet...") : tr("Sync my wallet")}
+            </button>
+          ) : (
+            <Link href="/wallets" className={primaryButton}>
+              {tr("Add a wallet")}
+            </Link>
+          )}
         </div>
         <div className={choice}>
           <Icon name="hand" className="h-7 w-7 text-accent" />

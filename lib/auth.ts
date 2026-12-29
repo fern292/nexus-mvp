@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { demoEnabled, FIRST_PORTFOLIO } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
+import { checkCode, readEmail } from "@/lib/email-code";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { isSignedByKey, verifySignIn } from "@/lib/siwe";
@@ -33,6 +34,14 @@ export async function findOrCreateUser(address: string) {
   });
 }
 
+export async function findOrCreateByEmail(email: string) {
+  return prisma.user.upsert({
+    where: { email },
+    update: {},
+    create: { email, portfolios: { create: { name: FIRST_PORTFOLIO } } },
+  });
+}
+
 const credentials = {
   message: { label: "Message", type: "text" },
   signature: { label: "Signature", type: "text" },
@@ -53,7 +62,25 @@ export const authOptions: NextAuthOptions = {
         );
         if (!address) return null;
         const user = await findOrCreateUser(address);
-        return { id: user.id, address, isDemo: false };
+        return { id: user.id, address, email: user.email, isDemo: false };
+      },
+    }),
+    CredentialsProvider({
+      id: "email",
+      name: "Email",
+      credentials: {
+        email: { label: "Email", type: "email" },
+        code: { label: "Code", type: "text" },
+      },
+      async authorize(credentials, req) {
+        const email = readEmail(credentials?.email);
+        if (!email || !credentials?.code) return null;
+        if (!(await allowAttempt("email-check", clientIp(req?.headers)))) {
+          throw new Error("That's a lot of tries. Wait a minute.");
+        }
+        if (!(await checkCode(email, credentials.code))) return null;
+        const { id, signInAddress } = await findOrCreateByEmail(email);
+        return { id, address: signInAddress, email, isDemo: false };
       },
     }),
     CredentialsProvider({
@@ -73,7 +100,7 @@ export const authOptions: NextAuthOptions = {
         );
         if (!address) return null;
         const { id } = await createDemoUser(address);
-        return { id, address, isDemo: true };
+        return { id, address, email: null, isDemo: true };
       },
     }),
   ],
@@ -83,12 +110,19 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.address = user.address;
+        token.email = user.email;
         token.isDemo = user.isDemo;
       }
       return token;
     },
     async session({ session, token }) {
-      session.user = { id: token.id, address: token.address, isDemo: token.isDemo };
+      session.user = {
+        id: token.id,
+        address: token.address,
+        // Someone who signed in before there were any has none in their session.
+        email: token.email ?? null,
+        isDemo: token.isDemo,
+      };
       return session;
     },
   },

@@ -144,7 +144,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   account that is deleted after a day. Its coins are made up. Everything else is what a real
   account gets: today's prices, every token, following real wallets, and coins that arrive
   or leave.
-- **Privacy:** Folioheron never asks for a name, an email address or a phone number, and a page in plain
+- **Signing in:** with a wallet, or with a code sent to an email address once `RESEND_API_KEY` and
+  `EMAIL_FROM` are set. There are no passwords. A code works once, for ten minutes and five tries.
+- **Privacy:** Folioheron never asks for a name or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.
 - **Languages:** English, Spanish, Brazilian Portuguese and French. Folioheron starts in the language of the browser, and Settings and the

@@ -10,6 +10,11 @@ vi.mock("next-auth", () => ({
   getServerSession: async () => session.user && session,
 }));
 
+vi.mock("next/headers", () => ({
+  headers: async () => new Headers(),
+  cookies: async () => ({ get: () => undefined }),
+}));
+
 setUpTestWorld();
 
 /** Every request the site answers, found by itself so that a new one is never forgotten. */
@@ -18,6 +23,7 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 /** What works without signing in. Anything else has to refuse. */
 const OPEN = [
   "app/api/auth/[...nextauth]/route.ts",
+  "app/api/auth/email/route.ts",
   "app/api/auth/nonce/route.ts",
   "app/api/market/categories/[id]/route.ts",
   "app/api/market/coins/[id]/details/route.ts",

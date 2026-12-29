@@ -15,6 +15,8 @@ export function setUpTestWorld() {
     process.env.DATA_KEY = "only-for-tests-only-for-tests-only";
     process.env.NEXTAUTH_URL = "https://nexus.test";
     delete process.env.ALCHEMY_API_KEY;
+    process.env.RESEND_API_KEY = "email-key";
+    process.env.EMAIL_FROM = "Folioheron <hello@nexus.test>";
     delete process.env.ABLY_API_KEY;
     delete process.env.ALCHEMY_AUTH_TOKEN;
     delete process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
@@ -38,11 +40,13 @@ export function setUpTestWorld() {
     process.env.SALE_TEST_API_URL = base;
     process.env.LIVE_API_URL = base;
     process.env.ALCHEMY_DASHBOARD_URL = base;
+    process.env.EMAIL_API_URL = base;
     process.env.TOKEN_LIST_URL = `${base}/token-list`;
   });
   beforeEach(async () => {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
+    await prisma.emailCode.deleteMany();
     await prisma.attempt.deleteMany();
     await prisma.marketData.deleteMany();
     forgetMarket();
@@ -86,6 +90,8 @@ export function setUpTestWorld() {
       ratesBusy: 0,
       marketCalls: 0,
       events: [],
+      emails: [],
+      emailDown: false,
     });
     fake.state.broken.clear();
     fake.state.collections.clear();

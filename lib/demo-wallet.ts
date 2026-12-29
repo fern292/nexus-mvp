@@ -9,7 +9,11 @@ export async function readSampleWallet(walletId: string): Promise<Holding[] | nu
 }
 
 /** Fill a wallet again that a visitor removed and then added back, if it is one of the demo's. */
-export async function refillSampleWallet(walletId: string, address: string, ownAddress: string) {
+export async function refillSampleWallet(
+  walletId: string,
+  address: string,
+  ownAddress: string | null
+) {
   const wallet =
     address === ownAddress
       ? DEMO_WALLET
