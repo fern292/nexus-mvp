@@ -36,7 +36,8 @@ const MOVERS = [
   { contract: "btc", symbol: "BTC", name: "Bitcoin", change24h: 0.8, gainUsd: 23.48 },
 ];
 const POINTS = Array.from({ length: 31 }, (_, i) => ({
-  at: new Date(Date.UTC(2026, 0, i + 1)).toISOString(),
+  // At an hour that is on the same day almost everywhere, so that server and browser agree on it.
+  at: new Date(Date.UTC(2026, 0, i + 1, 10)).toISOString(),
   totalUsd: TOTAL * (1 - (0.005 * (30 - i) - 0.03 * Math.sin(i / 2.6)) * Math.min(1, (30 - i) / 4)),
 }));
 

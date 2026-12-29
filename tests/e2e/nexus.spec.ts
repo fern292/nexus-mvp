@@ -358,6 +358,22 @@ test("search engines can read the pages open to all, and are kept off the rest",
   expect(await (await page.request.get("/robots.txt")).text()).toContain("/sitemap.xml");
 });
 
+test("what the server writes is right in other time zones too", async ({ browser, baseURL }) => {
+  for (const timezoneId of ["America/Los_Angeles", "Pacific/Auckland"]) {
+    const context = await browser.newContext({ timezoneId, baseURL });
+    const page = await context.newPage();
+    const complaints: string[] = [];
+    page.on("pageerror", (err) => complaints.push(err.message));
+    for (const path of ["/", "/market", "/market/kaspa", "/market/famous-wallets/tether"]) {
+      await page.goto(path);
+      await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
+      await page.waitForLoadState("networkidle");
+    }
+    expect(complaints).toEqual([]);
+    await context.close();
+  }
+});
+
 test("a button pressed before the page is ready still works", async ({ page }) => {
   // The scripts come late, as on a slow phone.
   let letThrough = () => {};
