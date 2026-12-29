@@ -745,6 +745,8 @@ describe("purchases", () => {
     expect(other.headers.get("content-disposition")).toContain("folioheron-average-cost-2025.xlsx");
     expect((await other.arrayBuffer()).byteLength).toBeGreaterThan(1000);
 
+    // The service turns the first question away, so it is asked again a little later.
+    fake.state.ratesBusy = 1;
     // In euros each amount has the rate of its own day: 0.5 before 2017, and 0.8 of the bank since.
     await add({ boughtOn: "2016-05-01", amount: "1", paidUsd: "100" });
     await add({ kind: "SELL", boughtOn: "2018-05-01", amount: "1", paidUsd: "100" });

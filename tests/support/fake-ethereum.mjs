@@ -209,6 +209,8 @@ export function createFakeEthereum() {
     ratesDown: false,
     /** What was asked about past exchange rates. */
     dailyRatesAsked: [],
+    /** How many questions about them to turn away first. */
+    ratesBusy: 0,
     transfersElsewhere: /** @type {Record<string, any[]>} */ ({}),
     rpcDown: false,
     pricesDown: false,
@@ -554,6 +556,10 @@ export function createFakeEthereum() {
     if (pathname === "/rates") {
       // Shaped like Frankfurter, with a rate for each week. The central bank began in 2017.
       if (state.ratesDown) return send(503, {});
+      if (state.ratesBusy > 0) {
+        state.ratesBusy--;
+        return send(429, {});
+      }
       state.dailyRatesAsked.push(url.search);
       const quote = url.searchParams.get("quotes");
       const isBank = url.searchParams.has("providers");

@@ -5,6 +5,8 @@ import { prisma } from "@/lib/prisma";
 
 const FRESH_MS = 12 * 60 * 60 * 1000;
 const FIRST_DAY = "2009-01-01";
+/** How long to wait when the service says it gets too many questions, or is busy. */
+const WAITS_MS = [1_500, 3_000];
 /** Longer than any holiday. After that a rate says nothing about the day anymore. */
 const MAX_GAP_DAYS = 14;
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -37,11 +39,18 @@ async function fetchDays(code: string, bank?: string): Promise<Days> {
   const query = new URLSearchParams({ base: "USD", quotes: code, from: FIRST_DAY });
   if (bank) query.set("providers", bank);
   // All days at once. So the service never learns on which days someone bought or sold.
-  const res = await fetch(`${baseUrl()}/rates?${query}`, {
-    headers: { Accept: "application/json" },
-    cache: "no-store",
-    signal: AbortSignal.timeout(10_000),
-  });
+  const ask = () =>
+    fetch(`${baseUrl()}/rates?${query}`, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+      signal: AbortSignal.timeout(10_000),
+    });
+  let res = await ask();
+  for (const wait of WAITS_MS) {
+    if (res.status !== 429 && res.status < 500) break;
+    await new Promise((resolve) => setTimeout(resolve, wait));
+    res = await ask();
+  }
   if (!res.ok) throw new Error(`Exchange rate service answered HTTP ${res.status}`);
   const rows = (await res.json()) as Array<{ date: string; quote: string; rate: number }>;
   return rows
@@ -53,12 +62,12 @@ async function fetchDays(code: string, bank?: string): Promise<Days> {
 /** Those of the central bank, and before it began to publish them an average of others. */
 async function fetchAll(code: string): Promise<Days> {
   const bank = BANKS[code];
-  const [own, average] = await Promise.all([
-    bank ? fetchDays(code, bank.key) : [],
-    fetchDays(code),
-  ]);
+  const own = bank ? await fetchDays(code, bank.key) : [];
   if (bank && own.length === 0) throw new Error(`No rates from ${bank.name}`);
   const first = own[0]?.[0];
+  // Most banks go back far enough, and then one question is all it takes.
+  const isWhole = first && Date.parse(first) - Date.parse(FIRST_DAY) < MAX_GAP_DAYS * DAY_MS;
+  const average = isWhole ? [] : await fetchDays(code);
   const all = [...average.filter(([day]) => !first || day < first), ...own];
   if (all.length === 0) throw new Error(`No daily rates for ${code}`);
   return all;

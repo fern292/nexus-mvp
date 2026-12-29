@@ -81,6 +81,7 @@ export function setUpTestWorld() {
       totalsDown: false,
       ratesDown: false,
       dailyRatesAsked: [],
+      ratesBusy: 0,
       marketCalls: 0,
       events: [],
     });
