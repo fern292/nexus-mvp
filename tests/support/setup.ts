@@ -56,6 +56,7 @@ export function setUpTestWorld() {
     await prisma.feedback.deleteMany();
     await prisma.problem.deleteMany();
     Object.assign(fake.state, {
+      alchemyBusy: 0,
       wallets: {},
       elsewhere: {},
       bitcoin: {},

@@ -180,6 +180,8 @@ export function createFakeEthereum() {
     solanaPages: true,
     solanaRewardsDown: false,
     /** Networks other than Ethereum that don't answer. */
+    // How many more questions are too much at once for Alchemy.
+    alchemyBusy: 0,
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
@@ -543,6 +545,10 @@ export function createFakeEthereum() {
     if (req.method === "POST") {
       const network = req.url.match(/^\/(base|arbitrum|optimism|polygon|bsc|avax)(\/|$)/)?.[1];
       if (state.rpcDown || state.unreachable.has(network)) return send(503, {});
+      if (state.alchemyBusy > 0) {
+        state.alchemyBusy--;
+        return send(429, {});
+      }
       let text = "";
       for await (const chunk of req) text += chunk;
       const body = JSON.parse(text);
@@ -554,6 +560,10 @@ export function createFakeEthereum() {
     if (pathname.endsWith("/getNFTsForOwner")) {
       const network = pathname.split("/")[1];
       if (state.unreachable.has(network)) return send(503, {});
+      if (state.alchemyBusy > 0) {
+        state.alchemyBusy--;
+        return send(429, {});
+      }
       const skipsJunk = url.searchParams.has("excludeFilters[]");
       if (skipsJunk && state.keepsJunk) return send(400, {});
       const own = (state.nfts[network] ?? []).filter((n) => !skipsJunk || !n.contract.isSpam);

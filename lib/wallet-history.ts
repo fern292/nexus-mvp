@@ -1,3 +1,4 @@
+import { askAlchemy, PATIENCE_MS } from "@/lib/ask-alchemy";
 import { alchemyUrl } from "@/lib/chain";
 import { ETHEREUM, keyOf, NETWORKS, owedCoin, type Network } from "@/lib/networks";
 import { KNOWN_TOKENS, NATIVE } from "@/lib/tokens";
@@ -58,7 +59,8 @@ export async function listTransfers(
   /** Such as calls that moved nothing, which are left out otherwise. */
   more: { category?: string[]; excludeZeroValue?: boolean } = {},
   /** Whatever happened before this day isn't needed. */
-  from?: string
+  from?: string,
+  until?: number
 ) {
   const url = alchemyUrl(network);
   if (!url) throw new Error("There is no Alchemy key");
@@ -75,18 +77,14 @@ export async function listTransfers(
       maxCount: `0x${PAGE.toString(16)}`,
       ...(pageKey && { pageKey }),
     };
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "alchemy_getAssetTransfers",
-        params: [query],
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(15_000),
+    const body = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "alchemy_getAssetTransfers",
+      params: [query],
     });
+    const headers = { "Content-Type": "application/json" };
+    const res = await askAlchemy(url, { method: "POST", headers, body }, until);
     // Its address has the key in it, so that stays out of what is said here.
     if (!res.ok) throw new Error(`Alchemy answered HTTP ${res.status}`);
     const { result, error } = (await res.json()) as {
@@ -284,9 +282,10 @@ export async function readMovements(address: string, from?: string) {
 }
 
 async function readNetwork(network: Network, address: string, from?: string) {
+  const until = Date.now() + PATIENCE_MS;
   const sides = await Promise.all([
-    listTransfers(network, "fromAddress", address, {}, from),
-    listTransfers(network, "toAddress", address, {}, from),
+    listTransfers(network, "fromAddress", address, {}, from, until),
+    listTransfers(network, "toAddress", address, {}, from, until),
   ]);
   // Both sides are needed to tell a purchase, so it goes back as far as the shorter list does.
   const block = (t: Transfer) => Number(t.blockNum);

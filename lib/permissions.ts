@@ -139,10 +139,14 @@ type Found = Omit<Permission, "atRiskUsd"> & { token: string; raw: bigint };
  */
 async function readNetwork(owner: string, network: Network, held: Held[], until: number) {
   const rpc = client(network);
-  const { found, hasMore } = await listTransfers(network, "fromAddress", owner, {
-    category: ["external", "erc20"],
-    excludeZeroValue: false,
-  });
+  const { found, hasMore } = await listTransfers(
+    network,
+    "fromAddress",
+    owner,
+    { category: ["external", "erc20"], excludeZeroValue: false },
+    undefined,
+    until
+  );
   // Sending a coin is a call to its contract too, and far more common.
   const sent = new Set(
     found

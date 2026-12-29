@@ -65,6 +65,13 @@ it("lists what a wallet has on every network, without the junk", async () => {
   }
 });
 
+it("asks again when it was too much at once", async () => {
+  fake.state.nfts = { polygon: [nft("9", "Ticket")] };
+  fake.state.alchemyBusy = 9;
+  expect(await read(user.walletId)).toMatchObject({ nfts: [{ name: "Ticket" }], unread: [] });
+  expect(fake.state.alchemyBusy).toBe(0);
+});
+
 it("says what it couldn't read, and stops at some point", async () => {
   fake.state.nfts.ethereum = Array.from({ length: 150 }, (_, i) => nft(String(i), `Ape ${i}`));
   fake.state.unreachable.add("base");

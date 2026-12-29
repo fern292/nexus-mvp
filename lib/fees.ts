@@ -29,7 +29,8 @@ export interface Fees {
 interface Receipt {
   from: string;
   gasUsed: string;
-  effectiveGasPrice: string;
+  /** Missing on Optimism before June 2023, where nearly all of the fee was `l1Fee`. */
+  effectiveGasPrice?: string;
   /** What Base and Optimism add for writing it down on Ethereum. */
   l1Fee?: string;
 }
@@ -39,7 +40,7 @@ const MAX_TRANSACTIONS = 1_000;
 
 /** In the network's own coin. */
 export const feeOf = ({ gasUsed, effectiveGasPrice, l1Fee }: Receipt) =>
-  Number(BigInt(gasUsed) * BigInt(effectiveGasPrice) + BigInt(l1Fee ?? 0)) / 1e18;
+  Number(BigInt(gasUsed) * BigInt(effectiveGasPrice ?? 0) + BigInt(l1Fee ?? 0)) / 1e18;
 
 /** What the coin cost on that day, or on the last one before it that somebody recorded. */
 function priceOn(prices: Map<string, number>, days: string[], day: string): number {
@@ -69,10 +70,14 @@ async function addUpByMonth(
 }
 
 async function readNetwork(owner: string, network: Network, until: number) {
-  const { found, hasMore } = await listTransfers(network, "fromAddress", owner, {
-    category: ["external"],
-    excludeZeroValue: false,
-  });
+  const { found, hasMore } = await listTransfers(
+    network,
+    "fromAddress",
+    owner,
+    { category: ["external"], excludeZeroValue: false },
+    undefined,
+    until
+  );
   if (found.length === 0) return { fees: [], since: null };
   const days = new Map(found.map((t) => [t.hash, t.metadata.blockTimestamp.slice(0, 10)]));
   const hashes = [...days.keys()];

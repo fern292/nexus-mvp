@@ -17,6 +17,7 @@ import {
 } from "viem";
 import { arbitrum, avalanche, base, bsc, mainnet, optimism, polygon } from "viem/chains";
 import { normalize } from "viem/ens";
+import { askAlchemy } from "@/lib/ask-alchemy";
 import { addressOn, ETHEREUM, keyOf, type Network } from "@/lib/networks";
 import type { Token } from "@/lib/tokens";
 import { logError } from "@/lib/log";
@@ -73,19 +74,16 @@ async function discoverContracts(address: string, network: Network): Promise<str
 
   const found: string[] = [];
   let pageKey: string | undefined;
+  const until = Date.now() + 10_000;
   do {
-    const res = await fetch(url, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        jsonrpc: "2.0",
-        id: 1,
-        method: "alchemy_getTokenBalances",
-        params: [address, "erc20", ...(pageKey ? [{ pageKey }] : [])],
-      }),
-      cache: "no-store",
-      signal: AbortSignal.timeout(10_000),
+    const body = JSON.stringify({
+      jsonrpc: "2.0",
+      id: 1,
+      method: "alchemy_getTokenBalances",
+      params: [address, "erc20", ...(pageKey ? [{ pageKey }] : [])],
     });
+    const headers = { "Content-Type": "application/json" };
+    const res = await askAlchemy(url, { method: "POST", headers, body }, until);
     if (!res.ok) throw new Error(`Alchemy answered HTTP ${res.status}`);
     const json = (await res.json()) as {
       result?: {

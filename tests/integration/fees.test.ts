@@ -121,3 +121,19 @@ it("adds up fees on Bitcoin and Solana", async () => {
     { network: "Solana", count: 1, usd: expect.closeTo(0.25, 6) },
   ]);
 });
+
+it("counts old fees on Optimism, which don't say what gas cost there", async () => {
+  const l1Fee = `0x${(1e15).toString(16)}`;
+  pay(daysAgo(0), 0, { effectiveGasPrice: undefined, l1Fee }, "optimism");
+  const { data } = await read(user.walletId);
+  expect(data.unread).toEqual([]);
+  expect(data.fees).toMatchObject([{ network: "Optimism", count: 1, usd: expect.closeTo(2) }]);
+});
+
+it("asks again when it was too much at once", async () => {
+  pay(daysAgo(0), 1_000_000);
+  fake.state.alchemyBusy = 9;
+  const { data } = await read(user.walletId);
+  expect(fake.state.alchemyBusy).toBe(0);
+  expect(data).toMatchObject({ unread: [], fees: [{ network: "Ethereum", count: 1 }] });
+});

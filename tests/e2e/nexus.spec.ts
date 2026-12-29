@@ -291,7 +291,10 @@ test("someone without an account can look around", async ({ page }, { project })
     .getByRole("link", { name: /^Bitcoin/ })
     .first()
     .click();
-  await expect(page.getByRole("heading", { name: "Bitcoin", exact: true })).toBeVisible();
+  // The tall phone picture made every coin's page load ahead at once, and this one waits its turn.
+  await expect(page.getByRole("heading", { name: "Bitcoin", exact: true })).toBeVisible({
+    timeout: 15_000,
+  });
   await expect(page.getByRole("heading", { name: "Key numbers" })).toBeVisible();
   await expect(page.getByText("Look around freely")).toBeVisible();
   await expectNoSidewaysScroll(page);

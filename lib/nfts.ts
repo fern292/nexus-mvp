@@ -1,3 +1,4 @@
+import { askAlchemy, PATIENCE_MS } from "@/lib/ask-alchemy";
 import { alchemyUrl, cleanLabel } from "@/lib/chain";
 import { logError } from "@/lib/log";
 import { NETWORKS, type Network } from "@/lib/networks";
@@ -68,7 +69,7 @@ function toNft(network: Network, owned: Owned): Nft | null {
   };
 }
 
-async function askPage(network: Network, owner: string, pageKey?: string | null) {
+async function askPage(network: Network, owner: string, until: number, pageKey?: string | null) {
   // The same key as for everything else there, at another address.
   const base = alchemyUrl(network)!.replace(".g.alchemy.com/v2/", ".g.alchemy.com/nft/v3/");
   const ask = (skipsJunk: boolean) => {
@@ -80,10 +81,7 @@ async function askPage(network: Network, owner: string, pageKey?: string | null)
       ...(skipsJunk ? { "excludeFilters[]": "SPAM" } : {}),
       ...(pageKey ? { pageKey } : {}),
     });
-    return fetch(`${base}/getNFTsForOwner?${query}`, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(12_000),
-    });
+    return askAlchemy(`${base}/getNFTsForOwner?${query}`, {}, until);
   };
   let res = await ask(true);
   // Not every plan of Alchemy may leave junk out. It is marked as such, so it goes here then.
@@ -95,8 +93,9 @@ async function askPage(network: Network, owner: string, pageKey?: string | null)
 async function readNetwork(network: Network, owner: string) {
   const nfts: Nft[] = [];
   let pageKey: string | null | undefined;
+  const until = Date.now() + PATIENCE_MS;
   for (let page = 0; page < MAX_PAGES && nfts.length < ENOUGH; page++) {
-    const answer = await askPage(network, owner, pageKey);
+    const answer = await askPage(network, owner, until, pageKey);
     nfts.push(...(answer.ownedNfts ?? []).flatMap((owned) => toNft(network, owned) ?? []));
     pageKey = answer.pageKey;
     if (!pageKey) break;

@@ -1,3 +1,4 @@
+import { askAlchemy } from "@/lib/ask-alchemy";
 import { alchemyUrl } from "@/lib/chain";
 import { inParallel } from "@/lib/in-parallel";
 import type { Network } from "@/lib/networks";
@@ -20,16 +21,18 @@ export async function askMany<T>(
     const ids = params.slice(start, start + BATCH).map((_, i) => start + i);
     for (;;) {
       const left = ids.filter((id) => !answers.has(id));
-      const res = await fetch(alchemyUrl(network)!, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          left.map((id) => ({ jsonrpc: "2.0", id, method, params: params[id] }))
-        ),
-        cache: "no-store",
-        signal: AbortSignal.timeout(Math.max(1, Math.min(15_000, until - Date.now()))),
-      });
-      if (!res.ok && res.status !== 429) throw new Error(`Alchemy answered HTTP ${res.status}`);
+      const res = await askAlchemy(
+        alchemyUrl(network)!,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(
+            left.map((id) => ({ jsonrpc: "2.0", id, method, params: params[id] }))
+          ),
+        },
+        until
+      );
+      if (!res.ok) throw new Error(`Alchemy answered HTTP ${res.status}`);
       const said = (await res.json().catch(() => null)) as unknown;
       for (const { id, result } of Array.isArray(said) ? said : []) {
         if (result !== undefined) answers.set(id, result as T);
