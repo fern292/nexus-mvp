@@ -1897,4 +1897,18 @@ export const pt: Words = {
     "Não há taxa de câmbio para um dos dias em que você comprou ou vendeu",
   "There are no exchange rates just now. Try again in a minute, or look at it in US dollars.":
     "Não há taxas de câmbio agora. Tente de novo em um minuto ou veja em dólares americanos.",
+  "All your notes": "Todas as suas notas",
+  "Notes and reminders": "Notas e lembretes",
+  "Buy {0} of {1}, {2}": "Comprar {0} de {1}, {2}",
+  "Coming up": "Próximos",
+  "Change the note about {0}": "Mudar a nota sobre {0}",
+  "Everything you wrote about your coins, and what Folioheron will remind you of.":
+    "Tudo o que você escreveu sobre suas moedas e o que o Folioheron vai lembrar você.",
+  "You have no notes yet. Open a coin and choose “Write a note”, for example about why you bought it.":
+    "Você ainda não tem notas. Abra uma moeda e escolha “Escrever uma nota”, por exemplo sobre por que você a comprou.",
+  "Your notes": "Suas notas",
+  "Search your notes": "Buscar nas suas notas",
+  "No note matches that.": "Nenhuma nota corresponde a isso.",
+  "To be reminded to buy a coin again and again, go to <0>Buying regularly</0>.":
+    "Para ser lembrado de comprar uma moeda várias vezes, vá em <0>Comprar com regularidade</0>.",
 };

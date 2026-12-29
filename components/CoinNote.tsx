@@ -1,7 +1,8 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { useState } from "react";
+import { useId, useState } from "react";
+import Link from "next/link";
 import { useTr } from "@/components/Language";
 import {
   inputClass,
@@ -20,14 +21,15 @@ import { coverAmounts } from "@/lib/hidden";
 const MAX_LENGTH = 1000;
 
 interface NoteProps {
-  coin: MarketCoin;
+  coin: Pick<MarketCoin, "contract" | "name">;
   note: string | null;
   remindAt: string | null;
 }
 
-function NoteForm({ coin, note, remindAt, onClose }: NoteProps & { onClose: () => void }) {
+export function NoteForm({ coin, note, remindAt, onClose }: NoteProps & { onClose: () => void }) {
   const tr = useTr();
   const queryClient = useQueryClient();
+  const id = useId();
   const [text, setText] = useState(note ?? "");
   const oldDay = remindAt ? localDay(new Date(remindAt)) : "";
   const [day, setDay] = useState(oldDay);
@@ -47,7 +49,11 @@ function NoteForm({ coin, note, remindAt, onClose }: NoteProps & { onClose: () =
       });
     },
     onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["/api/market/coins"] });
+      await Promise.all(
+        ["/api/market/coins", "/api/notes"].map((key) =>
+          queryClient.invalidateQueries({ queryKey: [key] })
+        )
+      );
       onClose();
     },
   });
@@ -67,31 +73,31 @@ function NoteForm({ coin, note, remindAt, onClose }: NoteProps & { onClose: () =
           onChange={(e) => setText(e.target.value)}
           maxLength={MAX_LENGTH}
           aria-label={tr("Your note about {0}", coin.name)}
-          aria-describedby="note-hint"
+          aria-describedby={`${id}-hint`}
           placeholder={tr("Why you bought it, or when you plan to sell")}
           className={`${inputClass} h-auto resize-y py-3`}
         />
-        <p id="note-hint" className="mt-2 text-sm text-mute">
+        <p id={`${id}-hint`} className="mt-2 text-sm text-mute">
           {tr(
             "It's saved in your Folioheron account. Leave out names, and never write down a password or recovery phrase."
           )}
         </p>
       </div>
       <div>
-        <label htmlFor="note-day" className="mb-2 block text-[0.9375rem] font-medium text-soft">
+        <label htmlFor={`${id}-day`} className="mb-2 block text-[0.9375rem] font-medium text-soft">
           {tr("Remind me on")}
           <span className="font-normal text-mute"> {tr("(optional)")}</span>
         </label>
         <input
-          id="note-day"
+          id={`${id}-day`}
           type="date"
           min={tomorrow()}
           value={day}
           onChange={(e) => setDay(e.target.value)}
-          aria-describedby="note-day-hint"
+          aria-describedby={`${id}-day-hint`}
           className={`${inputClass} sm:max-w-xs`}
         />
-        <p id="note-day-hint" className="mt-2 text-sm text-mute">
+        <p id={`${id}-day-hint`} className="mt-2 text-sm text-mute">
           {tr(
             "At 9 in the morning, under Alerts and on devices with alerts on. The reminder doesn't show what you wrote."
           )}
@@ -155,11 +161,12 @@ export function CoinNote({ coin, note, remindAt }: NoteProps) {
           <p className="max-w-prose whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-soft">
             {tr.isHidden ? coverAmounts(note!) : note}
           </p>
-          {remindAt && (
-            <p className="mt-3 text-sm text-mute">
-              {tr("Reminder on {0}", tr.day(localDay(new Date(remindAt))))}
-            </p>
-          )}
+          <p className="mt-3 text-sm text-mute">
+            {remindAt && <>{tr("Reminder on {0}", tr.day(localDay(new Date(remindAt))))} · </>}
+            <Link href="/portfolio/notes" className={linkClass}>
+              {tr("All your notes")}
+            </Link>
+          </p>
         </>
       )}
     </Panel>

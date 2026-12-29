@@ -96,6 +96,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Notes:** a few words about a coin on its page, such as why you bought it or when you plan to sell.
   With a day to be reminded of it, if you like: the reminder names the coin, not what you wrote.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
+  One page has all notes, and every reminder that is still to come.
 - **Alerts:** a price going above or below a level, or moving by a percentage in 24 hours, for any token, held or not,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what

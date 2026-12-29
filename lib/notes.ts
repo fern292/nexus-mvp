@@ -38,6 +38,21 @@ export const readNote = (userId: string, contract: string) =>
     select: { text: true, remindAt: true },
   });
 
+/** Everything someone wrote about their coins, by the name of the coin. */
+export async function listNotes(userId: string) {
+  const notes = await prisma.note.findMany({
+    where: { userId },
+    select: { contract: true, text: true, remindAt: true },
+  });
+  const names = await nameCoins(
+    userId,
+    notes.map((n) => n.contract)
+  );
+  return notes
+    .map((note) => ({ ...note, name: names.get(note.contract)?.name ?? note.contract }))
+    .sort((a, b) => a.name.localeCompare(b.name) || a.contract.localeCompare(b.contract));
+}
+
 /** Keep what someone wrote about a coin. Without any text, the note is deleted. */
 export async function saveNote(
   userId: string,

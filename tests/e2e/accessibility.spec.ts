@@ -29,6 +29,7 @@ const PAGES = [
     "portfolio/sell",
     "portfolio/compare",
     "portfolio/plan",
+    "portfolio/notes",
     "market",
     "market/bitcoin",
     "portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c",

@@ -12,7 +12,7 @@ const session = vi.hoisted(() => ({
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
 import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
-import { PUT as write } from "@/app/api/notes/route";
+import { GET as list, PUT as write } from "@/app/api/notes/route";
 
 setUpTestWorld();
 
@@ -141,4 +141,16 @@ it("is in the backup, and goes with the account", async () => {
 
   await prisma.user.delete({ where: { id: user.id } });
   expect(await prisma.note.count()).toBe(0);
+});
+
+it("lists every note of one person, by the name of the coin", async () => {
+  await put("Second");
+  await put("First", 200, "native");
+  const other = await createUser("0x5555555555555555555555555555555555555555");
+  await prisma.note.create({ data: { userId: other.id, contract: LINK, text: "Not yours" } });
+  const { data } = await answer(list());
+  expect(data).toEqual([
+    { contract: LINK, name: expect.stringMatching(/link/i), text: "Second", remindAt: null },
+    { contract: "native", name: "Ethereum", text: "First", remindAt: null },
+  ]);
 });

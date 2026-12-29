@@ -1226,7 +1226,7 @@ test("all of Folioheron can have larger text", async ({ page }, { project }) => 
 // In parts, as looking at every page takes longer than one test may.
 const TRANSLATED = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
-  ["portfolio/sell", "portfolio/losses"],
+  ["portfolio/sell", "portfolio/losses", "portfolio/notes"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
@@ -1798,6 +1798,42 @@ test("keeps a note about a coin", async ({ page }, { project }) => {
   await expect(note).toContainText(/Reminder on .*20\d\d/);
   await expectNoSidewaysScroll(page);
   await shot(page, "note", project.name);
+
+  // All of them are on a page of their own, with what comes next first.
+  const added = await page.evaluate(
+    async (startsAt) => {
+      const send = (path: string, method: string, body: object) =>
+        fetch(path, {
+          method,
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(body),
+        }).then((res) => res.ok);
+      return Promise.all([
+        send("/api/plans", "POST", { contract: "native", usd: 50, every: "week", startsAt }),
+        send("/api/notes", "PUT", { contract: "coingecko:bitcoin", text: "Never sell." }),
+      ]);
+    },
+    new Date(Date.now() + 3 * 86_400_000).toISOString()
+  );
+  expect(added).toEqual([true, true]);
+  await note.getByRole("link", { name: "All your notes" }).click();
+  await expect(page.getByRole("heading", { name: "Notes and reminders" })).toBeVisible();
+  const coming = page.getByRole("region", { name: "Coming up" }).getByRole("listitem");
+  await expect(coming).toHaveCount(2);
+  await expect(coming.first()).toContainText("Buy $50.00 of Ethereum, every week");
+  await expect(coming.last()).toContainText("Your note about Ethereum");
+  const notes = page.getByRole("region", { name: "Your notes" }).getByRole("listitem");
+  await expect(notes).toHaveText([/Bitcoin[\s\S]*Never sell/, /Ethereum[\s\S]*For the long run/]);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "notes", project.name);
+  await notes.first().getByRole("button", { name: "Change the note about Bitcoin" }).click();
+  await notes
+    .first()
+    .getByRole("textbox", { name: "Your note about Bitcoin" })
+    .fill("Sell some at $200,000.");
+  await notes.first().getByRole("button", { name: "Save note" }).click();
+  await expect(notes.first()).toContainText("Sell some at $200,000.");
+  await page.goto("/portfolio/native");
 
   await note.getByRole("button", { name: "Change note" }).click();
   await expect(page.getByLabel(/^Remind me on/)).toHaveValue(day);
