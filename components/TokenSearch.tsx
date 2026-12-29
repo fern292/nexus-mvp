@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useState } from "react";
 import { TokenMark } from "@/components/icons";
 import { DangerNote, useDanger } from "@/components/CoinSafety";
-import { PurchaseFields } from "@/components/PurchaseFields";
+import { PurchaseFields, usePayment } from "@/components/PurchaseFields";
 import { cardClass, inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type FoundToken, refreshHoldings } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
@@ -145,11 +145,11 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
   const [token, setToken] = useState<FoundToken | null>(null);
   const [amount, setAmount] = useState("");
   const [day, setDay] = useState("");
-  const [paid, setPaid] = useState("");
+  const payment = usePayment();
   const clear = () => {
     setAmount("");
     setDay("");
-    setPaid("");
+    payment.setPaid("");
   };
 
   const danger = useDanger(token?.contract);
@@ -159,7 +159,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
         contract: token!.contract,
         amount,
         boughtOn: day,
-        paidUsd: paid,
+        ...payment.typed,
       }),
     onSuccess: async () => {
       setToken(null);
@@ -219,9 +219,8 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
               coinKey={token.contract}
               amount={amount}
               day={day}
-              paid={paid}
+              payment={payment}
               onDay={setDay}
-              onPaid={setPaid}
               isOptional
             />
           </div>

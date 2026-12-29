@@ -5,7 +5,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useId, useRef, useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
 import { DangerNote, useDanger } from "@/components/CoinSafety";
-import { PurchaseFields } from "@/components/PurchaseFields";
+import { PurchaseFields, usePayment } from "@/components/PurchaseFields";
 import { Select } from "@/components/PortfolioPicker";
 import { inputClass, Notice, primaryButton, secondaryButton } from "@/components/ui";
 import { api, errorMessage, type MarketCoin, refreshHoldings } from "@/lib/client-api";
@@ -32,7 +32,7 @@ export function AddToPortfolio({
   const [name, setName] = useState("");
   const [amount, setAmount] = useState("");
   const [day, setDay] = useState("");
-  const [paid, setPaid] = useState("");
+  const payment = usePayment();
   const target = chosen || typed[0]?.id || NEW;
 
   const dialog = useRef<HTMLDialogElement>(null);
@@ -64,7 +64,7 @@ export function AddToPortfolio({
         contract: coin.contract,
         amount,
         boughtOn: day,
-        paidUsd: paid,
+        ...payment.typed,
       });
       return portfolio.name;
     },
@@ -135,9 +135,8 @@ export function AddToPortfolio({
           coinKey={coin.id ?? coin.contract}
           amount={amount}
           day={day}
-          paid={paid}
+          payment={payment}
           onDay={setDay}
-          onPaid={setPaid}
           isOptional
         />
         {typed.length > 0 && (

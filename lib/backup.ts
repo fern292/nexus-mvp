@@ -6,6 +6,7 @@ import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
+import { CURRENCIES } from "@/lib/currency";
 import { type Every, nextTime } from "@/lib/buying-plan";
 import { MAX_PLANS, parseEvery, parsePlanUsd } from "@/lib/plans";
 import { refillSampleWallet } from "@/lib/demo-wallet";
@@ -64,6 +65,9 @@ interface Backup {
     boughtOn: string;
     amount: number;
     paidUsd: number;
+    /** As it was typed, when that wasn't in dollars. Older files don't have these two. */
+    paid: number | null;
+    currency: string | null;
     isReward: boolean;
     place: string | null;
     portfolio: number | null;
@@ -193,6 +197,8 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       boughtOn: t.boughtOn.toISOString().slice(0, 10),
       amount: t.amount,
       paidUsd: t.paidUsd,
+      paid: t.paid,
+      currency: t.currency,
       isReward: t.isReward,
       place: t.place,
       portfolio: placeOf(t.portfolioId),
@@ -369,12 +375,17 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       if (kind !== "BUY" && kind !== "SELL") throw broken();
       if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) throw broken();
       if (typeof paidUsd !== "number" || !(paidUsd >= 0 && paidUsd < 1e12)) throw broken();
+      const currency = maybe(t.currency, (v) => CURRENCIES.find((code) => code === v) ?? null);
+      const paid = typeof t.paid === "number" && t.paid >= 0 ? t.paid : null;
+      const isTyped = currency !== null && paid !== null;
       return {
         contract: contractOf(t.contract),
         kind,
         boughtOn: parseDay(t.boughtOn).toISOString().slice(0, 10),
         amount,
         paidUsd,
+        paid: isTyped ? paid : null,
+        currency: isTyped ? currency : null,
         isReward: kind === "BUY" && t.isReward === true,
         place: parsePlace(t.place) ?? null,
         portfolio: placeOf(t.portfolio),

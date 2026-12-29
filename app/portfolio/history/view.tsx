@@ -17,12 +17,13 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { useApi, type Trade } from "@/lib/client-api";
+import { paidText } from "@/lib/paid-text";
 
 const STEP = 50;
 
 function TradeRow({ trade }: { trade: Trade }) {
   const tr = useTr();
-  const { coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place } = trade;
+  const { coin, kind, isReward, boughtOn, amount, gainUsd, place } = trade;
   const isSale = kind === "SELL";
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
@@ -46,7 +47,7 @@ function TradeRow({ trade }: { trade: Trade }) {
         </p>
       </div>
       <div className="shrink-0 text-right">
-        <p className="font-medium tabular-nums">{tr.usd(paidUsd)}</p>
+        <p className="font-medium tabular-nums">{paidText(tr, trade)}</p>
         {isReward && <p className="text-sm text-mute">{tr("reward")}</p>}
         {isSale && (
           <p className="text-sm">

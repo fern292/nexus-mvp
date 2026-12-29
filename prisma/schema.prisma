@@ -322,6 +322,9 @@ model Purchase {
   amount      Float
   // For all of it together: paid, or received for a sale.
   paidUsd     Float
+  // The same as it was typed, when that was in another currency. It became dollars at that day's rate.
+  paid        Float?
+  currency    String?
   // Coins that came in as a reward, for example from staking. They cost what they were worth that day.
   isReward    Boolean    @default(false)
   // The wallet or exchange it happened in, in their own words. US taxes are worked out for each.

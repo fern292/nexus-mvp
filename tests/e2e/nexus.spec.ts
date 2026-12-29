@@ -1688,6 +1688,26 @@ test("someone can see amounts in their own currency", async ({ page }, { project
   await page.goto("/portfolio/native");
   await expect(page.getByText("€1,440.00").filter({ visible: true }).first()).toBeVisible();
   await shot(page, "currency-coin", project.name);
+  // What was paid can be typed in euros. 80 cents were a dollar that day.
+  await page.getByRole("button", { name: "Add a purchase" }).click();
+  const form = page.getByRole("dialog", { name: /^When you bought/ });
+  await form.getByLabel(/How much/).fill("0.01");
+  await form.getByLabel(/When did you buy/).fill("2025-03-14");
+  await expect(form.getByLabel("Currency")).toHaveValue("EUR");
+  await form.getByRole("button", { name: /^Use €/ }).click();
+  await expect(form.getByLabel(/What did you pay/)).not.toHaveValue("");
+  await form.getByLabel(/What did you pay/).fill("20,40");
+  await expect(form.getByText("That was $25.50 at the rate of that day.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "currency-purchase", project.name);
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(form).toHaveCount(0);
+  await expect(page.getByText(/for €20\.40/)).toBeVisible();
+  await page.getByRole("button", { name: "Edit the purchase of Mar 14, 2025" }).click();
+  const edit = page.getByRole("dialog", { name: "Change this purchase" });
+  await expect(edit.getByLabel(/What did you pay/)).toHaveValue("20.4");
+  await edit.getByRole("button", { name: "Delete" }).click();
+  await expect(edit).toHaveCount(0);
   // Taxes: dollars for the United States, or euros at the rate of each day.
   await page.goto("/portfolio/taxes");
   const total = page.getByText("Together").locator("+ dd");

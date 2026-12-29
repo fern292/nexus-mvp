@@ -46,6 +46,8 @@ it("brings everything back as it was, also in another demo", async () => {
       boughtOn: new Date("2026-02-03"),
       amount: 0.0000001,
       paidUsd: 1.5,
+      paid: 1.2,
+      currency: "EUR",
       place: "Coinbase",
     },
   });

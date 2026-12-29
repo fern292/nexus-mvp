@@ -1,7 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { toAmount } from "@/lib/format";
-import { MAX_PURCHASES } from "@/lib/purchases";
+import { MAX_PURCHASES, type readPurchase } from "@/lib/purchases";
 import { withLock } from "@/lib/scope";
 import { MAX_TYPED_TOKENS } from "@/lib/typed-amounts";
 
@@ -175,7 +175,7 @@ export function addTypedToken(
   portfolioId: string,
   token: { contract: string; symbol: string; name: string; decimals: number },
   balance: string,
-  purchase?: { kind: "BUY" | "SELL"; boughtOn: Date; amount: number; paidUsd: number }
+  purchase?: Awaited<ReturnType<typeof readPurchase>>
 ) {
   return withLock(userId, async (tx) => {
     const portfolio = await tx.portfolio.findUniqueOrThrow({ where: { id: portfolioId } });

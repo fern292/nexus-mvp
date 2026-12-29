@@ -4,7 +4,7 @@ import { toAmount } from "@/lib/format";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
-import { DOLLARS } from "@/lib/currency";
+import { CURRENCIES, DOLLARS } from "@/lib/currency";
 import { type DailyRates, getDailyRates } from "@/lib/daily-rates";
 import { type BuyBack, findBuyBacks } from "@/lib/buy-back";
 import { groupMoves } from "@/lib/moves";
@@ -19,6 +19,7 @@ import {
   type TaxReport,
 } from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
+import { readNumber } from "@/lib/typed-number";
 
 export const MAX_PURCHASES = 6000;
 const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
@@ -40,13 +41,6 @@ export function parseDay(value: unknown): Date {
   return day;
 }
 
-function parseNumber(value: unknown): number {
-  let text = typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
-  text = text.replace(/^\$\s*/, "");
-  if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(text)) text = text.replace(/,/g, "");
-  return /^(\d+\.?\d*|\.\d+)$/.test(text) ? Number(text) : NaN;
-}
-
 const MAX_PLACE = 60;
 
 /** The name of a wallet or exchange. Undefined when nothing was said, null when it is empty. */
@@ -60,26 +54,58 @@ export function parsePlace(value: unknown): string | null | undefined {
 }
 
 export function parseAmount(value: unknown): number {
-  const amount = parseNumber(value);
+  const amount = readNumber(value);
   if (!(amount > 0 && amount < 1e15)) throw new ApiError(400, "Enter an amount, like 1.5");
   return amount;
 }
 
-export function parsePurchase(body: Record<string, unknown>) {
+const MAX_USD = 1e12;
+
+/** The rate of a day, for something typed in another currency than dollars. */
+async function rateOn(currency: string, day: Date): Promise<number> {
+  const rates = await getDailyRates(currency);
+  if (!rates) {
+    throw new ApiError(
+      503,
+      "There are no exchange rates just now. Try again in a minute, or enter it in US dollars."
+    );
+  }
+  const rate = rates.on(day.toISOString().slice(0, 10));
+  if (rate === null) {
+    throw new ApiError(400, "There is no exchange rate for that day. Enter it in US dollars.");
+  }
+  return rate;
+}
+
+/**
+ * A purchase or sale as someone typed it: { boughtOn, amount, paid, currency?, kind?, place? }.
+ * Everything is counted in dollars, so another currency is turned into them at the rate of its day.
+ * A paidUsd does for paid, and is always in dollars.
+ */
+export async function readPurchase(body: Record<string, unknown>) {
   const kind: Purchase["kind"] = body.kind === "SELL" ? "SELL" : "BUY";
   const amount = parseAmount(body.amount);
-  const paidUsd = parseNumber(body.paidUsd);
-  if (!(paidUsd >= 0 && paidUsd < 1e12)) {
+  const code = body.paid === undefined ? DOLLARS.code : (body.currency ?? DOLLARS.code);
+  // Taking it for dollars would write down a wrong amount.
+  const currency = CURRENCIES.find((c) => c === code);
+  if (!currency) throw new ApiError(400, "Choose a currency from the list");
+  const paid = readNumber(body.paid ?? body.paidUsd);
+  if (!(paid >= 0)) {
     throw new ApiError(
       400,
       kind === "SELL"
-        ? "Enter what you got for it in dollars, like 250"
-        : "Enter what you paid in dollars, like 250. Write 0 if it was free."
+        ? "Enter what you got for it, like 250"
+        : "Enter what you paid, like 250. Write 0 if it was free."
     );
   }
   const isReward = kind === "BUY" && body.isReward === true;
   const place = parsePlace(body.place);
-  return { kind, boughtOn: parseDay(body.boughtOn), amount, paidUsd, isReward, place };
+  const boughtOn = parseDay(body.boughtOn);
+  const isOther = currency !== DOLLARS.code;
+  const paidUsd = isOther ? paid / (await rateOn(currency, boughtOn)) : paid;
+  if (paidUsd >= MAX_USD) throw new ApiError(400, "That is too much. Check what you typed.");
+  const typed = { paid: isOther ? paid : null, currency: isOther ? currency : null };
+  return { kind, boughtOn, amount, paidUsd, ...typed, isReward, place };
 }
 
 export type Row = {
@@ -88,6 +114,8 @@ export type Row = {
   boughtOn: Date;
   amount: number;
   paidUsd: number;
+  paid: number | null;
+  currency: string | null;
   isReward: boolean;
   place: string | null;
   portfolioId: string | null;
@@ -98,6 +126,8 @@ export const toPurchase = ({
   boughtOn,
   amount,
   paidUsd,
+  paid,
+  currency,
   isReward,
   place,
   portfolioId,
@@ -107,6 +137,8 @@ export const toPurchase = ({
   boughtOn: boughtOn.toISOString().slice(0, 10),
   amount,
   paidUsd,
+  paid,
+  currency,
   isReward,
   place,
   portfolioId,
@@ -159,7 +191,7 @@ export async function addPurchase(
   contract: string,
   body: Record<string, unknown>
 ): Promise<{ id: string }> {
-  const purchase = parsePurchase(body);
+  const purchase = await readPurchase(body);
   const row = await withLock(userId, async (tx) => {
     if ((await tx.purchase.count({ where: { userId } })) >= MAX_PURCHASES) {
       throw new ApiError(400, `You can keep up to ${MAX_PURCHASES} purchases and sales`);
@@ -176,7 +208,7 @@ export async function addPurchase(
 }
 
 export async function changePurchase(userId: string, id: string, body: Record<string, unknown>) {
-  const purchase = parsePurchase(body);
+  const purchase = await readPurchase(body);
   const isCounted = await withLock(userId, async (tx) => {
     const old = await tx.purchase.findFirst({ where: { id, userId } });
     if (!old) throw new ApiError(404, "Purchase not found");

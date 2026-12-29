@@ -2,11 +2,15 @@
 
 import { useTr } from "@/components/Language";
 import { useQuery } from "@tanstack/react-query";
-import { useId } from "react";
+import { useId, useState } from "react";
 import { BuyBackNote } from "@/components/BuyBackNote";
+import { Select } from "@/components/PortfolioPicker";
 import { inputClass, linkClass } from "@/components/ui";
 import { api } from "@/lib/client-api";
+import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
+import type { Purchase } from "@/lib/position";
+import { readNumber } from "@/lib/typed-number";
 
 /** Today where the visitor is, as 2026-03-14. */
 function today() {
@@ -16,8 +20,17 @@ function today() {
 }
 
 /** Cents are enough from a dollar up. Below that, four digits that say something. */
-const roundDollars = (usd: number) =>
-  usd >= 1 ? usd.toFixed(2) : String(Number(usd.toPrecision(4)));
+const round = (total: number) =>
+  total >= 1 ? total.toFixed(2) : String(Number(total.toPrecision(4)));
+
+/** What was paid, and in which currency: the one someone reads amounts in, or dollars. */
+export function usePayment(purchase?: Purchase) {
+  const own = useTr().currency.code;
+  const [paid, setPaid] = useState(purchase ? String(purchase.paid ?? purchase.paidUsd) : "");
+  const [currency, setCurrency] = useState(purchase ? (purchase.currency ?? DOLLARS.code) : own);
+  const choices = [...new Set([own, currency, DOLLARS.code])];
+  return { paid, setPaid, currency, setCurrency, choices, typed: { paid, currency } };
+}
 
 /** When coins were bought or sold and for how much, with that day's price as a suggestion. */
 export function PurchaseFields({
@@ -27,9 +40,8 @@ export function PurchaseFields({
   replaces,
   amount,
   day,
-  paid,
+  payment,
   onDay,
-  onPaid,
   isSale = false,
   isReward = false,
   isOptional = false,
@@ -42,9 +54,9 @@ export function PurchaseFields({
   replaces?: string;
   amount: string;
   day: string;
-  paid: string;
+  /** From usePayment. */
+  payment: ReturnType<typeof usePayment>;
   onDay: (day: string) => void;
-  onPaid: (paid: string) => void;
   isSale?: boolean;
   /** Nothing was paid, but what they were worth counts. */
   isReward?: boolean;
@@ -53,17 +65,22 @@ export function PurchaseFields({
 }) {
   const tr = useTr();
   const id = useId();
-  const path = `/api/market/coins/${encodeURIComponent(coinKey)}/price?day=${day}`;
+  const { paid, setPaid, currency, setCurrency, choices } = payment;
+  const isDollars = currency === DOLLARS.code;
+  const path = `/api/market/coins/${encodeURIComponent(coinKey)}/price?day=${day}${isDollars ? "" : `&currency=${currency}`}`;
   const price = useQuery({
     queryKey: [path],
-    queryFn: () => api<{ data: { usd: number | null } }>(path),
+    queryFn: () => api<{ data: { usd: number | null; perUsd?: number | null } }>(path),
     enabled: /^20\d\d-\d\d-\d\d$/.test(day) && day <= today(),
     staleTime: Infinity,
   });
   const usd = price.data?.data.usd ?? null;
-  const count = Number(amount.replace(/,/g, ""));
-  const paidUsd = Number(paid.replace(/[$,\s]/g, ""));
-  const total = usd !== null && count > 0 ? usd * count : null;
+  // How much of the currency a dollar was that day.
+  const perUsd = isDollars ? 1 : (price.data?.data.perUsd ?? null);
+  const inIt = { code: currency, perUsd: perUsd ?? 1 };
+  const count = readNumber(amount);
+  const paidUsd = perUsd === null ? NaN : readNumber(paid) / perUsd;
+  const total = usd !== null && perUsd !== null && count > 0 ? usd * count : null;
   const isNeeded = !isOptional || day !== "" || paid !== "";
   const label = "mb-2 block text-[0.9375rem] font-medium text-soft";
   const note = isOptional && <span className="font-normal text-mute"> {tr("(optional)")}</span>;
@@ -92,25 +109,60 @@ export function PurchaseFields({
       <div>
         <label htmlFor={`${id}-paid`} className={label}>
           {isReward
-            ? tr("What was it worth that day, in dollars?")
-            : tr("What did you {0} in total, in dollars?", isSale ? tr("get for it") : tr("pay"))}
+            ? choices.length > 1
+              ? tr("What was it worth that day?")
+              : tr("What was it worth that day, in dollars?")
+            : tr(
+                choices.length > 1
+                  ? "What did you {0} in total?"
+                  : "What did you {0} in total, in dollars?",
+                isSale ? tr("get for it") : tr("pay")
+              )}
           {note}
         </label>
-        <input
-          id={`${id}-paid`}
-          placeholder={isSale || isReward ? tr("Like 250") : tr("Like 250, or 0 if it was free")}
-          inputMode="decimal"
-          autoComplete="off"
-          required={isNeeded}
-          value={paid}
-          onChange={(e) => onPaid(e.target.value)}
-          className={inputClass}
-        />
+        <div className="flex gap-2">
+          <input
+            id={`${id}-paid`}
+            placeholder={isSale || isReward ? tr("Like 250") : tr("Like 250, or 0 if it was free")}
+            inputMode="decimal"
+            autoComplete="off"
+            required={isNeeded}
+            value={paid}
+            onChange={(e) => setPaid(e.target.value)}
+            className={`${inputClass} min-w-0 flex-1`}
+          />
+          {choices.length > 1 && (
+            <Select
+              aria-label={tr("Currency")}
+              value={currency}
+              onChange={(e) => setCurrency(e.target.value)}
+              className="shrink-0"
+            >
+              {choices.map((code) => (
+                <option key={code}>{code}</option>
+              ))}
+            </Select>
+          )}
+        </div>
+        {price.data && perUsd === null && (
+          <p className="mt-2 text-sm text-warn">
+            {tr("There is no exchange rate for that day. Enter it in US dollars.")}
+          </p>
+        )}
+        {!isDollars && paidUsd > 0 && (
+          <p className="mt-2 text-sm text-mute">
+            {tr("That was {0} at the rate of that day.", formatUsd(paidUsd))}
+          </p>
+        )}
         {total !== null && usd !== null && (
           <p className="mt-2 text-sm text-mute">
-            {tr("{0} was about {1} that day.", symbol, formatUsd(usd))}{" "}
-            <button type="button" onClick={() => onPaid(roundDollars(total))} className={linkClass}>
-              {tr("Use {0}", formatUsd(total))}
+            {tr("{0} was about {1} that day.", symbol, formatUsd(usd, inIt))}{" "}
+            <button
+              type="button"
+              onClick={() => setPaid(round(total * inIt.perUsd))}
+              className={linkClass}
+            >
+              {tr("Use {0}", formatUsd(total, inIt))}
             </button>
           </p>
         )}

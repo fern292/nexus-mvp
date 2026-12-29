@@ -7,6 +7,9 @@ export interface Purchase {
   amount: number;
   /** Paid or received for all of it together. Zero for coins that were a gift. */
   paidUsd: number;
+  /** The same as it was typed, when that was in another currency than dollars. */
+  paid?: number | null;
+  currency?: string | null;
   /** Came in as a reward, for example from staking. What was paid is what it was worth then. */
   isReward?: boolean;
   /** The wallet or exchange it happened in, when that is known. */

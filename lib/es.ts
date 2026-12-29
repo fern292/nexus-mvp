@@ -1111,9 +1111,9 @@ export const es: Words = {
   "Use up to {0} characters for the wallet or exchange":
     "Usa hasta {0} caracteres para la billetera o plataforma",
   "Enter an amount, like 1.5": "Escribe una cantidad, como 1.5",
-  "Enter what you got for it in dollars, like 250": "Escribe lo que recibiste en dólares, como 250",
-  "Enter what you paid in dollars, like 250. Write 0 if it was free.":
-    "Escribe lo que pagaste en dólares, como 250. Pon 0 si fue gratis.",
+  "Enter what you got for it, like 250": "Escribe lo que recibiste, como 250",
+  "Enter what you paid, like 250. Write 0 if it was free.":
+    "Escribe lo que pagaste, como 250. Pon 0 si fue gratis.",
   "Purchase not found": "No se encontró la compra",
   "These already match": "Estos ya coinciden",
   "Your browser didn't allow notifications, so nothing was switched on.":
@@ -1457,8 +1457,8 @@ export const es: Words = {
   Currency: "Moneda para los importes",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Ahora mismo no hay tipo de cambio, así que por el momento los importes están en dólares estadounidenses.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you type in, alerts, notifications and other downloads stay in US dollars.":
-    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. Lo que escribes, las alertas, las notificaciones y las demás descargas siguen en dólares estadounidenses.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid can be typed in that currency as well. Alerts, notifications and other downloads stay in US dollars.":
+    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. También puedes escribir en ella lo que pagaste. Las alertas, las notificaciones y las demás descargas siguen en dólares estadounidenses.",
   "{0} more, with nothing to take right now": "{0} más, sin nada que tomar ahora mismo",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, tu meta y el reparto que quieres.",
@@ -1924,4 +1924,13 @@ export const es: Words = {
     "{0} está a {1}. En el año anterior, su precio más bajo fue {2}.",
   "It compares the price now with one price for each day of the year before. After it told you, it waits until the price has gone back by 5%.":
     "Compara el precio de ahora con un precio por cada día del año anterior. Después de avisarte, espera a que el precio haya retrocedido un 5%.",
+  "What was it worth that day?": "¿Cuánto valía ese día?",
+  "What did you {0} in total?": "¿Cuánto {0} en total?",
+  "That was {0} at the rate of that day.": "Eran {0} al cambio de ese día.",
+  "There is no exchange rate for that day. Enter it in US dollars.":
+    "No hay tipo de cambio para ese día. Escríbelo en dólares estadounidenses.",
+  "There are no exchange rates just now. Try again in a minute, or enter it in US dollars.":
+    "No hay tipos de cambio en este momento. Vuelve a intentarlo en un minuto o escríbelo en dólares estadounidenses.",
+  "Choose a currency from the list": "Elige una moneda de la lista",
+  "That is too much. Check what you typed.": "Es demasiado. Revisa lo que escribiste.",
 };

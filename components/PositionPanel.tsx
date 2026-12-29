@@ -8,7 +8,7 @@ import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
 import { Icon } from "@/components/icons";
 import { PlaceField } from "@/components/PlaceField";
-import { PurchaseFields } from "@/components/PurchaseFields";
+import { PurchaseFields, usePayment } from "@/components/PurchaseFields";
 import {
   Change,
   inputClass,
@@ -26,7 +26,9 @@ import {
   refreshHoldings,
 } from "@/lib/client-api";
 import { stakedWith } from "@/lib/earning";
+import { paidText } from "@/lib/paid-text";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
+import { readNumber } from "@/lib/typed-number";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** What a trade does to the amount someone has. */
@@ -147,12 +149,12 @@ function PurchaseForm({
   const id = useId();
   const [day, setDay] = useState(purchase?.boughtOn ?? "");
   const [amount, setAmount] = useState(String(purchase?.amount ?? (suggested || "")));
-  const [paid, setPaid] = useState(purchase ? String(purchase.paidUsd) : "");
+  const payment = usePayment(purchase);
   const [isReward, setIsReward] = useState(purchase?.isReward ?? false);
   const [place, setPlace] = useState(purchase?.place ?? "");
   const [choice, setChoice] = useState<string | null>(null);
 
-  const count = Number(amount.replace(/,/g, "")) || 0;
+  const count = readNumber(amount) || 0;
   const amountIn = (portfolio: string) => held?.typed.find((t) => t.id === portfolio)?.amount ?? 0;
   const options = (portfolios ?? [])
     .filter((p) => !p.isSynced && (!isSale || amountIn(p.id) > 0))
@@ -182,7 +184,7 @@ function PurchaseForm({
     contract: coin.contract,
     boughtOn: day,
     amount,
-    paidUsd: paid,
+    ...payment.typed,
     isReward,
     place,
   };
@@ -239,9 +241,8 @@ function PurchaseForm({
         replaces={purchase?.id}
         amount={amount}
         day={day}
-        paid={paid}
+        payment={payment}
         onDay={setDay}
-        onPaid={setPaid}
         isSale={isSale}
         isReward={isReward}
       />
@@ -545,10 +546,10 @@ export function PositionPanel({
                         isSale ? tr("Sold") : tr("Bought"),
                         tr.amount(p.amount),
                         coin.symbol,
-                        tr.usd(p.paidUsd)
+                        paidText(tr, p)
                       )}
                       <span className="hidden sm:inline">
-                        {tr(", {0} each", tr.usd(p.paidUsd / p.amount))}
+                        {tr(", {0} each", paidText(tr, p, p.amount))}
                       </span>
                     </p>
                   </div>
@@ -612,7 +613,7 @@ export function PositionPanel({
                 <span className="tabular-nums">
                   {tr.day(r.boughtOn)}
                   <span className="block text-sm text-mute">
-                    {tr.amount(r.amount)} {coin.symbol}, {tr.usd(r.paidUsd)}
+                    {tr.amount(r.amount)} {coin.symbol}, {paidText(tr, r)}
                   </span>
                 </span>
                 <button

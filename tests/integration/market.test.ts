@@ -719,6 +719,37 @@ describe("purchases", () => {
     expect((await download(request("/?as=tax"))).status).toBe(200);
   });
 
+  it("can be typed in another currency, and count at the rate of that day", async () => {
+    const euros = {
+      ...first,
+      boughtOn: "2018-05-02",
+      amount: "4",
+      paid: "€1.234,50",
+      currency: "EUR",
+    };
+    const { data } = await answer(buy(request("/", euros)), 201);
+    const saved = () => prisma.purchase.findUniqueOrThrow({ where: { id: data.id } });
+    // 0.8 euros for a dollar in the tests.
+    expect(await saved()).toMatchObject({ paidUsd: 1543.125, paid: 1234.5, currency: "EUR" });
+    expect((await answer(listTrades())).data).toMatchObject([{ paid: 1234.5, currency: "EUR" }]);
+
+    // Changed to dollars, nothing of the euros is left.
+    const context = { params: Promise.resolve({ id: data.id }) };
+    await answer(change(request("/", { ...euros, paid: "90", currency: "USD" }), context));
+    expect(await saved()).toMatchObject({ paidUsd: 90, paid: null, currency: null });
+
+    // Never taken for dollars when the rate or the currency isn't known.
+    await answer(buy(request("/", { ...euros, currency: "nonsense" })), 400);
+    await answer(buy(request("/", { ...euros, currency: "ZMW" })), 503);
+    await answer(buy(request("/", { ...euros, paid: "a lot" })), 400);
+    expect(await prisma.purchase.count()).toBe(1);
+
+    const price = (query: string) =>
+      readPrice(request(`/?day=2018-05-02${query}`), { params: Promise.resolve({ id: LINK }) });
+    expect((await answer(price("&currency=EUR"))).data).toMatchObject({ perUsd: 0.8 });
+    expect((await answer(price(""))).data).not.toHaveProperty("perUsd");
+  });
+
   it("make a tax report for a year, only of what is theirs", async () => {
     const add = (body: object) => answer(buy(request("/", { ...first, ...body })), 201);
     await add({ boughtOn: "2023-01-10", amount: "10", paidUsd: "50" });
