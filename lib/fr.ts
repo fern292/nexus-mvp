@@ -2039,4 +2039,6 @@ export const fr: Words = {
     "Ensemble, elles se sont vendues {0}. Toutes les ventes d'une crypto en un jour comptent pour une, qui peut prendre plus d'une ligne ici.",
   "{0} came in as rewards in {1}, counted at what they were worth on the day. HMRC usually taxes that as income.":
     "{0} sont arrivés en récompenses en {1}, comptés à leur valeur du jour. HMRC les impose en général comme un revenu.",
+  "Addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them.":
+    "Les adresses, les noms que vous donnez, les notes et les messages sont chiffrés avant d'être enregistrés, avec une clé qui n'est pas dans la base de données. Une copie de la base de données seule ne permet pas de les lire. Quelles cryptos vous avez, combien et ce que vous avez payé ne sont pas chiffrés, car Folioheron s'en sert pour ses calculs.",
 };

@@ -112,6 +112,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     TOKEN_LIST_URL: `${upstream}/token-list`,
     NEXTAUTH_URL: `http://localhost:${port}`,
     NEXTAUTH_SECRET: "only-for-tests-only-for-tests-only",
+    DATA_KEY: "only-for-tests-only-for-tests-only",
     CRON_SECRET: "test-cron",
     OWNER_ADDRESS: privateKeyToAccount(OWNER_KEY).address,
   },

@@ -1,6 +1,6 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl, oldUrl } from "@/lib/config";
-import { ETHEREUM, NETWORKS, type Network } from "@/lib/networks";
+import { ETHEREUM, isEthereumAddress, NETWORKS, type Network } from "@/lib/networks";
 import { syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt } from "@/lib/rate-limit";
@@ -227,14 +227,13 @@ export async function watchWallets(): Promise<void> {
     where: {
       user: { isDemo: false },
       portfolios: { some: { isSynced: true } },
-      address: { startsWith: "0x" },
     },
     distinct: ["address"],
-    orderBy: { address: "asc" },
-    take: MAX_ADDRESSES,
+    orderBy: { createdAt: "asc" },
     select: { address: true },
   });
-  const wanted = new Set(wallets.map((w) => w.address).filter((a) => !quiet.has(a)));
+  const followed = wallets.map((w) => w.address).filter(isEthereumAddress);
+  const wanted = new Set(followed.slice(0, MAX_ADDRESSES).filter((a) => !quiet.has(a)));
   // Trouble with one network is no reason to leave the others as they are.
   const told = NETWORKS.filter((network) => network.webhook !== null);
   const results = await Promise.allSettled(

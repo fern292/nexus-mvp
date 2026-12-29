@@ -15,6 +15,7 @@ import { deleteOldProblems } from "@/lib/problems";
 import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
 import { thinOutWalletValues } from "@/lib/value-history";
+import { lockStored } from "@/lib/lock-stored";
 import { logError } from "@/lib/log";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -75,6 +76,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     where: { createdAt: { lt: new Date(started - 7 * 24 * HOUR_MS) } },
   });
   await deleteExpiredDemoUsers();
+  await lockStored("all");
   await deleteOldProblems();
   await thinOutWalletValues();
 

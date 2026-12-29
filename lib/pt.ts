@@ -2007,4 +2007,6 @@ export const pt: Words = {
     "Juntas foram vendidas por {0}. Todas as vendas de uma moeda em um dia contam como uma, que aqui pode ocupar mais de uma linha.",
   "{0} came in as rewards in {1}, counted at what they were worth on the day. HMRC usually taxes that as income.":
     "Chegaram {0} em recompensas em {1}, contadas pelo que valiam no dia. O HMRC costuma tributar isso como renda.",
+  "Addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them.":
+    "Os endereços, os nomes que você dá, as notas e as mensagens são criptografados antes de serem guardados, com uma chave que não está no banco de dados. Quem tiver só uma cópia do banco de dados não consegue lê-los. Quais moedas você tem, quantas e o que pagou não são criptografados, porque o Folioheron faz cálculos com isso.",
 };

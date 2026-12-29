@@ -435,7 +435,8 @@ it("follows a whole Bitcoin wallet by its key, also where it goes next", async (
   const asXpub = writeWalletKey(key.key, "xpub");
   // Nothing says which kind of address it uses before one was.
   expect((await add(asXpub, { isWholeWallet: true }, 400)).error).toContain("Nothing was ever");
-  expect(await prisma.wallet.count({ where: { address: { contains: "pub" } } })).toBe(0);
+  const followed = await prisma.wallet.findMany({ select: { address: true } });
+  expect(followed.filter((w) => w.address.includes("pub"))).toEqual([]);
 
   Object.assign(fake.state.bitcoin, { [at(0, 0)]: 0, [at(0, 19)]: 1e8, [at(1, 3)]: 5e7 });
   // Too far after the last one that was used, where no wallet looks.

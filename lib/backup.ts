@@ -130,7 +130,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       where,
       ...oldestFirst,
       include: {
-        wallets: { select: { address: true }, orderBy: { address: asc } },
+        wallets: { select: { address: true } },
         assets: { orderBy: [{ contract: asc }, { id: asc }] },
       },
     }),
@@ -174,7 +174,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     portfolios: portfolios.map(({ name, isSynced, wallets, assets }) => ({
       name,
       isSynced,
-      wallets: wallets.map((w) => w.address),
+      wallets: wallets.map((w) => w.address).sort(),
       tokens: assets.map(({ contract, symbol, name, decimals, balance }) => ({
         contract,
         symbol: symbol ?? "",

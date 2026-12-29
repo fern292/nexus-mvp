@@ -51,6 +51,11 @@ export default async function PrivacyPage() {
         />
         <p className="mt-4 text-soft">
           {tr(
+            "Addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them."
+          )}
+        </p>
+        <p className="mt-4 text-soft">
+          {tr(
             "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Folioheron too."
           )}
         </p>

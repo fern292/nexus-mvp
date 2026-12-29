@@ -11,6 +11,8 @@ export function setUpTestWorld() {
     const url = process.env.TEST_DATABASE_URL;
     if (!url) throw new Error("Set TEST_DATABASE_URL to a database the tests may empty");
     process.env.DATABASE_URL = url;
+    delete process.env.APP_DATABASE_URL;
+    process.env.DATA_KEY = "only-for-tests-only-for-tests-only";
     process.env.NEXTAUTH_URL = "https://nexus.test";
     delete process.env.ALCHEMY_API_KEY;
     delete process.env.ABLY_API_KEY;

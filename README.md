@@ -194,6 +194,14 @@ A few choices worth knowing about:
 - **Sign-in messages work once.** The nonce lives in the database and using it deletes it, so a
   captured signature can't be replayed, and it works across serverless instances. The message
   also has to name this site.
+- **A copy of the database alone doesn't tell whose it is.** Addresses, names, notes and messages are
+  locked with `DATA_KEY` before they are stored (AES-256-GCM, [`lib/lock.ts`](lib/lock.ts)). What rows
+  are found by gives the same result each time, which does show that two people follow the same
+  wallet. Coins and amounts stay readable, because the database calculates with them, and someone
+  could still recognize a well-known wallet by what is in it. Without the key, nobody can sign in
+  again, so keep a copy of it.
+- **Every request is tried by a stranger.** A test finds all of them by itself, and calls each with
+  someone else's ids and without signing in.
 - **Following a wallet is not owning it.** Any address can be followed, so sign-in only ever
   matches the wallet that created the account.
 - **A retired key stops working here too.** Ethereum plans to let an account swap its original key
@@ -353,6 +361,10 @@ itself. GitHub can do it too, with the two values described in
 
 Write the encryption into `DATABASE_URL` (`?sslmode=verify-full`). Folioheron won't connect to a
 database on another machine without `sslmode`, because the driver would quietly skip encryption.
+
+The running site can have a login of its own, `APP_DATABASE_URL`, that can only read and write rows,
+while `DATABASE_URL` is for changing tables. [`scripts/limited-login.sql`](scripts/limited-login.sql)
+makes one.
 
 ## Encryption and quantum computers
 
