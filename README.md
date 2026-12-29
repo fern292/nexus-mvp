@@ -1,6 +1,6 @@
 # Folioheron
 
-Folioheron shows what your wallets on Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana are worth and tells you when a token's price moves.
+Folioheron shows what your wallets on Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Bitcoin and Solana are worth and tells you when a token's price moves.
 Sign in with MetaMask and keep several portfolios: some synced with your real wallets, others with
 tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Folioheron only
 reads balances: it never asks to move funds.
@@ -233,9 +233,12 @@ A few choices worth knowing about:
   script from asking a visitor's wallet for something Folioheron never would.
 - **A coin is the same coin on every network.** 1 ETH on Base and 1 ETH on Ethereum share a price, a
   cost and their alerts. [`lib/networks.ts`](lib/networks.ts) lists which token is which. Alchemy
-  tells about moves on each of them. The webhook for Ethereum is made by hand; Folioheron makes the
-  others itself, and asks Alchemy for their signing keys instead of keeping them. Polygon runs on POL
-  and not on ETH, so every network says which coin is its own.
+  tells about moves on the first five. The webhook for Ethereum is made by hand; Folioheron makes the
+  others itself, and asks Alchemy for their signing keys instead of keeping them. Its free plan has
+  five, so BNB Chain and Avalanche go without: open pages look every minute for who has coins there,
+  and the scheduled check does for everyone. Polygon runs on POL, BNB Chain on BNB and Avalanche on
+  AVAX, so every network says which coin is its own. Binance's copies of coins count as the coin, and
+  have 18 decimals there, whatever the coin has elsewhere.
 - **Bitcoin and Solana wallets are only looked at.** [`lib/coin-wallets.ts`](lib/coin-wallets.ts)
   reads one Bitcoin address, or a whole wallet by its public key, and SOL together with what is
   staked. Solana's tokens count when CoinGecko knows them. Nobody tells Folioheron when something moves
@@ -348,7 +351,7 @@ Folioheron, because Folioheron never asks a wallet for a transaction.
 
 ## Not in it yet
 
-- NFTs, and reading wallets on networks other than Ethereum, Base, Arbitrum, Optimism, Polygon, Bitcoin and Solana.
+- Reading wallets on networks other than Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain, Avalanche, Bitcoin and Solana.
 - Enjin's own blockchain. Its wallets use different addresses, so they can't be looked up from a
   MetaMask sign-in. An early client is in [`lib/enjin.ts`](lib/enjin.ts), not connected to
   anything.

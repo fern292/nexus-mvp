@@ -16,8 +16,11 @@ export interface Network {
   key: string;
   /** What Alchemy calls it. */
   alchemy: string;
-  /** What Alchemy calls it where it is about webhooks, such as "ETH_MAINNET". */
-  webhook: string;
+  /**
+   * What Alchemy calls it where it is about webhooks, such as "ETH_MAINNET". Null where Folioheron
+   * looks for itself: Alchemy's free plan has five webhooks, and the networks above use them all.
+   */
+  webhook: string | null;
   /** The coin it runs on, which fees are paid in. It has no contract. */
   native: Token;
   /** The symbol of the token that stands for that coin where only tokens will do. */
@@ -37,6 +40,7 @@ export interface Network {
  * coin: 1 USDC on Base and 1 USDC on Ethereum add up to 2 USDC, with one price, cost and alert.
  */
 const EXTRA: Token[] = [
+  [NATIVE, "ETH", "Ethereum", 18] as const,
   ["0x58d97b57bb95320f9a05dc918aef65434969c2b2", "MORPHO", "Morpho", 18] as const,
   ["0x1abaea1f7c830bd89acc67ec4af516284b1bc33c", "EURC", "EURC", 6] as const,
   ["0xcd5fe23c85820f7b72d0926fc9b05b43e359b7ee", "weETH", "Wrapped eETH", 18] as const,
@@ -46,6 +50,14 @@ const EXTRA: Token[] = [
   [`${COIN_PREFIX}optimism`, "OP", "Optimism", 18] as const,
   [`${COIN_PREFIX}velodrome-finance`, "VELO", "Velodrome Finance", 18] as const,
   [`${COIN_PREFIX}wmatic`, "WPOL", "Wrapped POL", 18] as const,
+  [`${COIN_PREFIX}wbnb`, "WBNB", "Wrapped BNB", 18] as const,
+  [`${COIN_PREFIX}binance-bitcoin`, "BTCB", "Binance Bitcoin", 18] as const,
+  ["0x152649ea73beab28c5b49b26eb48f7ead6d4c898", "CAKE", "PancakeSwap", 18] as const,
+  ["0xc5f0f7b66764f6ec8c8dff7ba683102295e16409", "FDUSD", "First Digital USD", 18] as const,
+  [`${COIN_PREFIX}wrapped-avax`, "WAVAX", "Wrapped AVAX", 18] as const,
+  [`${COIN_PREFIX}benqi-liquid-staked-avax`, "sAVAX", "BENQI Staked AVAX", 18] as const,
+  [`${COIN_PREFIX}bitcoin-avalanche-bridged-btc-b`, "BTC.b", "Bitcoin on Avalanche", 8] as const,
+  [`${COIN_PREFIX}joe`, "JOE", "JOE", 18] as const,
 ].map(([contract, symbol, name, decimals]) => ({ contract, symbol, name, decimals }));
 const BY_SYMBOL = new Map([...KNOWN_TOKENS, ...EXTRA].map((token) => [token.symbol, token]));
 
@@ -216,10 +228,78 @@ const POLYGON: Network = {
   hasInternal: true,
 };
 
-/** Every network a wallet is read on. An Ethereum address is the same account on all of them. */
-export const NETWORKS: Network[] = [ETHEREUM, BASE, ARBITRUM, OPTIMISM, POLYGON];
-
 const coinNamed = (id: string) => COINS.find((c) => c.contract === `${COIN_PREFIX}${id}`)!;
+
+/** Binance made its copies of other coins with 18 decimals, also of those that have 6 or 8. */
+const withBinanceDecimals = (tokens: NetworkToken[]) => tokens.map((t) => ({ ...t, decimals: 18 }));
+
+const BNB_CHAIN: Network = {
+  id: 56,
+  name: "BNB Chain",
+  key: "bsc",
+  alchemy: "bnb-mainnet",
+  webhook: null,
+  native: { ...coinNamed("binancecoin"), decimals: 18 },
+  wrapped: "WBNB",
+  rpcs: ["https://bsc-rpc.publicnode.com", "https://bsc-dataseed.bnbchain.org"],
+  tokens: withBinanceDecimals(
+    on({
+      USDT: "0x55d398326f99059ff775485246999027b3197955",
+      USDC: "0x8ac76a51cc950d9822d68b83fe1ad97b32cd580d",
+      DAI: "0x1af3f329e8be154074d8769d1ffa4ee058b1dbc3",
+      FDUSD: "0xc5f0f7b66764f6ec8c8dff7ba683102295e16409",
+      WBNB: "0xbb4cdb9cbd36b01bd1cbaebf2de08d9173bc095c",
+      ETH: "0x2170ed0880ac9a755fd29b2688956bd959f933f8",
+      wstETH: "0x26c5e01524d2e6280a48f2c50ff6de7e52e9611c",
+      BTCB: "0x7130d2a12b9bcbfae4f2634d864a1ee1ce3ead9c",
+      CAKE: "0x0e09fabb73bd3ade0a17ecc321fd13a19e81ce82",
+      LINK: "0xf8a0bf9cf54bb92f17374d9e9a321e6a111a51bd",
+      UNI: "0xbf5140a22578168fd562dccf235e5d43a02ce9b1",
+      AAVE: "0xfb6115445bff7b52feb98650c87f44907e58f802",
+    }).concat(lending("bsc"))
+  ),
+  hasInternal: false,
+};
+
+const AVALANCHE: Network = {
+  id: 43114,
+  name: "Avalanche",
+  key: "avax",
+  alchemy: "avax-mainnet",
+  webhook: null,
+  native: coinNamed("avalanche-2"),
+  wrapped: "WAVAX",
+  rpcs: ["https://avalanche-c-chain-rpc.publicnode.com", "https://api.avax.network/ext/bc/C/rpc"],
+  tokens: on({
+    USDC: "0xb97ef9ef8734c71904d8002f8b6bc66dd9c48a6e",
+    USDT: "0x9702230a8ea53601f5cd2dc00fdbc13d4df4a8c7",
+    DAI: "0xd586e7f844cea2f87f50152665bcbc2c279d8d70",
+    EURC: "0xc891eb4cbdeff6e073e859e987815ed1505c2acd",
+    GHO: "0xfc421ad3c883bf9e7c4f42de845c4e4405799e73",
+    WAVAX: "0xb31f66aa3c1e785363f0875a1b74e27b85fd66c7",
+    sAVAX: "0x2b2c81e08f1af8835a78bb2a90ae924ace0ea4be",
+    WETH: "0x49d5c2bdffac6ce2bfdb6640f4f80f226bc10bab",
+    WBTC: "0x50b7545627a5162f82a992c33b87adc75187b218",
+    "BTC.b": "0x152b9d0fdc40c096757f570a51e494bd4b943e50",
+    LINK: "0x5947bb275c521040051d82396192181b413227a3",
+    AAVE: "0x63a72806098bd3d9520cc43356dd78afe5d386d9",
+    UNI: "0x8ebaf22b6f053dffeaf46f4dd9efa95d89ba8580",
+    GMX: "0x62edc0692bd897d2295872a9ffcac5425011c661",
+    JOE: "0x6e84a6216ea6dacc71ee8e6b0a5b7322eebc0fdd",
+  }).concat(lending("avax")),
+  hasInternal: false,
+};
+
+/** Every network a wallet is read on. An Ethereum address is the same account on all of them. */
+export const NETWORKS: Network[] = [
+  ETHEREUM,
+  BASE,
+  ARBITRUM,
+  OPTIMISM,
+  POLYGON,
+  BNB_CHAIN,
+  AVALANCHE,
+];
 
 /**
  * Networks with addresses of their own, so that a wallet there is another wallet. They have no
@@ -227,6 +307,9 @@ const coinNamed = (id: string) => COINS.find((c) => c.contract === `${COIN_PREFI
  */
 export const BITCOIN = { id: -1, name: "Bitcoin", native: coinNamed("bitcoin") };
 export const SOLANA = { id: -2, name: "Solana", native: coinNamed("solana") };
+/** Where Folioheron has to look for itself whether anything moved. */
+export const UNTOLD_IDS = NETWORKS.filter((n) => n.webhook === null).map((n) => n.id);
+
 const PLACES = [...NETWORKS, BITCOIN, SOLANA];
 export const PLACE_IDS = PLACES.map((p) => p.id);
 

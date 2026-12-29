@@ -79,6 +79,10 @@ const APPS: Record<string, string> = {
   "0xd9e1ce17f2641f24ae83637ab66a2cca9c378b9f": "SushiSwap",
   "0xba12222222228d8ba445958a75a0704d566bf2c8": "Balancer",
   "0xc3d688b66703497daa19211eedff47f25384cdc3": "Compound",
+  "0x6807dc923806fe8fd134338eabca509979a7e0cb": "Aave",
+  "0x10ed43c718714eb63d5aa57b78b54704e256024e": "PancakeSwap",
+  "0x13f4ea83d0bd40e75c8222255bc855a974568dd4": "PancakeSwap",
+  "0x60ae616a2155ee3d9a68541ba4544862310933d4": "LFJ (Trader Joe)",
 };
 
 const ABI = [

@@ -9,7 +9,7 @@ import { allowAttempt } from "@/lib/rate-limit";
  * Alchemy calls Folioheron when something moves in a wallet that is followed. That only says where to
  * look: what a wallet holds is still read from the network, so a wrong message can't change it.
  *
- * Every network has a webhook of its own. The one for Ethereum is made by hand, and its signing key
+ * Every network that Alchemy tells about has a webhook of its own. The one for Ethereum is made by hand, and its signing key
  * is in the environment. Folioheron makes the others, and asks Alchemy for their keys when it needs them.
  */
 const PATH = "/api/webhooks/alchemy";
@@ -28,7 +28,7 @@ const SECOND_LOOK_MS = 31_000;
 const KEYS_FOR_MS = 60_000;
 const TRY_AGAIN_SECONDS = 10 * 60;
 
-const WATCHED_NETWORKS = new Set(NETWORKS.map((network) => network.webhook));
+const WATCHED_NETWORKS = new Set(NETWORKS.flatMap((network) => network.webhook ?? []));
 
 const dashboardUrl = () => process.env.ALCHEMY_DASHBOARD_URL || "https://dashboard.alchemy.com";
 
@@ -236,15 +236,16 @@ export async function watchWallets(): Promise<void> {
   });
   const wanted = new Set(wallets.map((w) => w.address).filter((a) => !quiet.has(a)));
   // Trouble with one network is no reason to leave the others as they are.
+  const told = NETWORKS.filter((network) => network.webhook !== null);
   const results = await Promise.allSettled(
-    NETWORKS.map((network) => {
+    told.map((network) => {
       const name = network.webhook;
       const webhook = webhooks.find((w) => (w.network ?? ETHEREUM.webhook) === name);
       return watchOn(network, webhook, wanted);
     })
   );
   const failed = results.flatMap((result, i) =>
-    result.status === "rejected" ? `${NETWORKS[i].name}: ${(result.reason as Error).message}` : []
+    result.status === "rejected" ? `${told[i].name}: ${(result.reason as Error).message}` : []
   );
   if (failed.length > 0) throw new Error(failed.join("; "));
 }

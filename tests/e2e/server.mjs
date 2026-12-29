@@ -93,6 +93,8 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     ARBITRUM_RPC_URL: `${upstream}/arbitrum`,
     OPTIMISM_RPC_URL: `${upstream}/optimism`,
     POLYGON_RPC_URL: `${upstream}/polygon`,
+    BSC_RPC_URL: `${upstream}/bsc`,
+    AVAX_RPC_URL: `${upstream}/avax`,
     SOLANA_RPC_URL: `${upstream}/solana`,
     BITCOIN_API_URL: `${upstream}/bitcoin`,
     PRICE_API_URL: upstream,

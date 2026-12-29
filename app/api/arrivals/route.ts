@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
 import { checkForArrivals } from "@/lib/arrivals";
+import { UNTOLD_IDS } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { walletsIn } from "@/lib/scope";
 import { logError } from "@/lib/log";
@@ -36,7 +37,13 @@ export const GET = withUser(async (user, request: NextRequest) => {
   });
   // Those have to be looked at, also when Alchemy tells about the others.
   const others = await prisma.wallet.count({
-    where: { AND: [walletsIn({ userId: user.id })], NOT: { address: { startsWith: "0x" } } },
+    where: {
+      AND: [walletsIn({ userId: user.id })],
+      OR: [
+        { NOT: { address: { startsWith: "0x" } } },
+        { assets: { some: { chainId: { in: UNTOLD_IDS } } } },
+      ],
+    },
   });
   return NextResponse.json({ since, data: arrivals, mustLook: others > 0 });
 });

@@ -72,7 +72,8 @@ it("says what it couldn't read, and stops at some point", async () => {
   expect(nfts).toHaveLength(100);
   expect(hasMore).toBe(true);
   expect(unread).toEqual(["Base"]);
-  for (const n of ["ethereum", "arbitrum", "optimism", "polygon"]) fake.state.unreachable.add(n);
+  for (const n of ["ethereum", "arbitrum", "optimism", "polygon", "bsc", "avax"])
+    fake.state.unreachable.add(n);
   await read(user.walletId, 502);
 });
 

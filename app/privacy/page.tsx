@@ -69,7 +69,7 @@ export default async function PrivacyPage() {
               "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Folioheron itself only keeps a scrambled code of it for a few minutes, to stop abuse."
             ),
             tr(
-              "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is."
+              "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche networks, such as Alchemy, about its address. They aren't told whose it is."
             ),
             tr(
               "For a Bitcoin address it asks mempool.space or Blockstream, and for a Solana address Alchemy or Solana's public service."

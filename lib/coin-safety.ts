@@ -41,6 +41,7 @@ const CHAINS: Record<string, string> = {
   "Arbitrum One": "42161",
   "Optimistic Ethereum": "10",
   "Polygon Pos": "137",
+  Avalanche: "43114",
 };
 const NETWORK_NAMES: Record<string, string> = {
   "1": "Ethereum",
@@ -50,6 +51,7 @@ const NETWORK_NAMES: Record<string, string> = {
   "42161": "Arbitrum",
   "10": "Optimism",
   "137": "Polygon",
+  "43114": "Avalanche",
 };
 
 /**

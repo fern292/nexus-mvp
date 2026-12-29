@@ -15,7 +15,7 @@ import {
   type Address,
   type Hex,
 } from "viem";
-import { arbitrum, base, mainnet, optimism, polygon } from "viem/chains";
+import { arbitrum, avalanche, base, bsc, mainnet, optimism, polygon } from "viem/chains";
 import { normalize } from "viem/ens";
 import { addressOn, ETHEREUM, keyOf, type Network } from "@/lib/networks";
 import type { Token } from "@/lib/tokens";
@@ -38,7 +38,7 @@ export interface HoldingsResult {
   unread: string[];
 }
 
-const CHAINS = [mainnet, base, arbitrum, optimism, polygon];
+const CHAINS = [mainnet, base, arbitrum, optimism, polygon, bsc, avalanche];
 const MAX_DISCOVERED = 400;
 
 function rpcUrls(network: Network): string[] {

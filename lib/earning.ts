@@ -13,6 +13,7 @@ const STAKED: Record<string, string> = {
   "0xf1c9acdc66974dfb6decb12aa385b9cd01190e38": "StakeWise", // osETH
   "0xf951e335afb289353dc249e82926178eac7ded78": "Swell", // swETH
   "0x9d39a5de30e57443bff2a8307a4256c8797a3497": "Ethena", // sUSDe
+  "coingecko:benqi-liquid-staked-avax": "BENQI", // sAVAX
   "coingecko:jito-staked-sol": "Jito", // jitoSOL
   "coingecko:msol": "Marinade", // mSOL
   "coingecko:blazestake-staked-sol": "BlazeStake", // bSOL
@@ -118,6 +119,36 @@ export const LENT: Record<string, Record<"Aave" | "Compound", Record<string, str
     // Its USDC market there is for an older kind that was brought over, which is another coin.
     Compound: { USDT: "0xaeb318360f27748acb200ce616e389a6c9409a07" },
   },
+  bsc: {
+    Aave: {
+      CAKE: "0x4199cc1f5ed0d796563d7ccb2e036253e2c18281",
+      WBNB: "0x9b00a09492a626678e5a3009982191586c444df9",
+      BTCB: "0x56a7ddc4e848ebf43845854205ad71d5d5f72d3d",
+      ETH: "0x2e94171493fabe316b6205f1585779c887771e2f",
+      USDC: "0x00901a076785e0906d1028c7d6372d247bec7d61",
+      USDT: "0xa9251ca9de909cb71783723713b21e4233fbf1b1",
+      FDUSD: "0x75bd1a659bdc62e4c313950d44a2416fab43e785",
+      wstETH: "0xbdfd4e51d3c14a232135f04988a42576efb31519",
+    },
+    Compound: {},
+  },
+  avax: {
+    Aave: {
+      DAI: "0x82e64f49ed5ec1bc6e43dad4fc8af9bb3a2312ee",
+      LINK: "0x191c10aa4af7c30e871e70c95db0e4eb77237530",
+      USDC: "0x625e7708f30ca75bfd92586e17077590c60eb4cd",
+      WBTC: "0x078f358208685046a11c85e8ad32895ded33a249",
+      WETH: "0xe50fa9b3c56ffb159cb0fca61f5c9d750e8128c8",
+      USDT: "0x6ab707aca953edaefbc4fd23ba73294241490620",
+      AAVE: "0xf329e36c7bf6e5e86ce2150875a84ce77f477375",
+      WAVAX: "0x6d80113e533a2c0fe82eabd35f1875dcea89ea97",
+      sAVAX: "0x513c7e3a9c69ca3e22550ef58ac1c0088e918fff",
+      "BTC.b": "0x8ffdf2de812095b1d19cb146e4c004587c0a0692",
+      GHO: "0xf611aeb5013fd2c0511c9cd55c7dc5c1140741a6",
+      EURC: "0x8a9fde6925a839f6b1932d16b36ac026f8d3fbdb",
+    },
+    Compound: {},
+  },
 };
 
 /** Tokens that count what someone owes to Aave, by the symbol of the coin they borrowed. */
@@ -172,5 +203,27 @@ export const OWED: Record<string, Record<string, string>> = {
     WPOL: "0x4a1c3ad6ed28a636ee1751c69071f6be75deb8b8",
     wstETH: "0x77fa66882a8854d883101fb8501bd3cad347fc32",
     USDC: "0xe701126012ec0290822eea17b794454d1af8b030",
+  },
+  bsc: {
+    CAKE: "0xe20dbc7119c635b1b51462f844861258770e0699",
+    WBNB: "0x0e76414d433ddfe8004d2a7505d218874875a996",
+    BTCB: "0x7b1e82f4f542fbb25d64c5523fe3e44abe4f2702",
+    ETH: "0x8fdea7891b4d6dbdc746309245b316af691a636c",
+    USDC: "0xcdbbed5606d9c5c98eeedd67933991dc17f0c68d",
+    USDT: "0xf8bb2be50647447fb355e3a77b81be4db64107cd",
+    FDUSD: "0xe628b8a123e6037f1542e662b9f55141a16945c8",
+    wstETH: "0x2c391998308c56d7572a8f501d58cb56fb9fe1c5",
+  },
+  avax: {
+    DAI: "0x8619d80fb0141ba7f184cbf22fd724116d9f7ffc",
+    LINK: "0x953a573793604af8d41f306feb8274190db4ae0e",
+    USDC: "0xfccf3cabbe80101232d343252614b6a3ee81c989",
+    WBTC: "0x92b42c66840c7ad907b4bf74879ff3ef7c529473",
+    WETH: "0x0c84331e39d6658cd6e6b9ba04736cc4c4734351",
+    USDT: "0xfb00ac187a8eb5afae4eace434f493eb62672df7",
+    WAVAX: "0x4a1c3ad6ed28a636ee1751c69071f6be75deb8b8",
+    "BTC.b": "0xa8669021776bc142dfca87c21b4a52595bcbb40a",
+    GHO: "0x38d693ce1df5aadf7bc62595a37d667ad57922e5",
+    EURC: "0x5d557b07776d12967914379c71a1310e917c7555",
   },
 };

@@ -1390,8 +1390,8 @@ export const fr: Words = {
   "Use a wallet app on your phone": "Utiliser une application de portefeuille sur votre téléphone",
   "Your account": "Votre compte",
   "About this demo": "À propos de cette démonstration",
-  "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism and Polygon networks, such as Alchemy, about its address. They aren't told whose it is.":
-    "Pour lire ce que contient un portefeuille, Folioheron interroge sur son adresse des services qui lisent les réseaux Ethereum, Base, Arbitrum, Optimism et Polygon, comme Alchemy. On ne leur dit pas à qui elle est.",
+  "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche networks, such as Alchemy, about its address. They aren't told whose it is.":
+    "Pour lire ce que contient un portefeuille, Folioheron interroge sur son adresse des services qui lisent les réseaux Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain et Avalanche, comme Alchemy. On ne leur dit pas à qui elle est.",
   "Couldn't reach {0}. Your last balances are still shown.":
     "Impossible de joindre {0}. Vos derniers soldes restent affichés.",
   "That is the key to all your addresses. Enter one Bitcoin address.":

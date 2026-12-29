@@ -526,7 +526,7 @@ export function createFakeEthereum() {
       return reply({ value });
     }
     if (req.method === "POST") {
-      const network = req.url.match(/^\/(base|arbitrum|optimism|polygon)(\/|$)/)?.[1];
+      const network = req.url.match(/^\/(base|arbitrum|optimism|polygon|bsc|avax)(\/|$)/)?.[1];
       if (state.rpcDown || state.unreachable.has(network)) return send(503, {});
       let text = "";
       for await (const chunk of req) text += chunk;

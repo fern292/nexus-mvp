@@ -48,7 +48,7 @@ const MAX_PAGES = 4;
 const ENOUGH = 100;
 /** What junk says to lead people to a website that empties their wallet. */
 const BAIT = /https?:|www\.|\b(claim|airdrop|reward|voucher|visit)s?\b/i;
-const OPENSEA: Record<string, string> = { polygon: "matic" };
+const OPENSEA: Record<string, string> = { polygon: "matic", avax: "avalanche" };
 
 function toNft(network: Network, owned: Owned): Nft | null {
   const { contract, tokenId, image } = owned;

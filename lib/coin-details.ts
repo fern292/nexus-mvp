@@ -28,6 +28,7 @@ const MAIN_NETWORKS = [
   "arbitrum-one",
   "optimistic-ethereum",
   "polygon-pos",
+  "avalanche",
 ];
 const place = (id: string) => MAIN_NETWORKS.indexOf(id) + 1 || 99;
 

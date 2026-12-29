@@ -5,6 +5,8 @@ import { COIN_PREFIX } from "@/lib/tokens";
 import { marketCoins } from "@/lib/market-data";
 import { listedLogo } from "@/lib/token-search";
 
+/** What Trust Wallet's collection calls networks that have another name here. */
+const FOLDERS: Record<string, string> = { bsc: "smartchain", avax: "avalanchec" };
 const DAY_SECONDS = 24 * 60 * 60;
 const MAX_BYTES = 1_000_000;
 // The token list is somebody else's, so it can't make the server ask just any address.
@@ -35,7 +37,7 @@ export async function findLogo(contract: string): Promise<Picture | null> {
   const sources = [
     await listedLogo(key),
     place &&
-      `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/${place.network.key}/assets/${getAddress(place.address)}/logo.png`,
+      `https://raw.githubusercontent.com/trustwallet/assets/master/blockchains/${FOLDERS[place.network.key] ?? place.network.key}/assets/${getAddress(place.address)}/logo.png`,
     (await marketCoins()).find((c) => c.contract === key)?.image,
   ];
   for (const url of sources) {

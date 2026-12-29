@@ -9,6 +9,7 @@ import { allowSync, createUser, fake, setUpTestWorld, tokens, WALLET } from "../
 const session = vi.hoisted(() => ({ user: null as null | { id: string; isDemo: boolean } }));
 vi.mock("next-auth", () => ({ getServerSession: async () => session.user && session }));
 
+import { GET as listArrivals } from "@/app/api/arrivals/route";
 import { GET as readHistory } from "@/app/api/wallets/[id]/history/route";
 
 setUpTestWorld();
@@ -219,4 +220,95 @@ it("tells POL from ETH in what happened on Polygon", async () => {
   ]);
   expect([...data.trades, ...data.received]).toHaveLength(2);
   expect(data.left).toEqual([]);
+});
+
+const BNB = "coingecko:binancecoin";
+const AVAX = "coingecko:avalanche-2";
+const USDT = "0xdac17f958d2ee523a2206206994597c13d831ec7";
+const USDT_ON_BNB = "0x55d398326f99059ff775485246999027b3197955";
+const ETH_ON_BNB = "0x2170ed0880ac9a755fd29b2688956bd959f933f8";
+const BNB_USDT_AT_AAVE = "0xa9251ca9de909cb71783723713b21e4233fbf1b1";
+
+it("reads BNB Chain and Avalanche, where the same coin can have other decimals", async () => {
+  Object.assign(fake.state.prices, {
+    [BNB]: { usd: 500, change24h: 0 },
+    [AVAX]: { usd: 5, change24h: 0 },
+    [USDT]: { usd: 1, change24h: 0 },
+  });
+  fake.state.wallets[WALLET] = { eth: tokens(1), tokens: { [USDT]: DOLLARS(100) } };
+  fake.state.elsewhere = {};
+  await sync();
+  const mustLook = async () => (await answer(listArrivals(request("/")), 200)).mustLook;
+  // Alchemy tells about everything this wallet has.
+  expect(await mustLook()).toBe(false);
+
+  await prisma.wallet.updateMany({ data: { networks: [] } });
+  fake.state.elsewhere = {
+    bsc: {
+      [WALLET]: {
+        eth: tokens(2),
+        tokens: {
+          [USDT_ON_BNB]: tokens(40),
+          [ETH_ON_BNB]: tokens(3),
+          [BNB_USDT_AT_AAVE]: tokens(10),
+        },
+      },
+    },
+    avax: { [WALLET]: { eth: tokens(20), tokens: {} } },
+  };
+  await look();
+  expect((await balances()).sort()).toEqual(
+    [
+      "1 native 1000",
+      `1 ${USDT} 100`,
+      `56 ${BNB} 1000`,
+      "56 native 3000",
+      `56 ${USDT} 40`,
+      `56 ${USDT} 10`,
+      `43114 ${AVAX} 100`,
+    ].sort()
+  );
+  expect((await getSummary({ userId: user.id })).totalUsd).toBe(5250);
+  expect(await prisma.arrival.count()).toBe(0);
+  expect(await mustLook()).toBe(true);
+
+  fake.state.elsewhere.avax[WALLET].eth = tokens(22);
+  await look();
+  expect(await prisma.arrival.findMany()).toMatchObject([
+    { contract: AVAX, symbol: "AVAX", valueUsd: 10 },
+  ]);
+});
+
+it("knows what BNB cost when it was bought with dollars on BNB Chain", async () => {
+  process.env.ALCHEMY_API_KEY = "secret-key";
+  const POOL = "0x00000000000000000000000000000000000000cc";
+  const about = {
+    blockNum: "0x5",
+    hash: "0x5",
+    metadata: { blockTimestamp: "2025-03-14T10:00:00.000Z" },
+  };
+  const hex = (value: bigint) => `0x${value.toString(16)}`;
+  fake.state.transfersElsewhere.bsc = [
+    {
+      ...about,
+      category: "erc20",
+      from: WALLET,
+      to: POOL,
+      rawContract: { value: hex(tokens(1200)), address: USDT_ON_BNB, decimal: "0x12" },
+    },
+    {
+      ...about,
+      category: "external",
+      from: POOL,
+      to: WALLET,
+      rawContract: { value: hex(tokens(2)), address: null, decimal: "0x12" },
+    },
+  ];
+  const { data } = await answer(
+    readHistory(request("/"), { params: Promise.resolve({ id: user.walletId }) }),
+    200
+  );
+  expect(data.trades).toMatchObject([
+    { kind: "BUY", contract: BNB, symbol: "BNB", amount: 2, usd: 1200 },
+  ]);
 });
