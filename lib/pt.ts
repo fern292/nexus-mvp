@@ -638,9 +638,9 @@ export const pt: Words = {
   "Prices, looked up without your address": "Preços, procurados sem o seu endereço",
   "Moves or approves funds": "Move ou aprova dinheiro",
   "Asks for a recovery phrase": "Pede uma frase de recuperação",
-  "See what your Ethereum wallets are worth": "Veja quanto valem suas carteiras de Ethereum",
-  "Connect MetaMask to see your tokens with live prices, and get told when one of them moves.":
-    "Conecte a MetaMask para ver suas moedas com preços ao vivo, e saiba quando uma delas se mexer.",
+  "See your whole portfolio from above.": "Veja todo o seu portfólio do alto.",
+  "Every coin in one place, alerts that matter, and clear answers in plain words. Folioheron keeps watch and never touches your coins.":
+    "Todas as suas moedas em um só lugar, alertas que importam e respostas claras em palavras simples. O Folioheron vigia e nunca toca nas suas moedas.",
   "New to this?": "É novo nisto?",
   "Start here, in plain words": "Comece aqui, em palavras simples",
   "Every token, one total": "Todas as moedas, um só total",

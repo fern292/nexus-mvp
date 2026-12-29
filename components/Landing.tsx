@@ -129,11 +129,11 @@ export function Landing() {
     <div className="mx-auto max-w-6xl pb-12 pt-6 lg:pt-14">
       <div className="text-center">
         <h1 className="mx-auto max-w-4xl text-balance text-[clamp(2.4rem,6.5vw,4.5rem)] font-medium leading-[1.05] tracking-tight">
-          {tr("See what your Ethereum wallets are worth")}
+          {tr("See your whole portfolio from above.")}
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-soft">
           {tr(
-            "Connect MetaMask to see your tokens with live prices, and get told when one of them moves."
+            "Every coin in one place, alerts that matter, and clear answers in plain words. Folioheron keeps watch and never touches your coins."
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">

@@ -648,9 +648,9 @@ export const fr: Words = {
   "Prices, looked up without your address": "Les prix, cherchés sans votre adresse",
   "Moves or approves funds": "Déplace ou approuve de l'argent",
   "Asks for a recovery phrase": "Demande une phrase de récupération",
-  "See what your Ethereum wallets are worth": "Voyez ce que valent vos portefeuilles Ethereum",
-  "Connect MetaMask to see your tokens with live prices, and get told when one of them moves.":
-    "Connectez MetaMask pour voir vos cryptos avec les prix en direct, et être prévenu quand l'une d'elles bouge.",
+  "See your whole portfolio from above.": "Voyez tout votre portfolio d'en haut.",
+  "Every coin in one place, alerts that matter, and clear answers in plain words. Folioheron keeps watch and never touches your coins.":
+    "Toutes vos cryptos au même endroit, des alertes utiles et des réponses claires, en mots simples. Folioheron veille et ne touche jamais à vos cryptos.",
   "New to this?": "C'est nouveau pour vous ?",
   "Start here, in plain words": "Commencez ici, en mots simples",
   "Every token, one total": "Toutes les cryptos, un seul total",

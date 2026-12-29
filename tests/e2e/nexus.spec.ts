@@ -102,7 +102,9 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   });
 
   await page.goto("/");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText(/Ethereum wallets are worth/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText(
+    "See your whole portfolio from above."
+  );
   await expectNoSidewaysScroll(page);
   await shot(page, "landing", project.name);
   if (project.name === "desktop") {
