@@ -6,6 +6,7 @@ import {
   marketCoins,
   normalAddress,
   readAddresses,
+  readStored,
   type MarketCoin,
 } from "@/lib/market-data";
 import { formatAddress, toAmount } from "@/lib/format";
@@ -95,6 +96,21 @@ export async function listPicks(userId: string): Promise<Pick[]> {
 }
 
 /** What the price service knows a coin by. */
+/** The same as last fetched, without asking anyone. Null when nobody opened the page yet. */
+export async function storedMarket() {
+  const market = await readStored();
+  if (!market) return null;
+  const { coins, totals, fetchedAt } = market;
+  return { data: coins.filter((c) => c.isTop).map(listed), totals, fetchedAt };
+}
+
+/** One coin as last fetched, in the way someone who isn't signed in gets to see it. */
+export async function storedCoin(id: string) {
+  const coin = (await marketCoins()).find((c) => c.id === id || c.contract === id);
+  if (!coin) return null;
+  return { data: { coin: listed(coin), held: null, purchases: [], note: null, remindAt: null } };
+}
+
 export const priceKey = ({ id, contract }: { id: string | null; contract: string }) =>
   id ? `${COIN_PREFIX}${id}` : contract;
 

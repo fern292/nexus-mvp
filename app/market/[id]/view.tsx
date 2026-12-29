@@ -146,7 +146,13 @@ function PriceChart({
 }
 
 const date = (at: string, locale: string) =>
-  new Date(at).toLocaleDateString(locale, { year: "numeric", month: "short", day: "numeric" });
+  // The same day everywhere, as the server writes it before the browser does.
+  new Date(at).toLocaleDateString(locale, {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+    timeZone: "UTC",
+  });
 
 function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails | null }) {
   const tr = useTr();

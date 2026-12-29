@@ -143,9 +143,6 @@ export const es: Words = {
   "Words you'll see": "Palabras que verás",
   "Use Folioheron with your own coins": "Usa Folioheron con tus propias monedas",
   "Stay safe": "Cuídate",
-  "Folioheron: Ethereum portfolio tracker": "Folioheron: seguimiento de portafolios de Ethereum",
-  "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move.":
-    "Todas las monedas de tus billeteras de Ethereum, lo que valen ahora mismo y alertas cuando los precios se mueven.",
   "%s | Folioheron": "%s | Folioheron",
   "in a day": "en un día",
   "in a week": "en una semana",
@@ -2134,4 +2131,26 @@ export const es: Words = {
     "La tesorería del mayor servicio de staking. Quienes tienen LDO votan sobre ella.",
   "A founder of Ethereum. This is the public wallet, called vitalik.eth.":
     "Una de las personas que fundaron Ethereum. Es la billetera pública, llamada vitalik.eth.",
+  "Folioheron: crypto portfolio tracker and alerts":
+    "Folioheron: seguimiento de portafolios de criptomonedas y alertas",
+  "All your crypto in one place: what it's worth, what you paid for it, and alerts when something happens. Free, and it never touches your coins.":
+    "Todas tus criptomonedas en un solo lugar: lo que valen, lo que pagaste y alertas cuando pasa algo. Es gratis y nunca toca tus monedas.",
+  "Crypto prices: the 1,000 largest coins": "Precios de criptomonedas: las 1,000 más grandes",
+  "Prices, market caps and charts of the 1,000 largest cryptocurrencies, with top gainers and losers, categories and free price alerts.":
+    "Precios, capitalización y gráficos de las 1,000 criptomonedas más grandes, con las que más suben y bajan, categorías y alertas de precio gratis.",
+  "{0} ({1}) price and chart": "Precio y gráfico de {0} ({1})",
+  "What {0} ({1}) costs today, with its chart, market cap, supply, highest price ever and a check for warning signs. Set a free price alert.":
+    "Cuánto cuesta hoy {0} ({1}), con su gráfico, capitalización, monedas en circulación, precio máximo histórico y una revisión de señales de alerta. Pon una alerta de precio gratis.",
+  "Put any two cryptocurrencies side by side: how each one did over a day, a month or a year, and how large they are.":
+    "Pon dos criptomonedas lado a lado: cómo le fue a cada una en un día, un mes o un año, y qué tan grandes son.",
+  "Famous crypto wallets and what they hold": "Billeteras de criptomonedas famosas y lo que tienen",
+  "What Binance, Tether, El Salvador and other well-known owners hold right now, and an alert when they move a lot of it.":
+    "Lo que tienen ahora Binance, Tether, El Salvador y otros dueños conocidos, y una alerta cuando mueven mucho.",
+  "{0}: crypto wallets and big moves": "{0}: billeteras de criptomonedas y movimientos grandes",
+  "What the known crypto wallets of {0} hold right now, coin by coin, and when a lot of it moves.":
+    "Lo que tienen ahora las billeteras conocidas de {0}, moneda por moneda, y cuándo se mueve mucho.",
+  "How Folioheron works and how to start, explained in plain words, with the most used crypto terms.":
+    "Cómo funciona Folioheron y cómo empezar, en palabras sencillas, con los términos más usados.",
+  "What Folioheron keeps about you, what it never asks for, and how to delete all of it yourself.":
+    "Lo que Folioheron guarda sobre ti, lo que nunca pide y cómo borrarlo todo por tu cuenta.",
 };

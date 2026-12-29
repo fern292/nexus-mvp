@@ -129,6 +129,12 @@ function toDetails(answer: Answer): CoinDetails {
   };
 }
 
+/** A coin's details if anyone asked for them before. */
+export async function storedDetails(id: string): Promise<CoinDetails | null> {
+  const row = await prisma.marketData.findUnique({ where: { key: `coin:${id}` } });
+  return (row?.data ?? null) as unknown as CoinDetails | null;
+}
+
 /**
  * A coin's details, fetched at most once a day for everyone together. Null when the service
  * doesn't answer and nobody asked before.

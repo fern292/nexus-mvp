@@ -22,7 +22,7 @@ export async function initWalletConnect(projectId: string): Promise<Provider> {
     projectId,
     metadata: {
       name: "Folioheron",
-      description: "Ethereum portfolio tracker",
+      description: "Crypto portfolio tracker",
       url: window.location.origin,
       icons: [],
     },

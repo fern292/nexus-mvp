@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { connection } from "next/server";
+import { readNonce } from "@/lib/content-security-policy";
 import { emailEnabled } from "@/lib/email";
 import { AppShell } from "@/components/AppShell";
 import { LanguageProvider } from "@/components/Language";
@@ -9,6 +10,8 @@ import { appUrl } from "@/lib/config";
 import { CURRENCY_COOKIE, readCurrency } from "@/lib/currency";
 import { getCurrency } from "@/lib/exchange-rates";
 import { HIDDEN_COOKIE, readHidden } from "@/lib/hidden";
+import { REMEMBER_TAPS } from "@/lib/early-taps";
+import { hasSession } from "@/lib/first-look";
 import { getLanguage, getTr } from "@/lib/language-server";
 import { wordsOf } from "@/lib/words";
 import { barColors, LOOK_COOKIE, readLook } from "@/lib/look";
@@ -46,16 +49,12 @@ const plexExtended = localFont({
 
 export async function generateMetadata(): Promise<Metadata> {
   const tr = await getTr();
-  const title = tr("Folioheron: Ethereum portfolio tracker");
-  const description = tr(
-    "Every token in your Ethereum wallets, what it's worth right now, and alerts when prices move."
-  );
+  const title = tr("Folioheron: crypto portfolio tracker and alerts");
   return {
     metadataBase: new URL(appUrl()),
     title: { default: title, template: "%s | Folioheron" },
-    description,
-    openGraph: { title, description, type: "website", siteName: "Folioheron" },
-    twitter: { card: "summary", title, description },
+    // Most pages only hold what someone has. Those open to all say so with publicPage().
+    robots: { index: false },
     appleWebApp: { capable: true, title: "Folioheron", statusBarStyle: "black" },
   };
 }
@@ -69,6 +68,7 @@ export async function generateViewport(): Promise<Viewport> {
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   // Each visit gets its own script nonce (see proxy.ts), so pages can't be built ahead of time.
   await connection();
+  const nonce = readNonce((await headers()).get("content-security-policy"));
   const language = await getLanguage();
   const textSize = readTextSize((await cookies()).get(TEXT_SIZE_COOKIE)?.value);
   const currency = await getCurrency(readCurrency((await cookies()).get(CURRENCY_COOKIE)?.value));
@@ -77,13 +77,21 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body
         className={`${plex.variable} ${plexExtended.variable} ${plexMono.variable} min-h-screen bg-ground font-sans text-ink`}
       >
+        {/* The browser hides the nonce from scripts, so React sees none where it wrote one. */}
+        <script
+          nonce={nonce}
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{ __html: REMEMBER_TAPS }}
+        />
         <LanguageProvider
           language={language}
           words={wordsOf(language)}
           currency={currency}
           startsHidden={readHidden((await cookies()).get(HIDDEN_COOKIE)?.value)}
         >
-          <AppShell hasEmail={emailEnabled()}>{children}</AppShell>
+          <AppShell hasEmail={emailEnabled()} isStranger={!(await hasSession())}>
+            {children}
+          </AppShell>
         </LanguageProvider>
       </body>
     </html>

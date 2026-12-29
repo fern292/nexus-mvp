@@ -353,7 +353,8 @@ let memory: { market: Market | null; totalsAt: number; readAt: number } | undefi
 /** For tests, which empty the database between them. */
 export const forgetMarket = () => void (memory = undefined);
 
-async function readStored(): Promise<Market | null> {
+/** The market as last fetched, without asking anyone. */
+export async function readStored(): Promise<Market | null> {
   if (memory && Date.now() - memory.readAt < MEMORY_MS) return memory.market;
   const rows = await prisma.marketData.findMany({ where: { key: { in: ["coins", "totals"] } } });
   const row = rows.find((r) => r.key === "coins");

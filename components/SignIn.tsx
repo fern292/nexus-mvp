@@ -3,6 +3,7 @@
 import { useTr } from "@/components/Language";
 import { useEffect, useId, useState } from "react";
 import Link from "next/link";
+import { type DehydratedState, HydrationBoundary } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { QRCodeSVG } from "qrcode.react";
 import { formatAddress } from "@/lib/format";
@@ -503,10 +504,25 @@ export function LookingAround() {
   );
 }
 
-/** Wait until it is known whether someone is signed in, for a page that works both ways. */
-export function OpenToAll({ children }: { children: React.ReactNode }) {
+/**
+ * Wait until it is known whether someone is signed in, for a page that works both ways. `known` is
+ * what the server already read for someone who isn't (see lib/first-look.ts).
+ */
+export function OpenToAll({
+  known,
+  children,
+}: {
+  known?: DehydratedState;
+  children: React.ReactNode;
+}) {
   const { status } = useSession();
-  if (status !== "loading") return <>{children}</>;
+  if (status !== "loading") {
+    return (
+      <HydrationBoundary state={status === "authenticated" ? undefined : known}>
+        {children}
+      </HydrationBoundary>
+    );
+  }
   return (
     <div className="flex justify-center py-24">
       <Spinner />

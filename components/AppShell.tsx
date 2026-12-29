@@ -21,6 +21,7 @@ import { AccountMenu } from "@/components/SignIn";
 import { Tour } from "@/components/Tour";
 import { api, errorMessage } from "@/lib/client-api";
 import type { CoinSize } from "@/lib/coin-size";
+import { doEarlyTap } from "@/lib/early-taps";
 import { prepareForOffline } from "@/lib/install";
 import { AuthProvider } from "@/lib/wallet";
 
@@ -85,6 +86,7 @@ function DemoBanner() {
 function Frame({ children }: { children: React.ReactNode }) {
   const tr = useTr();
   useEffect(prepareForOffline, []);
+  useEffect(doEarlyTap, []);
   const { status } = useSession();
   const signedIn = status === "authenticated";
   return (
@@ -151,10 +153,21 @@ function PerAccount({ children }: { children: React.ReactNode }) {
   return <QueryProvider key={session?.user.id ?? "signed-out"}>{children}</QueryProvider>;
 }
 
-/** `hasEmail` is whether this Folioheron can send codes to sign in with. */
-export function AppShell({ hasEmail, children }: { hasEmail: boolean; children: React.ReactNode }) {
+/**
+ * `hasEmail` is whether this Folioheron can send codes to sign in with. `isStranger` is for someone
+ * who can't be signed in, who then gets the page at once instead of after a check.
+ */
+export function AppShell({
+  hasEmail,
+  isStranger,
+  children,
+}: {
+  hasEmail: boolean;
+  isStranger: boolean;
+  children: React.ReactNode;
+}) {
   return (
-    <SessionProvider>
+    <SessionProvider session={isStranger ? null : undefined}>
       <AuthProvider hasEmail={hasEmail}>
         <PerAccount>
           <ErrorBoundary>

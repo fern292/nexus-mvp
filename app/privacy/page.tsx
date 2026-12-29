@@ -1,9 +1,14 @@
-import { getTr, pageTitle } from "@/lib/language-server";
+import { getTr, publicPage } from "@/lib/language-server";
 import Link from "next/link";
 import { PlainList, PlainSection } from "@/components/PlainSection";
 import { linkClass, PageHeader } from "@/components/ui";
 
-export const generateMetadata = pageTitle("Privacy");
+export const generateMetadata = publicPage({
+  path: "/privacy",
+  title: "Privacy",
+  description:
+    "What Folioheron keeps about you, what it never asks for, and how to delete all of it yourself.",
+});
 
 /** Has to stay true: whoever changes what is stored or sent changes this page as well. */
 export default async function PrivacyPage() {

@@ -9,7 +9,7 @@ it("covers amounts, but not prices, percentages or missing ones", () => {
   );
   expect(tr.usd(null)).toBe("—");
   expect(tr.price(5)).toBe("$5.00");
-  expect(tr.usdShort(5e9)).toBe("$5.00B");
+  expect(tr.usdShort(5e9)).toBe("$5B");
   expect(makeTr("en", null).usd(5)).toBe("$5.00");
 });
 

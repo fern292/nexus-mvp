@@ -58,6 +58,8 @@ export function formatUsdShort(
     style: "currency",
     currency: currency.code,
     notation: "compact",
+    // Left open, a browser writes $5B where the server writes $5.00B.
+    minimumFractionDigits: 0,
     maximumFractionDigits: 2,
   } as const;
   if (locale === "en-US") return amount.toLocaleString(locale, style);

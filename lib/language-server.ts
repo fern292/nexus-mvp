@@ -1,4 +1,5 @@
 import { cache } from "react";
+import type { Metadata } from "next";
 import { cookies, headers } from "next/headers";
 import { type Language, LANGUAGE_COOKIE, readLanguage } from "@/lib/language";
 import { wordsOf } from "@/lib/words";
@@ -17,3 +18,43 @@ export async function getTr() {
 
 /** The name of a page, for its tab. */
 export const pageTitle = (title: string) => async () => ({ title: (await getTr())(title) });
+
+interface PublicPage {
+  /** Its one address, however someone got there. */
+  path: string;
+  title: string;
+  description: string;
+  /** The title already says Folioheron. */
+  isWholeTitle?: boolean;
+}
+
+/**
+ * What search engines and shared links say about a page that is open to all. Every other page
+ * asks not to be listed (see app/layout.tsx).
+ */
+export const describePage = ({
+  path,
+  title,
+  description,
+  isWholeTitle = false,
+}: PublicPage): Metadata => ({
+  title: isWholeTitle ? { absolute: title } : title,
+  description,
+  robots: { index: true, follow: true },
+  alternates: { canonical: path },
+  openGraph: {
+    title,
+    description,
+    url: path,
+    type: "website",
+    siteName: "Folioheron",
+    images: [{ url: "/share.png", width: 1200, height: 630, alt: "Folioheron" }],
+  },
+  twitter: { card: "summary_large_image", title, description, images: ["/share.png"] },
+});
+
+/** The same, for a page whose texts are always the same. */
+export const publicPage = (page: PublicPage) => async () => {
+  const tr = await getTr();
+  return describePage({ ...page, title: tr(page.title), description: tr(page.description) });
+};

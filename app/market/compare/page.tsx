@@ -1,8 +1,13 @@
-import { pageTitle } from "@/lib/language-server";
+import { publicPage } from "@/lib/language-server";
 import { OpenToAll } from "@/components/SignIn";
 import { CompareCoinsView } from "./view";
 
-export const generateMetadata = pageTitle("Compare two coins");
+export const generateMetadata = publicPage({
+  path: "/market/compare",
+  title: "Compare two coins",
+  description:
+    "Put any two cryptocurrencies side by side: how each one did over a day, a month or a year, and how large they are.",
+});
 
 type Props = { searchParams: Promise<{ a?: string | string[]; b?: string | string[] }> };
 

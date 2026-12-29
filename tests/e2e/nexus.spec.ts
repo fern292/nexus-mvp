@@ -306,6 +306,74 @@ test("someone without an account can look around", async ({ page }, { project })
   await expect(page.getByText("Sign in to see this page")).toBeVisible();
 });
 
+test("search engines can read the pages open to all, and are kept off the rest", async ({
+  page,
+  browser,
+  baseURL,
+}) => {
+  const complaints: string[] = [];
+  page.on("console", (m) => /hydrat|did not match/i.test(m.text()) && complaints.push(m.text()));
+  page.on("pageerror", (err) => complaints.push(err.message));
+  // Whoever comes first makes Folioheron read them.
+  await page.goto("/market");
+  await expect(page.getByRole("link", { name: "Kaspa" }).first()).toBeVisible();
+  await page.goto("/market/famous-wallets");
+  await expect(page.getByRole("link", { name: /^Tether/ })).toBeVisible();
+  await page.goto("/market/kaspa");
+  await expect(page.getByText("Kaspa is money & more.")).toBeVisible();
+  // Now that everything is there, the browser has to agree with what the server wrote.
+  for (const path of ["/", "/market", "/market/kaspa", "/market/famous-wallets/tether"]) {
+    await page.goto(path);
+    await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
+    await page.waitForLoadState("networkidle");
+  }
+  expect(complaints).toEqual([]);
+
+  const plain = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const reader = await plain.newPage();
+  const robots = reader.locator('meta[name="robots"]');
+  const canonical = reader.locator('link[rel="canonical"]');
+  await reader.goto("/");
+  await expect(reader.getByRole("heading", { level: 1 })).toBeVisible();
+  await reader.goto("/market");
+  await expect(reader.getByRole("link", { name: "Kaspa" }).first()).toBeVisible();
+  await reader.goto("/market/kaspa?from=somewhere");
+  await expect(reader.getByText("Kaspa is money & more.")).toBeVisible();
+  await expect(reader).toHaveTitle("Kaspa (KAS) price and chart | Folioheron");
+  await expect(robots).toHaveAttribute("content", "index, follow");
+  await expect(canonical).toHaveAttribute("href", /\/market\/kaspa$/);
+  await expect(reader.locator('meta[property="og:image"]')).toHaveAttribute(
+    "content",
+    /share\.png/
+  );
+  await reader.goto("/market/famous-wallets/tether");
+  await expect(reader.getByText("50,000 BTC")).toBeVisible();
+  for (const path of ["/portfolio", "/settings", "/market/no-such-coin", "/portfolio/kaspa"]) {
+    await reader.goto(path);
+    await expect(robots).toHaveAttribute("content", "noindex");
+    await expect(canonical).toHaveCount(0);
+  }
+  await plain.close();
+  expect(await (await page.request.get("/sitemap.xml")).text()).toContain("/market/kaspa</loc>");
+  expect(await (await page.request.get("/robots.txt")).text()).toContain("/sitemap.xml");
+});
+
+test("a button pressed before the page is ready still works", async ({ page }) => {
+  // The scripts come late, as on a slow phone.
+  let letThrough = () => {};
+  const waiting = new Promise<void>((resolve) => (letThrough = resolve));
+  await page.route("**/_next/static/**/*.js*", async (route) => {
+    await waiting;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "commit" });
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
+  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  letThrough();
+  await expect(dialog).toBeVisible();
+});
+
 test("anyone can look at famous wallets, and someone signed in can follow them", async ({ page }, {
   project,
 }) => {

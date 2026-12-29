@@ -8,7 +8,7 @@ it("writes dollars in another currency", () => {
   expect(formatUsd(0.00002, euros)).toBe("€0.000018");
   expect(formatGain(-10, euros)).toBe("-€9.00");
   expect(formatGain(0.001, euros)).toBe("€0.00");
-  expect(formatUsdShort(1e9, "en-US", euros)).toBe("€900.00M");
+  expect(formatUsdShort(1e9, "en-US", euros)).toBe("€900M");
   expect(formatUsd(null, euros)).toBe("—");
   // Dollars and pesos both write "$", so the code of the country comes with it.
   expect(formatUsd(10, { code: "MXN", perUsd: 20 })).toBe("MX$200.00");

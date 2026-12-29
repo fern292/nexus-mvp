@@ -32,3 +32,6 @@ export function contentSecurityPolicy(nonce: string): string {
     "frame-ancestors 'none'",
   ].join("; ");
 }
+
+/** The nonce in a policy, for a script that a page writes itself. */
+export const readNonce = (policy: string | null) => policy?.match(/'nonce-([^']+)'/)?.[1];

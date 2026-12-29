@@ -29,7 +29,7 @@ describe("Spanish", () => {
     expect(tr("In no language {0}", 1)).toBe("In no language 1");
     expect(tr.day("2026-03-14")).toBe("14 mar 2026");
     // A Spanish "billón" is a thousand times an American one.
-    expect(tr.usdShort(992.8e9).replace(/\s/g, " ")).toBe("$992.80 mil M");
+    expect(tr.usdShort(992.8e9).replace(/\s/g, " ")).toBe("$992.8 mil M");
     expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("hace 5 min");
     expect(tr.list(["A", "B", "C"])).toBe("A, B y C");
     expect(makeTr("en", null).list(["A", "B", "C"])).toBe("A, B and C");
@@ -58,8 +58,8 @@ it("speaks Portuguese", () => {
   expect(tr("Alerts")).toBe("Alertas");
   // The digits are the same as in every other amount.
   expect(tr.usd(1234.5)).toBe("$1,234.50");
-  expect(tr.usdShort(992.8e9)).toBe("$992.80\u00a0bi");
-  expect(tr.usdShort(-2.3e6)).toBe("-$2.30\u00a0mi");
+  expect(tr.usdShort(992.8e9)).toBe("$992.8\u00a0bi");
+  expect(tr.usdShort(-2.3e6)).toBe("-$2.3\u00a0mi");
   expect(tr.usdShort(5)).toBe("$5.00");
   expect(tr.list(["A", "B", "C"])).toBe("A, B e C");
   expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("há 5 min");
@@ -69,7 +69,7 @@ it("speaks Portuguese", () => {
 it("speaks French", () => {
   const tr = makeTr("fr", fr);
   expect(tr("Alerts")).toBe("Alertes");
-  expect(tr.usdShort(992.8e9)).toBe("$992.80\u00a0Md");
+  expect(tr.usdShort(992.8e9)).toBe("$992.8\u00a0Md");
   expect(tr.day("2026-03-14")).toBe("14 mars 2026");
   expect(tr.list(["A", "B", "C"])).toBe("A, B et C");
   expect(tr.ago(new Date(Date.now() - 5 * 60_000))).toBe("il y a 5 min");
