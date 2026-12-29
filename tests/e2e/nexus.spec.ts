@@ -1196,7 +1196,7 @@ test("all of Folioheron can have larger text", async ({ page }, { project }) => 
 // In parts, as looking at every page takes longer than one test may.
 const TRANSLATED = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
-  ["portfolio/sell"],
+  ["portfolio/sell", "portfolio/losses"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
@@ -1589,6 +1589,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/native",
     "portfolio/taxes",
     "portfolio/sell",
+    "portfolio/losses",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
@@ -1754,6 +1755,44 @@ test("keeps a note about a coin", async ({ page }, { project }) => {
   await note.getByRole("button", { name: "Change note" }).click();
   await page.getByRole("button", { name: "Delete note" }).click();
   await expect(page.getByRole("button", { name: "Write a note about Ethereum" })).toBeVisible();
+});
+
+test("says which losses someone could use", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).first().click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  await page.goto("/portfolio/losses");
+  await expect(page.getByText(/None of your coins would sell at a loss/)).toBeVisible();
+
+  // Prices only rise here, so this one was bought at far too much. The oldest is sold first.
+  const status = await page.evaluate(async () => {
+    const res = await fetch("/api/purchases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contract: "native",
+        boughtOn: "2020-03-01",
+        amount: 1,
+        paidUsd: 9000,
+      }),
+    });
+    return res.status;
+  });
+  expect(status).toBe(201);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Losses you could use" }).click();
+  const total = page.getByText("Loss you could take today").locator("+ p");
+  await expect(total).toHaveText(/^\$[\d,]+\.\d\d$/);
+  const rows = page.getByRole("region", { name: "What you'd sell" }).getByRole("listitem");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("1 ETH");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "losses", project.name);
+
+  // Leaving every coin out leaves no loss.
+  await rows.getByRole("checkbox").uncheck();
+  await expect(total).toHaveText("$0.00");
 });
 
 test("says what selling today would do", async ({ page }, { project }) => {

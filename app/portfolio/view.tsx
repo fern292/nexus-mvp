@@ -202,6 +202,9 @@ export function PortfolioView() {
             <Link href="/portfolio/sell" className={`${linkClass} -my-2 py-2`}>
               {tr("What if I sold today?")}
             </Link>
+            <Link href="/portfolio/losses" className={`${linkClass} -my-2 py-2`}>
+              {tr("Losses you could use")}
+            </Link>
             <Link href="/portfolio/fees" className={`${linkClass} -my-2 py-2`}>
               {tr("Fees paid")}
             </Link>

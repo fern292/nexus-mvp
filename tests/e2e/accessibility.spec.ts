@@ -24,7 +24,7 @@ test("the front page works with a screen reader", async ({ page }) => {
 // In parts, as looking at all of them takes longer than one test may.
 const PAGES = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history"],
-  ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees"],
+  ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees", "portfolio/losses"],
   [
     "portfolio/sell",
     "portfolio/compare",

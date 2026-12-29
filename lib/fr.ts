@@ -1833,4 +1833,38 @@ export const fr: Words = {
   "A note can have up to 1000 characters": "Une note peut avoir jusqu'à 1000 caractères",
   "Write a note": "Écrivez une note",
   "You can have up to {0} notes": "Vous pouvez avoir jusqu'à {0} notes",
+  "Losses you could use": "Pertes que vous pourriez utiliser",
+  "Selling a coin at a loss can lower your US taxes for the year. Here is what you could sell. Nothing is sold.":
+    "Vendre une crypto à perte peut réduire vos impôts de l'année aux États-Unis. Voici ce que vous pourriez vendre. Rien n'est vendu.",
+  "A sale has to happen by December 31 to count for this year.":
+    "Une vente doit avoir lieu au plus tard le 31 décembre pour compter cette année.",
+  "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss.":
+    "Les cryptos achetées en premier comptent comme vendues en premier. Pour chaque crypto, voici donc combien vous vendriez, en commençant par les plus anciennes, pour la perte la plus grande.",
+  "Think before you buy the same coin back. US law still let such a loss count in December 2026. A bill in Congress would stop that when you buy the coin within 30 days before or after the sale, and it would reach back to sales after September 14, 2026. Waiting 31 days avoids the question.":
+    "Réfléchissez avant de racheter la même crypto. En décembre 2026, la loi américaine laissait encore compter une telle perte. Un projet de loi au Congrès l'empêcherait si vous achetez la crypto dans les 30 jours avant ou après la vente, et il vaudrait aussi pour les ventes après le 14 septembre 2026. Attendre 31 jours évite la question.",
+  "Losses first count against gains of the same year, then against up to $3,000 of other income, or $1,500 if you're married and file separately. What is left counts in later years.":
+    "Les pertes se déduisent d'abord des gains de la même année, puis d'autres revenus jusqu'à $3,000, ou $1,500 pour un couple marié qui déclare séparément. Le reste compte les années suivantes.",
+  "Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently.":
+    "Depuis 2025, l'IRS regarde chaque portefeuille ou compte séparément : vendre à un seul endroit peut donner un autre résultat.",
+  "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.":
+    "Seules les ventes notées dans Folioheron comptent ici, pas les actions ni le reste de ce que vous avez vendu. Ceci est un relevé pour vous aider, pas un conseil fiscal.",
+  "Count {0}": "Compter {0}",
+  "Of the {0} {1} you have": "Sur les {0} {1} que vous avez",
+  "All you have": "Tout ce que vous avez",
+  "You'd get {0}": "Vous recevriez {0}",
+  "Against this year's gains": "Contre les gains de cette année",
+  "Your sales in {0} made {1} so far": "Vos ventes de {0} ont rapporté {1} jusqu'ici",
+  "Your sales in {0} made no gain so far": "Vos ventes de {0} n'ont rien rapporté jusqu'ici",
+  "Against other income": "Contre d'autres revenus",
+  "Such as your salary. Up to $3,000 a year, with losses you already took.":
+    "Comme votre salaire. Jusqu'à $3,000 par an, avec les pertes déjà subies.",
+  "Left for later years": "Reste pour les années suivantes",
+  "It counts the same way in the next years": "Cela compte de la même façon les années suivantes",
+  "Some of your coins or sales have no purchase written down. Nobody knows what those made or lost, so they aren't counted here.":
+    "Certaines de vos cryptos ou ventes n'ont pas d'achat noté. Personne ne sait ce qu'elles ont gagné ou perdu, elles ne sont donc pas comptées ici.",
+  "None of your coins would sell at a loss today, so there is nothing to use.":
+    "Aucune de vos cryptos ne se vendrait à perte aujourd'hui, il n'y a donc rien à utiliser.",
+  "Loss you could take today": "Perte que vous pourriez prendre aujourd'hui",
+  "What you'd sell": "Ce que vous vendriez",
+  "Untick a coin you'd rather keep.": "Décochez une crypto que vous préférez garder.",
 };

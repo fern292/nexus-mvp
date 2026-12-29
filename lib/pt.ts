@@ -1802,4 +1802,38 @@ export const pt: Words = {
   "A note can have up to 1000 characters": "Uma nota pode ter até 1000 caracteres",
   "Write a note": "Escreva uma nota",
   "You can have up to {0} notes": "Você pode ter até {0} notas",
+  "Losses you could use": "Prejuízos que você pode aproveitar",
+  "Selling a coin at a loss can lower your US taxes for the year. Here is what you could sell. Nothing is sold.":
+    "Vender uma moeda com prejuízo pode reduzir seus impostos do ano nos EUA. Veja o que você poderia vender. Nada é vendido.",
+  "A sale has to happen by December 31 to count for this year.":
+    "Uma venda precisa acontecer até 31 de dezembro para contar neste ano.",
+  "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro. Por isso, para cada moeda aparece quanto você venderia, começando pelas mais antigas, para ter o maior prejuízo.",
+  "Think before you buy the same coin back. US law still let such a loss count in December 2026. A bill in Congress would stop that when you buy the coin within 30 days before or after the sale, and it would reach back to sales after September 14, 2026. Waiting 31 days avoids the question.":
+    "Pense antes de comprar a mesma moeda de volta. Em dezembro de 2026, a lei dos EUA ainda deixava contar esse prejuízo. Um projeto de lei no Congresso impediria isso se você comprar a moeda até 30 dias antes ou depois da venda, e valeria também para vendas após 14 de setembro de 2026. Esperar 31 dias evita a dúvida.",
+  "Losses first count against gains of the same year, then against up to $3,000 of other income, or $1,500 if you're married and file separately. What is left counts in later years.":
+    "Os prejuízos são descontados primeiro dos ganhos do mesmo ano e depois de até $3,000 de outras rendas, ou $1,500 se você tem cônjuge e declara em separado. O que sobra conta nos anos seguintes.",
+  "Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently.":
+    "Desde 2025 o IRS olha cada carteira ou conta separadamente, então vender em um só lugar pode dar outro resultado.",
+  "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.":
+    "Aqui só contam as vendas anotadas no Folioheron, não ações nem outras coisas que você vendeu. Isto é um registro para ajudar você, não consultoria fiscal.",
+  "Count {0}": "Contar {0}",
+  "Of the {0} {1} you have": "Dos {0} {1} que você tem",
+  "All you have": "Tudo o que você tem",
+  "You'd get {0}": "Você receberia {0}",
+  "Against this year's gains": "Contra os ganhos deste ano",
+  "Your sales in {0} made {1} so far": "Suas vendas de {0} renderam {1} até agora",
+  "Your sales in {0} made no gain so far": "Suas vendas de {0} não deram ganho até agora",
+  "Against other income": "Contra outras rendas",
+  "Such as your salary. Up to $3,000 a year, with losses you already took.":
+    "Como seu salário. Até $3,000 por ano, contando os prejuízos que você já teve.",
+  "Left for later years": "Fica para outros anos",
+  "It counts the same way in the next years": "Conta do mesmo jeito nos próximos anos",
+  "Some of your coins or sales have no purchase written down. Nobody knows what those made or lost, so they aren't counted here.":
+    "Algumas das suas moedas ou vendas não têm uma compra anotada. Ninguém sabe quanto elas ganharam ou perderam, então não são contadas aqui.",
+  "None of your coins would sell at a loss today, so there is nothing to use.":
+    "Hoje nenhuma das suas moedas seria vendida com prejuízo, então não há nada para aproveitar.",
+  "Loss you could take today": "Prejuízo que você poderia realizar hoje",
+  "What you'd sell": "O que você venderia",
+  "Untick a coin you'd rather keep.": "Desmarque uma moeda que você prefira manter.",
 };

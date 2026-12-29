@@ -66,6 +66,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. Nothing is sold.
+- **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
+  would go in the United States: against this year's gains, against up to $3,000 of other income, and
+  what is left for later years. Coins can be left out one by one.
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or
   sell to get there. Coins that drifted five points or more stand out, and a switch
   sends one notification when that happens.
