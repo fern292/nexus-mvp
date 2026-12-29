@@ -7,6 +7,7 @@ import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
 import {
   hasNoLevel,
+  isAboutCost,
   isAboutYear,
   isAboutToken,
   isPercent,
@@ -115,6 +116,13 @@ export function AlertForm({
           )}
         </p>
       )}
+      {isAboutCost(type) && (
+        <p className="text-sm text-mute">
+          {tr(
+            "It goes by the purchases you wrote down for the coin, at their average price. Without one, it can't tell you anything."
+          )}
+        </p>
+      )}
       {isAboutYear(type) && (
         <p className="text-sm text-mute">
           {tr(
@@ -165,13 +173,17 @@ export function AlertForm({
                 htmlFor="alert-threshold"
                 className="block text-[0.9375rem] font-medium text-soft"
               >
-                {isRise(type)
-                  ? tr("Rise in percent")
-                  : isPercent(type)
-                    ? tr("Drop in percent")
-                    : tr.currency.code === DOLLARS.code
-                      ? tr("Price in dollars")
-                      : tr("Price in {0}", tr.currency.code)}
+                {type === "COST_ABOVE"
+                  ? tr("Percent above what you paid")
+                  : type === "COST_BELOW"
+                    ? tr("Percent below what you paid")
+                    : isRise(type)
+                      ? tr("Rise in percent")
+                      : isPercent(type)
+                        ? tr("Drop in percent")
+                        : tr.currency.code === DOLLARS.code
+                          ? tr("Price in dollars")
+                          : tr("Price in {0}", tr.currency.code)}
               </label>
               <input
                 id="alert-threshold"

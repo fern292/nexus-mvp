@@ -76,6 +76,34 @@ describe("checkAlerts", () => {
     });
   });
 
+  it("goes by what its own owner paid on average, and needs a purchase for that", async () => {
+    const id = await userWithLinkAlert();
+    await prisma.alert.updateMany({ data: { type: "COST_ABOVE", threshold: "20" } });
+    const other = await createUser("0x2222222222222222222222222222222222222222");
+    const buy = (userId: string, amount: number, paidUsd: number) =>
+      prisma.purchase.create({
+        data: { userId, contract: LINK, kind: "BUY", boughtOn: new Date(0), amount, paidUsd },
+      });
+    // Someone else's cheap coins don't count.
+    await buy(other.id, 10, 10);
+    setPrice(11);
+    expect(await checkAlerts()).toMatchObject({ triggered: [], unknown: 0 });
+
+    // 10 for $8 and 10 for $10, so $9 on average.
+    await buy(id, 10, 80);
+    await buy(id, 10, 100);
+    setPrice(10.7);
+    expect((await checkAlerts()).triggered).toHaveLength(0);
+    setPrice(10.9);
+    expect((await checkAlerts()).triggered).toHaveLength(1);
+    expect((await checkAlerts()).triggered).toHaveLength(0);
+    expect(await prisma.notification.findFirst()).toMatchObject({
+      userId: id,
+      title: "Chainlink is 21.1% above what you paid",
+      message: "Chainlink is at $10.90, 21.1% above what you paid on average.",
+    });
+  });
+
   it("tells once about the highest price in a year, until the price has been back", async () => {
     const id = await userWithLinkAlert();
     await prisma.alert.updateMany({ data: { type: "YEAR_HIGH", threshold: null } });

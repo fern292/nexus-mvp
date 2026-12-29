@@ -9,6 +9,8 @@ export type AlertType =
   | "LONG_TERM"
   | "VALUE_DROP"
   | "VALUE_RISE"
+  | "COST_ABOVE"
+  | "COST_BELOW"
   | "YEAR_HIGH"
   | "YEAR_LOW"
   | "STABLE_SLIP"
@@ -18,20 +20,25 @@ export type AlertType =
 /** Whether it compares a price with those of the year before. */
 export const isAboutYear = (type: AlertType) => type === "YEAR_HIGH" || type === "YEAR_LOW";
 
+/** Whether it compares a price with what someone paid. */
+export const isAboutCost = (type: AlertType) => type === "COST_ABOVE" || type === "COST_BELOW";
+
 /** Whether an alert watches one coin. The others are about everything someone has. */
 export const isAboutToken = (type: AlertType) =>
   type === "PRICE_ABOVE" ||
   type === "PRICE_BELOW" ||
   type === "VALUE_DROP" ||
   type === "VALUE_RISE" ||
+  isAboutCost(type) ||
   isAboutYear(type);
 
 /** Whether it waits for a percentage. The others with a level wait for a price. */
 export const isPercent = (type: AlertType) =>
-  type === "VALUE_DROP" || type === "TOTAL_DROP" || isRise(type);
+  type === "VALUE_DROP" || type === "TOTAL_DROP" || type === "COST_BELOW" || isRise(type);
 
 /** Whether it waits for a rise in percent. */
-export const isRise = (type: AlertType) => type === "VALUE_RISE" || type === "TOTAL_RISE";
+export const isRise = (type: AlertType) =>
+  type === "VALUE_RISE" || type === "TOTAL_RISE" || type === "COST_ABOVE";
 
 /** Whether it waits for something to happen, and not for a level. */
 export const hasNoLevel = (type: AlertType) =>
@@ -55,6 +62,8 @@ export interface Alert {
   name: string | null;
   symbol: string | null;
   priceUsd: number | null;
+  /** What one cost someone on average. Only for an alert about that, and null without a purchase. */
+  paidUsd: number | null;
   /** How much of its currency a dollar is. Null when nobody knows just now. */
   perUsd: number | null;
 }
@@ -64,6 +73,16 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
   { value: "VALUE_RISE", label: "24-hour rise", description: "When a token gains a percentage" },
+  {
+    value: "COST_ABOVE",
+    label: "Above what I paid",
+    description: "When a coin of yours is up by a percentage since you bought it",
+  },
+  {
+    value: "COST_BELOW",
+    label: "Below what I paid",
+    description: "When a coin of yours is down by a percentage since you bought it",
+  },
   {
     value: "YEAR_HIGH",
     label: "One-year high",
@@ -120,6 +139,10 @@ export function describe(
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "VALUE_RISE":
       return `${name} rises ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "COST_ABOVE":
+      return `${name} is ${Number(alert.threshold ?? 10)}% above what you paid`;
+    case "COST_BELOW":
+      return `${name} is ${Number(alert.threshold ?? 10)}% below what you paid`;
     case "YEAR_HIGH":
       return `${name} reaches its highest price in a year`;
     case "YEAR_LOW":

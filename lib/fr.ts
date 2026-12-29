@@ -2229,4 +2229,22 @@ export const fr: Words = {
     "Les montants sont convertis au taux d'aujourd'hui, y compris ce que vous avez payé dans le passé. Le rapport fiscal peut utiliser le taux de chaque jour. Vous pouvez aussi y saisir ce que vous avez payé et le prix d'une nouvelle alerte. Les autres notifications et téléchargements restent en dollars américains.",
   "Price in {0}": "Prix en {0}",
   "Folioheron doesn't know that currency": "Folioheron ne connaît pas cette devise",
+  "Above what I paid": "Au-dessus de ce que j'ai payé",
+  "Below what I paid": "En dessous de ce que j'ai payé",
+  "When a coin of yours is up by a percentage since you bought it":
+    "Quand une de vos cryptos a monté d'un pourcentage depuis votre achat",
+  "When a coin of yours is down by a percentage since you bought it":
+    "Quand une de vos cryptos a baissé d'un pourcentage depuis votre achat",
+  "{0} is {1}% above what you paid": "{0} est à {1}% au-dessus de ce que vous avez payé",
+  "{0} is {1}% below what you paid": "{0} est à {1}% en dessous de ce que vous avez payé",
+  "{0} is at {1}, {2}% above what you paid on average.":
+    "{0} est à {1}, soit {2}% au-dessus de ce que vous avez payé en moyenne.",
+  "{0} is at {1}, {2}% below what you paid on average.":
+    "{0} est à {1}, soit {2}% en dessous de ce que vous avez payé en moyenne.",
+  "It goes by the purchases you wrote down for the coin, at their average price. Without one, it can't tell you anything.":
+    "Elle se base sur les achats de la crypto que vous avez notés, à leur prix moyen. Sans aucun achat, elle ne peut rien vous dire.",
+  "Percent above what you paid": "Pour cent au-dessus de ce que vous avez payé",
+  "Percent below what you paid": "Pour cent en dessous de ce que vous avez payé",
+  "Waiting for a purchase of this coin": "En attente d'un achat de cette crypto",
+  "· You paid {0} on average": "· Vous avez payé {0} en moyenne",
 };

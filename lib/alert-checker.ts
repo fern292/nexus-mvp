@@ -6,7 +6,8 @@ import { notify } from "@/lib/notify";
 import { logError } from "@/lib/log";
 import { getPrices, getYearRange, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import { type AlertType, isAboutYear } from "@/lib/alert-text";
+import { type AlertType, isAboutCost, isAboutYear } from "@/lib/alert-text";
+import { readAverageCosts } from "@/lib/average-cost";
 
 export const DEFAULT_PERCENT = 10;
 /** The way back that makes an alert ready again, so one on the edge doesn't fire all day. */
@@ -37,7 +38,9 @@ export function evaluateAlert(
     currency?: Currency | null;
   },
   price: Price | undefined,
-  year?: YearRange | null
+  year?: YearRange | null,
+  /** What one cost its owner on average. Null when nobody knows. */
+  paidUsd?: number | null
 ): Evaluation {
   const { type, threshold, assetName, currency = DOLLARS } = alert;
   if (!price || !currency) return { met: null };
@@ -69,6 +72,22 @@ export function evaluateAlert(
       met: true,
       title: `${assetName} ${isDrop ? "dropped" : "rose"} ${percent}%`,
       message: `${assetName} ${isDrop ? "fell" : "rose"} ${percent}% in 24 hours and is now at ${now}.`,
+    };
+  }
+
+  if (isAboutCost(type)) {
+    // Without a purchase there is nothing to be above or below.
+    if (!paidUsd) return { met: false };
+    const isUp = type === "COST_ABOVE";
+    const wanted = threshold ?? DEFAULT_PERCENT;
+    const change = (price.usd / paidUsd - 1) * 100;
+    const moved = isUp ? change : -change;
+    if (moved < wanted) return { met: false, isNear: moved > wanted * BACK };
+    const away = `${moved.toFixed(1)}% ${isUp ? "above" : "below"} what you paid`;
+    return {
+      met: true,
+      title: `${assetName} is ${away}`,
+      message: `${assetName} is at ${now}, ${away} on average.`,
     };
   }
 
@@ -163,16 +182,18 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
   if (alerts.length === 0) return result;
 
   const codes = [...new Set(alerts.map((a) => a.currency))];
-  const [prices, years, currencies]: [
+  const [prices, years, currencies, averageCost]: [
     PriceMap,
     Map<string, YearRange>,
     Map<string | null, Currency | null>,
+    Awaited<ReturnType<typeof readAverageCosts>>,
   ] = await Promise.all([
     getPrices(alerts.map((a) => a.contract!)),
     readYears(alerts.filter((a) => isAboutYear(a.type)).map((a) => a.contract!)),
     Promise.all(codes.map(async (code) => [code, await findCurrency(code)] as const)).then(
       (found) => new Map(found)
     ),
+    readAverageCosts(alerts.filter((a) => isAboutCost(a.type))),
   ]);
 
   for (const alert of alerts) {
@@ -185,10 +206,12 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
         currency: currencies.get(alert.currency) ?? null,
       },
       prices.get(contract),
-      years.get(contract)
+      years.get(contract),
+      averageCost(alert)
     );
 
-    await settle(alert, evaluation, result, { isPublic: true });
+    // What someone paid is their own business, so a locked phone only shows that if they want it to.
+    await settle(alert, evaluation, result, { isPublic: !isAboutCost(alert.type) });
   }
 
   return result;

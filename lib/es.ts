@@ -2191,4 +2191,22 @@ export const es: Words = {
     "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. También puedes escribir en ella lo que pagaste y el precio de una alerta nueva. Las demás notificaciones y descargas siguen en dólares estadounidenses.",
   "Price in {0}": "Precio en {0}",
   "Folioheron doesn't know that currency": "Folioheron no conoce esa moneda",
+  "Above what I paid": "Por encima de lo que pagué",
+  "Below what I paid": "Por debajo de lo que pagué",
+  "When a coin of yours is up by a percentage since you bought it":
+    "Cuando una moneda tuya ha subido un porcentaje desde que la compraste",
+  "When a coin of yours is down by a percentage since you bought it":
+    "Cuando una moneda tuya ha bajado un porcentaje desde que la compraste",
+  "{0} is {1}% above what you paid": "{0} está {1}% por encima de lo que pagaste",
+  "{0} is {1}% below what you paid": "{0} está {1}% por debajo de lo que pagaste",
+  "{0} is at {1}, {2}% above what you paid on average.":
+    "{0} está a {1}, {2}% por encima de lo que pagaste de media.",
+  "{0} is at {1}, {2}% below what you paid on average.":
+    "{0} está a {1}, {2}% por debajo de lo que pagaste de media.",
+  "It goes by the purchases you wrote down for the coin, at their average price. Without one, it can't tell you anything.":
+    "Se guía por las compras que anotaste de la moneda, a su precio medio. Sin ninguna, no puede avisarte de nada.",
+  "Percent above what you paid": "Porcentaje por encima de lo que pagaste",
+  "Percent below what you paid": "Porcentaje por debajo de lo que pagaste",
+  "Waiting for a purchase of this coin": "Esperando una compra de esta moneda",
+  "· You paid {0} on average": "· Pagaste {0} de media",
 };

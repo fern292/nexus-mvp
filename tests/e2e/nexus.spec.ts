@@ -1984,7 +1984,25 @@ test("someone can see amounts in their own currency", async ({ page }, { project
   await page.goto("/alerts");
   const inEuros = page.getByRole("listitem").filter({ hasText: "goes above €1,000,000.00" });
   await expect(inEuros).toContainText("Now at €");
-  await page.goBack();
+
+  // And one that goes by what was paid.
+  await page.goto("/portfolio/native");
+  await page
+    .getByRole("button", { name: /^(Set an alert|Alerts: )/ })
+    .first()
+    .click();
+  await alertForm.getByRole("button", { name: /^Above what I paid/ }).click();
+  await alertForm.getByLabel("Percent above what you paid").fill("900");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alert-cost", project.name);
+  await alertForm.getByRole("button", { name: "Create alert" }).click();
+  await expect(alertForm).toHaveCount(0);
+  await page.goto("/alerts");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: "is 900% above what you paid" })
+  ).toContainText(/You paid €[\d,.]+ on average/);
+  await shot(page, "alert-cost-row", project.name);
+  await page.goto("/portfolio/native");
   // What was paid can be typed in euros. 80 cents were a dollar that day.
   await page.getByRole("button", { name: "Add a purchase" }).click();
   const form = page.getByRole("dialog", { name: /^When you bought/ });

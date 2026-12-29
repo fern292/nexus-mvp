@@ -108,7 +108,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big
   move only counts when a second look says the same. Someone signed in can hear about moves from
   $1, $10 or $100 million, and finds them on the Alerts page. They only count the coins Folioheron knows by itself, and never in anyone's own total.
-- **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, or being the highest or lowest in a year,
+- **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, being a percentage above or below what someone paid
+  for it on average, or being the highest or lowest in a year,
   for any token, held or not, a coin someone has that is meant to stay at $1 slipping below it,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what

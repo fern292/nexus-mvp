@@ -266,6 +266,9 @@ enum AlertType {
   LONG_TERM
   /// A coin that is meant to stay at $1 no longer does
   STABLE_SLIP
+  /// A coin costs that much more, or less, than someone paid for it on average
+  COST_ABOVE
+  COST_BELOW
 }
 
 model PortfolioSnapshot {

@@ -20,7 +20,7 @@ import { Icon, TokenMark } from "@/components/icons";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
-import { describe, type Alert, type AlertType } from "@/lib/alert-text";
+import { describe, isAboutCost, type Alert, type AlertType } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
@@ -48,7 +48,9 @@ function AlertRow({ alert }: { alert: Alert }) {
   const error = toggle.error ?? remove.error;
 
   let status = "Watching";
+  const isWithoutCost = isAboutCost(alert.type) && alert.paidUsd === null;
   if (!alert.isActive) status = "Paused";
+  else if (isWithoutCost) status = "Waiting for a purchase of this coin";
   else if (!alert.armed)
     status = alert.type.startsWith("TOTAL")
       ? "Fired, ready again once your total moves back"
@@ -76,6 +78,15 @@ function AlertRow({ alert }: { alert: Alert }) {
               tr(
                 " · Now at {0}",
                 formatUsd(alert.priceUsd, {
+                  code: alert.currency ?? DOLLARS.code,
+                  perUsd: alert.perUsd,
+                })
+              )}
+            {alert.paidUsd !== null &&
+              alert.perUsd !== null &&
+              tr(
+                " · You paid {0} on average",
+                formatUsd(alert.paidUsd, {
                   code: alert.currency ?? DOLLARS.code,
                   perUsd: alert.perUsd,
                 })

@@ -35,6 +35,26 @@ describe("evaluateAlert", () => {
     });
   });
 
+  it("compares a price with what was paid", () => {
+    const at = (type: AlertType, usd: number, paid: number | null = 10) =>
+      evaluateAlert(alert(type, 20), { usd, change24h: 0 }, null, paid);
+    expect(at("COST_ABOVE", 12.04)).toEqual({
+      met: true,
+      title: "Chainlink is 20.4% above what you paid",
+      message: "Chainlink is at $12.04, 20.4% above what you paid on average.",
+    });
+    expect(at("COST_ABOVE", 11.9)).toEqual({ met: false, isNear: true });
+    expect(at("COST_ABOVE", 11)).toEqual({ met: false, isNear: false });
+    expect(at("COST_ABOVE", 5).met).toBe(false);
+    expect(at("COST_BELOW", 7.5).message).toBe(
+      "Chainlink is at $7.50, 25.0% below what you paid on average."
+    );
+    expect(at("COST_BELOW", 13).met).toBe(false);
+    // Nothing was paid, or nobody knows what.
+    expect(at("COST_ABOVE", 100, null)).toEqual({ met: false });
+    expect(at("COST_ABOVE", 100, 0)).toEqual({ met: false });
+  });
+
   it("knows the highest and lowest price of a year", () => {
     const year = { high: 20, low: 5 };
     const at = (type: AlertType, usd: number) =>
@@ -112,6 +132,8 @@ describe("parseThreshold", () => {
   it("refuses a drop of more than 100%", () => {
     expect(() => parseThreshold("150", "VALUE_DROP")).toThrow();
     expect(() => parseThreshold("150", "TOTAL_DROP")).toThrow();
+    expect(() => parseThreshold("150", "COST_BELOW")).toThrow();
+    expect(parseThreshold("150", "COST_ABOVE")).toBe("150");
     expect(parseThreshold("150", "TOTAL_RISE")).toBe("150");
     expect(parseThreshold("150", "VALUE_RISE")).toBe("150");
     expect(() => parseThreshold("1001", "TOTAL_RISE")).toThrow();

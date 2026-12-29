@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
-import { isAboutToken } from "@/lib/alert-text";
+import { isAboutCost, isAboutToken } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
+import { readAverageCosts } from "@/lib/average-cost";
 import { findCurrency } from "@/lib/exchange-rates";
 import { findToken } from "@/lib/find-token";
 import { getPrices, type PriceMap } from "@/lib/prices";
@@ -37,11 +38,17 @@ export const GET = withUser(async (user) => {
   } catch (err) {
     logError("[alerts] Prices failed:", err);
   }
+  const averageCost = await readAverageCosts(
+    alerts.filter((a) => isAboutCost(a.type)).map(({ contract }) => ({ userId: user.id, contract }))
+  );
   return NextResponse.json({
     data: await Promise.all(
       alerts.map(async (a) => ({
         ...a,
         priceUsd: prices.get(a.contract ?? "")?.usd ?? null,
+        paidUsd: isAboutCost(a.type)
+          ? averageCost({ userId: user.id, contract: a.contract })
+          : null,
         perUsd: (await findCurrency(a.currency))?.perUsd ?? null,
       }))
     ),
