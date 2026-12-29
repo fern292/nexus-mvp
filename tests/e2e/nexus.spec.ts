@@ -321,6 +321,11 @@ test("anyone can look at famous wallets, and someone signed in can follow them",
   await tell.click();
   await expect(page.getByRole("dialog", { name: "Sign in", exact: true })).toBeVisible();
 
+  await page.goto("/market/famous-wallets/binance");
+  await expect(page.getByText("Ethereum Name Service")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "famous-binance", project.name);
+
   await page.goto("/");
   await openDemo(page);
   await page.goto("/market/famous-wallets/tether");

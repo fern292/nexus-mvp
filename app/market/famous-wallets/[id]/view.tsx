@@ -92,7 +92,7 @@ export function FamousOwnerView({ id }: { id: string }) {
       {error && !wallet && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       {!wallet && !error && <Skeleton className="h-96" />}
       {wallet && (
-        <div className="grid items-start gap-6 lg:grid-cols-2">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
           <Panel title={tr("What it holds")}>
             <p className="font-mono text-3xl font-medium">{tr.price(wallet.totalUsd)}</p>
             <p className="text-[0.9375rem] text-mute">

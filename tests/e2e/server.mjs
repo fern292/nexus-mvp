@@ -38,7 +38,14 @@ fake.state.tokenInfo["0x9999999999999999999999999999999999999999"] = {
   name: "ChainLink Token",
   decimals: 18,
 };
+// One of Binance's: a long name next to a long amount has to fit on a phone.
+const ENS = "0xc18360217d8f7ab5e7c516566761ea12ce7f9d72";
+fake.state.wallets["0xbe0eb53f46cd790cd13851d5eff43d12404d33e8"] = {
+  eth: units(2_000_000),
+  tokens: { [ENS]: units(100_000_000) },
+};
 fake.state.prices = {
+  [ENS]: { usd: 123.45, change24h: 1 },
   native: { usd: 1600, change24h: 2.5, days: 400 },
   "0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c": { usd: 0.015, change24h: 5 },
   "0x514910771af9ca656af840dff83e8264ecf986ca": { usd: 8, change24h: -4 },
