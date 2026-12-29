@@ -97,7 +97,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   With a day to be reminded of it, if you like: the reminder names the coin, not what you wrote.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
   One page has all notes, and every reminder that is still to come.
-- **Alerts:** a price going above or below a level, or moving by a percentage in 24 hours, for any token, held or not,
+- **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, or being the highest or lowest in a year,
+  for any token, held or not,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what
   came in its place if it was a trade. Help says what to do if it wasn't you. Another tells you two weeks before

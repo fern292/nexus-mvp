@@ -1,13 +1,20 @@
 import type { Alert } from "@prisma/client";
 import { formatUsd } from "@/lib/format";
 import { notify } from "@/lib/notify";
-import { getPrices, type Price, type PriceMap } from "@/lib/prices";
+import { logError } from "@/lib/log";
+import { getPrices, getYearRange, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import type { AlertType } from "@/lib/alert-text";
+import { type AlertType, isAboutYear } from "@/lib/alert-text";
 
 export const DEFAULT_PERCENT = 10;
 /** The way back that makes an alert ready again, so one on the edge doesn't fire all day. */
 export const BACK = 0.9;
+/** How far a coin has to go back from its highest or lowest price for the same, in percent. */
+const YEAR_BACK = 5;
+/** How many coins to ask for a year of prices at the same time. */
+const YEARS_AT_ONCE = 5;
+
+type YearRange = { high: number; low: number };
 
 export interface Evaluation {
   /** Null when there is no price to judge by. */
@@ -21,7 +28,8 @@ export interface Evaluation {
 /** Decide whether a price alert's condition holds right now. */
 export function evaluateAlert(
   alert: { type: AlertType; threshold: number | null; assetName: string },
-  price: Price | undefined
+  price: Price | undefined,
+  year?: YearRange | null
 ): Evaluation {
   if (!price) return { met: null };
   const { type, threshold, assetName } = alert;
@@ -55,7 +63,39 @@ export function evaluateAlert(
     };
   }
 
+  if (isAboutYear(type)) {
+    if (!year) return { met: null };
+    const isHigh = type === "YEAR_HIGH";
+    const limit = isHigh ? year.high : year.low;
+    const away = ((isHigh ? limit - price.usd : price.usd - limit) / limit) * 100;
+    if (away >= 0) return { met: false, isNear: away < YEAR_BACK };
+    const word = isHigh ? "highest" : "lowest";
+    return {
+      met: true,
+      title: `${assetName} is at its ${word} price in a year`,
+      message: `${assetName} is at ${now}. In the year before, its ${word} price was ${formatUsd(limit)}.`,
+    };
+  }
+
   return { met: null };
+}
+
+/** A year of prices for each of these coins. One that can't be read is left out. */
+async function readYears(contracts: string[]): Promise<Map<string, YearRange>> {
+  const waiting = [...new Set(contracts)];
+  const years = new Map<string, YearRange>();
+  const worker = async () => {
+    for (let contract = waiting.pop(); contract; contract = waiting.pop()) {
+      try {
+        const year = await getYearRange(contract);
+        if (year) years.set(contract, year);
+      } catch (err) {
+        logError("[alerts] A year of prices failed:", err);
+      }
+    }
+  };
+  await Promise.all(Array.from({ length: YEARS_AT_ONCE }, worker));
+  return years;
 }
 
 export interface CheckResult {
@@ -113,7 +153,10 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
   const result: CheckResult = { checked: alerts.length, triggered: [], unknown: 0 };
   if (alerts.length === 0) return result;
 
-  const prices: PriceMap = await getPrices(alerts.map((a) => a.contract!));
+  const [prices, years]: [PriceMap, Map<string, YearRange>] = await Promise.all([
+    getPrices(alerts.map((a) => a.contract!)),
+    readYears(alerts.filter((a) => isAboutYear(a.type)).map((a) => a.contract!)),
+  ]);
 
   for (const alert of alerts) {
     const contract = alert.contract!;
@@ -123,7 +166,8 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
         threshold: alert.threshold === null ? null : Number(alert.threshold),
         assetName: alert.name || alert.symbol || contract,
       },
-      prices.get(contract)
+      prices.get(contract),
+      years.get(contract)
     );
 
     await settle(alert, evaluation, result, { isPublic: true });

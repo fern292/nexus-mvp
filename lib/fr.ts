@@ -1942,4 +1942,20 @@ export const fr: Words = {
   "No note matches that.": "Aucune note ne correspond.",
   "To be reminded to buy a coin again and again, go to <0>Buying regularly</0>.":
     "Pour qu'on vous rappelle d'acheter une crypto régulièrement, allez dans <0>Acheter régulièrement</0>.",
+  "One-year high": "Plus haut sur un an",
+  "One-year low": "Plus bas sur un an",
+  "When a token costs more than on any day in a year":
+    "Quand une crypto coûte plus cher que n'importe quel jour depuis un an",
+  "When a token costs less than on any day in a year":
+    "Quand une crypto coûte moins cher que n'importe quel jour depuis un an",
+  "{0} reaches its highest price in a year": "{0} atteint son prix le plus haut depuis un an",
+  "{0} reaches its lowest price in a year": "{0} atteint son prix le plus bas depuis un an",
+  "{0} is at its highest price in a year": "{0} est à son prix le plus haut depuis un an",
+  "{0} is at its lowest price in a year": "{0} est à son prix le plus bas depuis un an",
+  "{0} is at {1}. In the year before, its highest price was {2}.":
+    "{0} est à {1}. L'année d'avant, son prix le plus haut était de {2}.",
+  "{0} is at {1}. In the year before, its lowest price was {2}.":
+    "{0} est à {1}. L'année d'avant, son prix le plus bas était de {2}.",
+  "It compares the price now with one price for each day of the year before. After it told you, it waits until the price has gone back by 5%.":
+    "Elle compare le prix actuel à un prix pour chaque jour de l'année précédente. Après vous avoir prévenu, elle attend que le prix ait reculé de 5%.",
 };

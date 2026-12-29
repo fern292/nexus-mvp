@@ -35,6 +35,24 @@ describe("evaluateAlert", () => {
     });
   });
 
+  it("knows the highest and lowest price of a year", () => {
+    const year = { high: 20, low: 5 };
+    const at = (type: AlertType, usd: number) =>
+      evaluateAlert(alert(type, null), { usd, change24h: 0 }, year);
+    expect(at("YEAR_HIGH", 20.5)).toEqual({
+      met: true,
+      title: "Chainlink is at its highest price in a year",
+      message: "Chainlink is at $20.50. In the year before, its highest price was $20.00.",
+    });
+    expect(at("YEAR_HIGH", 20)).toEqual({ met: false, isNear: true });
+    expect(at("YEAR_HIGH", 18)).toEqual({ met: false, isNear: false });
+    expect(at("YEAR_LOW", 4.9).message).toContain("its lowest price was $5.00");
+    expect(at("YEAR_LOW", 5.1)).toEqual({ met: false, isNear: true });
+    expect(at("YEAR_LOW", 6)).toEqual({ met: false, isNear: false });
+    // Nobody has a year of prices for this one.
+    expect(evaluateAlert(alert("YEAR_LOW", null), { usd: 1, change24h: 0 }, null).met).toBeNull();
+  });
+
   it("isn't ready again while the coin stays on the edge", () => {
     const at = (type: AlertType, change24h: number) =>
       evaluateAlert(alert(type, 10), { usd: 7, change24h }).isNear;

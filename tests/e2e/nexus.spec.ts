@@ -1952,3 +1952,21 @@ test("warns when a coin is bought back soon after a loss", async ({ page }, { pr
   await list.scrollIntoViewIfNeeded();
   await shot(page, "buy-back-taxes", project.name);
 });
+
+test("someone can watch for the highest price in a year", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/native");
+  await page.getByRole("button", { name: /^(Set an alert|Alerts: )/ }).click();
+  const form = page.getByRole("dialog");
+  await form.getByRole("button", { name: /^One-year high/ }).click();
+  await expect(form.getByText("one price for each day of the year before")).toBeVisible();
+  await expect(form.getByRole("spinbutton")).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alert-year", project.name);
+  await form.getByRole("button", { name: "Create alert" }).click();
+  await expect(form).toHaveCount(0);
+  await page.goto("/alerts");
+  await expect(page.getByText("Ethereum reaches its highest price in a year")).toBeVisible();
+  await shot(page, "alerts-year", project.name);
+});

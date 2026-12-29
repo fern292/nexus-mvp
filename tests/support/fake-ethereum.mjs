@@ -183,7 +183,7 @@ export function createFakeEthereum() {
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
-    /** @type {Record<string, { usd: number, change24h: number, symbol?: string, confidence?: number, days?: number }>} by contract; days of price history */
+    /** @type {Record<string, { usd: number, change24h: number, symbol?: string, confidence?: number, days?: number, past?: number }>} by contract; days of price history */
     prices: {},
     /**
      * Accounts with code, by lower-case address. `accepts` is the contract's own signature check;
@@ -623,13 +623,13 @@ export function createFakeEthereum() {
     if (pathname.startsWith("/chart/")) {
       const start = Number(url.searchParams.get("start")) || timestamp - 7 * 24 * 60 * 60;
       const points = (coin) => {
-        const { usd, days = 7 } = lookup(coin);
+        const { usd, days = 7, past } = lookup(coin);
         if (url.searchParams.get("period") === "1d") {
           // Like the prices of single days above.
           const day = 24 * 60 * 60;
           return Array.from({ length: Number(url.searchParams.get("span")) }, (_, i) => ({
             timestamp: start + i * day - 1,
-            price: usd * (start + i * day < timestamp - 2 * day ? 0.5 : 1),
+            price: past ?? usd * (start + i * day < timestamp - 2 * day ? 0.5 : 1),
           })).filter((p) => p.timestamp <= timestamp);
         }
         const count = days * 6;

@@ -193,6 +193,24 @@ export async function getDailyPrices(
   return prices;
 }
 
+const YEAR_DAYS = 365;
+/** With fewer days than this, a highest price says little. */
+const MIN_DAYS = 30;
+
+/** The highest and lowest price of a coin in the year before today, going by one price a day. */
+export async function getYearRange(
+  contract: string
+): Promise<{ high: number; low: number } | null> {
+  const today = Math.floor(Date.now() / 1000 / DAY);
+  const days = Array.from({ length: YEAR_DAYS }, (_, i) =>
+    new Date((today - 1 - i) * DAY * 1000).toISOString().slice(0, 10)
+  );
+  const prices = await getDailyPrices(contract, days);
+  const found = days.flatMap((day) => prices.get(day) ?? []);
+  if (found.length < MIN_DAYS) return null;
+  return { high: Math.max(...found), low: Math.min(...found) };
+}
+
 const TREND_COINS = 10;
 const TREND_POINTS = 42; // every four hours for a week
 

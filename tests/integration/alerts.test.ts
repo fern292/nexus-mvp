@@ -56,6 +56,24 @@ describe("checkAlerts", () => {
     expect(await notifications()).toBe(2);
   });
 
+  it("tells once about the highest price in a year, until the price has been back", async () => {
+    const id = await userWithLinkAlert();
+    await prisma.alert.updateMany({ data: { type: "YEAR_HIGH", threshold: null } });
+    const at = async (usd: number) => {
+      fake.state.prices[LINK] = { usd, change24h: 0, past: 20 };
+      return (await checkAlerts(id)).triggered.map((t) => t.message);
+    };
+    expect(await at(19)).toEqual([]);
+    expect(await at(21)).toEqual([
+      "Chainlink is at $21.00. In the year before, its highest price was $20.00.",
+    ]);
+    // Up and down near the top is no news.
+    expect(await at(19.5)).toEqual([]);
+    expect(await at(22)).toEqual([]);
+    expect(await at(15)).toEqual([]);
+    expect(await at(22)).toHaveLength(1);
+  });
+
   it("sends one notification when two checks overlap", async () => {
     const id = await userWithLinkAlert();
     setPrice(11);

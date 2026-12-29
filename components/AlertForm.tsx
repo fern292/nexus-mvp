@@ -7,6 +7,7 @@ import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
 import {
   hasNoLevel,
+  isAboutYear,
   isAboutToken,
   isPercent,
   isRise,
@@ -106,7 +107,14 @@ export function AlertForm({
           )}
         </p>
       )}
-      {!hasNoLevel(type) && (
+      {isAboutYear(type) && (
+        <p className="text-sm text-mute">
+          {tr(
+            "It compares the price now with one price for each day of the year before. After it told you, it waits until the price has gone back by 5%."
+          )}
+        </p>
+      )}
+      {(needsToken || !hasNoLevel(type)) && (
         <div className="space-y-4">
           {needsToken && (
             <div>
@@ -143,41 +151,43 @@ export function AlertForm({
               )}
             </div>
           )}
-          <div className="sm:max-w-sm">
-            <label
-              htmlFor="alert-threshold"
-              className="block text-[0.9375rem] font-medium text-soft"
-            >
-              {isRise(type)
-                ? tr("Rise in percent")
-                : isPercent(type)
-                  ? tr("Drop in percent")
-                  : tr("Price in dollars")}
-            </label>
-            <input
-              id="alert-threshold"
-              type="number"
-              inputMode="decimal"
-              step="any"
-              min="0"
-              max={isRise(type) ? 1000 : isPercent(type) ? 100 : undefined}
-              value={threshold}
-              onChange={(e) => setThreshold(e.target.value)}
-              placeholder={isPercent(type) ? "10" : ""}
-              required={!isPercent(type)}
-              className={`${inputClass} mt-2`}
-            />
-            {!needsToken && (
-              <p className="mt-1 text-sm text-mute">
-                {tr("It goes by prices, so buying or selling doesn't set it off.")}
-              </p>
-            )}
-            {token?.priceUsd != null && !isPercent(type) && (
-              <p className="mt-1 text-sm text-mute">
-                {tr("Now at {0}", formatUsd(token.priceUsd))}
-              </p>
-            )}
-          </div>
+          {!hasNoLevel(type) && (
+            <div className="sm:max-w-sm">
+              <label
+                htmlFor="alert-threshold"
+                className="block text-[0.9375rem] font-medium text-soft"
+              >
+                {isRise(type)
+                  ? tr("Rise in percent")
+                  : isPercent(type)
+                    ? tr("Drop in percent")
+                    : tr("Price in dollars")}
+              </label>
+              <input
+                id="alert-threshold"
+                type="number"
+                inputMode="decimal"
+                step="any"
+                min="0"
+                max={isRise(type) ? 1000 : isPercent(type) ? 100 : undefined}
+                value={threshold}
+                onChange={(e) => setThreshold(e.target.value)}
+                placeholder={isPercent(type) ? "10" : ""}
+                required={!isPercent(type)}
+                className={`${inputClass} mt-2`}
+              />
+              {!needsToken && (
+                <p className="mt-1 text-sm text-mute">
+                  {tr("It goes by prices, so buying or selling doesn't set it off.")}
+                </p>
+              )}
+              {token?.priceUsd != null && !isPercent(type) && (
+                <p className="mt-1 text-sm text-mute">
+                  {tr("Now at {0}", formatUsd(token.priceUsd))}
+                </p>
+              )}
+            </div>
+          )}
         </div>
       )}
       {create.error && <Notice tone="error">{tr.any(errorMessage(create.error))}</Notice>}

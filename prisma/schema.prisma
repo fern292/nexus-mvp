@@ -245,6 +245,9 @@ enum AlertType {
   NEW_ASSET
   VALUE_DROP
   VALUE_RISE
+  /// The highest or lowest price in a year
+  YEAR_HIGH
+  YEAR_LOW
   /// All coins together, in a day
   TOTAL_DROP
   TOTAL_RISE

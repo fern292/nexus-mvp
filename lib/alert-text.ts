@@ -8,15 +8,21 @@ export type AlertType =
   | "LONG_TERM"
   | "VALUE_DROP"
   | "VALUE_RISE"
+  | "YEAR_HIGH"
+  | "YEAR_LOW"
   | "TOTAL_DROP"
   | "TOTAL_RISE";
+
+/** Whether it compares a price with those of the year before. */
+export const isAboutYear = (type: AlertType) => type === "YEAR_HIGH" || type === "YEAR_LOW";
 
 /** Whether an alert watches one coin. The others are about everything someone has. */
 export const isAboutToken = (type: AlertType) =>
   type === "PRICE_ABOVE" ||
   type === "PRICE_BELOW" ||
   type === "VALUE_DROP" ||
-  type === "VALUE_RISE";
+  type === "VALUE_RISE" ||
+  isAboutYear(type);
 
 /** Whether it waits for a percentage. The others with a level wait for a price. */
 export const isPercent = (type: AlertType) =>
@@ -27,7 +33,7 @@ export const isRise = (type: AlertType) => type === "VALUE_RISE" || type === "TO
 
 /** Whether it waits for something to happen, and not for a level. */
 export const hasNoLevel = (type: AlertType) =>
-  type === "NEW_ASSET" || type === "COINS_LEFT" || type === "LONG_TERM";
+  type === "NEW_ASSET" || type === "COINS_LEFT" || type === "LONG_TERM" || isAboutYear(type);
 
 export interface Alert {
   id: string;
@@ -48,6 +54,16 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
   { value: "VALUE_RISE", label: "24-hour rise", description: "When a token gains a percentage" },
+  {
+    value: "YEAR_HIGH",
+    label: "One-year high",
+    description: "When a token costs more than on any day in a year",
+  },
+  {
+    value: "YEAR_LOW",
+    label: "One-year low",
+    description: "When a token costs less than on any day in a year",
+  },
   {
     value: "TOTAL_DROP",
     label: "My total falls",
@@ -83,6 +99,10 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "VALUE_RISE":
       return `${name} rises ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "YEAR_HIGH":
+      return `${name} reaches its highest price in a year`;
+    case "YEAR_LOW":
+      return `${name} reaches its lowest price in a year`;
     case "TOTAL_DROP":
       return `All your coins together fall ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "TOTAL_RISE":
