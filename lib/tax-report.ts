@@ -274,6 +274,15 @@ export function reportYear<Coin>(
   return { years, year, lots, rewards };
 }
 
+/** Said with a report in dollars at the average cost, as no country with dollars works that way. */
+export const DOLLAR_NOTE =
+  "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.";
+export const RATE_NOTES = {
+  bank: "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. Before that bank published daily rates, it is an average of several central banks.",
+  average:
+    "Each amount is turned from US dollars into {0} at the rate of its own day, an average of what several central banks published. Some countries want the rate of their own tax office instead.",
+};
+
 export const TAX_NOTES = [
   "The coins you bought first count as sold first. Coins kept for more than a year are long-term.",
   "Since 2025 the IRS wants this worked out for each wallet or account on its own. Folioheron does that with the wallet or exchange written with each purchase and sale. Without one, and for sales before 2025, it takes all your coins of a kind together.",
@@ -288,7 +297,6 @@ export const AVERAGE_NOTES = [
   "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.",
   "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.",
   "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.",
-  "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.",
   "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "This is a record to help you, not tax advice.",

@@ -31,6 +31,7 @@ export function setUpTestWorld() {
     process.env.INDEX_API_URL = base;
     process.env.FRED_API_KEY = "index-key";
     process.env.MARKET_API_URL = base;
+    process.env.RATES_API_URL = base;
     process.env.SAFETY_API_URL = base;
     process.env.SALE_TEST_API_URL = base;
     process.env.LIVE_API_URL = base;
@@ -79,6 +80,7 @@ export function setUpTestWorld() {
       safetyCalls: 0,
       totalsDown: false,
       ratesDown: false,
+      dailyRatesAsked: [],
       marketCalls: 0,
       events: [],
     });

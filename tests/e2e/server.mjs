@@ -99,6 +99,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     BITCOIN_API_URL: `${upstream}/bitcoin`,
     PRICE_API_URL: upstream,
     MARKET_API_URL: upstream,
+    RATES_API_URL: upstream,
     SAFETY_API_URL: upstream,
     SALE_TEST_API_URL: upstream,
     INDEX_API_URL: upstream,

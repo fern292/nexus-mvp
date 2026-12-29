@@ -207,6 +207,8 @@ export function createFakeEthereum() {
     /** @type {Set<string>} contracts of collections, such as pictures */
     collections: new Set(),
     ratesDown: false,
+    /** What was asked about past exchange rates. */
+    dailyRatesAsked: [],
     transfersElsewhere: /** @type {Record<string, any[]>} */ ({}),
     rpcDown: false,
     pricesDown: false,
@@ -548,6 +550,19 @@ export function createFakeEthereum() {
         ownedNfts: own.slice(start, end),
         pageKey: end < own.length ? String(end) : undefined,
       });
+    }
+    if (pathname === "/rates") {
+      // Shaped like Frankfurter, with a rate for each week. The central bank began in 2017.
+      if (state.ratesDown) return send(503, {});
+      state.dailyRatesAsked.push(url.search);
+      const quote = url.searchParams.get("quotes");
+      const isBank = url.searchParams.has("providers");
+      const rows = [];
+      for (let at = Date.UTC(isBank ? 2017 : 2009, 0, 2); at < Date.now(); at += 7 * 864e5) {
+        const date = new Date(at).toISOString().slice(0, 10);
+        rows.push({ date, base: "USD", quote, rate: isBank ? 0.8 : 0.5 });
+      }
+      return send(200, quote === "ZMW" ? [] : rows);
     }
     if (pathname === "/exchange_rates") {
       if (state.ratesDown) return send(503, {});

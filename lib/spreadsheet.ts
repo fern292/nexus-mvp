@@ -7,7 +7,8 @@ import { elsewhere, owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
-import { addUpLots, AVERAGE_NOTES, TAX_NOTES } from "@/lib/tax-report";
+import { DOLLARS as US_DOLLARS } from "@/lib/currency";
+import { addUpLots, AVERAGE_NOTES, DOLLAR_NOTE, RATE_NOTES, TAX_NOTES } from "@/lib/tax-report";
 import { salesByYear } from "@/lib/trade-table";
 
 type TaxReport = Awaited<ReturnType<typeof readTaxReport>>;
@@ -186,7 +187,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
 }
 
 /** What came in as rewards, on a sheet of its own when there were any. */
-function rewardSheet(rewards: TaxReport["rewards"]) {
+function rewardSheet({ rewards, currency }: TaxReport) {
   if (rewards.length === 0) return [];
   return [
     {
@@ -194,7 +195,7 @@ function rewardSheet(rewards: TaxReport["rewards"]) {
       stickyRowsCount: 1,
       columns: widths(16, 10, 26, 18, 22),
       data: [
-        head("Received", "Coin", "Name", "Amount", "Worth that day (USD)"),
+        head("Received", "Coin", "Name", "Amount", `Worth that day (${currency})`),
         ...rewards.map(({ coin, day, amount, usd }) => [
           date(day, "mm/dd/yyyy"),
           text(coin.symbol),
@@ -223,9 +224,18 @@ const aboutSheet = (lines: string[]) => ({
   data: lines.map((note) => [text(note)]),
 });
 
+/** Where the exchange rates came from. Null for a report in dollars, which has none. */
+function rateNote({ currency, bank }: TaxReport): string | null {
+  if (currency === US_DOLLARS.code) return null;
+  return (bank ? RATE_NOTES.bank : RATE_NOTES.average)
+    .replace("{0}", currency)
+    .replace("{1}", bank ?? "");
+}
+
 /** What was sold in a year, in the columns of the US Form 8949. */
-export async function writeTaxReport(userId: string, wanted: number | null) {
-  const { year, lots, rewards } = await readTaxReport(userId, wanted);
+export async function writeTaxReport(userId: string, wanted: number | null, asked?: string) {
+  const report = await readTaxReport(userId, wanted, "first", asked);
+  const { year, lots } = report;
   const part = (sheet: string, isLong: boolean | null) => {
     const own = lots.filter((lot) => lot.isLong === isLong);
     const total = addUpLots(own);
@@ -277,9 +287,10 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
     part("Short-term", false),
     part("Long-term", true),
     ...(hasUnknown ? [part("Cost unknown", null)] : []),
-    ...rewardSheet(rewards),
+    ...rewardSheet(report),
     aboutSheet([
-      `Sales in ${year}, in the columns of IRS Form 8949. All amounts are in US dollars.`,
+      `Sales in ${year}, in the columns of IRS Form 8949.`,
+      rateNote(report) ?? "All amounts are in US dollars.",
       ...TAX_NOTES,
     ]),
   ]).toBuffer();
@@ -287,8 +298,9 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
 }
 
 /** What was sold in a year, where each coin cost the average of all that were there. */
-export async function writeAverageReport(userId: string, wanted: number | null) {
-  const { year, lots, rewards } = await readTaxReport(userId, wanted, "average");
+export async function writeAverageReport(userId: string, wanted: number | null, asked?: string) {
+  const report = await readTaxReport(userId, wanted, "average", asked);
+  const { year, lots, currency } = report;
   const total = addUpLots(lots);
   const file = await writeExcelFile([
     {
@@ -301,9 +313,9 @@ export async function writeAverageReport(userId: string, wanted: number | null) 
           "Coin",
           "Name",
           "Amount",
-          "Received (USD)",
-          "Average cost (USD)",
-          "Gain or loss (USD)",
+          `Received (${currency})`,
+          `Average cost (${currency})`,
+          `Gain or loss (${currency})`,
           "Sold in"
         ),
         ...lots.map((lot) => [
@@ -327,8 +339,12 @@ export async function writeAverageReport(userId: string, wanted: number | null) 
         ],
       ],
     },
-    ...rewardSheet(rewards),
-    aboutSheet([`Sales in ${year}, at the average cost of each coin.`, ...AVERAGE_NOTES]),
+    ...rewardSheet(report),
+    aboutSheet([
+      `Sales in ${year}, at the average cost of each coin.`,
+      rateNote(report) ?? DOLLAR_NOTE,
+      ...AVERAGE_NOTES,
+    ]),
   ]).toBuffer();
   return { year, file };
 }

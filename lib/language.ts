@@ -126,10 +126,10 @@ export interface Tr {
   /** Whether someone covered their amounts. The next few then only say that there is one. */
   isHidden: boolean;
   usd: (value: number | null | undefined) => string;
-  /** Always in dollars, as for taxes. */
-  dollars: (value: number | null | undefined) => string;
+  /** Never turned into another currency, as for taxes. With a code it is in that one already. */
+  dollars: (value: number | null | undefined, code?: string) => string;
   /** The same, and which way it went. */
-  dollarGain: (value: number) => string;
+  dollarGain: (value: number, code?: string) => string;
   /** How many of a coin someone has. */
   amount: (value: number) => string;
   balance: (balance: string, decimals: number) => string;
@@ -174,8 +174,12 @@ export function makeTr(
     currency,
     isHidden,
     usd: covered((value: number | null | undefined) => formatUsd(value, currency)),
-    dollars: covered((value: number | null | undefined) => formatUsd(value)),
-    dollarGain: covered((value: number) => formatGain(value)),
+    dollars: covered((value: number | null | undefined, code: string = DOLLARS.code) =>
+      formatUsd(value, { code, perUsd: 1 })
+    ),
+    dollarGain: covered((value: number, code: string = DOLLARS.code) =>
+      formatGain(value, { code, perUsd: 1 })
+    ),
     amount: covered(formatAmount),
     balance: covered(formatBalance),
     notice: (text: string) => any(isHidden ? coverAmounts(text) : text),

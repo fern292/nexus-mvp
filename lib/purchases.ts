@@ -4,6 +4,8 @@ import { toAmount } from "@/lib/format";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
+import { DOLLARS } from "@/lib/currency";
+import { type DailyRates, getDailyRates } from "@/lib/daily-rates";
 import { type BuyBack, findBuyBacks } from "@/lib/buy-back";
 import { groupMoves } from "@/lib/moves";
 import { measurePosition, type Purchase } from "@/lib/position";
@@ -264,13 +266,45 @@ export async function listTrades(userId: string): Promise<Trade[]> {
   return trades.sort((a, b) => b.boughtOn.localeCompare(a.boughtOn));
 }
 
-/** What someone sold in a year, matched with what those coins had cost, and the rewards they got. */
+/** The same trades in another currency, each at the rate of its day. */
+const inCurrency = (trades: Purchase[], rates: DailyRates | null): Purchase[] =>
+  trades.map((trade) => {
+    const rate = rates ? rates.on(trade.boughtOn) : 1;
+    if (rate === null) {
+      throw new ApiError(409, "There is no exchange rate for one of the days you bought or sold");
+    }
+    return { ...trade, paidUsd: trade.paidUsd * rate };
+  });
+
+type NamedTaxReport = TaxReport<NamedCoin> & {
+  buyBacks: Array<BuyBack & { coin: NamedCoin }>;
+  /** What every amount in it is in, also those that are called usd. */
+  currency: string;
+  /** The central bank the exchange rates are from. Null for an average of several, or dollars. */
+  bank: string | null;
+};
+
+/**
+ * What someone sold in a year, matched with what those coins had cost, and the rewards they got.
+ * In another currency than dollars, each amount is turned into it at the rate of its own day.
+ */
 export async function readTaxReport(
   userId: string,
   year: number | null,
-  method: TaxMethod = "first"
-): Promise<TaxReport<NamedCoin> & { buyBacks: Array<BuyBack & { coin: NamedCoin }> }> {
-  const [byContract, moves] = await Promise.all([groupPurchases(userId), groupMoves(userId)]);
+  method: TaxMethod = "first",
+  currency = DOLLARS.code
+): Promise<NamedTaxReport> {
+  const [byContract, moves, rates] = await Promise.all([
+    groupPurchases(userId),
+    groupMoves(userId),
+    getDailyRates(currency),
+  ]);
+  if (currency !== DOLLARS.code && !rates) {
+    throw new ApiError(
+      503,
+      "There are no exchange rates just now. Try again in a minute, or look at it in US dollars."
+    );
+  }
   const taxed = [...byContract].filter(([, trades]) =>
     trades.some((t) => t.kind === "SELL" || t.isReward)
   );
@@ -280,7 +314,7 @@ export async function readTaxReport(
   );
   const coins = taxed.map(([contract, trades]) => ({
     coin: names.get(contract) ?? { contract, id: null, symbol: "", name: contract },
-    trades,
+    trades: inCurrency(trades, rates),
   }));
   const report = reportYear(
     coins.flatMap(({ coin, trades }) =>
@@ -297,5 +331,5 @@ export async function readTaxReport(
     )
     .filter((b) => Number(b.soldOn.slice(0, 4)) === report.year)
     .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
-  return { ...report, buyBacks };
+  return { ...report, buyBacks, currency, bank: rates?.bank ?? null };
 }

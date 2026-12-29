@@ -1,5 +1,6 @@
 import { NextRequest } from "next/server";
 import { ApiError, readYear, withUser } from "@/lib/api";
+import { DOLLARS, readCurrency } from "@/lib/currency";
 import { listTrades } from "@/lib/purchases";
 import { allowAttempt } from "@/lib/rate-limit";
 import { writeAverageReport, writeSpreadsheet, writeTaxReport } from "@/lib/spreadsheet";
@@ -15,7 +16,8 @@ const TYPES = {
  * GET /api/export: a file to keep. ?as=xlsx has everything, on a sheet each for holdings,
  * purchases and sales, and sales by year. ?as=csv has only the purchases and sales, and can be
  * imported again. ?as=tax&year=2026 has what was sold that year, for US taxes,
- * and with &method=average for countries that count the average cost.
+ * and with &method=average for countries that count the average cost. &currency=EUR has either in
+ * euros, at the rate of each day.
  */
 export const GET = withUser(async (user, request: NextRequest) => {
   if (!(await allowAttempt("export", user.id))) {
@@ -26,12 +28,15 @@ export const GET = withUser(async (user, request: NextRequest) => {
   const today = new Date().toISOString().slice(0, 10);
   if (as === "csv") return send(writeCsv(await listTrades(user.id)), `folioheron-${today}.csv`);
   if (as === "tax") {
+    const currency = readCurrency(params.get("currency") ?? undefined);
+    const ending = currency === DOLLARS.code ? "" : `-${currency.toLowerCase()}`;
     if (readMethod(params.get("method")) === "average") {
-      const { year, file } = await writeAverageReport(user.id, readYear(params));
-      return send(new Uint8Array(file), `folioheron-average-cost-${year}.xlsx`);
+      const { year, file } = await writeAverageReport(user.id, readYear(params), currency);
+      return send(new Uint8Array(file), `folioheron-average-cost-${year}${ending}.xlsx`);
     }
-    const { year, file } = await writeTaxReport(user.id, readYear(params));
-    return send(new Uint8Array(file), `folioheron-us-taxes-${year}.xlsx`);
+    const { year, file } = await writeTaxReport(user.id, readYear(params), currency);
+    const name = ending ? `folioheron-taxes-${year}${ending}` : `folioheron-us-taxes-${year}`;
+    return send(new Uint8Array(file), `${name}.xlsx`);
   }
   return send(new Uint8Array(await writeSpreadsheet(user.id)), `folioheron-${today}.xlsx`);
 });

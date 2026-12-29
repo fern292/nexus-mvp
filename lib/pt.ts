@@ -1457,8 +1457,8 @@ export const pt: Words = {
   Currency: "Moeda dos valores",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Não há taxa de câmbio agora, então os valores estão em dólares americanos por enquanto.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. What you type in, alerts, notifications, the tax report and downloads stay in US dollars.":
-    "Os valores são convertidos com a taxa de hoje, também o que você pagou no passado. O que você digita, os alertas, as notificações, o relatório de impostos e os arquivos baixados continuam em dólares americanos.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you type in, alerts, notifications and other downloads stay in US dollars.":
+    "Os valores são convertidos com a taxa de hoje, também o que você pagou no passado. O relatório fiscal pode usar a taxa de cada dia. O que você digita, os alertas, as notificações e os outros downloads continuam em dólares americanos.",
   "{0} more, with nothing to take right now": "Mais {0}, sem nada para tirar agora",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, seu objetivo e a composição desejada.",
@@ -1534,8 +1534,8 @@ export const pt: Words = {
     "Você pediu um lembrete todo mês. O Folioheron nunca compra nada sozinho.",
   "Hide amounts": "Esconder valores",
   "Show amounts": "Mostrar valores",
-  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
-    "Os preços, e os sinais de que uma moeda pode ser golpe, são procurados por moeda, sem a sua carteira nem quanto você tem.",
+  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have. Exchange rates are looked up by currency, without the days you bought or sold on.":
+    "Os preços, e os sinais de que uma moeda pode ser golpe, são procurados por moeda, sem a sua carteira nem quanto você tem. As taxas de câmbio são buscadas por moeda, sem os dias em que você comprou ou vendeu.",
   "People who buy it may not be able to sell it again.":
     "Quem a compra pode não conseguir vendê-la depois.",
   "It is known for being sent to strangers to trick them.":
@@ -1886,4 +1886,15 @@ export const pt: Words = {
     "O Canadá não conta esses prejuízos de imediato se você ainda tinha a moeda 30 dias depois da venda. Os totais acima os contam por inteiro.",
   "The United States still counted such losses in December 2026, and so do the totals above. A bill in Congress would change that for sales after September 14, 2026, so check before you file.":
     "Os Estados Unidos ainda contavam esses prejuízos em dezembro de 2026, e os totais acima também. Um projeto de lei no Congresso mudaria isso para vendas depois de 14 de setembro de 2026, então confira antes de declarar.",
+  "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. Before that bank published daily rates, it is an average of several central banks.":
+    "Cada valor é convertido de dólares americanos para {0} com a taxa do próprio dia, segundo: {1}. Em dias sem taxa, vale a última anterior. Antes de esse banco publicar taxas diárias, é uma média de vários bancos centrais.",
+  "Each amount is turned from US dollars into {0} at the rate of its own day, an average of what several central banks published. Some countries want the rate of their own tax office instead.":
+    "Cada valor é convertido de dólares americanos para {0} com a taxa do próprio dia, uma média do que vários bancos centrais publicaram. Alguns países pedem a taxa do próprio fisco.",
+  "Tax report": "Relatório fiscal",
+  "For a report in another currency, choose it in <0>Settings</0>.":
+    "Para um relatório em outra moeda, escolha-a em <0>Configurações</0>.",
+  "There is no exchange rate for one of the days you bought or sold":
+    "Não há taxa de câmbio para um dos dias em que você comprou ou vendeu",
+  "There are no exchange rates just now. Try again in a minute, or look at it in US dollars.":
+    "Não há taxas de câmbio agora. Tente de novo em um minuto ou veja em dólares americanos.",
 };

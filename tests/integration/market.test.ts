@@ -745,6 +745,29 @@ describe("purchases", () => {
     expect(other.headers.get("content-disposition")).toContain("folioheron-average-cost-2025.xlsx");
     expect((await other.arrayBuffer()).byteLength).toBeGreaterThan(1000);
 
+    // In euros each amount has the rate of its own day: 0.5 before 2017, and 0.8 of the bank since.
+    await add({ boughtOn: "2016-05-01", amount: "1", paidUsd: "100" });
+    await add({ kind: "SELL", boughtOn: "2018-05-01", amount: "1", paidUsd: "100" });
+    expect(await read("?year=2018&currency=EUR")).toMatchObject({
+      currency: "EUR",
+      bank: "European Central Bank",
+      lots: [{ costUsd: 50, receivedUsd: 80, gainUsd: 30 }],
+    });
+    expect(await read("?year=2018&currency=nonsense")).toMatchObject({
+      currency: "USD",
+      bank: null,
+      lots: [{ gainUsd: 0 }],
+    });
+    // The service hears a currency, and never a day someone bought something.
+    expect(fake.state.dailyRatesAsked).toHaveLength(2);
+    for (const asked of fake.state.dailyRatesAsked) {
+      expect(asked).toMatch(/^\?base=USD&quotes=EUR&from=2009-01-01(&providers=ecb)?$/);
+    }
+    const euros = await download(request("/?as=tax&year=2018&currency=EUR"));
+    expect(euros.headers.get("content-disposition")).toContain("folioheron-taxes-2018-eur.xlsx");
+    // No rates, no wrong amounts.
+    expect((await readTaxes(request("/?currency=ZMW"))).status).toBe(503);
+
     const file = await download(request("/?as=tax&year=2024"));
     expect(file.headers.get("content-disposition")).toContain("folioheron-us-taxes-2024.xlsx");
     expect(

@@ -1457,8 +1457,8 @@ export const es: Words = {
   Currency: "Moneda para los importes",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Ahora mismo no hay tipo de cambio, así que por el momento los importes están en dólares estadounidenses.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. What you type in, alerts, notifications, the tax report and downloads stay in US dollars.":
-    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. Lo que escribes, las alertas, las notificaciones, el informe de impuestos y las descargas siguen en dólares estadounidenses.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you type in, alerts, notifications and other downloads stay in US dollars.":
+    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. Lo que escribes, las alertas, las notificaciones y las demás descargas siguen en dólares estadounidenses.",
   "{0} more, with nothing to take right now": "{0} más, sin nada que tomar ahora mismo",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, tu meta y el reparto que quieres.",
@@ -1533,8 +1533,8 @@ export const es: Words = {
     "Querías que te lo recordara cada mes. Folioheron nunca compra nada por su cuenta.",
   "Hide amounts": "Ocultar importes",
   "Show amounts": "Mostrar importes",
-  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have.":
-    "Los precios, y las señales de que una moneda podría ser una estafa, se consultan por moneda, sin tu billetera ni cuánto tienes.",
+  "Prices, and signs that a coin could be a scam, are looked up by coin, without your wallet or how much you have. Exchange rates are looked up by currency, without the days you bought or sold on.":
+    "Los precios, y las señales de que una moneda podría ser una estafa, se consultan por moneda, sin tu billetera ni cuánto tienes. Los tipos de cambio se buscan por moneda, sin los días en que compraste o vendiste.",
   "People who buy it may not be able to sell it again.":
     "Quienes la compran quizá no puedan volver a venderla.",
   "It is known for being sent to strangers to trick them.":
@@ -1883,4 +1883,15 @@ export const es: Words = {
     "Canadá no cuenta estas pérdidas de inmediato si todavía tenías la moneda 30 días después de la venta. Los totales de arriba las cuentan completas.",
   "The United States still counted such losses in December 2026, and so do the totals above. A bill in Congress would change that for sales after September 14, 2026, so check before you file.":
     "Estados Unidos todavía contaba estas pérdidas en diciembre de 2026, y los totales de arriba también. Un proyecto de ley en el Congreso lo cambiaría para las ventas posteriores al 14 de septiembre de 2026, así que compruébalo antes de declarar.",
+  "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. Before that bank published daily rates, it is an average of several central banks.":
+    "Cada importe se convierte de dólares estadounidenses a {0} al cambio de su propio día, según: {1}. En los días sin cambio cuenta el último anterior. Antes de que ese banco publicara cambios diarios, es un promedio de varios bancos centrales.",
+  "Each amount is turned from US dollars into {0} at the rate of its own day, an average of what several central banks published. Some countries want the rate of their own tax office instead.":
+    "Cada importe se convierte de dólares estadounidenses a {0} al cambio de su propio día, un promedio de lo que publicaron varios bancos centrales. Algunos países piden el cambio de su propia oficina de impuestos.",
+  "Tax report": "Informe fiscal",
+  "For a report in another currency, choose it in <0>Settings</0>.":
+    "Para un informe en otra moneda, elígela en <0>Ajustes</0>.",
+  "There is no exchange rate for one of the days you bought or sold":
+    "No hay tipo de cambio para uno de los días en que compraste o vendiste",
+  "There are no exchange rates just now. Try again in a minute, or look at it in US dollars.":
+    "No hay tipos de cambio en este momento. Vuelve a intentarlo en un minuto o míralo en dólares estadounidenses.",
 };

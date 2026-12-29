@@ -64,8 +64,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
   were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
   For countries that count the average cost, such as Canada, the same report can be switched to that,
-  with an Excel file of its own. It is in US dollars, and counts a loss in full
-  even when the coin was bought back soon after.
+  with an Excel file of its own. It can be in US dollars, or in the currency
+  chosen in Settings at the rate of each day. A loss counts in full even when the coin was bought back soon after.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. Nothing is sold.
@@ -146,7 +146,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   them, as $1,234.50. Downloaded files stay in English, so that they can be read back
   in and handed to a US tax office.
 - **Currency:** amounts in dollars, or in one of seventy other currencies at today's rate, for each
-  device. Folioheron counts in dollars, so what people type in, alerts, notifications, the tax report and
+  device. Folioheron counts in dollars, so what people type in, alerts, notifications and other
   downloads stay in dollars.
 - **Hiding amounts:** an eye next to the total covers what someone has and what it is worth, on that
   device, also in charts and in the list of notifications. Prices and percentages stay.
@@ -173,6 +173,7 @@ Next.js API routes ◀───────────────────�
    ├─ prices     DefiLlama, looked up by contract address, no key
    ├─ search     Uniswap's token list, plus well-known coins of other networks, no key
    ├─ market     CoinGecko, fetched at most every five minutes for everyone together, no key needed
+   ├─ rates      Frankfurter, for what a dollar was on each day in the tax report, no key
    ├─ safety     GoPlus, asked about a coin at most once a day for everyone together, no key
    ├─            Honeypot.is, for a second try when GoPlus says that a coin can't be sold, no key
    ├─ logos      in the app for known tokens, else the token list or Trust Wallet, by address

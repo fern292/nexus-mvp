@@ -1688,6 +1688,20 @@ test("someone can see amounts in their own currency", async ({ page }, { project
   await page.goto("/portfolio/native");
   await expect(page.getByText("€1,440.00").filter({ visible: true }).first()).toBeVisible();
   await shot(page, "currency-coin", project.name);
+  // Taxes: dollars for the United States, or euros at the rate of each day.
+  await page.goto("/portfolio/taxes");
+  const total = page.getByText("Together").locator("+ dd");
+  await expect(total).toContainText("$");
+  await page.getByRole("button", { name: "Euro", exact: true }).click();
+  await expect(total).toContainText("€");
+  await expect(page.getByRole("heading", { name: "Tax report", exact: true })).toBeVisible();
+  await expect(page.getByText("of its own day from the European Central Bank")).toBeVisible();
+  await expect(page.locator("main").getByText(/\$\d/).filter({ visible: true })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "currency-taxes", project.name);
+  const file = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
+  expect((await file).suggestedFilename()).toMatch(/^folioheron-taxes-\d+-eur\.xlsx$/);
   // No rate for it, so it says so.
   await page.goto("/settings");
   await page.getByLabel("Currency").selectOption("JPY");
