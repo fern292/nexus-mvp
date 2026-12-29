@@ -142,7 +142,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   trick looks like. Canceling is done at Revoke.cash, as Folioheron never moves or changes anything.
 - **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
   of your own, and a Help page that explains wallets, the words Folioheron uses and how to stay safe in
-  plain language. The tour can be taken again from there.
+  plain language. The tour can be taken again from there. People who came with an email address and
+  have no wallet also get a short list of first steps on Home, which ticks itself off.
 - **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
   to open Folioheron inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private

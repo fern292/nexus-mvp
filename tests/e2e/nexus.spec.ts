@@ -1267,7 +1267,22 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
   await expect(dialog).toHaveCount(0);
   await page.goto("/");
   await expect(page.getByRole("heading", { name: "Sync with a wallet" })).toBeVisible();
+  const guide = page.getByRole("region", { name: "Getting started" });
+  await expect(guide).toContainText("0 of 4 done");
   await shot(page, "home-email", project.name);
+  await guide.getByRole("link", { name: /Follow something/ }).click();
+  await page.getByLabel("Search coins").fill("kaspa");
+  const saved = page.waitForResponse((r) => r.request().method() !== "GET");
+  await page.getByRole("button", { name: "Watch Kaspa" }).click();
+  await saved;
+  await page.goto("/");
+  await expect(guide).toContainText("1 of 4 done");
+  await expect(guide.getByRole("link", { name: /Follow something \(Done\)/ })).toBeVisible();
+  await guide.getByRole("button", { name: "Hide this" }).click();
+  await expect(guide).toHaveCount(0);
+  await page.reload();
+  await expect(page.getByRole("heading", { name: "Sync with a wallet" })).toBeVisible();
+  await expect(guide).toHaveCount(0);
   for (const path of ["wallets", "settings", "alerts", "dashboard", "help"]) {
     await page.goto(`/${path}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

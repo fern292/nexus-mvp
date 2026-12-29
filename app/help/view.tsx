@@ -89,6 +89,13 @@ const ownSteps = (tr: RichTr) => [
   },
 ];
 
+const NO_WALLET = [
+  "Press “Sign in” and type in your email address. You get a code of 6 digits, so there is no password to remember.",
+  "Under Portfolio, search for a coin you have and type in how much. It doesn't matter where you keep it.",
+  "Write down what you paid and when. Folioheron then shows what you made or lost.",
+  "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.",
+];
+
 const SAFETY = [
   "Never tell anyone your recovery phrase, and never type it into a website. Folioheron will never ask for it.",
   "Folioheron only looks. It can't move, spend or sell your coins.",
@@ -156,14 +163,18 @@ export function HelpView() {
           ))}
         </dl>
       </PlainSection>
-      <PlainSection id="start" icon="wallet" title={tr("Use Folioheron with your own coins")}>
-        {hasEmail && (
+      {hasEmail && (
+        <PlainSection id="no-wallet" icon="hand" title={tr("Start without a wallet")}>
           <p className="mb-5">
-            {tr(
-              "You don't need a wallet. Sign in with your email address, and type in your coins by hand. If you do have coins in a wallet, or want one, this is how it goes:"
-            )}
+            {tr("You only need an email address. This is all there is to it:")}
           </p>
-        )}
+          <PlainList items={NO_WALLET.map((text) => tr(text))} />
+          <p className="mt-5">
+            {tr("If you have coins in a wallet, or want one, the next part is for you.")}
+          </p>
+        </PlainSection>
+      )}
+      <PlainSection id="start" icon="wallet" title={tr("Use Folioheron with your own coins")}>
         <ol className="space-y-4">
           {ownSteps(tr).map(({ title, text }, i) => (
             <li key={title} className="flex gap-4">

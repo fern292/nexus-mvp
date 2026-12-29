@@ -52,7 +52,7 @@ interface Step {
   tip: string;
 }
 
-const steps = (isDemo: boolean): Step[] => [
+const steps = (isDemo: boolean, hasWallet: boolean): Step[] => [
   {
     href: "/",
     title: "Home: what it's all worth",
@@ -80,7 +80,9 @@ const steps = (isDemo: boolean): Step[] => [
   {
     href: "/wallets",
     title: "Wallets: where your coins are kept",
-    text: "A wallet is a bit like a bank account for coins. Folioheron reads what is in it, and nothing more.",
+    text: hasWallet
+      ? "A wallet is a bit like a bank account for coins. Folioheron reads what is in it, and nothing more."
+      : "You don't need a wallet. If you ever get one, add its address here, and your coins show up by themselves.",
     tip: "Folioheron can look, but it can never move or spend your coins.",
   },
   {
@@ -117,7 +119,7 @@ export function Tour({ children }: { children: React.ReactNode }) {
     () => wasOffered(name),
     () => true
   );
-  const all = steps(isDemo);
+  const all = steps(isDemo, Boolean(session?.user.address));
 
   // Someone who can't see the card is told about each step as well.
   useEffect(() => {

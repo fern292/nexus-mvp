@@ -2014,8 +2014,6 @@ export const pt: Words = {
     "Escolha ali sua carteira. Ela abre e mostra uma mensagem: “Sign in to Folioheron. This is free and moves no funds.” Quer dizer que entrar é grátis e não move fundos.",
   "Folioheron never asks for your name or phone number. Read <0>what it does keep</0>.":
     "O Folioheron nunca pede seu nome nem telefone. Leia <0>o que ele guarda</0>.",
-  "You don't need a wallet. Sign in with your email address, and type in your coins by hand. If you do have coins in a wallet, or want one, this is how it goes:":
-    "Você não precisa de uma carteira. Entre com seu e-mail e digite suas moedas à mão. Se você tem moedas em uma carteira, ou quer uma, é assim:",
   "Leave out email addresses. A note is no place for who someone is.":
     "Não inclua e-mails. Uma nota não é lugar para dizer quem é alguém.",
   "Signing in is free and gives no access to your coins. Folioheron never asks to move your funds.":
@@ -2156,4 +2154,35 @@ export const pt: Words = {
     "Como o Folioheron funciona e como começar, em palavras simples, com os termos mais usados.",
   "What Folioheron keeps about you, what it never asks for, and how to delete all of it yourself.":
     "O que o Folioheron guarda sobre você, o que nunca pede e como apagar tudo por conta própria.",
+  "Getting started": "Primeiros passos",
+  "You don't need a wallet for any of this. {0} of {1} done.":
+    "Você não precisa de carteira para nada disso. {0} de {1} prontos.",
+  "Hide this": "Ocultar isto",
+  "Add your first coin": "Adicione sua primeira moeda",
+  "Search for a coin you have and type in how much. Folioheron does the rest.":
+    "Busque uma moeda que você tem e digite quanto. O Folioheron faz o resto.",
+  "Write down what you paid": "Anote quanto você pagou",
+  "Press a coin in your portfolio and add when you bought it. You then see what you made or lost.":
+    "Toque em uma moeda do seu portfólio e adicione quando a comprou. Assim você vê quanto ganhou ou perdeu.",
+  "Set your first alert": "Crie seu primeiro alerta",
+  "Choose a coin and a price, and Folioheron tells you when it gets there.":
+    "Escolha uma moeda e um preço, e o Folioheron avisa quando ela chegar lá.",
+  "Follow something": "Siga algo",
+  "Star a coin in Market Watch, or hear about it when a famous wallet moves a lot.":
+    "Marque uma moeda com uma estrela no mercado, ou fique sabendo quando uma carteira famosa mover muito.",
+  "You don't need a wallet. If you ever get one, add its address here, and your coins show up by themselves.":
+    "Você não precisa de carteira. Se um dia tiver uma, adicione o endereço aqui e suas moedas aparecem sozinhas.",
+  "Start without a wallet": "Comece sem carteira",
+  "You only need an email address. This is all there is to it:":
+    "Você só precisa de um e-mail. É só isto:",
+  "If you have coins in a wallet, or want one, the next part is for you.":
+    "Se você tem moedas em uma carteira, ou quer uma, a próxima parte é para você.",
+  "Press \u201cSign in\u201d and type in your email address. You get a code of 6 digits, so there is no password to remember.":
+    "Toque em “Entrar” e digite seu e-mail. Você recebe um código de 6 dígitos, então não há senha para lembrar.",
+  "Under Portfolio, search for a coin you have and type in how much. It doesn't matter where you keep it.":
+    "Em Portfólio, busque uma moeda que você tem e digite quanto. Não importa onde você a guarda.",
+  "Write down what you paid and when. Folioheron then shows what you made or lost.":
+    "Anote quanto pagou e quando. O Folioheron mostra então quanto você ganhou ou perdeu.",
+  "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.":
+    "Em Alertas, escolha um preço para ser avisado. Em Configurações você pode receber no celular.",
 };

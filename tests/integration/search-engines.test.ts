@@ -2,25 +2,23 @@ import { describe, expect, it, vi } from "vitest";
 import robots from "@/app/robots";
 import sitemap from "@/app/sitemap";
 import { hasSession } from "@/lib/first-look";
-import { forgetMarket } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { setUpTestWorld } from "../support/setup";
 
 const jar = vi.hoisted(() => ({ names: [] as string[] }));
 vi.mock("next/headers", () => ({
   cookies: async () => ({ getAll: () => jar.names.map((name) => ({ name, value: "x" })) }),
 }));
 
+setUpTestWorld();
+
 const coin = (id: string, isTop: boolean) => ({ id, contract: `coingecko:${id}`, isTop });
 
 describe("search engines", () => {
   it("get a list of the pages open to all, and only those", async () => {
-    forgetMarket();
     const coins = [coin("bitcoin", true), coin("a&b", true), coin("someones-own", false)];
-    const row = { data: coins, fetchedAt: new Date(), startedAt: new Date() };
-    await prisma.marketData.upsert({
-      where: { key: "coins" },
-      create: { key: "coins", ...row },
-      update: row,
+    await prisma.marketData.create({
+      data: { key: "coins", data: coins, fetchedAt: new Date(), startedAt: new Date() },
     });
     const urls = (await sitemap()).map(({ url }) => new URL(url).pathname);
     expect(urls).toContain("/");

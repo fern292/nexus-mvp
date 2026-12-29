@@ -2045,8 +2045,6 @@ export const fr: Words = {
     "Choisissez-y votre portefeuille. Il s'ouvre et affiche un message : « Sign in to Folioheron. This is free and moves no funds. » Cela veut dire que se connecter est gratuit et ne déplace aucun fonds.",
   "Folioheron never asks for your name or phone number. Read <0>what it does keep</0>.":
     "Folioheron ne demande jamais votre nom ni votre téléphone. Lisez <0>ce qu'il conserve</0>.",
-  "You don't need a wallet. Sign in with your email address, and type in your coins by hand. If you do have coins in a wallet, or want one, this is how it goes:":
-    "Vous n'avez pas besoin de portefeuille. Connectez-vous avec votre adresse e-mail et saisissez vos cryptos à la main. Si vous avez des cryptos dans un portefeuille, ou en voulez un, voici comment faire :",
   "Leave out email addresses. A note is no place for who someone is.":
     "N'y mettez pas d'adresse e-mail. Une note n'est pas faite pour dire qui est quelqu'un.",
   "Signing in is free and gives no access to your coins. Folioheron never asks to move your funds.":
@@ -2191,4 +2189,35 @@ export const fr: Words = {
     "Comment fonctionne Folioheron et comment commencer, expliqué simplement, avec les mots les plus utilisés.",
   "What Folioheron keeps about you, what it never asks for, and how to delete all of it yourself.":
     "Ce que Folioheron garde sur vous, ce qu'il ne demande jamais, et comment tout supprimer vous-même.",
+  "Getting started": "Premiers pas",
+  "You don't need a wallet for any of this. {0} of {1} done.":
+    "Rien de tout cela ne demande un portefeuille. {0} sur {1} faits.",
+  "Hide this": "Masquer",
+  "Add your first coin": "Ajoutez votre première crypto",
+  "Search for a coin you have and type in how much. Folioheron does the rest.":
+    "Cherchez une crypto que vous avez et indiquez combien. Folioheron fait le reste.",
+  "Write down what you paid": "Notez ce que vous avez payé",
+  "Press a coin in your portfolio and add when you bought it. You then see what you made or lost.":
+    "Appuyez sur une crypto de votre portfolio et ajoutez quand vous l'avez achetée. Vous voyez alors ce que vous avez gagné ou perdu.",
+  "Set your first alert": "Créez votre première alerte",
+  "Choose a coin and a price, and Folioheron tells you when it gets there.":
+    "Choisissez une crypto et un prix, et Folioheron vous prévient quand elle l'atteint.",
+  "Follow something": "Suivez quelque chose",
+  "Star a coin in Market Watch, or hear about it when a famous wallet moves a lot.":
+    "Mettez une étoile à une crypto dans le marché, ou soyez prévenu quand un portefeuille célèbre déplace beaucoup.",
+  "You don't need a wallet. If you ever get one, add its address here, and your coins show up by themselves.":
+    "Vous n'avez pas besoin de portefeuille. Si vous en avez un jour un, ajoutez son adresse ici et vos cryptos apparaissent toutes seules.",
+  "Start without a wallet": "Commencer sans portefeuille",
+  "You only need an email address. This is all there is to it:":
+    "Il suffit d'une adresse e-mail. Voici comment faire :",
+  "If you have coins in a wallet, or want one, the next part is for you.":
+    "Si vous avez des cryptos dans un portefeuille, ou si vous en voulez un, la suite est pour vous.",
+  "Press \u201cSign in\u201d and type in your email address. You get a code of 6 digits, so there is no password to remember.":
+    "Appuyez sur « Se connecter » et indiquez votre adresse e-mail. Vous recevez un code à 6 chiffres, donc aucun mot de passe à retenir.",
+  "Under Portfolio, search for a coin you have and type in how much. It doesn't matter where you keep it.":
+    "Dans Portfolio, cherchez une crypto que vous avez et indiquez combien. Peu importe où vous la gardez.",
+  "Write down what you paid and when. Folioheron then shows what you made or lost.":
+    "Notez ce que vous avez payé et quand. Folioheron montre alors ce que vous avez gagné ou perdu.",
+  "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.":
+    "Dans Alertes, choisissez un prix à surveiller. Dans Paramètres, vous pouvez le recevoir sur votre téléphone.",
 };
