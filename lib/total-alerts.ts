@@ -5,6 +5,7 @@ import { checkLongTerm } from "@/lib/long-term";
 import { addUp, refreshPrices, type Totals } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
+import { checkStable } from "@/lib/stable-alerts";
 
 const BUDGET_MS = 10_000;
 /** Older prices say nothing about the last day. */
@@ -87,7 +88,12 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
 
 /** Check every alert that doesn't wait for a wallet, for one user or for everyone. */
 export async function checkEveryAlert(userId?: string): Promise<CheckResult> {
-  const all = await Promise.all([checkAlerts(userId), checkTotals(userId), checkLongTerm(userId)]);
+  const all = await Promise.all([
+    checkAlerts(userId),
+    checkTotals(userId),
+    checkLongTerm(userId),
+    checkStable(userId),
+  ]);
   return {
     checked: all.reduce((sum, r) => sum + r.checked, 0),
     triggered: all.flatMap((r) => r.triggered),

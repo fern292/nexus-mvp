@@ -622,7 +622,10 @@ export function createFakeEthereum() {
       const isOld = Number(pathname.split("/")[3]) < timestamp - 2 * 24 * 60 * 60;
       return send(200, {
         coins: Object.fromEntries(
-          known.map((coin) => [coin, { price: lookup(coin).usd * (isOld ? 0.5 : 1) }])
+          known.map((coin) => {
+            const { usd, past } = lookup(coin);
+            return [coin, { price: isOld ? (past ?? usd * 0.5) : usd }];
+          })
         ),
       });
     }

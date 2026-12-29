@@ -223,6 +223,7 @@ model Alert {
   name          String?
   symbol        String?
   threshold     Decimal?       @db.Decimal(36, 18)
+  // For STABLE_SLIP, how far each coin had fallen when its owner was told.
   condition     Json?
   isActive      Boolean        @default(true)
   // Cleared when the alert fires, set again once its condition stops being true,
@@ -254,6 +255,8 @@ enum AlertType {
   COINS_LEFT
   /// Coins that will soon have been kept for more than a year
   LONG_TERM
+  /// A coin that is meant to stay at $1 no longer does
+  STABLE_SLIP
 }
 
 model PortfolioSnapshot {

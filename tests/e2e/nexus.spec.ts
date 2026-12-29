@@ -1973,6 +1973,21 @@ test("warns when a coin is bought back soon after a loss", async ({ page }, { pr
   await shot(page, "buy-back-taxes", project.name);
 });
 
+test("someone hears when a coin that should stay at a dollar doesn't", async ({ page }, info) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/alerts");
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^Dollar coin slips/ }).click();
+  await expect(page.getByText("so you don't have to pick one")).toBeVisible();
+  await expect(page.getByRole("spinbutton")).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alert-stable", info.project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("A dollar coin you have slips below $1")).toBeVisible();
+  await shot(page, "alerts-stable", info.project.name);
+});
+
 test("someone can watch for the highest price in a year", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

@@ -1966,4 +1966,15 @@ export const fr: Words = {
     "Il n'y a pas de taux de change en ce moment. Réessayez dans une minute ou saisissez-le en dollars américains.",
   "Choose a currency from the list": "Choisissez une devise dans la liste",
   "That is too much. Check what you typed.": "C'est trop. Vérifiez ce que vous avez saisi.",
+  "Dollar coin slips": "Crypto-dollar qui décroche",
+  "When a coin you have that should stay at $1, such as USDC, falls below it":
+    "Quand une crypto que vous avez et qui devrait rester à $1, comme USDC, passe en dessous",
+  "A dollar coin you have slips below $1": "Une crypto-dollar que vous avez passe sous $1",
+  "It watches every coin you have that was at $1 on most days of the past year, so you don't have to pick one. You hear about it at $0.99, and again if it falls to $0.95.":
+    "Elle surveille toutes les cryptos que vous avez qui étaient à $1 la plupart des jours de l'année passée, vous n'avez donc rien à choisir. Vous êtes prévenu à $0.99, puis de nouveau si elle tombe à $0.95.",
+  "{0} slipped below $1": "{0} est passé sous $1",
+  "{0} is at {1}.": "{0} est à {1}.",
+  "It is meant to stay at $1.": "Cette crypto devrait rester à $1.",
+  "This can pass by itself, but such a coin can also fall further.":
+    "Cela peut passer tout seul, mais une telle crypto peut aussi baisser davantage.",
 };

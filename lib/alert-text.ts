@@ -10,6 +10,7 @@ export type AlertType =
   | "VALUE_RISE"
   | "YEAR_HIGH"
   | "YEAR_LOW"
+  | "STABLE_SLIP"
   | "TOTAL_DROP"
   | "TOTAL_RISE";
 
@@ -33,7 +34,11 @@ export const isRise = (type: AlertType) => type === "VALUE_RISE" || type === "TO
 
 /** Whether it waits for something to happen, and not for a level. */
 export const hasNoLevel = (type: AlertType) =>
-  type === "NEW_ASSET" || type === "COINS_LEFT" || type === "LONG_TERM" || isAboutYear(type);
+  type === "NEW_ASSET" ||
+  type === "COINS_LEFT" ||
+  type === "LONG_TERM" ||
+  type === "STABLE_SLIP" ||
+  isAboutYear(type);
 
 export interface Alert {
   id: string;
@@ -74,6 +79,11 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
     label: "My total rises",
     description: "When all your coins together gain a percentage in a day",
   },
+  {
+    value: "STABLE_SLIP",
+    label: "Dollar coin slips",
+    description: "When a coin you have that should stay at $1, such as USDC, falls below it",
+  },
   { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
   {
     value: "COINS_LEFT",
@@ -107,6 +117,8 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return `All your coins together fall ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "TOTAL_RISE":
       return `All your coins together rise ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "STABLE_SLIP":
+      return "A dollar coin you have slips below $1";
     case "NEW_ASSET":
       return "A new token arrives in a synced wallet";
     case "COINS_LEFT":

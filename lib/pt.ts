@@ -1935,4 +1935,15 @@ export const pt: Words = {
     "Não há taxas de câmbio agora. Tente de novo em um minuto ou digite em dólares americanos.",
   "Choose a currency from the list": "Escolha uma moeda da lista",
   "That is too much. Check what you typed.": "É demais. Confira o que você digitou.",
+  "Dollar coin slips": "Moeda de dólar cai",
+  "When a coin you have that should stay at $1, such as USDC, falls below it":
+    "Quando uma moeda que você tem e que deveria ficar em $1, como USDC, cai abaixo disso",
+  "A dollar coin you have slips below $1": "Uma moeda de dólar que você tem cai abaixo de $1",
+  "It watches every coin you have that was at $1 on most days of the past year, so you don't have to pick one. You hear about it at $0.99, and again if it falls to $0.95.":
+    "Observa todas as moedas que você tem que ficaram em $1 na maioria dos dias do último ano, então você não precisa escolher nenhuma. Avisa em $0.99, e de novo se cair para $0.95.",
+  "{0} slipped below $1": "{0} caiu abaixo de $1",
+  "{0} is at {1}.": "{0} está em {1}.",
+  "It is meant to stay at $1.": "Deveria ficar em $1.",
+  "This can pass by itself, but such a coin can also fall further.":
+    "Isso pode passar sozinho, mas uma moeda assim também pode cair mais.",
 };

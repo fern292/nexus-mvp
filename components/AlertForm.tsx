@@ -107,6 +107,13 @@ export function AlertForm({
           )}
         </p>
       )}
+      {type === "STABLE_SLIP" && (
+        <p className="text-sm text-mute">
+          {tr(
+            "It watches every coin you have that was at $1 on most days of the past year, so you don't have to pick one. You hear about it at $0.99, and again if it falls to $0.95."
+          )}
+        </p>
+      )}
       {isAboutYear(type) && (
         <p className="text-sm text-mute">
           {tr(
