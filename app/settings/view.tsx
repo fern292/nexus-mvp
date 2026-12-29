@@ -120,6 +120,12 @@ function ForTheOwner() {
       href: "/problems",
       action: tr("Look"),
     },
+    {
+      title: tr("Newsletter"),
+      text: tr("Write to everyone who asked for news."),
+      href: "/newsletter",
+      action: tr("Write"),
+    },
   ];
   return (
     <section className={`${cardClass} space-y-4 p-5`}>

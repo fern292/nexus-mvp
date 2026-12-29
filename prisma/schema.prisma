@@ -13,6 +13,8 @@ model User {
   signInAddress     String?   @unique
   // The email address that signs in to it. An account has one of the two, or both.
   email             String?   @unique
+  // When they asked for the newsletter. Empty is no.
+  newsSince         DateTime?
   // Throwaway account made by demo mode, deleted after a day.
   isDemo            Boolean   @default(false)
   // Claimed when an open page looks for coins that arrived, so several tabs ask Ethereum once.
@@ -43,6 +45,8 @@ model User {
   targets       Target[]
   buyingPlans   BuyingPlan[]
   notes         Note[]
+
+  newsDeliveries NewsDelivery[]
 }
 
 // A reminder to buy a coin for the same amount again and again. Folioheron itself never buys.
@@ -296,6 +300,30 @@ model EmailCode {
   code    String
   tries   Int      @default(0)
   expires DateTime
+}
+
+// Written by the owner. Finished once everyone who had asked for it got it.
+model Newsletter {
+  id         String    @id @default(cuid())
+  subject    String
+  body       String
+  createdAt  DateTime  @default(now())
+  finishedAt DateTime?
+
+  deliveries NewsDelivery[]
+}
+
+model NewsDelivery {
+  newsletterId String
+  userId       String
+  sentAt       DateTime @default(now())
+
+  newsletter Newsletter @relation(fields: [newsletterId], references: [id], onDelete: Cascade)
+  user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([newsletterId, userId])
+  @@index([userId])
+  @@index([sentAt])
 }
 
 model VerificationToken {

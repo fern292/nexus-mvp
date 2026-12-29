@@ -111,6 +111,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     LIVE_API_URL: upstream,
     EMAIL_API_URL: upstream,
     RESEND_API_KEY: "email-key",
+    NEWS_ADDRESS: "1 Test Street, Testville",
     EMAIL_FROM: "Folioheron <hello@nexus.test>",
     ALCHEMY_DASHBOARD_URL: upstream,
     ALCHEMY_AUTH_TOKEN: "dashboard-token",

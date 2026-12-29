@@ -116,7 +116,7 @@ const SAME = new Set([
   "Enjin Coin",
 ]);
 /** Only the owner sees these, in English. */
-const OWNER_ONLY = /problems|feedback.view/;
+const OWNER_ONLY = /problems|feedback.view|newsletter/;
 
 function missingFrom(words: Words) {
   const files = ["app", "components"].flatMap((dir) =>

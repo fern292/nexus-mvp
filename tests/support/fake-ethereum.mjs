@@ -372,11 +372,12 @@ export function createFakeEthereum() {
       res.writeHead(status, { "Content-Type": "application/json" });
       res.end(JSON.stringify(body));
     };
-    if (req.url === "/emails") {
+    if (req.url === "/emails" || req.url === "/emails/batch") {
       let text = "";
       for await (const chunk of req) text += chunk;
       if (state.emailDown) return send(500, {});
-      state.emails.push({ ...JSON.parse(text), key: req.headers.authorization });
+      const key = req.headers.authorization;
+      state.emails.push(...[JSON.parse(text)].flat().map((email) => ({ ...email, key })));
       return send(200, { id: "email" });
     }
     const channel = req.url.match(/^\/channels\/([^/]+)\/messages\?clientType=server$/);

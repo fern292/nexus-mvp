@@ -1,3 +1,4 @@
+import { createHmac } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
 import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
@@ -1122,6 +1123,9 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
   await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   const dialog = page.getByRole("dialog", { name: "Sign in" });
   await dialog.getByLabel("Your email address").fill(email);
+  const news = dialog.getByRole("checkbox", { name: "Send me news from Folioheron." });
+  await expect(news).not.toBeChecked();
+  await news.check();
   await expectNoSidewaysScroll(page);
   await shot(page, "sign-in", project.name);
   await dialog.getByRole("button", { name: "Email me a code" }).click();
@@ -1158,7 +1162,20 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
   const ways = page.locator("section", { hasText: "How you sign in" });
   await expect(ways.getByText(email)).toBeVisible();
   await expect(ways.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+  const wantsNews = ways.getByRole("switch", { name: "News from Folioheron" });
+  await expect(wantsNews).toBeChecked();
   await shot(page, "ways-in", project.name);
+
+  // The link that is in every newsletter.
+  const { user } = await (await page.request.get("/api/auth/session")).json();
+  const signature = createHmac("sha256", "only-for-tests-only-for-tests-only")
+    .update(`stop-news\0${user.id}`)
+    .digest("base64url");
+  await page.goto(`/unsubscribe?u=${user.id}.${signature}`);
+  await expect(page.getByText("You won't get any more news from us.")).toBeVisible();
+  await shot(page, "unsubscribe", project.name);
+  await page.getByRole("main").getByRole("link", { name: "Settings" }).click();
+  await expect(wantsNews).not.toBeChecked();
   await ways.getByRole("button", { name: "Connect a wallet" }).click();
   const connect = page.getByRole("dialog", { name: "Connect a wallet" });
   await expect(connect.getByRole("button", { name: /^MetaMask/ })).toBeVisible();
@@ -1304,6 +1321,16 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   );
   await expectNoSidewaysScroll(owner);
   await shot(owner, "feedback", project.name);
+  await owner.goto("/settings");
+  await owner.getByRole("link", { name: "Write", exact: true }).click();
+  await expect(owner.getByText(/asked for news/)).toBeVisible();
+  await owner.getByLabel("Subject").fill("What's new");
+  await owner.getByLabel("What you want to say").fill("Hello.\n\nThere is something new.");
+  await owner.getByRole("button", { name: "Send a test to me" }).click();
+  await expect(owner.getByText(/Add your email address in Settings first/)).toBeVisible();
+  await expectNoSidewaysScroll(owner);
+  await shot(owner, "newsletter", project.name);
+  await owner.goto("/feedback");
   owner.on("dialog", (dialog) => dialog.accept());
   await item.getByRole("button", { name: "Delete" }).click();
   await expect(item).toHaveCount(0);

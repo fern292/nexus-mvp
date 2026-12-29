@@ -33,6 +33,9 @@ export default async function PrivacyPage() {
               "If you ask for a code by email: that address and a scrambled form of the code, for a few minutes."
             ),
             tr(
+              "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings."
+            ),
+            tr(
               "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want."
             ),
             tr(
@@ -80,7 +83,7 @@ export default async function PrivacyPage() {
               "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Folioheron itself only keeps a scrambled code of it for a few minutes, to stop abuse."
             ),
             tr(
-              "If you sign in with your email address, Resend delivers the code. It sees your address and that message, and nothing of what you keep here. Your address is only used for signing in."
+              "If you use your email address, Resend delivers the code, and the news if you asked for it. It sees your address and that message, and nothing of what you keep here. Your address is used for nothing else."
             ),
             tr(
               "To read what is in a wallet, Folioheron asks services that read the Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche networks, such as Alchemy, about its address. They aren't told whose it is."

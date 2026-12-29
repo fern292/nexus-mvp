@@ -17,6 +17,7 @@ export function setUpTestWorld() {
     delete process.env.ALCHEMY_API_KEY;
     process.env.RESEND_API_KEY = "email-key";
     process.env.EMAIL_FROM = "Folioheron <hello@nexus.test>";
+    process.env.NEWS_ADDRESS = "1 Test Street, Testville";
     delete process.env.ABLY_API_KEY;
     delete process.env.ALCHEMY_AUTH_TOKEN;
     delete process.env.ALCHEMY_WEBHOOK_SIGNING_KEY;
@@ -47,6 +48,7 @@ export function setUpTestWorld() {
     await prisma.user.deleteMany();
     await prisma.verificationToken.deleteMany();
     await prisma.emailCode.deleteMany();
+    await prisma.newsletter.deleteMany();
     await prisma.attempt.deleteMany();
     await prisma.marketData.deleteMany();
     forgetMarket();

@@ -234,6 +234,8 @@ function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
   const { busy, error, clearError, askForCode, signInWithCode } = useAuth();
   const [email, setEmail] = useState("");
   const [code, setCode] = useState("");
+  // Never ticked in advance: news is for who asks for it.
+  const [news, setNews] = useState(false);
   const [isSent, setIsSent] = useState(false);
   const id = useId();
   const isBusy = busy === "email";
@@ -261,6 +263,15 @@ function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
           onChange={(e) => setEmail(e.target.value)}
           className={inputClass}
         />
+        <label className="flex cursor-pointer items-center gap-3 py-1 text-[0.9375rem] text-soft">
+          <input
+            type="checkbox"
+            checked={news}
+            onChange={(e) => setNews(e.target.checked)}
+            className="h-5 w-5 shrink-0 accent-accent"
+          />
+          {tr("Send me news from Folioheron.")}
+        </label>
         <button type="submit" disabled={busy !== null} className={`${primaryButton} w-full`}>
           {isBusy && <Spinner />}
           {tr("Email me a code")}
@@ -280,7 +291,7 @@ function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await signInWithCode(email, code, adds)) onDone();
+        if (await signInWithCode({ email, code, news }, adds)) onDone();
       }}
       className="space-y-3"
     >

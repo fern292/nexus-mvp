@@ -1,17 +1,55 @@
 "use client";
 
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useState } from "react";
 import { useTr } from "@/components/Language";
 import { SignInModal } from "@/components/SignIn";
-import { cardClass, linkClass, Notice, quietButton, secondaryButton } from "@/components/ui";
-import { api } from "@/lib/client-api";
+import {
+  cardClass,
+  linkClass,
+  Notice,
+  quietButton,
+  secondaryButton,
+  Switch,
+} from "@/components/ui";
+import { api, useApi, type Settings } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
 import { useAuth } from "@/lib/wallet";
 
 type Kind = "email" | "wallet";
+
+/** Whether the newsletter comes to their email address. */
+function NewsSwitch() {
+  const tr = useTr();
+  const queryClient = useQueryClient();
+  const { data } = useApi<Settings>("/api/settings");
+  const save = useMutation({
+    mutationFn: (wantsNews: boolean) => api("/api/settings", "PUT", { wantsNews }),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/settings"] }),
+  });
+  if (!data) return null;
+  return (
+    <div className="space-y-3 border-t border-line pt-4">
+      <div className="flex items-center justify-between gap-4">
+        <div>
+          <h3 className="font-medium">{tr("News from Folioheron")}</h3>
+          <p className="text-[0.9375rem] text-mute">
+            {tr("An email now and then about what's new. Every one has a link to stop them.")}
+          </p>
+        </div>
+        <Switch
+          label={tr("News from Folioheron")}
+          checked={data.wantsNews}
+          disabled={save.isPending}
+          onChange={() => save.mutate(!data.wantsNews)}
+        />
+      </div>
+      {save.error && <Notice tone="error">{tr.any(save.error.message)}</Notice>}
+    </div>
+  );
+}
 
 /** The email address and the wallet someone can sign in with. Either is enough. */
 export function WaysIn() {
@@ -98,6 +136,7 @@ export function WaysIn() {
           ))}
         </p>
       )}
+      {email && <NewsSwitch />}
       {adds && <SignInModal adds={adds} onClose={() => setAdds(null)} />}
     </section>
   );

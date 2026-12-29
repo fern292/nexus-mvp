@@ -148,6 +148,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   `EMAIL_FROM` are set. There are no passwords. A code works once, for ten minutes and five tries.
   In Settings someone can add the other one, or take one away as long as one is left. Two accounts are
   never joined.
+- **Newsletter:** people with an email address can ask for news, in a box that is empty at first or in
+  Settings. The owner writes it on a page of their own, which shows how many people asked for it and
+  never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set), and only once `NEWS_ADDRESS`
+  has a postal address to put below it. Every email has a link that stops them, without signing in.
 - **Privacy:** Folioheron never asks for a name or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.

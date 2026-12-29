@@ -50,7 +50,7 @@ export async function removeWayIn(user: CurrentUser, kind: unknown): Promise<voi
     kind === "email"
       ? await prisma.user.updateMany({
           where: { id: user.id, signInAddress: { not: null } },
-          data: { email: null },
+          data: { email: null, newsSince: null },
         })
       : await prisma.user.updateMany({
           where: { id: user.id, email: { not: null } },

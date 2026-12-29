@@ -7,6 +7,7 @@ import { refreshOneCategory } from "@/lib/category-coins";
 import { deleteExpiredDemoUsers } from "@/lib/demo-user";
 import { sendDriftAlerts } from "@/lib/drift";
 import { getMarket, refreshTotals, save } from "@/lib/market-data";
+import { sendDueNews } from "@/lib/newsletter";
 import { sendNoteReminders } from "@/lib/notes";
 import { sendPlanReminders } from "@/lib/plans";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
@@ -46,6 +47,7 @@ export interface CronResult {
   rewardsAdded: number;
   /** Purchases and sales that were written down from swaps in a wallet. */
   swapsAdded: number;
+  newsSent: number;
 }
 
 /** Accounts with only typed-in tokens have no sync to record their value, so do it here. */
@@ -125,43 +127,55 @@ export async function runScheduledCheck(): Promise<CronResult> {
 
   await recordTypedPortfolios(new Date(started - 20 * HOUR_MS));
 
-  const [alerts, summariesSent, driftAlertsSent, plansSent, notesSent, rewardsAdded, swapsAdded] =
-    await Promise.all([
-      checkEveryAlert(),
-      sendDueSummaries().catch((err) => {
-        logError("[cron] Summaries failed:", err);
-        return 0;
-      }),
-      sendDriftAlerts().catch((err) => {
-        logError("[cron] Drift alerts failed:", err);
-        return 0;
-      }),
-      sendPlanReminders().catch((err) => {
-        logError("[cron] Reminders failed:", err);
-        return 0;
-      }),
-      sendNoteReminders().catch((err) => {
-        logError("[cron] Note reminders failed:", err);
-        return 0;
-      }),
-      addDueRewards().catch((err) => {
-        logError("[cron] Staking rewards failed:", err);
-        return 0;
-      }),
-      addDueSwaps().catch((err) => {
-        logError("[cron] Swaps failed:", err);
-        return 0;
-      }),
-      // Wallets that were removed, and what went wrong when one was added.
-      watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
-      // So that whoever opens the market page next finds a recent list waiting.
-      // The list leaves one request over in a minute. A category gets it, or else the totals.
-      refreshOneCategory()
-        .then((hadOne) => (hadOne ? undefined : refreshTotals()))
-        .catch((err) => logError("[cron] Category failed:", err))
-        .then(getMarket)
-        .catch((err) => logError("[cron] Market failed:", err)),
-    ]);
+  const [
+    alerts,
+    summariesSent,
+    driftAlertsSent,
+    plansSent,
+    notesSent,
+    rewardsAdded,
+    swapsAdded,
+    newsSent,
+  ] = await Promise.all([
+    checkEveryAlert(),
+    sendDueSummaries().catch((err) => {
+      logError("[cron] Summaries failed:", err);
+      return 0;
+    }),
+    sendDriftAlerts().catch((err) => {
+      logError("[cron] Drift alerts failed:", err);
+      return 0;
+    }),
+    sendPlanReminders().catch((err) => {
+      logError("[cron] Reminders failed:", err);
+      return 0;
+    }),
+    sendNoteReminders().catch((err) => {
+      logError("[cron] Note reminders failed:", err);
+      return 0;
+    }),
+    addDueRewards().catch((err) => {
+      logError("[cron] Staking rewards failed:", err);
+      return 0;
+    }),
+    addDueSwaps().catch((err) => {
+      logError("[cron] Swaps failed:", err);
+      return 0;
+    }),
+    sendDueNews().catch((err) => {
+      logError("[cron] Newsletter failed:", err);
+      return 0;
+    }),
+    // Wallets that were removed, and what went wrong when one was added.
+    watchWallets().catch((err) => logError("[cron] Watching wallets failed:", err)),
+    // So that whoever opens the market page next finds a recent list waiting.
+    // The list leaves one request over in a minute. A category gets it, or else the totals.
+    refreshOneCategory()
+      .then((hadOne) => (hadOne ? undefined : refreshTotals()))
+      .catch((err) => logError("[cron] Category failed:", err))
+      .then(getMarket)
+      .catch((err) => logError("[cron] Market failed:", err)),
+  ]);
   await save(LAST_CHECK, {});
   return {
     walletsSynced,
@@ -172,5 +186,6 @@ export async function runScheduledCheck(): Promise<CronResult> {
     remindersSent: plansSent + notesSent,
     rewardsAdded,
     swapsAdded,
+    newsSent,
   };
 }

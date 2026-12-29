@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import { demoEnabled, FIRST_PORTFOLIO } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
 import { checkCode, readEmail } from "@/lib/email-code";
+import { wantNews } from "@/lib/newsletter";
 import { prisma } from "@/lib/prisma";
 import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { isSignedByKey, verifySignIn } from "@/lib/siwe";
@@ -72,6 +73,7 @@ export const authOptions: NextAuthOptions = {
       credentials: {
         email: { label: "Email", type: "email" },
         code: { label: "Code", type: "text" },
+        news: { label: "News", type: "checkbox" },
       },
       async authorize(credentials, req) {
         const email = readEmail(credentials?.email);
@@ -81,6 +83,8 @@ export const authOptions: NextAuthOptions = {
         }
         if (!(await checkCode(email, credentials.code))) return null;
         const { id, signInAddress } = await findOrCreateByEmail(email);
+        // Only ever switched on here. Leaving the box empty doesn't take back an earlier yes.
+        if (credentials.news === "yes") await wantNews(id, true);
         return { id, address: signInAddress, email, isDemo: false };
       },
     }),

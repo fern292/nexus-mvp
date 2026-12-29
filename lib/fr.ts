@@ -2062,8 +2062,6 @@ export const fr: Words = {
     "Si vous demandez un code par e-mail : cette adresse et une forme brouillée du code, pendant quelques minutes.",
   "Wallet and email addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them.":
     "Les adresses de portefeuille et d'e-mail, les noms que vous donnez aux choses, les notes et les messages sont verrouillés avant d'être enregistrés, avec une clé qui n'est pas dans la base de données. Quelqu'un qui n'a qu'une copie de la base ne peut pas les lire. Les cryptos que vous avez, leur quantité et ce que vous avez payé ne sont pas verrouillés, car Folioheron calcule avec.",
-  "If you sign in with your email address, Resend delivers the code. It sees your address and that message, and nothing of what you keep here. Your address is only used for signing in.":
-    "Si vous vous connectez avec votre adresse e-mail, Resend achemine le code. Il voit votre adresse et ce message, et rien de ce que vous gardez ici. Votre adresse ne sert qu'à vous connecter.",
   "That doesn't look like an email address": "Cela ne ressemble pas à une adresse e-mail",
   "That's a lot of codes. Use the last one you got, or try again later.":
     "Cela fait beaucoup de codes. Utilisez le dernier reçu, ou réessayez plus tard.",
@@ -2105,4 +2103,23 @@ export const fr: Words = {
   "That signature wasn't accepted. Try again.": "Cette signature n'a pas été acceptée. Réessayez.",
   "Not in the demo. It is deleted after a day.":
     "Pas dans la démo. Elle est supprimée après un jour.",
+  "Send me news from Folioheron.": "Envoyez-moi des nouvelles de Folioheron.",
+  "News from Folioheron": "Nouvelles de Folioheron",
+  "An email now and then about what's new. Every one has a link to stop them.":
+    "Un e-mail de temps en temps sur les nouveautés. Chacun contient un lien pour ne plus en recevoir.",
+  Newsletter: "Lettre d'information",
+  "Write to everyone who asked for news.": "Écrivez à tous ceux qui ont demandé des nouvelles.",
+  Write: "Écrire",
+  "Done. You won't get any more news from us.":
+    "C'est fait. Vous ne recevrez plus de nouvelles de notre part.",
+  "Your account stays as it is. If you change your mind, switch it on again in <0>Settings</0>.":
+    "Votre compte reste tel quel. Si vous changez d'avis, réactivez-les dans <0>Réglages</0>.",
+  "One moment...": "Un instant...",
+  "That link isn't complete. You can stop the emails in Settings too.":
+    "Ce lien n'est pas complet. Vous pouvez aussi arrêter les e-mails dans Réglages.",
+  "Say yes or no": "Dites oui ou non",
+  "If you use your email address, Resend delivers the code, and the news if you asked for it. It sees your address and that message, and nothing of what you keep here. Your address is used for nothing else.":
+    "Si vous utilisez votre adresse e-mail, Resend achemine le code, et les nouvelles si vous les avez demandées. Il voit votre adresse et ce message, et rien de ce que vous gardez ici. Votre adresse ne sert à rien d'autre.",
+  "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings.":
+    "Si vous demandez des nouvelles de Folioheron : depuis quand, et quels e-mails vous avez reçus. Un lien dans chacun d'eux les arrête, et Réglages aussi.",
 };

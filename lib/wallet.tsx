@@ -41,7 +41,10 @@ interface AuthContextValue {
   hasEmail: boolean;
   /** Have a code sent. */
   askForCode: (email: string) => Promise<boolean>;
-  signInWithCode: (email: string, code: string, adds?: boolean) => Promise<boolean>;
+  signInWithCode: (
+    proof: { email: string; code: string; news: boolean },
+    adds?: boolean
+  ) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -222,10 +225,14 @@ export function AuthProvider({
     [withEmail]
   );
   const signInWithCode = useCallback(
-    (email: string, code: string, adds = false) =>
+    ({ news, ...proof }: { email: string; code: string; news: boolean }, adds = false) =>
       withEmail(async () => {
-        if (adds) return addWayIn({ email, code });
-        const result = await signIn("email", { email, code, redirect: false });
+        if (adds) return addWayIn({ ...proof, news });
+        const result = await signIn("email", {
+          ...proof,
+          news: news ? "yes" : "",
+          redirect: false,
+        });
         if (!result?.ok) throw new Error(signInError(result, "That code isn't right."));
       }),
     [withEmail, addWayIn]
