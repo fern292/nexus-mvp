@@ -215,6 +215,7 @@ export function AddToken({ portfolioId }: { portfolioId: string }) {
             </div>
             <PurchaseFields
               symbol={token.symbol}
+              contract={token.contract}
               coinKey={token.contract}
               amount={amount}
               day={day}

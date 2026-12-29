@@ -64,13 +64,16 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
   were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
   For countries that count the average cost, such as Canada, the same report can be switched to that,
-  with an Excel file of its own. It is in US dollars, and leaves out rules about buying back soon after a sale.
+  with an Excel file of its own. It is in US dollars, and counts a loss in full
+  even when the coin was bought back soon after.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. Nothing is sold.
 - **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
   would go in the United States: against this year's gains, against up to $3,000 of other income, and
   what is left for later years. Coins can be left out one by one.
+- **Buying back:** writing down a purchase within 30 days of a sale at a loss, or the other way round,
+  says what that can mean for taxes, and the tax report lists those sales.
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or
   sell to get there. Coins that drifted five points or more stand out, and a switch
   sends one notification when that happens.

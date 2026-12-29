@@ -3,6 +3,7 @@
 import { useTr } from "@/components/Language";
 import { useQuery } from "@tanstack/react-query";
 import { useId } from "react";
+import { BuyBackNote } from "@/components/BuyBackNote";
 import { inputClass, linkClass } from "@/components/ui";
 import { api } from "@/lib/client-api";
 import { formatUsd } from "@/lib/format";
@@ -21,7 +22,9 @@ const roundDollars = (usd: number) =>
 /** When coins were bought or sold and for how much, with that day's price as a suggestion. */
 export function PurchaseFields({
   symbol,
+  contract,
   coinKey,
+  replaces,
   amount,
   day,
   paid,
@@ -32,8 +35,11 @@ export function PurchaseFields({
   isOptional = false,
 }: {
   symbol: string;
+  contract: string;
   /** What the price of a day is asked by: CoinGecko's name for the coin, or its contract. */
   coinKey: string;
+  /** The purchase or sale being changed, if any. */
+  replaces?: string;
   amount: string;
   day: string;
   paid: string;
@@ -56,6 +62,7 @@ export function PurchaseFields({
   });
   const usd = price.data?.data.usd ?? null;
   const count = Number(amount.replace(/,/g, ""));
+  const paidUsd = Number(paid.replace(/[$,\s]/g, ""));
   const total = usd !== null && count > 0 ? usd * count : null;
   const isNeeded = !isOptional || day !== "" || paid !== "";
   const label = "mb-2 block text-[0.9375rem] font-medium text-soft";
@@ -111,6 +118,13 @@ export function PurchaseFields({
           <p className="mt-2 text-sm text-mute">{tr("Nobody recorded its price that day.")}</p>
         )}
       </div>
+      {day !== "" && day <= today() && count > 0 && paidUsd > 0 && !isReward && (
+        <BuyBackNote
+          contract={contract}
+          trade={{ kind: isSale ? "SELL" : "BUY", boughtOn: day, amount: count, paidUsd }}
+          replaces={replaces}
+        />
+      )}
     </>
   );
 }

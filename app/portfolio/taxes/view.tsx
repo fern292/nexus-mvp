@@ -105,6 +105,45 @@ function Lots({ title, note, lots }: { title: string; note: string; lots: Lot[] 
   );
 }
 
+/** Sales at a loss with a purchase of the same coin close by. */
+function BuyBacks({ report, note }: { report: TaxReport; note: string }) {
+  const tr = useTr();
+  if (report.buyBacks.length === 0) return null;
+  return (
+    <Panel title={tr("Sold at a loss and bought within 30 days")}>
+      <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">{tr(note)}</p>
+      <ul>
+        {report.buyBacks.map(({ coin, soldOn, lossUsd, boughtOn }) => (
+          <li
+            key={`${coin.contract} ${soldOn}`}
+            className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
+          >
+            <TokenMark contract={coin.contract} />
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/portfolio/${encodeURIComponent(coin.contract)}`}
+                className="block rounded font-semibold hover:underline"
+              >
+                {coin.name}
+              </Link>
+              <p className="text-sm text-mute">
+                {tr(
+                  "Sold {0}, bought {1}",
+                  tr.day(soldOn),
+                  tr.list(boughtOn.map((day) => tr.day(day)))
+                )}
+              </p>
+            </div>
+            <p className="shrink-0 font-medium tabular-nums">
+              <Change percent={-lossUsd} text={tr.dollarGain(-lossUsd)} />
+            </p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
 /** What came in as a reward, which most countries look at apart from sales. */
 function Rewards({ report, note }: { report: TaxReport; note: string }) {
   const tr = useTr();
@@ -178,6 +217,10 @@ function AverageReport({ report }: { report: TaxReport }) {
         title={tr("Sales")}
         note={tr("What you sold each for, less the average of what all you had of it cost.")}
         lots={known}
+      />
+      <BuyBacks
+        report={report}
+        note="Canada doesn't count these losses right away if you still had the coin 30 days after the sale. The totals above count them in full."
       />
       <Rewards
         report={report}
@@ -259,6 +302,10 @@ function Report({ report }: { report: TaxReport }) {
         title={tr("Long-term")}
         note={tr("Coins you kept for more than a year. The US usually taxes these less.")}
         lots={long}
+      />
+      <BuyBacks
+        report={report}
+        note="The United States still counted such losses in December 2026, and so do the totals above. A bill in Congress would change that for sales after September 14, 2026, so check before you file."
       />
       <Rewards
         report={report}

@@ -197,7 +197,7 @@ import type { Gain, TotalGain } from "@/lib/gains";
 import type { Purchase } from "@/lib/position";
 export type { Trade } from "@/lib/purchases";
 export type { ComparisonReport } from "@/lib/compare";
-export type TaxReport = import("@/lib/tax-report").TaxReport<import("@/lib/coin-names").NamedCoin>;
+export type TaxReport = Awaited<ReturnType<typeof import("@/lib/purchases").readTaxReport>>;
 export type { WalletHistory } from "@/lib/wallet-history";
 export type { NamedMove } from "@/lib/moves";
 export type { ImportAnswer } from "@/lib/import-trades";

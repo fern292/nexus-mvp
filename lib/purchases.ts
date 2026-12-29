@@ -4,6 +4,7 @@ import { toAmount } from "@/lib/format";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
+import { type BuyBack, findBuyBacks } from "@/lib/buy-back";
 import { groupMoves } from "@/lib/moves";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
@@ -268,7 +269,7 @@ export async function readTaxReport(
   userId: string,
   year: number | null,
   method: TaxMethod = "first"
-): Promise<TaxReport<NamedCoin>> {
+): Promise<TaxReport<NamedCoin> & { buyBacks: Array<BuyBack & { coin: NamedCoin }> }> {
   const [byContract, moves] = await Promise.all([groupPurchases(userId), groupMoves(userId)]);
   const taxed = [...byContract].filter(([, trades]) =>
     trades.some((t) => t.kind === "SELL" || t.isReward)
@@ -281,7 +282,7 @@ export async function readTaxReport(
     coin: names.get(contract) ?? { contract, id: null, symbol: "", name: contract },
     trades,
   }));
-  return reportYear(
+  const report = reportYear(
     coins.flatMap(({ coin, trades }) =>
       method === "average"
         ? matchAverage(coin, trades)
@@ -290,4 +291,11 @@ export async function readTaxReport(
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
     year
   );
+  const buyBacks = coins
+    .flatMap(({ coin, trades }) =>
+      findBuyBacks(trades, method, moves.get(coin.contract)).map((b) => ({ ...b, coin }))
+    )
+    .filter((b) => Number(b.soldOn.slice(0, 4)) === report.year)
+    .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
+  return { ...report, buyBacks };
 }

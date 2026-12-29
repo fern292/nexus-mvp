@@ -131,6 +131,7 @@ export function AddToPortfolio({
         </div>
         <PurchaseFields
           symbol={coin.symbol}
+          contract={coin.contract}
           coinKey={coin.id ?? coin.contract}
           amount={amount}
           day={day}

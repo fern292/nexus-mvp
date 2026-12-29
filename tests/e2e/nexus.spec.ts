@@ -1856,3 +1856,49 @@ test("says what selling today would do", async ({ page }, { project }) => {
   await expect(rows).toContainText("2.366 ETH");
   await shot(page, "sell-half", project.name);
 });
+
+test("warns when a coin is bought back soon after a loss", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).first().click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  const statuses = await page.evaluate(async () => {
+    const answers = [];
+    for (const trade of [
+      { kind: "BUY", boughtOn: "2020-03-01", paidUsd: 9000 },
+      { kind: "SELL", boughtOn: "2020-06-01", paidUsd: 100 },
+    ]) {
+      const res = await fetch("/api/purchases", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ contract: "native", amount: 1, ...trade }),
+      });
+      answers.push(res.status);
+    }
+    return answers;
+  });
+  expect(statuses).toEqual([201, 201]);
+
+  await page.goto("/portfolio/native");
+  await page.getByRole("button", { name: "Add a purchase" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel("How much ETH did you buy?").fill("1");
+  await form.getByLabel(/What did you pay/).fill("230");
+  const warning = form.getByText("You sold this coin at a loss within 30 days");
+  await form.getByLabel(/When did you buy it/).fill("2020-07-02");
+  await expect(warning).toHaveCount(0);
+  await form.getByLabel(/When did you buy it/).fill("2020-07-01");
+  await expect(warning).toContainText("Jun 1, 2020");
+  await warning.scrollIntoViewIfNeeded();
+  await shot(page, "buy-back-form", project.name);
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(form).toHaveCount(0);
+
+  await page.goto("/portfolio/taxes");
+  await page.getByRole("button", { name: "2020", exact: true }).click();
+  const list = page.getByRole("region", { name: "Sold at a loss and bought within 30 days" });
+  await expect(list.getByRole("listitem")).toContainText("bought Jul 1, 2020");
+  await expectNoSidewaysScroll(page);
+  await list.scrollIntoViewIfNeeded();
+  await shot(page, "buy-back-taxes", project.name);
+});

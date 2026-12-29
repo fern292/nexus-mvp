@@ -234,7 +234,9 @@ function PurchaseForm({
       </div>
       <PurchaseFields
         symbol={coin.symbol}
+        contract={coin.contract}
         coinKey={coin.id ?? coin.contract}
+        replaces={purchase?.id}
         amount={amount}
         day={day}
         paid={paid}

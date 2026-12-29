@@ -287,7 +287,7 @@ export const TAX_NOTES = [
 export const AVERAGE_NOTES = [
   "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.",
   "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.",
-  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron doesn't apply such rules.",
+  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.",
   "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.",
   "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",

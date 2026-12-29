@@ -1865,10 +1865,22 @@ export const es: Words = {
     "Cada moneda que vendes cuenta con el costo promedio de todas las que tenías ese día, estuvieran donde estuvieran. Comprar más cambia el promedio, y vender no.",
   "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.":
     "Canadá lo hace así. El Reino Unido casi siempre también, pero allí cuentan primero las monedas que compras el mismo día o en los 30 días después de una venta. Otros países son distintos, así que averigua qué método pide el tuyo.",
-  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron doesn't apply such rules.":
-    "Canadá tampoco cuenta enseguida una pérdida si compras la misma moneda en los 30 días antes o después de la venta. Folioheron no aplica esas reglas.",
+  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.":
+    "Canadá tampoco cuenta enseguida una pérdida si compras la misma moneda en los 30 días antes o después de la venta. Folioheron muestra esas ventas, pero sigue contando la pérdida completa.",
   "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.":
     "Todos los importes están en dólares estadounidenses. Tu país seguramente los quiere en su propia moneda, al cambio de cada día.",
   "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.":
     "Los años van de enero a diciembre. Algunos países, como el Reino Unido, tienen su propio año fiscal.",
+  "This sale is at a loss, and you bought the same coin within 30 days of it: {0}.":
+    "Esta venta es con pérdida, y compraste la misma moneda a menos de 31 días de ella: {0}.",
+  "You sold this coin at a loss within 30 days of this purchase: {0}.":
+    "Vendiste esta moneda con pérdida a menos de 31 días de esta compra: {0}.",
+  "Canada doesn't count such a loss right away. The United States still did in December 2026, but a bill in Congress would change that for sales after September 14, 2026.":
+    "Canadá no cuenta esa pérdida de inmediato. Estados Unidos todavía la contaba en diciembre de 2026, pero un proyecto de ley en el Congreso lo cambiaría para las ventas posteriores al 14 de septiembre de 2026.",
+  "Sold at a loss and bought within 30 days": "Vendidas con pérdida y compradas a menos de 31 días",
+  "Sold {0}, bought {1}": "Vendida el {0}, comprada el {1}",
+  "Canada doesn't count these losses right away if you still had the coin 30 days after the sale. The totals above count them in full.":
+    "Canadá no cuenta estas pérdidas de inmediato si todavía tenías la moneda 30 días después de la venta. Los totales de arriba las cuentan completas.",
+  "The United States still counted such losses in December 2026, and so do the totals above. A bill in Congress would change that for sales after September 14, 2026, so check before you file.":
+    "Estados Unidos todavía contaba estas pérdidas en diciembre de 2026, y los totales de arriba también. Un proyecto de ley en el Congreso lo cambiaría para las ventas posteriores al 14 de septiembre de 2026, así que compruébalo antes de declarar.",
 };
