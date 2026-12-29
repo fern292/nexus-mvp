@@ -269,6 +269,42 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   expect(problems).toEqual([]);
 });
 
+test("someone without an account can look around", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "See the market" }).click();
+  await expect(page.getByRole("heading", { name: "Market Watch" })).toBeVisible();
+  await expect(page.getByText("Look around freely")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "market-visitor", project.name);
+
+  // What needs an account asks for one, and nothing else happens.
+  const dialog = page.getByRole("dialog", { name: "Connect wallet" });
+  for (const name of ["Add a coin", "Watch list"]) {
+    await page.getByRole("button", { name, exact: true }).click();
+    await expect(dialog).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog).toHaveCount(0);
+  }
+
+  await page
+    .getByRole("link", { name: /^Bitcoin/ })
+    .first()
+    .click();
+  await expect(page.getByRole("heading", { name: "Bitcoin", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Key numbers" })).toBeVisible();
+  await expect(page.getByText("Look around freely")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "coin-visitor", project.name);
+  await page.getByRole("button", { name: "Set an alert" }).click();
+  await expect(dialog).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("link", { name: "Compare with another coin" }).click();
+  await expect(page.getByRole("heading", { name: "Compare two coins" })).toBeVisible();
+  await page.goto("/portfolio");
+  await expect(page.getByText("Connect your wallet to see this page")).toBeVisible();
+});
+
 test("a visitor watches the market", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

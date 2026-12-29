@@ -101,6 +101,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   With a day to be reminded of it, if you like: the reminder names the coin, not what you wrote.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
   One page has all notes, and every reminder that is still to come.
+- **Looking around without an account:** Market Watch, the coin pages and comparing two coins are open
+  to everyone. Starring a coin, an alert or a portfolio asks to sign in first.
 - **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, or being the highest or lowest in a year,
   for any token, held or not, a coin someone has that is meant to stay at $1 slipping below it,
   all of someone's coins together falling or rising by a percentage in a day, a new token

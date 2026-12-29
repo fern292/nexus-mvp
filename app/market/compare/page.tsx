@@ -1,5 +1,5 @@
 import { pageTitle } from "@/lib/language-server";
-import { RequireSession } from "@/components/SignIn";
+import { OpenToAll } from "@/components/SignIn";
 import { CompareCoinsView } from "./view";
 
 export const generateMetadata = pageTitle("Compare two coins");
@@ -15,8 +15,8 @@ export default async function CompareCoinsPage({ searchParams }: Props) {
   const b = read(asked.b);
   const other = a === "ethereum" ? "bitcoin" : "ethereum";
   return (
-    <RequireSession>
+    <OpenToAll>
       <CompareCoinsView start={[a, b && b !== a ? b : other]} />
-    </RequireSession>
+    </OpenToAll>
   );
 }

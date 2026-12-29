@@ -111,6 +111,14 @@ function Frame({ children }: { children: React.ReactNode }) {
             {tr("Folioheron")}
           </Link>
           <div className="ml-auto flex min-w-0 items-center gap-4 sm:gap-5">
+            {status === "unauthenticated" && (
+              <Link
+                href="/market"
+                className="hidden rounded text-[0.9375rem] font-medium text-soft hover:text-ink sm:inline"
+              >
+                {tr("Market Watch")}
+              </Link>
+            )}
             {!signedIn && <LanguageSelect className="py-2 text-[0.9375rem]" />}
             <ExtraLink to="help" />
             {signedIn && <ExtraLink to="settings" />}

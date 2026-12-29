@@ -6,7 +6,7 @@ import { ValueChart, MoverBars } from "@/components/charts";
 import { Icon, TokenMark, type IconName } from "@/components/icons";
 import { SyncBadge } from "@/components/PortfolioPicker";
 import { ConnectButton, DemoButton } from "@/components/SignIn";
-import { cardClass, Change, linkClass, Total } from "@/components/ui";
+import { cardClass, Change, linkClass, quietButton, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
 
 // Everything pictured here is made up, and the page says so.
@@ -139,6 +139,9 @@ export function Landing() {
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
           <ConnectButton size="lg" />
           <DemoButton />
+          <Link href="/market" className={`${quietButton} px-6 py-3 text-base`}>
+            {tr("See the market")}
+          </Link>
         </div>
         <p className="mt-5 text-soft">
           {tr("New to this?")}{" "}

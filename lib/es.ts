@@ -2007,4 +2007,9 @@ export const es: Words = {
     "Llegaron {0} en recompensas en {1}, contadas a lo que valían ese día. HMRC suele gravarlo como ingreso.",
   "Addresses, the names you give things, notes and messages are locked before they are stored, with a key that isn't in the database. Someone with a copy of the database alone can't read them. Which coins, how many and what you paid aren't locked, as Folioheron calculates with them.":
     "Las direcciones, los nombres que pones, las notas y los mensajes se cifran antes de guardarse, con una clave que no está en la base de datos. Quien solo tenga una copia de la base de datos no puede leerlos. Qué monedas tienes, cuántas y lo que pagaste no se cifra, porque Folioheron hace cálculos con ello.",
+  "Look around freely. Sign in to star coins, set alerts and keep a portfolio.":
+    "Mira todo lo que quieras. Inicia sesión para marcar monedas, crear alertas y llevar un portafolio.",
+  "See the market": "Ver el mercado",
+  "That coin isn't on the list. Sign in to add it by its address.":
+    "Esa moneda no está en la lista. Inicia sesión para añadirla por su dirección.",
 };

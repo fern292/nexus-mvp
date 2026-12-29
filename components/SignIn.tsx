@@ -338,6 +338,43 @@ export function DemoButton() {
   );
 }
 
+/** For a button that needs an account: do it, or ask to sign in first. */
+export function useSignInFirst() {
+  const { status } = useSession();
+  const [open, setOpen] = useState(false);
+  return {
+    isSignedIn: status === "authenticated",
+    first: (action: () => void) => (status === "authenticated" ? action() : setOpen(true)),
+    signIn: open && <WalletModal onClose={() => setOpen(false)} />,
+  };
+}
+
+/** What an account adds, on a page that works without one. */
+export function LookingAround() {
+  const tr = useTr();
+  const { status } = useSession();
+  if (status !== "unauthenticated") return null;
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-2xl bg-panel px-5 py-4">
+      <p className="text-soft">
+        {tr("Look around freely. Sign in to star coins, set alerts and keep a portfolio.")}
+      </p>
+      <ConnectButton />
+    </div>
+  );
+}
+
+/** Wait until it is known whether someone is signed in, for a page that works both ways. */
+export function OpenToAll({ children }: { children: React.ReactNode }) {
+  const { status } = useSession();
+  if (status !== "loading") return <>{children}</>;
+  return (
+    <div className="flex justify-center py-24">
+      <Spinner />
+    </div>
+  );
+}
+
 /** Who is signed in, and the way out. `stacked` fits it into the narrow bar on the left. */
 export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   const tr = useTr();

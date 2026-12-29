@@ -18,7 +18,7 @@ import { GET as readHistory } from "@/app/api/market/coins/[id]/history/route";
 import { GET as readSafety } from "@/app/api/market/coins/[id]/safety/route";
 import { GET as readPrice } from "@/app/api/market/coins/[id]/price/route";
 import { GET as readCoin } from "@/app/api/market/coins/[id]/route";
-import { GET as list } from "@/app/api/market/route";
+import { GET as listRoute } from "@/app/api/market/route";
 import { GET as listTrends } from "@/app/api/market/trends/route";
 import { DELETE as forget, PUT as change } from "@/app/api/purchases/[id]/route";
 import { POST as bringTrades } from "@/app/api/purchases/import/route";
@@ -39,6 +39,8 @@ import { forgetMarket } from "@/lib/market-data";
 import { readTradeFile } from "@/lib/trade-files";
 
 setUpTestWorld();
+
+const list = () => listRoute(request("/api/market"));
 
 const MASK = "0x69af81e73a73b40adf4f3d4223cd9b1ece623074";
 const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
@@ -162,9 +164,9 @@ describe("the list", () => {
   });
 
   it("has a small line for each coin with a whole week behind it", async () => {
-    expect((await answer(listTrends())).data).toEqual({});
+    expect((await answer(listTrends(request("/")))).data).toEqual({});
     await answer(list());
-    const { data } = await answer(listTrends());
+    const { data } = await answer(listTrends(request("/")));
     expect(data.bitcoin).toHaveLength(28);
     expect(data.bitcoin[0]).toBe(44370);
     expect(data.bitcoin[27]).toBeGreaterThan(49000);

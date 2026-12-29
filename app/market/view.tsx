@@ -11,6 +11,7 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark, Trend } from "@/components/icons";
 import { MarketSummary } from "@/components/MarketSummary";
 import { Select } from "@/components/PortfolioPicker";
+import { LookingAround, useSignInFirst } from "@/components/SignIn";
 import {
   cardClass,
   Change,
@@ -303,6 +304,7 @@ export function MarketView() {
     enabled: category !== "",
     staleTime: 60 * 60_000,
   });
+  const { first, signIn } = useSignInFirst();
   const [importing, setImporting] = useState(false);
   const [adding, setAdding] = useState<MarketCoin | null>(null);
   const [alerting, setAlerting] = useState<MarketCoin | null>(null);
@@ -346,11 +348,13 @@ export function MarketView() {
         <Link href="/market/compare" className={secondaryButton}>
           {tr("Compare two coins")}
         </Link>
-        <button onClick={() => setImporting(true)} className={primaryButton}>
+        <button onClick={() => first(() => setImporting(true))} className={primaryButton}>
           <Icon name="plus" />
           {tr("Add a coin")}
         </button>
       </PageHeader>
+      <LookingAround />
+      {signIn}
       {importing && (
         <ImportCoin
           onClose={() => setImporting(false)}
@@ -394,8 +398,12 @@ export function MarketView() {
               <button
                 key={key}
                 onClick={() => {
-                  setView(key);
-                  setPage(1);
+                  const show = () => {
+                    setView(key);
+                    setPage(1);
+                  };
+                  if (key === "all") show();
+                  else first(show);
                 }}
                 aria-pressed={view === key}
                 className={`rounded-full px-3 py-1.5 text-sm font-medium transition-colors sm:whitespace-nowrap sm:px-4 sm:text-[0.9375rem] ${
@@ -539,11 +547,13 @@ export function MarketView() {
                           pick={pick}
                           trend={coin.id ? trends.data?.data[coin.id] : undefined}
                           alerts={alertCounts.get(coin.contract) ?? 0}
-                          onAdd={() => setAdding(coin)}
-                          onAlert={() => setAlerting(coin)}
+                          onAdd={() => first(() => setAdding(coin))}
+                          onAlert={() => first(() => setAlerting(coin))}
                           onRemove={() => remove.mutate(coin.contract)}
                           onWatch={() =>
-                            watch.mutate({ contract: coin.contract, isWatched: !pick?.isWatched })
+                            first(() =>
+                              watch.mutate({ contract: coin.contract, isWatched: !pick?.isWatched })
+                            )
                           }
                         />
                       );

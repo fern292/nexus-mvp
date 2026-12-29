@@ -19,7 +19,14 @@ const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 const OPEN = [
   "app/api/auth/[...nextauth]/route.ts",
   "app/api/auth/nonce/route.ts",
+  "app/api/market/categories/[id]/route.ts",
+  "app/api/market/coins/[id]/details/route.ts",
+  "app/api/market/coins/[id]/history/route.ts",
+  "app/api/market/coins/[id]/route.ts",
+  "app/api/market/coins/[id]/safety/route.ts",
   "app/api/market/logos/[id]/route.ts",
+  "app/api/market/route.ts",
+  "app/api/market/trends/route.ts",
 ];
 /** These have a password or a signature of their own. */
 const FOR_MACHINES = ["app/api/cron/alerts/route.ts", "app/api/webhooks/alchemy/route.ts"];
@@ -200,6 +207,16 @@ describe("someone else's data", () => {
       expect(res.status, `${method} ${res.text}`).not.toBe(500);
     }
     expect(await everythingOf(owner.userId)).toBe(before);
+  });
+
+  it.each(OPEN)("isn't shown to visitors by %s", async (route) => {
+    session.user = null;
+    for (const method of METHODS) {
+      const res = await call(route, method, owner.ids);
+      if (!res) continue;
+      expect(res.text, method).not.toContain(SECRET);
+      expect(res.status, `${method} ${res.text}`).not.toBe(500);
+    }
   });
 
   it.each(ROUTES.filter((r) => !OPEN.includes(r)))("needs signing in for %s", async (route) => {

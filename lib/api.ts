@@ -3,7 +3,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { announce, tabOf, topicOf } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
-import { allowAttempt } from "@/lib/rate-limit";
+import { allowAttempt, clientIp } from "@/lib/rate-limit";
 import { logError } from "@/lib/log";
 
 export interface CurrentUser {
@@ -14,6 +14,8 @@ export interface CurrentUser {
 
 /** More changes than anyone makes in a minute by hand. */
 const MAX_CHANGES = 240;
+/** Opening coin after coin takes about five requests each. */
+const MAX_LOOKS = 300;
 
 /** An error whose message is meant for the person using the app. */
 export class ApiError extends Error {
@@ -25,45 +27,81 @@ export class ApiError extends Error {
   }
 }
 
-/** Wrap a route handler: require a session, and turn errors into JSON without leaking details. */
+/** Whoever is signed in, whose account still has to be there. */
+async function findUser(): Promise<{ user: CurrentUser | null; isGone: boolean }> {
+  const session = await getServerSession(authOptions);
+  if (!session?.user?.id) return { user: null, isGone: false };
+  // The session outlives the account when a demo user is cleaned up.
+  const isGone = (await prisma.user.count({ where: { id: session.user.id } })) === 0;
+  return { user: isGone ? null : session.user, isGone };
+}
+
+/** Turn errors into JSON, without leaking details. */
+async function answering(run: () => Promise<Response>): Promise<Response> {
+  try {
+    const response = await run();
+    // What someone has is nobody else's business, also not of a cache in between.
+    if (!response.headers.has("Cache-Control")) {
+      response.headers.set("Cache-Control", "private, no-store");
+    }
+    return response;
+  } catch (err) {
+    // Next throws this while building, to learn that the route can't be prerendered.
+    if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw err;
+    if (err instanceof ApiError) {
+      return NextResponse.json({ error: err.message }, { status: err.status });
+    }
+    logError("[api]", err);
+    return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
+  }
+}
+
+/** Wrap a route handler that needs someone who is signed in. */
 export function withUser<Args extends unknown[]>(
   handler: (user: CurrentUser, ...args: Args) => Promise<Response>
 ) {
-  return async (...args: Args): Promise<Response> => {
-    try {
-      const session = await getServerSession(authOptions);
-      if (!session?.user?.id) throw new ApiError(401, "Sign in first");
-      // The session outlives the account when a demo user is cleaned up.
-      const { id } = session.user;
-      if ((await prisma.user.count({ where: { id } })) === 0) {
-        throw new ApiError(401, "Your session has ended. Sign in again.");
-      }
+  return (...args: Args): Promise<Response> =>
+    answering(async () => {
+      const { user, isGone } = await findUser();
+      if (isGone) throw new ApiError(401, "Your session has ended. Sign in again.");
+      if (!user) throw new ApiError(401, "Sign in first");
+      const { id } = user;
       const [request] = args;
       const isChange = request instanceof Request && request.method !== "GET";
       if (isChange && !(await allowAttempt("change", id, { max: MAX_CHANGES }))) {
         throw new ApiError(429, "That's a lot at once. Wait a minute.");
       }
-      const response = await handler(session.user, ...args);
-      // What someone has is nobody else's business, also not of a cache in between.
-      if (!response.headers.has("Cache-Control")) {
-        response.headers.set("Cache-Control", "private, no-store");
-      }
+      const response = await handler(user, ...args);
       if (response.ok && request instanceof Request) {
         const topic = topicOf(request.method, new URL(request.url).pathname);
         if (topic) announce(id, topic, tabOf(request));
       }
       return response;
-    } catch (err) {
-      // Next throws this while building, to learn that the route can't be prerendered.
-      if ((err as { digest?: string })?.digest === "DYNAMIC_SERVER_USAGE") throw err;
-      if (err instanceof ApiError) {
-        return NextResponse.json({ error: err.message }, { status: err.status });
-      }
-      logError("[api]", err);
-      return NextResponse.json({ error: "Something went wrong" }, { status: 500 });
-    }
-  };
+    });
 }
+
+/**
+ * Wrap a route handler that anyone may ask, signed in or not. It is told who, or null. Someone who
+ * isn't signed in can only ask so often, as much of this is looked up at other services.
+ */
+export function withVisitor<Args extends [Request, ...unknown[]]>(
+  handler: (userId: string | null, ...args: Args) => Promise<Response>
+) {
+  return (...args: Args): Promise<Response> =>
+    answering(async () => {
+      const { user } = await findUser();
+      const ip = clientIp({ "x-forwarded-for": args[0].headers.get("x-forwarded-for") });
+      if (!user && !(await allowAttempt("look", ip, { max: MAX_LOOKS }))) {
+        throw new ApiError(429, "That's a lot at once. Wait a minute.");
+      }
+      return handler(user?.id ?? null, ...args);
+    });
+}
+
+/** The same for everyone, so a host with a cache in front, such as Vercel, can answer by itself. */
+export const FOR_EVERYONE = {
+  headers: { "Cache-Control": "public, max-age=0, s-maxage=60, stale-while-revalidate=300" },
+};
 
 export async function readJson(request: Request): Promise<Record<string, unknown>> {
   const body = await request.json().catch(() => null);

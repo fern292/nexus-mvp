@@ -1,6 +1,7 @@
 "use client";
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 import type { Alert } from "@/lib/alert-text";
 import { api, useApi, type MarketCoin, type MarketPick } from "@/lib/client-api";
@@ -14,8 +15,9 @@ export const coinPath = (coin: Pick<MarketCoin, "id" | "contract">) =>
 /** What the visitor watches, added and set alerts on, for every page with coins of the market. */
 export function useMarketPicks() {
   const queryClient = useQueryClient();
-  const picks = useApi<{ data: MarketPick[] }>(PICKS);
-  const alerts = useApi<{ data: Alert[] }>("/api/alerts");
+  const isSignedIn = useSession().status === "authenticated";
+  const picks = useApi<{ data: MarketPick[] }>(PICKS, isSignedIn);
+  const alerts = useApi<{ data: Alert[] }>("/api/alerts", isSignedIn);
 
   const onSuccess = () => queryClient.invalidateQueries({ queryKey: [PICKS] });
   const watch = useMutation({
@@ -41,7 +43,7 @@ export function useMarketPicks() {
   }, [alerts.data]);
 
   return {
-    isReady: Boolean(picks.data),
+    isReady: !isSignedIn || Boolean(picks.data),
     byContract,
     alertCounts,
     watch,

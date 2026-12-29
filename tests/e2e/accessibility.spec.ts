@@ -19,6 +19,10 @@ test("the front page works with a screen reader", async ({ page }) => {
   await expectAccessible(page, "front");
   await page.getByRole("button", { name: "Connect wallet" }).first().click();
   await expectAccessible(page, "connect");
+  for (const path of ["market", "market/bitcoin"]) {
+    await page.goto(`/${path}`);
+    await expectAccessible(page, `${path} without an account`);
+  }
 });
 
 // In parts, as looking at all of them takes longer than one test may.

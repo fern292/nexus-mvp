@@ -33,8 +33,9 @@ const NO_PRICES =
   /^\/api\/(alerts|notifications|summary|settings|feedback|problems|targets\/alert|plans|tax-report)($|[/?])/;
 
 /** Load something and keep it fresh while the page is in use: by being told, or once a minute. */
-export function useApi<T>(path: string) {
+export function useApi<T>(path: string, enabled = true) {
   return useQuery({
+    enabled,
     queryKey: [path],
     queryFn: () => api<T>(path),
     refetchInterval: () => (isLive() && NO_PRICES.test(path) ? false : every(60_000)()),

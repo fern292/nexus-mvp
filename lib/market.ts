@@ -142,7 +142,7 @@ async function findHeldCoin(userId: string, contract: string): Promise<ListedCoi
  * One coin of the list, or one this person added or has, by CoinGecko's name for it or by
  * contract.
  */
-export async function findCoin(userId: string, key: string): Promise<ListedCoin> {
+export async function findCoin(userId: string | null, key: string): Promise<ListedCoin> {
   let failure: unknown;
   const { coins } = await getMarket().catch((err) => {
     failure = err;
@@ -150,6 +150,11 @@ export async function findCoin(userId: string, key: string): Promise<ListedCoin>
   });
   const coin = coins.find((c) => c.id === key) ?? coins.find((c) => c.contract === key);
   if (coin) return listed(coin);
+  // Someone who isn't signed in only gets to see what is on the list.
+  if (!userId) {
+    if (failure) throw failure;
+    throw new ApiError(404, "That coin isn't on the list. Sign in to add it by its address.");
+  }
   const pick = (await listPicks(userId)).find((p) => p.contract === key);
   if (pick?.coin) return pick.coin;
   const held = await findHeldCoin(userId, key);

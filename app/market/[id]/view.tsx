@@ -13,6 +13,7 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { PositionPanel } from "@/components/PositionPanel";
 import { RangePicker } from "@/components/RangePicker";
+import { LookingAround, useSignInFirst } from "@/components/SignIn";
 import {
   cardClass,
   Change,
@@ -317,6 +318,7 @@ export function CoinView({
     enabled: Boolean(page.data) && !details.isLoading,
   });
   const { byContract, alertCounts, watch, error } = useMarketPicks();
+  const { isSignedIn, first, signIn } = useSignInFirst();
   const [open, setOpen] = useState<"portfolio" | "alert" | null>(null);
   const [message, setMessage] = useState("");
 
@@ -361,7 +363,9 @@ export function CoinView({
         </div>
         <div className="flex flex-wrap items-center gap-2.5">
           <button
-            onClick={() => watch.mutate({ contract: coin.contract, isWatched: !isWatched })}
+            onClick={() =>
+              first(() => watch.mutate({ contract: coin.contract, isWatched: !isWatched }))
+            }
             aria-pressed={isWatched}
             className={secondaryButton}
           >
@@ -371,11 +375,11 @@ export function CoinView({
             />
             {tr("Watch")}
           </button>
-          <button onClick={() => setOpen("alert")} className={secondaryButton}>
+          <button onClick={() => first(() => setOpen("alert"))} className={secondaryButton}>
             <Icon name="bell" className={`h-5 w-5 ${alerts ? "text-warn" : ""}`} />
             {alerts ? tr("Alerts: {0}", alerts) : tr("Set an alert")}
           </button>
-          <button onClick={() => setOpen("portfolio")} className={primaryButton}>
+          <button onClick={() => first(() => setOpen("portfolio"))} className={primaryButton}>
             <Icon name="plus" className="h-5 w-5" />
             {tr("Add to portfolio")}
           </button>
@@ -387,7 +391,9 @@ export function CoinView({
       {(held || purchases.length > 0) && (
         <PositionPanel coin={coin} held={held} purchases={purchases} />
       )}
-      <CoinNote coin={coin} note={note} remindAt={remindAt} />
+      <LookingAround />
+      {signIn}
+      {isSignedIn && <CoinNote coin={coin} note={note} remindAt={remindAt} />}
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-3">
         <PriceChart path={path} coin={coin} purchases={purchases} />
         <KeyNumbers coin={coin} details={details.data?.data} />
