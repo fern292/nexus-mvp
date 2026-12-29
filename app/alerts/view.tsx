@@ -100,9 +100,10 @@ function AlertRow({ alert }: { alert: Alert }) {
 }
 
 /** For alerts that aren't about one coin. */
-const ICONS: Partial<Record<AlertType, "arrive" | "leave">> = {
+const ICONS: Partial<Record<AlertType, "arrive" | "leave" | "clock">> = {
   NEW_ASSET: "arrive",
   COINS_LEFT: "leave",
+  LONG_TERM: "clock",
 };
 
 const INBOX = "/api/notifications?limit=20";

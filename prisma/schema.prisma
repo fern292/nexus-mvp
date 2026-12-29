@@ -228,6 +228,8 @@ model Alert {
   // so one crossing sends one notification.
   armed         Boolean        @default(true)
   triggeredAt   DateTime?
+  // The last day LONG_TERM has looked at, so that nobody hears about the same coins twice.
+  watchedUntil  DateTime?      @db.Date
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   notifications Notification[]
@@ -245,6 +247,8 @@ enum AlertType {
   TOTAL_DROP
   TOTAL_RISE
   COINS_LEFT
+  /// Coins that will soon have been kept for more than a year
+  LONG_TERM
 }
 
 model PortfolioSnapshot {

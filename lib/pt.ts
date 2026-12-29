@@ -1773,4 +1773,17 @@ export const pt: Words = {
     "Se você ligar a anotação de trocas: quais moedas você trocou nessa carteira, quando e quanto valiam.",
   "Say on or off": "Diga ligado ou desligado",
   Neutral: "Neutro",
+  "Almost long-term": "Quase longo prazo",
+  "Two weeks before you have kept coins for over a year, for US taxes":
+    "Duas semanas antes de você completar mais de um ano com moedas, para os impostos dos EUA",
+  "Coins you bought are almost long-term": "Moedas que você comprou estão quase no longo prazo",
+  "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice.":
+    "Isto segue as compras que você anotou, e as que você comprou primeiro contam como vendidas primeiro. Menos de $10 não o dispara. É um registro para ajudar você, não orientação fiscal.",
+  "{0} will soon be long-term": "{0} logo será de longo prazo",
+  "{0} coins will soon be long-term": "{0} moedas logo serão de longo prazo",
+  "{0} will be long-term tomorrow.": "{0} será de longo prazo amanhã.",
+  "{0} will be long-term in {1} days.": "{0} será de longo prazo em {1} dias.",
+  "Long-term within {0} days: {1}.": "De longo prazo em até {0} dias: {1}.",
+  "If you sell before then, the US usually taxes a gain more.":
+    "Se você vender antes disso, os EUA costumam cobrar mais imposto sobre um ganho.",
 };

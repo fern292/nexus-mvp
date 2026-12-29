@@ -65,6 +65,23 @@ export function sellPart(
   };
 }
 
+/**
+ * The coins someone still has that become long-term after one day, and at the latest on another.
+ * The earliest first.
+ */
+export function becomingLong({ held, lots }: Sellable<unknown>, after: string, until: string) {
+  let rest = held;
+  const soon: Array<{ day: string; amount: number }> = [];
+  for (const lot of lots) {
+    const amount = Math.min(rest, lot.amount);
+    if (amount <= 0) break;
+    rest -= amount;
+    const day = longFrom(lot.boughtOn);
+    if (day > after && day <= until) soon.push({ day, amount });
+  }
+  return soon.sort((a, b) => a.day.localeCompare(b.day));
+}
+
 const plus = (a: number | null, b: number | null) =>
   a === null && b === null ? null : (a ?? 0) + (b ?? 0);
 

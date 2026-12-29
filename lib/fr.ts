@@ -1802,4 +1802,18 @@ export const fr: Words = {
     "Si vous activez la note des échanges : quelles cryptos vous avez échangées dans ce portefeuille, quand et ce qu'elles valaient.",
   "Say on or off": "Dites activé ou désactivé",
   Neutral: "Neutre",
+  "Almost long-term": "Bientôt à long terme",
+  "Two weeks before you have kept coins for over a year, for US taxes":
+    "Deux semaines avant que vous ayez gardé des cryptos plus d'un an, pour les impôts américains",
+  "Coins you bought are almost long-term":
+    "Des cryptos que vous avez achetées seront bientôt à long terme",
+  "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice.":
+    "Cela se base sur les achats que vous avez notés, les premiers achetés comptant comme vendus en premier. Moins de $10 ne la déclenche pas. C'est un relevé pour vous aider, pas un conseil fiscal.",
+  "{0} will soon be long-term": "{0} sera bientôt à long terme",
+  "{0} coins will soon be long-term": "{0} cryptos seront bientôt à long terme",
+  "{0} will be long-term tomorrow.": "{0} sera à long terme demain.",
+  "{0} will be long-term in {1} days.": "{0} sera à long terme dans {1} jours.",
+  "Long-term within {0} days: {1}.": "À long terme d'ici {0} jours : {1}.",
+  "If you sell before then, the US usually taxes a gain more.":
+    "Si vous vendez avant, les États-Unis taxent en général davantage un gain.",
 };

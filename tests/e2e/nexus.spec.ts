@@ -1714,6 +1714,13 @@ test("warns when coins leave the wallet", async ({ page }, { project }) => {
   await expect(page.getByText(/mostly a network fee/)).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "new-alert-left", project.name);
+  await page.getByRole("button", { name: /^Almost long-term/ }).click();
+  await expect(page.getByText(/not tax advice/)).toBeVisible();
+  await expect(page.getByText("Price in dollars")).toHaveCount(0);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("Coins you bought are almost long-term")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alert-long-term", project.name);
 });
 
 test("says what selling today would do", async ({ page }, { project }) => {

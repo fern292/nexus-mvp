@@ -6,8 +6,8 @@ import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
 import {
+  hasNoLevel,
   isAboutToken,
-  isAboutWallets,
   isPercent,
   TYPES,
   type Alert,
@@ -98,7 +98,14 @@ export function AlertForm({
           )}
         </p>
       )}
-      {!isAboutWallets(type) && (
+      {type === "LONG_TERM" && (
+        <p className="text-sm text-mute">
+          {tr(
+            "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice."
+          )}
+        </p>
+      )}
+      {!hasNoLevel(type) && (
         <div className="space-y-4">
           {needsToken && (
             <div>

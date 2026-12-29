@@ -1771,4 +1771,17 @@ export const es: Words = {
   "If you switch on writing down swaps: which coins you traded in that wallet, when, and what they were worth.":
     "Si activas la anotación de intercambios: qué monedas cambiaste en esa billetera, cuándo y cuánto valían.",
   "Say on or off": "Indica si se activa o no",
+  "Almost long-term": "Casi a largo plazo",
+  "Two weeks before you have kept coins for over a year, for US taxes":
+    "Dos semanas antes de que lleves más de un año con unas monedas, para los impuestos de EE. UU.",
+  "Coins you bought are almost long-term": "Monedas que compraste están por pasar a largo plazo",
+  "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice.":
+    "Se basa en las compras que anotaste, y las que compraste primero cuentan como vendidas primero. Menos de $10 no la activa. Es un registro para ayudarte, no asesoría fiscal.",
+  "{0} will soon be long-term": "{0} pasará pronto a largo plazo",
+  "{0} coins will soon be long-term": "{0} monedas pasarán pronto a largo plazo",
+  "{0} will be long-term tomorrow.": "{0} pasará a largo plazo mañana.",
+  "{0} will be long-term in {1} days.": "{0} pasará a largo plazo en {1} días.",
+  "Long-term within {0} days: {1}.": "A largo plazo en {0} días o menos: {1}.",
+  "If you sell before then, the US usually taxes a gain more.":
+    "Si vendes antes, EE. UU. suele cobrar más impuestos por una ganancia.",
 };

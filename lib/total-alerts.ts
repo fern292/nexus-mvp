@@ -1,6 +1,7 @@
 import { type CheckResult, checkAlerts, DEFAULT_DROP_PERCENT, settle } from "@/lib/alert-checker";
 import { formatUsd } from "@/lib/format";
 import { logError } from "@/lib/log";
+import { checkLongTerm } from "@/lib/long-term";
 import { addUp, refreshPrices, type Totals } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
@@ -86,12 +87,12 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
   return result;
 }
 
-/** Check alerts about prices and about all coins together, for one user or for everyone. */
+/** Check every alert that doesn't wait for a wallet, for one user or for everyone. */
 export async function checkEveryAlert(userId?: string): Promise<CheckResult> {
-  const [prices, totals] = await Promise.all([checkAlerts(userId), checkTotals(userId)]);
+  const all = await Promise.all([checkAlerts(userId), checkTotals(userId), checkLongTerm(userId)]);
   return {
-    checked: prices.checked + totals.checked,
-    triggered: [...prices.triggered, ...totals.triggered],
-    unknown: prices.unknown + totals.unknown,
+    checked: all.reduce((sum, r) => sum + r.checked, 0),
+    triggered: all.flatMap((r) => r.triggered),
+    unknown: all.reduce((sum, r) => sum + r.unknown, 0),
   };
 }

@@ -5,6 +5,7 @@ export type AlertType =
   | "PRICE_BELOW"
   | "NEW_ASSET"
   | "COINS_LEFT"
+  | "LONG_TERM"
   | "VALUE_DROP"
   | "TOTAL_DROP"
   | "TOTAL_RISE";
@@ -17,8 +18,9 @@ export const isAboutToken = (type: AlertType) =>
 export const isPercent = (type: AlertType) =>
   type === "VALUE_DROP" || type === "TOTAL_DROP" || type === "TOTAL_RISE";
 
-/** Whether it is about what goes in or out of a wallet, and so waits for no level at all. */
-export const isAboutWallets = (type: AlertType) => type === "NEW_ASSET" || type === "COINS_LEFT";
+/** Whether it waits for something to happen, and not for a level. */
+export const hasNoLevel = (type: AlertType) =>
+  type === "NEW_ASSET" || type === "COINS_LEFT" || type === "LONG_TERM";
 
 export interface Alert {
   id: string;
@@ -54,6 +56,11 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
     label: "Coins leave",
     description: "When something is sent out of a synced wallet, so you notice if it wasn't you",
   },
+  {
+    value: "LONG_TERM",
+    label: "Almost long-term",
+    description: "Two weeks before you have kept coins for over a year, for US taxes",
+  },
 ];
 
 /** What an alert watches for, in words. */
@@ -74,5 +81,7 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return "A new token arrives in a synced wallet";
     case "COINS_LEFT":
       return "Coins leave a synced wallet";
+    case "LONG_TERM":
+      return "Coins you bought are almost long-term";
   }
 }

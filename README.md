@@ -88,7 +88,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what
-  came in its place if it was a trade. Help says what to do if it wasn't you. Each crossing sends one notification, and the alert is
+  came in its place if it was a trade. Help says what to do if it wasn't you. Another tells you two weeks before
+  coins you bought have been kept for more than a year, as US taxes are usually lower from then on. Each crossing sends one notification, and the alert is
   ready again once the price has moved back. Swipe a notification to the left to delete it, or
   press its cross.
   A switch on the Alerts page shows them as notifications on a phone or computer, also while Folioheron

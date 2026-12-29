@@ -1,4 +1,4 @@
-import { type AlertType, isAboutWallets, isPercent, TYPES } from "@/lib/alert-text";
+import { type AlertType, hasNoLevel, isPercent, TYPES } from "@/lib/alert-text";
 import { ApiError } from "@/lib/api";
 
 /** Coins can go up more than they can go down. */
@@ -11,7 +11,7 @@ export function parseType(value: unknown): AlertType {
 
 /** A plain decimal string the database can store exactly, or null when it was left empty. */
 export function parseThreshold(value: unknown, type: AlertType): string | null {
-  if (isAboutWallets(type)) return null;
+  if (hasNoLevel(type)) return null;
   const text = value === undefined || value === null ? "" : String(value).trim();
   if (text === "") {
     if (isPercent(type)) return null;
