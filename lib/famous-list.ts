@@ -84,6 +84,21 @@ export const FAMOUS: FamousOwner[] = [
     ],
   },
   {
+    id: "crypto-com",
+    name: "Crypto.com",
+    what: "An exchange. These are the wallets where it stores coins, mostly its customers'.",
+    source: "https://crypto.com/us/company-news/transparency-first",
+    // It named more, which are empty by now.
+    bitcoin: [
+      "bc1qr4dl5wa7kl8yu792dceg9z5knl2gkn220lk7a9",
+      "bc1qpy4jwethqenp4r7hqls660wy8287vw0my32lmy",
+    ],
+    ethereum: [
+      "0xcffad3200574698b78f32232aa9d63eabd290703",
+      "0x72a53cdbbcc1b9efa39c834a540550e23463aacb",
+    ],
+  },
+  {
     id: "uniswap",
     name: "Uniswap",
     what: "The treasury of the largest place to swap coins on Ethereum. Holders of UNI vote on it.",
@@ -107,6 +122,13 @@ export const FAMOUS: FamousOwner[] = [
     what: "The treasury of the largest staking service. Holders of LDO vote on it.",
     source: "https://docs.lido.fi/deployed-contracts",
     ethereum: ["0x3e40d73eb977dc6a537af587d48316fee66e9c8c"],
+  },
+  {
+    id: "ens-dao",
+    name: "ENS DAO",
+    what: "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.",
+    source: "https://basics.ensdao.org/ens-dao-contracts",
+    ethereum: ["0xfe89cc7abb2c4183683ab71653c4cdc9b02d44b7"],
   },
   {
     id: "vitalik-buterin",

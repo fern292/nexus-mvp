@@ -2185,4 +2185,11 @@ export const pt: Words = {
     "Anote quanto pagou e quando. O Folioheron mostra então quanto você ganhou ou perdeu.",
   "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.":
     "Em Alertas, escolha um preço para ser avisado. Em Configurações você pode receber no celular.",
+  "Famous wallets you follow": "Carteiras famosas que você segue",
+  "None yet. Follow one, and you hear about it when it moves a lot.":
+    "Nenhuma ainda. Siga uma e fique sabendo quando ela mover muito.",
+  "Moves from ${0} million": "Movimentos a partir de ${0} milhões",
+  "Stop following {0}": "Parar de seguir {0}",
+  "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
+    "O fundo do serviço por trás de nomes como vitalik.eth. Os donos de ENS votam sobre ele.",
 };

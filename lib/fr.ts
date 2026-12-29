@@ -2220,4 +2220,11 @@ export const fr: Words = {
     "Notez ce que vous avez payé et quand. Folioheron montre alors ce que vous avez gagné ou perdu.",
   "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.":
     "Dans Alertes, choisissez un prix à surveiller. Dans Paramètres, vous pouvez le recevoir sur votre téléphone.",
+  "Famous wallets you follow": "Portefeuilles célèbres que vous suivez",
+  "None yet. Follow one, and you hear about it when it moves a lot.":
+    "Aucun pour l'instant. Suivez-en un, et vous serez prévenu quand il déplace beaucoup.",
+  "Moves from ${0} million": "Déplacements à partir de {0} M$",
+  "Stop following {0}": "Ne plus suivre {0}",
+  "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
+    "La réserve du service à l'origine de noms comme vitalik.eth. Les détenteurs d'ENS votent dessus.",
 };

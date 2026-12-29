@@ -2182,4 +2182,11 @@ export const es: Words = {
     "Anota cuánto pagaste y cuándo. Folioheron te muestra entonces lo que ganaste o perdiste.",
   "Under Alerts, choose a price to hear about. In Settings you can have it sent to your phone.":
     "En Alertas, elige un precio del que quieras enterarte. En Ajustes puedes hacer que te llegue al teléfono.",
+  "Famous wallets you follow": "Billeteras famosas que sigues",
+  "None yet. Follow one, and you hear about it when it moves a lot.":
+    "Ninguna todavía. Sigue una y te enteras cuando mueva mucho.",
+  "Moves from ${0} million": "Movimientos desde ${0} millones",
+  "Stop following {0}": "Dejar de seguir a {0}",
+  "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
+    "El fondo del servicio detrás de nombres como vitalik.eth. Los dueños de ENS votan sobre él.",
 };

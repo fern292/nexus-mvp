@@ -9,7 +9,7 @@ import { cardClass, linkClass, Notice, PageHeader, Panel, Skeleton, Switch } fro
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { type FamousDetails, famousOwner, FOLLOW_FROM } from "@/lib/famous-list";
 import { formatAddress, formatAmount } from "@/lib/format";
-import { MoveText } from "../MoveText";
+import { MoveText } from "@/components/MoveText";
 
 const FOLLOWS = "/api/famous/follows";
 /** Not the smallest, or an exchange would be heard from all day. */

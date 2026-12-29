@@ -15,6 +15,7 @@ import {
   Switch,
 } from "@/components/ui";
 import { AlertForm } from "@/components/AlertForm";
+import { FollowedWallets } from "@/components/FollowedWallets";
 import { Icon, TokenMark } from "@/components/icons";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
@@ -244,7 +245,7 @@ export function AlertsView() {
         </section>
       )}
       <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]">
-        <div>
+        <div className="space-y-6">
           {error && !data ? (
             <Notice tone="error">{tr.any(error.message)}</Notice>
           ) : !data ? (
@@ -264,6 +265,7 @@ export function AlertsView() {
               ))}
             </ul>
           )}
+          <FollowedWallets />
         </div>
         <div className="space-y-6">
           <section

@@ -7,7 +7,7 @@ import { useTr } from "@/components/Language";
 import { cardClass, linkClass, Notice, PageHeader, Skeleton } from "@/components/ui";
 import { errorMessage, useApi } from "@/lib/client-api";
 import { FAMOUS, type FamousSummary } from "@/lib/famous-list";
-import { MoveText } from "./MoveText";
+import { MoveText } from "@/components/MoveText";
 
 export function FamousView() {
   const tr = useTr();

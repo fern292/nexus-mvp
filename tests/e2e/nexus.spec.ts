@@ -422,6 +422,15 @@ test("anyone can look at famous wallets, and someone signed in can follow them",
   await shot(page, "famous-tether", project.name);
   await page.getByRole("link", { name: "All famous wallets" }).click();
   await expect(page.getByRole("link", { name: /^Tether/ })).toContainText("Following");
+
+  // They are with the other alerts too.
+  await page.goto("/alerts");
+  const followed = page.getByRole("region", { name: "Famous wallets you follow" });
+  await expect(followed).toContainText("Moves from $1 million");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alerts-famous", project.name);
+  await followed.getByRole("button", { name: "Stop following Tether" }).click();
+  await expect(followed).toContainText("None yet.");
 });
 
 test("a visitor watches the market", async ({ page }, { project }) => {
