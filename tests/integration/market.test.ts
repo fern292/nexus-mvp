@@ -736,6 +736,15 @@ describe("purchases", () => {
     });
     expect(await read("?year=2024")).toMatchObject({ year: 2024, lots: [{ gainUsd: 4 }] });
 
+    // 10 for $50 less one, and 10 for $100, are $145 for 19.
+    expect(await read("?year=2025&method=average")).toMatchObject({
+      years: [2025, 2024],
+      lots: [{ amount: 15, receivedUsd: 300, costUsd: 114.47, gainUsd: 185.53 }],
+    });
+    const other = await download(request("/?as=tax&year=2025&method=average"));
+    expect(other.headers.get("content-disposition")).toContain("folioheron-average-cost-2025.xlsx");
+    expect((await other.arrayBuffer()).byteLength).toBeGreaterThan(1000);
+
     const file = await download(request("/?as=tax&year=2024"));
     expect(file.headers.get("content-disposition")).toContain("folioheron-us-taxes-2024.xlsx");
     expect(

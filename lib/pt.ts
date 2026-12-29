@@ -1849,4 +1849,28 @@ export const pt: Words = {
     "Escolha um dia a partir de amanhã, dentro de cinco anos",
   "You wanted to be reminded of it today.": "Você pediu para lembrar dela hoje.",
   "Open the coin to read what you wrote.": "Abra a moeda para ler o que você escreveu.",
+  "First bought, first sold": "Primeira comprada, primeira vendida",
+  "Average cost": "Custo médio",
+  "How the cost counts": "Como o custo é contado",
+  "The United States counts the coins you bought first. Canada counts the average cost.":
+    "Os Estados Unidos contam as moedas compradas primeiro. O Canadá conta o custo médio.",
+  "Tax report at average cost": "Relatório fiscal pelo custo médio",
+  "What you made by selling, where each coin cost the average of all you had, and what came in as rewards.":
+    "O que você ganhou ao vender, em que cada moeda custou a média de todas as que você tinha, e o que entrou como recompensas.",
+  "Gain or loss in {0}": "Ganho ou prejuízo em {0}",
+  Sales: "Vendas",
+  "What you sold each for, less the average of what all you had of it cost.":
+    "Por quanto você vendeu cada uma, menos a média do que custaram todas as que você tinha.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Many countries tax that as income.":
+    "{0} entraram como recompensas em {1}, contadas pelo que valiam no dia. Muitos países tributam isso como renda.",
+  "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.":
+    "Cada moeda que você vende conta com o custo médio de todas as que você tinha naquele dia, onde quer que estivessem. Comprar mais muda a média, e vender não.",
+  "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.":
+    "O Canadá faz assim. O Reino Unido quase sempre também, mas lá contam primeiro as moedas compradas no mesmo dia ou nos 30 dias depois de uma venda. Outros países são diferentes, então veja qual método o seu pede.",
+  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron doesn't apply such rules.":
+    "O Canadá também não conta logo um prejuízo quando você compra a mesma moeda até 30 dias antes ou depois da venda. O Folioheron não aplica essas regras.",
+  "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.":
+    "Todos os valores estão em dólares americanos. Seu país provavelmente os quer na própria moeda, pela cotação de cada dia.",
+  "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.":
+    "Os anos vão de janeiro a dezembro. Alguns países, como o Reino Unido, têm um ano fiscal próprio.",
 };

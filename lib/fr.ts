@@ -1881,4 +1881,28 @@ export const fr: Words = {
     "Choisissez un jour à partir de demain, dans les cinq ans",
   "You wanted to be reminded of it today.": "Vous vouliez un rappel aujourd'hui.",
   "Open the coin to read what you wrote.": "Ouvrez la crypto pour lire ce que vous avez écrit.",
+  "First bought, first sold": "Premier achat, première vente",
+  "Average cost": "Coût moyen",
+  "How the cost counts": "Façon de compter le coût",
+  "The United States counts the coins you bought first. Canada counts the average cost.":
+    "Les États-Unis comptent les cryptos achetées en premier. Le Canada compte le coût moyen.",
+  "Tax report at average cost": "Rapport fiscal au coût moyen",
+  "What you made by selling, where each coin cost the average of all you had, and what came in as rewards.":
+    "Ce que vous avez gagné en vendant, où chaque crypto a coûté la moyenne de toutes celles que vous aviez, et ce qui est arrivé en récompenses.",
+  "Gain or loss in {0}": "Gain ou perte en {0}",
+  Sales: "Ventes",
+  "What you sold each for, less the average of what all you had of it cost.":
+    "Le prix de vente de chacune, moins la moyenne de ce qu'ont coûté toutes celles que vous aviez.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Many countries tax that as income.":
+    "{0} sont arrivés en récompenses en {1}, comptés à leur valeur du jour. Beaucoup de pays les imposent comme un revenu.",
+  "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.":
+    "Chaque crypto vendue compte au coût moyen de toutes celles que vous aviez ce jour-là, où qu'elles soient. En acheter d'autres change la moyenne, pas en vendre.",
+  "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.":
+    "Le Canada fait ainsi. Le Royaume-Uni aussi, le plus souvent, mais les cryptos achetées le jour même ou dans les 30 jours après une vente y passent d'abord. D'autres pays font autrement : vérifiez la méthode du vôtre.",
+  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron doesn't apply such rules.":
+    "Le Canada ne compte pas non plus tout de suite une perte si vous achetez la même crypto dans les 30 jours avant ou après la vente. Folioheron n'applique pas ces règles.",
+  "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.":
+    "Tous les montants sont en dollars américains. Votre pays les veut sans doute dans sa propre monnaie, au taux de chaque jour.",
+  "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.":
+    "Les années vont de janvier à décembre. Quelques pays, comme le Royaume-Uni, ont leur propre année fiscale.",
 };

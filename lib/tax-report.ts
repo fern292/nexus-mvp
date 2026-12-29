@@ -157,6 +157,50 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
   return { sold, lots };
 }
 
+/** How the cost of what was sold is counted: the coins bought first, or the average of all. */
+export const TAX_METHODS = ["first", "average"] as const;
+export type TaxMethod = (typeof TAX_METHODS)[number];
+
+export const readMethod = (value: unknown): TaxMethod =>
+  value === "average" ? "average" : "first";
+
+/**
+ * What was sold of one coin, where each cost the average of all that were there. It doesn't matter
+ * where they were or how long they were kept, so nothing is long-term or short-term.
+ */
+export function matchAverage<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin>[] {
+  const sold: SoldLot<Coin>[] = [];
+  let left = 0;
+  let cost = 0;
+  for (const { kind, boughtOn: day, amount, paidUsd, place } of inOrder(trades)) {
+    if (kind === "BUY") {
+      left += amount;
+      cost += paidUsd;
+      continue;
+    }
+    const base = { coin, boughtOn: null, soldOn: day, isLong: null, ...(place && { place }) };
+    const isAll = isSpeck(amount - left, amount);
+    const known = isAll ? amount : left;
+    const receivedUsd = cents(isAll ? paidUsd : (paidUsd * known) / amount);
+    if (known > 0) {
+      // Selling a speck more than there is still sells no more than what it cost.
+      const costOfThese = known >= left ? cost : (cost * known) / left;
+      const costUsd = cents(costOfThese);
+      const gainUsd = cents(receivedUsd - costUsd);
+      sold.push({ ...base, amount: known, receivedUsd, costUsd, gainUsd });
+      left -= known;
+      cost -= costOfThese;
+      if (isSpeck(left, known)) left = cost = 0;
+    }
+    if (!isAll) {
+      const rest = cents(cents(paidUsd) - (known > 0 ? receivedUsd : 0));
+      const unknown = { costUsd: null, gainUsd: null };
+      sold.push({ ...base, amount: amount - known, receivedUsd: rest, ...unknown });
+    }
+  }
+  return sold;
+}
+
 /** Coins that came in as a reward, with what they were worth that day. */
 export interface Reward<Coin> {
   coin: Coin;
@@ -237,5 +281,15 @@ export const TAX_NOTES = [
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",
+  "This is a record to help you, not tax advice.",
+];
+
+export const AVERAGE_NOTES = [
+  "Each coin you sell counts as costing the average of all you had of it that day, wherever it was. Buying more changes the average, and selling doesn't.",
+  "Canada works this way. The United Kingdom mostly does, but coins you buy the same day or in the 30 days after a sale come first there. Other countries differ, so check which method yours wants.",
+  "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron doesn't apply such rules.",
+  "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.",
+  "Years run from January to December. A few countries, such as the United Kingdom, have a tax year of their own.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "This is a record to help you, not tax advice.",
 ];

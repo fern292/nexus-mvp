@@ -63,6 +63,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   for up to a year and for longer, and what came in as rewards, with an Excel file in
   the columns of Form 8949. Coins that were moved to another wallet or exchange keep the day they
   were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
+  For countries that count the average cost, such as Canada, the same report can be switched to that,
+  with an Excel file of its own. It is in US dollars, and leaves out rules about buying back soon after a sale.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. Nothing is sold.

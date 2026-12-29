@@ -7,8 +7,10 @@ import { elsewhere, owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { listTrades, readTaxReport } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
-import { addUpLots, TAX_NOTES } from "@/lib/tax-report";
+import { addUpLots, AVERAGE_NOTES, TAX_NOTES } from "@/lib/tax-report";
 import { salesByYear } from "@/lib/trade-table";
+
+type TaxReport = Awaited<ReturnType<typeof readTaxReport>>;
 
 const DOLLARS = "#,##0.00";
 const PRICE = "#,##0.00######";
@@ -183,6 +185,44 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
   ]).toBuffer();
 }
 
+/** What came in as rewards, on a sheet of its own when there were any. */
+function rewardSheet(rewards: TaxReport["rewards"]) {
+  if (rewards.length === 0) return [];
+  return [
+    {
+      sheet: "Rewards",
+      stickyRowsCount: 1,
+      columns: widths(16, 10, 26, 18, 22),
+      data: [
+        head("Received", "Coin", "Name", "Amount", "Worth that day (USD)"),
+        ...rewards.map(({ coin, day, amount, usd }) => [
+          date(day, "mm/dd/yyyy"),
+          text(coin.symbol),
+          text(coin.name),
+          number(amount, COINS),
+          number(usd, DOLLARS),
+        ]),
+        [
+          { value: "Total", fontWeight: "bold" as const },
+          null,
+          null,
+          null,
+          number(
+            rewards.reduce((sum, r) => sum + r.usd, 0),
+            DOLLARS
+          ),
+        ],
+      ],
+    },
+  ];
+}
+
+const aboutSheet = (lines: string[]) => ({
+  sheet: "About",
+  columns: widths(120),
+  data: lines.map((note) => [text(note)]),
+});
+
 /** What was sold in a year, in the columns of the US Form 8949. */
 export async function writeTaxReport(userId: string, wanted: number | null) {
   const { year, lots, rewards } = await readTaxReport(userId, wanted);
@@ -237,43 +277,58 @@ export async function writeTaxReport(userId: string, wanted: number | null) {
     part("Short-term", false),
     part("Long-term", true),
     ...(hasUnknown ? [part("Cost unknown", null)] : []),
-    ...(rewards.length > 0
-      ? [
-          {
-            sheet: "Rewards",
-            stickyRowsCount: 1,
-            columns: widths(16, 10, 26, 18, 22),
-            data: [
-              head("Received", "Coin", "Name", "Amount", "Worth that day (USD)"),
-              ...rewards.map(({ coin, day, amount, usd }) => [
-                date(day, "mm/dd/yyyy"),
-                text(coin.symbol),
-                text(coin.name),
-                number(amount, COINS),
-                number(usd, DOLLARS),
-              ]),
-              [
-                { value: "Total", fontWeight: "bold" as const },
-                null,
-                null,
-                null,
-                number(
-                  rewards.reduce((sum, r) => sum + r.usd, 0),
-                  DOLLARS
-                ),
-              ],
-            ],
-          },
-        ]
-      : []),
+    ...rewardSheet(rewards),
+    aboutSheet([
+      `Sales in ${year}, in the columns of IRS Form 8949. All amounts are in US dollars.`,
+      ...TAX_NOTES,
+    ]),
+  ]).toBuffer();
+  return { year, file };
+}
+
+/** What was sold in a year, where each coin cost the average of all that were there. */
+export async function writeAverageReport(userId: string, wanted: number | null) {
+  const { year, lots, rewards } = await readTaxReport(userId, wanted, "average");
+  const total = addUpLots(lots);
+  const file = await writeExcelFile([
     {
-      sheet: "About",
-      columns: widths(120),
+      sheet: "Sales",
+      stickyRowsCount: 1,
+      columns: widths(14, 10, 26, 18, 20, 20, 20, 22),
       data: [
-        `Sales in ${year}, in the columns of IRS Form 8949. All amounts are in US dollars.`,
-        ...TAX_NOTES,
-      ].map((note) => [text(note)]),
+        head(
+          "Sold",
+          "Coin",
+          "Name",
+          "Amount",
+          "Received (USD)",
+          "Average cost (USD)",
+          "Gain or loss (USD)",
+          "Sold in"
+        ),
+        ...lots.map((lot) => [
+          date(lot.soldOn, "yyyy-mm-dd"),
+          text(lot.coin.symbol),
+          text(lot.coin.name),
+          number(lot.amount, COINS),
+          number(lot.receivedUsd, DOLLARS),
+          lot.costUsd === null ? text("Unknown") : number(lot.costUsd, DOLLARS),
+          number(lot.gainUsd, DOLLARS),
+          text(lot.place ?? ""),
+        ]),
+        [
+          { value: "Total", fontWeight: "bold" as const },
+          null,
+          null,
+          null,
+          number(total.receivedUsd, DOLLARS),
+          number(total.costUsd, DOLLARS),
+          number(total.gainUsd, DOLLARS),
+        ],
+      ],
     },
+    ...rewardSheet(rewards),
+    aboutSheet([`Sales in ${year}, at the average cost of each coin.`, ...AVERAGE_NOTES]),
   ]).toBuffer();
   return { year, file };
 }

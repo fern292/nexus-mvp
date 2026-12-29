@@ -15,10 +15,22 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { type TaxReport, useApi } from "@/lib/client-api";
-import { addUpLots, addUpRewards, TAX_NOTES } from "@/lib/tax-report";
+import {
+  addUpLots,
+  addUpRewards,
+  AVERAGE_NOTES,
+  TAX_NOTES,
+  type TaxMethod,
+} from "@/lib/tax-report";
+import { useTaxMethod } from "@/lib/use-tax-method";
 
 const STEP = 50;
 type Lot = TaxReport["lots"][number];
+
+const METHODS: Array<{ value: TaxMethod; label: string }> = [
+  { value: "first", label: "First bought, first sold" },
+  { value: "average", label: "Average cost" },
+];
 
 function LotRow({ lot }: { lot: Lot }) {
   const tr = useTr();
@@ -93,11 +105,91 @@ function Lots({ title, note, lots }: { title: string; note: string; lots: Lot[] 
   );
 }
 
+/** What came in as a reward, which most countries look at apart from sales. */
+function Rewards({ report, note }: { report: TaxReport; note: string }) {
+  const tr = useTr();
+  const rewards = addUpRewards(report.rewards);
+  const income = rewards.reduce((sum, r) => sum + r.usd, 0);
+  if (rewards.length === 0) return null;
+  return (
+    <Panel title={tr("Rewards and staking")}>
+      <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
+        {tr(note, tr.dollars(income), report.year)}
+      </p>
+      <ul>
+        {rewards.map(({ coin, amount, usd, times }) => (
+          <li
+            key={coin.contract}
+            className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
+          >
+            <TokenMark contract={coin.contract} />
+            <div className="min-w-0 flex-1">
+              <Link
+                href={`/portfolio/${encodeURIComponent(coin.contract)}`}
+                className="block rounded font-semibold hover:underline"
+              >
+                {tr.amount(amount)} {coin.symbol || coin.name}
+              </Link>
+              <p className="text-sm text-mute">
+                {times === 1 ? tr("Once") : tr("{0} times", times.toLocaleString("en-US"))}
+              </p>
+            </div>
+            <p className="shrink-0 font-medium tabular-nums">{tr.dollars(usd)}</p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+/** What someone sold in a year, where each coin cost the average of all that were there. */
+function AverageReport({ report }: { report: TaxReport }) {
+  const tr = useTr();
+  const { year, lots } = report;
+  const known = lots.filter((l) => l.costUsd !== null);
+  const { gainUsd, receivedUsd, costUsd } = addUpLots(known);
+  return (
+    <>
+      <div className={`${cardClass} p-5`}>
+        <p className="font-medium text-soft">{tr("Gain or loss in {0}", year)}</p>
+        <p className="text-3xl font-medium tabular-nums">
+          {known.length === 0 ? (
+            <span className="text-mute">{tr("None")}</span>
+          ) : (
+            <Change percent={gainUsd} text={tr.dollarGain(gainUsd)} />
+          )}
+        </p>
+        {known.length > 0 && (
+          <p className="mt-1 text-sm tabular-nums text-mute">
+            {tr("Sold for {0}, cost {1}", tr.dollars(receivedUsd), tr.dollars(costUsd))}
+          </p>
+        )}
+      </div>
+      <Lots
+        key={`unknown ${year}`}
+        title={tr("Cost unknown")}
+        note={tr(
+          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
+        )}
+        lots={lots.filter((l) => l.costUsd === null)}
+      />
+      <Lots
+        key={`sales ${year}`}
+        title={tr("Sales")}
+        note={tr("What you sold each for, less the average of what all you had of it cost.")}
+        lots={known}
+      />
+      <Rewards
+        report={report}
+        note="{0} came in as rewards in {1}, counted at what they were worth on the day. Many countries tax that as income."
+      />
+    </>
+  );
+}
+
 function Report({ report }: { report: TaxReport }) {
   const tr = useTr();
   const { year, lots } = report;
-  const rewards = addUpRewards(report.rewards);
-  const income = rewards.reduce((sum, r) => sum + r.usd, 0);
   const short = lots.filter((l) => l.isLong === false);
   const long = lots.filter((l) => l.isLong === true);
   const unknown = lots.filter((l) => l.isLong === null);
@@ -168,49 +260,22 @@ function Report({ report }: { report: TaxReport }) {
         note={tr("Coins you kept for more than a year. The US usually taxes these less.")}
         lots={long}
       />
-      {rewards.length > 0 && (
-        <Panel title={tr("Rewards and staking")}>
-          <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
-            {tr(
-              "{0} came in as rewards in {1}, counted at what they were worth on the day. The US usually taxes that as income.",
-              tr.dollars(income),
-              year
-            )}
-          </p>
-          <ul>
-            {rewards.map(({ coin, amount, usd, times }) => (
-              <li
-                key={coin.contract}
-                className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
-              >
-                <TokenMark contract={coin.contract} />
-                <div className="min-w-0 flex-1">
-                  <Link
-                    href={`/portfolio/${encodeURIComponent(coin.contract)}`}
-                    className="block rounded font-semibold hover:underline"
-                  >
-                    {tr.amount(amount)} {coin.symbol || coin.name}
-                  </Link>
-                  <p className="text-sm text-mute">
-                    {times === 1 ? tr("Once") : tr("{0} times", times.toLocaleString("en-US"))}
-                  </p>
-                </div>
-                <p className="shrink-0 font-medium tabular-nums">{tr.dollars(usd)}</p>
-              </li>
-            ))}
-          </ul>
-        </Panel>
-      )}
+      <Rewards
+        report={report}
+        note="{0} came in as rewards in {1}, counted at what they were worth on the day. The US usually taxes that as income."
+      />
     </>
   );
 }
 
-/** What someone sold in a year, worked out the way the United States does it. */
+/** What someone sold in a year, worked out the way their country does it. */
 export function TaxView() {
   const tr = useTr();
   const [year, setYear] = useState<number | null>(null);
+  const [method, setMethod] = useTaxMethod();
+  const isAverage = method === "average";
   const { data, error } = useApi<{ data: TaxReport }>(
-    `/api/tax-report${year === null ? "" : `?year=${year}`}`
+    `/api/tax-report?${new URLSearchParams({ method, ...(year !== null && { year: String(year) }) })}`
   );
   const report = data?.data;
   return (
@@ -220,17 +285,46 @@ export function TaxView() {
         {tr("Purchases and sales")}
       </Link>
       <PageHeader
-        title={tr("US tax report")}
-        subtitle={tr(
-          "What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
-        )}
+        title={isAverage ? tr("Tax report at average cost") : tr("US tax report")}
+        subtitle={
+          isAverage
+            ? tr(
+                "What you made by selling, where each coin cost the average of all you had, and what came in as rewards."
+              )
+            : tr(
+                "What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
+              )
+        }
       >
         {report && report.years.length > 0 && (
-          <a href={`/api/export?as=tax&year=${report.year}`} download className={secondaryButton}>
+          <a
+            href={`/api/export?as=tax&year=${report.year}&method=${method}`}
+            download
+            className={secondaryButton}
+          >
             {tr("Download {0} for Excel", report.year)}
           </a>
         )}
       </PageHeader>
+      <div>
+        <div role="group" aria-label={tr("How the cost counts")} className="flex flex-wrap gap-2">
+          {METHODS.map(({ value, label }) => (
+            <button
+              key={value}
+              onClick={() => setMethod(value)}
+              aria-pressed={value === method}
+              className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
+            >
+              {tr(label)}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-sm text-mute">
+          {tr(
+            "The United States counts the coins you bought first. Canada counts the average cost."
+          )}
+        </p>
+      </div>
       {report && report.years.length > 1 && (
         <div role="group" aria-label={tr("Year")} className="flex flex-wrap gap-2">
           {report.years.map((y) => (
@@ -255,12 +349,14 @@ export function TaxView() {
             "You haven't written down any sales or rewards, so there is nothing to report. Buying coins and keeping them isn't taxed."
           )}
         </p>
+      ) : isAverage ? (
+        <AverageReport report={report} />
       ) : (
         <Report report={report} />
       )}
       <Panel title={tr("Before you use this")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
-          {TAX_NOTES.map((note) => (
+          {(isAverage ? AVERAGE_NOTES : TAX_NOTES).map((note) => (
             <li key={note}>{tr(note)}</li>
           ))}
         </ul>

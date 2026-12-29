@@ -5,6 +5,7 @@ import {
   addUpRewards,
   isLongTerm,
   listRewards,
+  matchAverage,
   matchSales,
   reportYear,
 } from "@/lib/tax-report";
@@ -29,6 +30,57 @@ it("counts a year from the day after buying", () => {
   expect(isLongTerm("2024-02-29", "2025-03-01")).toBe(true);
   expect(isLongTerm("2023-02-28", "2024-02-29")).toBe(false);
   expect(isLongTerm("2023-02-28", "2024-03-01")).toBe(true);
+});
+
+it("can count the average cost of all coins instead", () => {
+  // Worked out the way of the example in Canada's guide T4037: buying changes the average.
+  const lots = matchAverage("LINK", [
+    sell("2025-09-01", 5, 100),
+    buy("2025-07-01", 10, 250),
+    sell("2025-06-01", 15, 300),
+    buy("2025-02-01", 10, 150),
+    buy("2024-01-01", 10, 50),
+  ]);
+  // 20 for $200, so $10 each. Then 5 for $50 and 10 for $250, so $20 each.
+  expect(lots).toMatchObject([
+    { amount: 15, receivedUsd: 300, costUsd: 150, gainUsd: 150, isLong: null },
+    { amount: 5, receivedUsd: 100, costUsd: 100, gainUsd: 0 },
+  ]);
+  expect(addUpLots(lots)).toEqual({ receivedUsd: 400, costUsd: 250, gainUsd: 150 });
+});
+
+it("says at the average cost too what nobody knows the cost of", () => {
+  expect(matchAverage("LINK", [sell("2025-06-01", 4, 100), buy("2025-01-01", 1, 10)])).toEqual([
+    {
+      coin: "LINK",
+      amount: 1,
+      boughtOn: null,
+      soldOn: "2025-06-01",
+      receivedUsd: 25,
+      costUsd: 10,
+      gainUsd: 15,
+      isLong: null,
+    },
+    {
+      coin: "LINK",
+      amount: 3,
+      boughtOn: null,
+      soldOn: "2025-06-01",
+      receivedUsd: 75,
+      costUsd: null,
+      gainUsd: null,
+      isLong: null,
+    },
+  ]);
+  // What is bought after everything was sold starts over, also after thirds that don't add up.
+  const third = 1 / 3;
+  const again = [
+    buy("2025-01-01", 1, 30),
+    ...[1, 2, 3].map((n) => sell(`2025-02-0${n}`, third, 20)),
+    buy("2025-03-01", 1, 90),
+    sell("2025-04-01", 1, 100),
+  ];
+  expect(matchAverage("LINK", again).map((l) => l.gainUsd)).toEqual([10, 10, 10, 10]);
 });
 
 it("sells the coins that were bought first", () => {

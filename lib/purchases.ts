@@ -7,7 +7,14 @@ import { nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { groupMoves } from "@/lib/moves";
 import { measurePosition, type Purchase } from "@/lib/position";
 import { prisma } from "@/lib/prisma";
-import { listRewards, matchSales, reportYear, type TaxReport } from "@/lib/tax-report";
+import {
+  listRewards,
+  matchAverage,
+  matchSales,
+  reportYear,
+  type TaxMethod,
+  type TaxReport,
+} from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
 
 export const MAX_PURCHASES = 6000;
@@ -259,7 +266,8 @@ export async function listTrades(userId: string): Promise<Trade[]> {
 /** What someone sold in a year, matched with what those coins had cost, and the rewards they got. */
 export async function readTaxReport(
   userId: string,
-  year: number | null
+  year: number | null,
+  method: TaxMethod = "first"
 ): Promise<TaxReport<NamedCoin>> {
   const [byContract, moves] = await Promise.all([groupPurchases(userId), groupMoves(userId)]);
   const taxed = [...byContract].filter(([, trades]) =>
@@ -274,7 +282,11 @@ export async function readTaxReport(
     trades,
   }));
   return reportYear(
-    coins.flatMap(({ coin, trades }) => matchSales(coin, trades, moves.get(coin.contract))),
+    coins.flatMap(({ coin, trades }) =>
+      method === "average"
+        ? matchAverage(coin, trades)
+        : matchSales(coin, trades, moves.get(coin.contract))
+    ),
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
     year
   );

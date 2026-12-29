@@ -561,6 +561,26 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
   expect((await report).suggestedFilename()).toMatch(/^folioheron-us-taxes-\d+\.xlsx$/);
 
+  // Countries such as Canada count the average cost. The choice stays on this device.
+  await page.getByRole("button", { name: "Average cost" }).click();
+  await expect(page.getByRole("heading", { name: "Tax report at average cost" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Sales" }).getByRole("listitem")).not.toHaveCount(
+    0
+  );
+  await expect(page.getByRole("region", { name: "Long-term" })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "taxes-average", project.name);
+  const average = page.waitForEvent("download");
+  await page.getByRole("link", { name: /Download \d+ for Excel/ }).click();
+  expect((await average).suggestedFilename()).toMatch(/^folioheron-average-cost-\d+\.xlsx$/);
+  await page.reload();
+  await expect(page.getByRole("button", { name: "Average cost" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
+  await page.getByRole("button", { name: "First bought, first sold" }).click();
+  await expect(page.getByRole("heading", { name: "US tax report" })).toBeVisible();
+
   await page.goto("/portfolio");
   await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
   await expect(page.getByText(/You did \$[\d,.]+ (better|worse) than Bitcoin/)).toBeVisible();
