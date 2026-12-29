@@ -1,6 +1,14 @@
 "use client";
 
-import React, { createContext, useCallback, useContext, useMemo, useRef, useState } from "react";
+import React, {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import { useQuery } from "@tanstack/react-query";
 import { signIn, signOut, useSession } from "next-auth/react";
 import { forgetThisDevice } from "@/lib/push-client";
@@ -25,14 +33,15 @@ interface AuthContextValue {
   pairingUri: string | null;
   /** Stop waiting for a phone wallet. */
   cancelPairing: () => void;
-  signInWithWallet: (connector: ConnectorId) => Promise<boolean>;
+  /** With `adds`, the wallet becomes a way in to the account that is open now. */
+  signInWithWallet: (connector: ConnectorId, adds?: boolean) => Promise<boolean>;
   /** Sign in with a wallet from `createDemoWallet`. */
   signInToDemo: (wallet: Signer) => Promise<boolean>;
   /** Whether codes can be sent to an email address. */
   hasEmail: boolean;
   /** Have a code sent. */
   askForCode: (email: string) => Promise<boolean>;
-  signInWithCode: (email: string, code: string) => Promise<boolean>;
+  signInWithCode: (email: string, code: string, adds?: boolean) => Promise<boolean>;
   signOut: () => Promise<void>;
 }
 
@@ -81,8 +90,8 @@ export async function createDemoWallet(): Promise<Signer> {
   return { address: account.address, sign: (message) => account.signMessage({ message }) };
 }
 
-/** Sign a one-time message with a wallet and trade it for a session. */
-async function signInAs(signer: Signer, provider: "ethereum" | "demo", refused: string) {
+/** Sign a one-time message with a wallet. */
+async function signMessage(signer: Signer) {
   const address = getAddress(signer.address);
   const nonceResponse = await fetch("/api/auth/nonce");
   if (!nonceResponse.ok) throw new Error("Sign-in isn't available right now. Try again soon.");
@@ -97,9 +106,13 @@ async function signInAs(signer: Signer, provider: "ethereum" | "demo", refused: 
     chainId: 1,
     nonce,
   });
-  const signature = await signer.sign(message, address);
+  return { message, signature: await signer.sign(message, address) };
+}
 
-  const result = await signIn(provider, { message, signature, redirect: false });
+/** Trade a signed message for a session. */
+async function signInAs(signer: Signer, provider: "ethereum" | "demo", refused: string) {
+  const signed = await signMessage(signer);
+  const result = await signIn(provider, { ...signed, redirect: false });
   if (!result?.ok) throw new Error(signInError(result, refused));
 }
 
@@ -129,39 +142,53 @@ export function AuthProvider({
 
   const [pairingUri, setPairingUri] = useState<string | null>(null);
   const pairing = useRef<AbortController | null>(null);
+  const { update } = useSession();
+  const refresh = useRef(update);
+  useEffect(() => {
+    refresh.current = update;
+  }, [update]);
+  /** Add what was proven to the open account, then show it in the session. */
+  const addWayIn = useCallback(async (proof: object) => {
+    await api("/api/account/ways", "PUT", proof);
+    await refresh.current({});
+  }, []);
   const cancelPairing = useCallback(() => pairing.current?.abort(), []);
 
-  const signInWithWallet = useCallback(async (connector: ConnectorId) => {
-    setBusy(connector);
-    setError(null);
-    const abort = new AbortController();
-    pairing.current = abort;
-    let signer: Signer | null = null;
-    try {
-      signer =
-        connector === "injected"
-          ? await connectBrowserWallet()
-          : await pairPhoneWallet(
-              await initWalletConnect(walletConnectProjectId),
-              setPairingUri,
-              abort.signal
-            );
-      setPairingUri(null);
-      await signInAs(signer, "ethereum", "That signature wasn't accepted.");
-      return true;
-    } catch (err) {
-      if (!(err instanceof PairingCancelled)) {
-        const from = err instanceof NoWallet ? "noWallet" : "wallet";
-        setError({ from, message: readableError(err) });
+  const signInWithWallet = useCallback(
+    async (connector: ConnectorId, adds = false) => {
+      setBusy(connector);
+      setError(null);
+      const abort = new AbortController();
+      pairing.current = abort;
+      let signer: Signer | null = null;
+      try {
+        signer =
+          connector === "injected"
+            ? await connectBrowserWallet()
+            : await pairPhoneWallet(
+                await initWalletConnect(walletConnectProjectId),
+                setPairingUri,
+                abort.signal
+              );
+        setPairingUri(null);
+        if (adds) await addWayIn(await signMessage(signer));
+        else await signInAs(signer, "ethereum", "That signature wasn't accepted.");
+        return true;
+      } catch (err) {
+        if (!(err instanceof PairingCancelled)) {
+          const from = err instanceof NoWallet ? "noWallet" : "wallet";
+          setError({ from, message: readableError(err) });
+        }
+        return false;
+      } finally {
+        // The session cookie takes over from here, so the pairing isn't needed any more.
+        signer?.disconnect?.();
+        setPairingUri(null);
+        setBusy(null);
       }
-      return false;
-    } finally {
-      // The session cookie takes over from here, so the pairing isn't needed any more.
-      signer?.disconnect?.();
-      setPairingUri(null);
-      setBusy(null);
-    }
-  }, []);
+    },
+    [addWayIn]
+  );
 
   const signInToDemo = useCallback(async (wallet: Signer) => {
     setBusy("demo");
@@ -195,12 +222,13 @@ export function AuthProvider({
     [withEmail]
   );
   const signInWithCode = useCallback(
-    (email: string, code: string) =>
+    (email: string, code: string, adds = false) =>
       withEmail(async () => {
+        if (adds) return addWayIn({ email, code });
         const result = await signIn("email", { email, code, redirect: false });
         if (!result?.ok) throw new Error(signInError(result, "That code isn't right."));
       }),
-    [withEmail]
+    [withEmail, addWayIn]
   );
 
   const value = useMemo<AuthContextValue>(

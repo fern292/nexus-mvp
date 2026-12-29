@@ -2001,8 +2001,6 @@ export const pt: Words = {
     "Essa moeda não está na lista. Entre para adicioná-la pelo endereço.",
   "Your email address": "Seu e-mail",
   "Email me a code": "Enviar um código",
-  "No password to remember. It works for new and existing accounts.":
-    "Sem senha para lembrar. Funciona para contas novas e existentes.",
   "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.":
     "Enviamos um código para <0></0>. Pode levar um minuto. Veja também na pasta de spam.",
   "The 6 digits": "Os 6 números",
@@ -2049,4 +2047,29 @@ export const pt: Words = {
   "Folioheron shows what people's digital coins are worth. Many people sign in with their own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
     "O Folioheron mostra quanto valem as moedas digitais das pessoas. Muitas pessoas entram com a própria <0>carteira</0>, um app que guarda suas moedas. Para a demo, emprestamos uma de treino.",
   "Sign in": "Entrar",
+  "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings.":
+    "Sem senha para lembrar. Se você tem uma conta com carteira, entre primeiro com ela e adicione seu e-mail em Configurações.",
+  "After this, you can sign in with your email address too.":
+    "Depois disso, você também pode entrar com seu e-mail.",
+  "Add it": "Adicionar",
+  "Add an email address": "Adicionar um e-mail",
+  "Connect a wallet": "Conectar uma carteira",
+  "Email address": "E-mail",
+  "Get a code by email instead of using a wallet.":
+    "Receba um código por e-mail em vez de usar uma carteira.",
+  "Not needed. It's another way to sign in, and Folioheron can read what's in it.":
+    "Não é necessário. É outra forma de entrar, e o Folioheron pode ler o que há nela.",
+  "How you sign in": "Como você entra",
+  "Yes, remove it": "Sim, remover",
+  "To see the coins in your wallet, add it under <0>Wallets</0>.":
+    "Para ver as moedas da sua carteira, adicione-a em <0>Carteiras</0>.",
+  "That email address already has an account of its own. Sign in with it to use that one.":
+    "Esse e-mail já tem uma conta própria. Entre com ele para usá-la.",
+  "That wallet already has an account of its own. Sign in with it to use that one.":
+    "Essa carteira já tem uma conta própria. Entre com ela para usá-la.",
+  "That's your only way to sign in, so it has to stay.":
+    "É sua única forma de entrar, então precisa ficar.",
+  "That code isn't right. Try again.": "Esse código não está certo. Tente de novo.",
+  "That signature wasn't accepted. Try again.": "Essa assinatura não foi aceita. Tente de novo.",
+  "Not in the demo. It is deleted after a day.": "Não na demo. Ela é apagada depois de um dia.",
 };

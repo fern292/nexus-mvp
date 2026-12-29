@@ -2032,8 +2032,6 @@ export const fr: Words = {
     "Cette crypto n'est pas dans la liste. Connectez-vous pour l'ajouter par son adresse.",
   "Your email address": "Votre adresse e-mail",
   "Email me a code": "Envoyez-moi un code",
-  "No password to remember. It works for new and existing accounts.":
-    "Aucun mot de passe à retenir. Cela marche pour un nouveau compte comme pour un compte existant.",
   "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.":
     "Nous avons envoyé un code à <0></0>. Cela peut prendre une minute. Regardez aussi dans vos courriers indésirables.",
   "The 6 digits": "Les 6 chiffres",
@@ -2081,4 +2079,30 @@ export const fr: Words = {
   "Folioheron shows what people's digital coins are worth. Many people sign in with their own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
     "Folioheron montre ce que valent les cryptos des gens. Beaucoup se connectent avec leur propre <0>portefeuille</0>, une application qui garde vos cryptos. Pour la démo, nous vous en prêtons un d'entraînement.",
   "Sign in": "Se connecter",
+  "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings.":
+    "Aucun mot de passe à retenir. Si vous avez un compte avec un portefeuille, connectez-vous d'abord avec lui, puis ajoutez votre adresse e-mail dans Réglages.",
+  "After this, you can sign in with your email address too.":
+    "Ensuite, vous pourrez aussi vous connecter avec votre adresse e-mail.",
+  "Add it": "L'ajouter",
+  "Add an email address": "Ajouter une adresse e-mail",
+  "Connect a wallet": "Connecter un portefeuille",
+  "Email address": "Adresse e-mail",
+  "Get a code by email instead of using a wallet.":
+    "Recevez un code par e-mail au lieu d'utiliser un portefeuille.",
+  "Not needed. It's another way to sign in, and Folioheron can read what's in it.":
+    "Pas nécessaire. C'est une autre façon de se connecter, et Folioheron peut lire ce qu'il contient.",
+  "How you sign in": "Comment vous vous connectez",
+  "Yes, remove it": "Oui, le retirer",
+  "To see the coins in your wallet, add it under <0>Wallets</0>.":
+    "Pour voir les cryptos de votre portefeuille, ajoutez-le sous <0>Portefeuilles</0>.",
+  "That email address already has an account of its own. Sign in with it to use that one.":
+    "Cette adresse e-mail a déjà son propre compte. Connectez-vous avec elle pour l'utiliser.",
+  "That wallet already has an account of its own. Sign in with it to use that one.":
+    "Ce portefeuille a déjà son propre compte. Connectez-vous avec lui pour l'utiliser.",
+  "That's your only way to sign in, so it has to stay.":
+    "C'est votre seul moyen de vous connecter, il doit donc rester.",
+  "That code isn't right. Try again.": "Ce code n'est pas le bon. Réessayez.",
+  "That signature wasn't accepted. Try again.": "Cette signature n'a pas été acceptée. Réessayez.",
+  "Not in the demo. It is deleted after a day.":
+    "Pas dans la démo. Elle est supprimée après un jour.",
 };

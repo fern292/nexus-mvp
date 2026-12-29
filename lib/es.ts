@@ -1999,8 +1999,6 @@ export const es: Words = {
     "Esa moneda no está en la lista. Inicia sesión para añadirla por su dirección.",
   "Your email address": "Tu correo electrónico",
   "Email me a code": "Envíame un código",
-  "No password to remember. It works for new and existing accounts.":
-    "Sin contraseña que recordar. Sirve para cuentas nuevas y existentes.",
   "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.":
     "Enviamos un código a <0></0>. Puede tardar un minuto. Mira también en el correo no deseado.",
   "The 6 digits": "Los 6 números",
@@ -2047,4 +2045,29 @@ export const es: Words = {
   "Folioheron shows what people's digital coins are worth. Many people sign in with their own <0>wallet</0>, an app that keeps your coins. For the demo, we lend you a practice one.":
     "Folioheron muestra lo que valen las monedas digitales de la gente. Muchas personas inician sesión con su propia <0>billetera</0>, una app que guarda tus monedas. Para la demo, te prestamos una de práctica.",
   "Sign in": "Iniciar sesión",
+  "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings.":
+    "Sin contraseña que recordar. Si tienes una cuenta con billetera, entra primero con ella y añade tu correo en Ajustes.",
+  "After this, you can sign in with your email address too.":
+    "Después podrás iniciar sesión también con tu correo.",
+  "Add it": "Añadir",
+  "Add an email address": "Añadir un correo",
+  "Connect a wallet": "Conectar una billetera",
+  "Email address": "Correo electrónico",
+  "Get a code by email instead of using a wallet.":
+    "Recibe un código por correo en vez de usar una billetera.",
+  "Not needed. It's another way to sign in, and Folioheron can read what's in it.":
+    "No hace falta. Es otra forma de iniciar sesión, y Folioheron puede leer lo que contiene.",
+  "How you sign in": "Cómo inicias sesión",
+  "Yes, remove it": "Sí, quitar",
+  "To see the coins in your wallet, add it under <0>Wallets</0>.":
+    "Para ver las monedas de tu billetera, añádela en <0>Billeteras</0>.",
+  "That email address already has an account of its own. Sign in with it to use that one.":
+    "Ese correo ya tiene su propia cuenta. Inicia sesión con él para usarla.",
+  "That wallet already has an account of its own. Sign in with it to use that one.":
+    "Esa billetera ya tiene su propia cuenta. Inicia sesión con ella para usarla.",
+  "That's your only way to sign in, so it has to stay.":
+    "Es tu única forma de iniciar sesión, así que tiene que quedarse.",
+  "That code isn't right. Try again.": "Ese código no es correcto. Inténtalo de nuevo.",
+  "That signature wasn't accepted. Try again.": "Esa firma no fue aceptada. Inténtalo de nuevo.",
+  "Not in the demo. It is deleted after a day.": "No en la demo. Se borra al cabo de un día.",
 };

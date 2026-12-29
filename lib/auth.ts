@@ -17,7 +17,8 @@ if (secret && secret.length < 32) {
 }
 
 /** The host a sign-in message has to name. Falls back to the request on preview deployments. */
-function expectedHost(headers: Record<string, unknown> | undefined): string {
+/** The site a wallet has to have signed for. */
+export function expectedHost(headers: Record<string, unknown> | undefined): string {
   if (process.env.NEXTAUTH_URL) return new URL(process.env.NEXTAUTH_URL).host;
   return String(headers?.["x-forwarded-host"] ?? headers?.host ?? "");
 }
@@ -106,12 +107,20 @@ export const authOptions: NextAuthOptions = {
   ],
   session: { strategy: "jwt", maxAge: SESSION_SECONDS },
   callbacks: {
-    async jwt({ token, user }) {
+    async jwt({ token, user, trigger }) {
       if (user) {
         token.id = user.id;
         token.address = user.address;
         token.email = user.email;
         token.isDemo = user.isDemo;
+      }
+      // Asked for after someone added or removed a way in. Only the database says what is true.
+      if (trigger === "update") {
+        const known = await prisma.user.findUnique({
+          where: { id: token.id },
+          select: { signInAddress: true, email: true },
+        });
+        if (known) Object.assign(token, { address: known.signInAddress, email: known.email });
       }
       return token;
     },

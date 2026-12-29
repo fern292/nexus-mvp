@@ -229,7 +229,7 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
 }
 
 /** Sign in with a code from an email: first the address, then the code. */
-function EmailSignIn({ onDone }: { onDone: () => void }) {
+function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
   const tr = useTr();
   const { busy, error, clearError, askForCode, signInWithCode } = useAuth();
   const [email, setEmail] = useState("");
@@ -267,7 +267,11 @@ function EmailSignIn({ onDone }: { onDone: () => void }) {
         </button>
         {problem}
         <p className="text-[0.9375rem] text-mute">
-          {tr("No password to remember. It works for new and existing accounts.")}
+          {adds
+            ? tr("After this, you can sign in with your email address too.")
+            : tr(
+                "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings."
+              )}
         </p>
       </form>
     );
@@ -276,7 +280,7 @@ function EmailSignIn({ onDone }: { onDone: () => void }) {
     <form
       onSubmit={async (e) => {
         e.preventDefault();
-        if (await signInWithCode(email, code)) onDone();
+        if (await signInWithCode(email, code, adds)) onDone();
       }}
       className="space-y-3"
     >
@@ -306,7 +310,7 @@ function EmailSignIn({ onDone }: { onDone: () => void }) {
       />
       <button type="submit" disabled={busy !== null} className={`${primaryButton} w-full`}>
         {isBusy && <Spinner />}
-        {tr("Sign in")}
+        {adds ? tr("Add it") : tr("Sign in")}
       </button>
       {problem}
       <button
@@ -324,12 +328,28 @@ function EmailSignIn({ onDone }: { onDone: () => void }) {
   );
 }
 
-function SignInModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: () => void }) {
+/** With `adds`, for someone who is signed in and wants another way to do that. */
+export function SignInModal({
+  isDemo = false,
+  adds,
+  onClose,
+}: {
+  isDemo?: boolean;
+  adds?: "email" | "wallet";
+  onClose: () => void;
+}) {
   const tr = useTr();
   const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet, hasEmail } =
     useAuth();
 
   const [showsDemo, setShowsDemo] = useState(isDemo);
+  const title = showsDemo
+    ? tr("Try the demo")
+    : adds === "email"
+      ? tr("Add an email address")
+      : adds
+        ? tr("Connect a wallet")
+        : tr("Sign in");
   const close = () => {
     cancelPairing();
     onClose();
@@ -342,14 +362,16 @@ function SignInModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
   }, []);
 
   return (
-    <Dialog title={showsDemo ? tr("Try the demo") : tr("Sign in")} onClose={close}>
+    <Dialog title={title} onClose={close}>
       {showsDemo ? (
         <DemoWallet onClose={close} />
+      ) : adds === "email" ? (
+        <EmailSignIn adds onDone={onClose} />
       ) : (
         <>
-          {hasEmail && !pairingUri && (
+          {hasEmail && !adds && !pairingUri && (
             <>
-              <EmailSignIn onDone={onClose} />
+              <EmailSignIn adds={false} onDone={onClose} />
               <p className="my-5 flex items-center gap-3 text-[0.9375rem] text-mute before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">
                 {tr("or with your wallet")}
               </p>
@@ -361,7 +383,7 @@ function SignInModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
               <button
                 key={wallet.id}
                 onClick={async () => {
-                  if (await signInWithWallet(wallet.id)) onClose();
+                  if (await signInWithWallet(wallet.id, Boolean(adds))) onClose();
                 }}
                 disabled={busy !== null}
                 className={walletButton}
@@ -376,7 +398,7 @@ function SignInModal({ isDemo = false, onClose }: { isDemo?: boolean; onClose: (
                 {busy === wallet.id && <Spinner />}
               </button>
             ))}
-            {isDemoAvailable && (
+            {isDemoAvailable && !adds && (
               <button
                 onClick={() => setShowsDemo(true)}
                 disabled={busy !== null}

@@ -11,6 +11,7 @@ import { PushSwitch } from "@/components/PushSwitch";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
 import { LookChoice } from "@/components/LookChoice";
 import { TextSize } from "@/components/TextSize";
+import { WaysIn } from "@/components/WaysIn";
 import { YourData } from "@/components/YourData";
 import { useApi, type Settings } from "@/lib/client-api";
 import { canVibrate, saveCoinSettings, useCoinSettings } from "@/lib/coin-feedback";
@@ -157,6 +158,7 @@ export function SettingsView({ currency }: { currency: string }) {
           <InstallApp />
         </div>
         <div className="space-y-5">
+          <WaysIn />
           <section className={`${cardClass} p-5`}>
             <h2 className="mb-4 text-lg font-semibold">{tr("Alerts")}</h2>
             <PushSwitch />

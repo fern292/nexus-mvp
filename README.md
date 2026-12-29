@@ -146,6 +146,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   or leave.
 - **Signing in:** with a wallet, or with a code sent to an email address once `RESEND_API_KEY` and
   `EMAIL_FROM` are set. There are no passwords. A code works once, for ten minutes and five tries.
+  In Settings someone can add the other one, or take one away as long as one is left. Two accounts are
+  never joined.
 - **Privacy:** Folioheron never asks for a name or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.

@@ -1152,6 +1152,33 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
     await expect(page.getByText("Something went wrong")).toHaveCount(0);
     await expectNoSidewaysScroll(page);
   }
+
+  // A wallet can come later, and there has to be one way in left.
+  await page.goto("/settings");
+  const ways = page.locator("section", { hasText: "How you sign in" });
+  await expect(ways.getByText(email)).toBeVisible();
+  await expect(ways.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+  await shot(page, "ways-in", project.name);
+  await ways.getByRole("button", { name: "Connect a wallet" }).click();
+  const connect = page.getByRole("dialog", { name: "Connect a wallet" });
+  await expect(connect.getByRole("button", { name: /^MetaMask/ })).toBeVisible();
+  await expect(connect.getByLabel("Your email address")).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await page.keyboard.press("Escape");
+
+  await installWallet(page, { key: generatePrivateKey() });
+  await page.reload();
+  await ways.getByRole("button", { name: "Connect a wallet" }).click();
+  await connect.getByRole("button", { name: /^MetaMask/ }).click();
+  await expect(connect).toHaveCount(0);
+  await expect(ways.getByRole("button", { name: "Remove: Wallet" })).toBeVisible();
+  await shot(page, "ways-in-both", project.name);
+  await ways.getByRole("button", { name: "Remove: Email address" }).click();
+  await ways.getByRole("button", { name: "Yes, remove it" }).click();
+  await expect(ways.getByText(email)).toHaveCount(0);
+  await expect(ways.getByRole("button", { name: /^Remove/ })).toHaveCount(0);
+  await page.goto("/");
+  await expect(page.getByRole("button", { name: "Sync my wallet" })).toBeVisible();
 });
 
 test("shows where to get a wallet when there is none", async ({ page }, { project }) => {
