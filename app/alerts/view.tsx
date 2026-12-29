@@ -22,6 +22,7 @@ import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
 import { describe, type Alert, type AlertType } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
+import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
 
 interface Notification {
@@ -70,7 +71,15 @@ function AlertRow({ alert }: { alert: Alert }) {
           </p>
           <p className="mt-1 text-sm text-mute">
             {tr(status)}
-            {alert.priceUsd !== null && tr(" · Now at {0}", formatUsd(alert.priceUsd))}
+            {alert.priceUsd !== null &&
+              alert.perUsd !== null &&
+              tr(
+                " · Now at {0}",
+                formatUsd(alert.priceUsd, {
+                  code: alert.currency ?? DOLLARS.code,
+                  perUsd: alert.perUsd,
+                })
+              )}
             {alert.triggeredAt && tr(" · Last fired {0}", tr.ago(alert.triggeredAt))}
           </p>
         </div>

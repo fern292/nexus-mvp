@@ -1,5 +1,13 @@
-import { type AlertType, hasNoLevel, isPercent, isRise, TYPES } from "@/lib/alert-text";
+import {
+  type AlertType,
+  hasNoLevel,
+  isAboutToken,
+  isPercent,
+  isRise,
+  TYPES,
+} from "@/lib/alert-text";
 import { ApiError } from "@/lib/api";
+import { CURRENCIES, DOLLARS } from "@/lib/currency";
 
 /** Coins can go up more than they can go down. */
 const MAX_RISE = 1000;
@@ -7,6 +15,14 @@ const MAX_RISE = 1000;
 export function parseType(value: unknown): AlertType {
   if (!TYPES.some((t) => t.value === value)) throw new ApiError(400, "Pick an alert type");
   return value as AlertType;
+}
+
+/** What the price of a coin is in. Null for dollars, and for an alert that isn't about a price. */
+export function parseCurrency(value: unknown, type: AlertType): string | null {
+  if (value === undefined || value === null || !isAboutToken(type)) return null;
+  const code = CURRENCIES.find((c) => c === value);
+  if (!code) throw new ApiError(400, "Folioheron doesn't know that currency");
+  return code === DOLLARS.code ? null : code;
 }
 
 /** A plain decimal string the database can store exactly, or null when it was left empty. */

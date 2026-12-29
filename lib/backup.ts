@@ -3,7 +3,7 @@ import { isAddress } from "viem";
 import { rewardsFromNow } from "@/lib/auto-rewards";
 import { hasSwaps, swapsFromNow } from "@/lib/auto-swaps";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
-import { parseThreshold, parseType } from "@/lib/alert-input";
+import { parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { CURRENCIES } from "@/lib/currency";
@@ -82,6 +82,8 @@ interface Backup {
     name: string | null;
     symbol: string | null;
     threshold: string | null;
+    /** Files from before there was a choice don't have it. */
+    currency: string | null;
     isActive: boolean;
     armed: boolean;
   }>;
@@ -216,15 +218,18 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       from,
       to,
     })),
-    alerts: alerts.map(({ type, contract, name, symbol, threshold, isActive, armed }) => ({
-      type,
-      contract,
-      name,
-      symbol,
-      threshold: threshold?.toFixed() ?? null,
-      isActive,
-      armed,
-    })),
+    alerts: alerts.map(
+      ({ type, contract, name, symbol, threshold, currency, isActive, armed }) => ({
+        type,
+        contract,
+        name,
+        symbol,
+        threshold: threshold?.toFixed() ?? null,
+        currency,
+        isActive,
+        armed,
+      })
+    ),
     picks: picks.map(({ contract, coinId, symbol, name, isWatched, isImported }) => ({
       contract,
       coinId,
@@ -410,6 +415,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         name: maybe(a.name, (v) => text(v, 60)),
         symbol: maybe(a.symbol, (v) => text(v, 60)),
         threshold: parseThreshold(a.threshold, type),
+        currency: parseCurrency(a.currency, type),
         isActive: a.isActive === true,
         armed: a.armed === true,
       };

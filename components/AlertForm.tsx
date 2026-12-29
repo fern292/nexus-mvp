@@ -16,7 +16,7 @@ import {
   type AlertType,
 } from "@/lib/alert-text";
 import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
-import { formatUsd } from "@/lib/format";
+import { DOLLARS } from "@/lib/currency";
 
 /** A token in a portfolio. Offered first, though an alert can watch any other too. */
 interface HeldToken {
@@ -49,6 +49,7 @@ export function AlertForm({
         type,
         contract: isAboutToken(type) ? token?.contract : undefined,
         threshold,
+        currency: tr.currency.code,
       }),
     onSuccess: async ({ data }) => {
       await queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });
@@ -168,7 +169,9 @@ export function AlertForm({
                   ? tr("Rise in percent")
                   : isPercent(type)
                     ? tr("Drop in percent")
-                    : tr("Price in dollars")}
+                    : tr.currency.code === DOLLARS.code
+                      ? tr("Price in dollars")
+                      : tr("Price in {0}", tr.currency.code)}
               </label>
               <input
                 id="alert-threshold"
@@ -190,7 +193,7 @@ export function AlertForm({
               )}
               {token?.priceUsd != null && !isPercent(type) && (
                 <p className="mt-1 text-sm text-mute">
-                  {tr("Now at {0}", formatUsd(token.priceUsd))}
+                  {tr("Now at {0}", tr.price(token.priceUsd))}
                 </p>
               )}
             </div>

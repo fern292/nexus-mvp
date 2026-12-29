@@ -1,3 +1,4 @@
+import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
 
 export type AlertType =
@@ -44,6 +45,8 @@ export interface Alert {
   id: string;
   type: AlertType;
   threshold: string | null;
+  /** What its price is in. Null for dollars. */
+  currency: string | null;
   isActive: boolean;
   armed: boolean;
   triggeredAt: string | null;
@@ -52,6 +55,8 @@ export interface Alert {
   name: string | null;
   symbol: string | null;
   priceUsd: number | null;
+  /** How much of its currency a dollar is. Null when nobody knows just now. */
+  perUsd: number | null;
 }
 
 export const TYPES: Array<{ value: AlertType; label: string; description: string }> = [
@@ -98,13 +103,19 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
 ];
 
 /** What an alert watches for, in words. */
-export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "symbol">): string {
+export function describe(
+  alert: Pick<Alert, "type" | "threshold" | "currency" | "name" | "symbol">
+): string {
+  const level = formatUsd(Number(alert.threshold), {
+    code: alert.currency ?? DOLLARS.code,
+    perUsd: 1,
+  });
   const name = alert.name || alert.symbol || "This token";
   switch (alert.type) {
     case "PRICE_ABOVE":
-      return `${name} goes above ${formatUsd(Number(alert.threshold))}`;
+      return `${name} goes above ${level}`;
     case "PRICE_BELOW":
-      return `${name} goes below ${formatUsd(Number(alert.threshold))}`;
+      return `${name} goes below ${level}`;
     case "VALUE_DROP":
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "VALUE_RISE":

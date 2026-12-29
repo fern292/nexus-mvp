@@ -1466,8 +1466,6 @@ export const fr: Words = {
   Currency: "Devise",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Il n'y a pas de taux de change en ce moment, les montants sont donc en dollars américains pour l'instant.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid can be typed in that currency as well. Alerts, notifications and other downloads stay in US dollars.":
-    "Les montants sont convertis au taux d'aujourd'hui, y compris ce que vous avez payé dans le passé. Le rapport fiscal peut utiliser le taux de chaque jour. Vous pouvez aussi y saisir ce que vous avez payé. Les alertes, les notifications et les autres téléchargements restent en dollars américains.",
   "{0} more, with nothing to take right now": "{0} de plus, sans rien à prendre en ce moment",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, votre objectif et la répartition voulue.",
@@ -2227,4 +2225,8 @@ export const fr: Words = {
   "Stop following {0}": "Ne plus suivre {0}",
   "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
     "La réserve du service à l'origine de noms comme vitalik.eth. Les détenteurs d'ENS votent dessus.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid, and the price of a new alert, can be typed in that currency as well. Other notifications and downloads stay in US dollars.":
+    "Les montants sont convertis au taux d'aujourd'hui, y compris ce que vous avez payé dans le passé. Le rapport fiscal peut utiliser le taux de chaque jour. Vous pouvez aussi y saisir ce que vous avez payé et le prix d'une nouvelle alerte. Les autres notifications et téléchargements restent en dollars américains.",
+  "Price in {0}": "Prix en {0}",
+  "Folioheron doesn't know that currency": "Folioheron ne connaît pas cette devise",
 };

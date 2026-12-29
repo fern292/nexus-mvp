@@ -48,7 +48,7 @@ export function CurrencyChoice({ asked }: { asked: string }) {
         {asked !== DOLLARS.code && tr.currency.code === DOLLARS.code
           ? tr("There is no exchange rate just now, so amounts are in US dollars for the moment.")
           : tr(
-              "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid can be typed in that currency as well. Alerts, notifications and other downloads stay in US dollars."
+              "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid, and the price of a new alert, can be typed in that currency as well. Other notifications and downloads stay in US dollars."
             )}
       </p>
     </section>

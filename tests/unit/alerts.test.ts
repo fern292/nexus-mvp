@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { evaluateAlert } from "@/lib/alert-checker";
 import { evaluateTotal } from "@/lib/total-alerts";
 import type { AlertType } from "@/lib/alert-text";
-import { parseThreshold } from "@/lib/alert-input";
+import { parseCurrency, parseThreshold } from "@/lib/alert-input";
 
 const alert = (type: AlertType, threshold: number | null) => ({
   type,
@@ -116,4 +116,12 @@ describe("parseThreshold", () => {
     expect(parseThreshold("150", "VALUE_RISE")).toBe("150");
     expect(() => parseThreshold("1001", "TOTAL_RISE")).toThrow();
   });
+});
+
+it("takes only a currency there is a rate for, and none for dollars", () => {
+  expect(parseCurrency("EUR", "PRICE_ABOVE")).toBe("EUR");
+  expect(parseCurrency("USD", "PRICE_ABOVE")).toBeNull();
+  expect(parseCurrency(undefined, "PRICE_ABOVE")).toBeNull();
+  expect(parseCurrency("EUR", "TOTAL_DROP")).toBeNull();
+  expect(() => parseCurrency("XXX", "PRICE_ABOVE")).toThrow("doesn't know that currency");
 });

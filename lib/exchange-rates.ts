@@ -59,6 +59,13 @@ export async function getCurrency(code: string): Promise<Currency> {
   return perUsd ? { code, perUsd } : DOLLARS;
 }
 
+/** The same, but null when there is no rate, for what would go wrong with dollars instead. */
+export async function findCurrency(code: string | null): Promise<Currency | null> {
+  if (code === null) return DOLLARS;
+  const found = await getCurrency(code);
+  return found.code === code ? found : null;
+}
+
 /** For tests, where another server would start with nothing in mind. */
 export const forgetRates = () => {
   memory = undefined;

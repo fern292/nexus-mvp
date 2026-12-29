@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { checkAlerts } from "@/lib/alert-checker";
+import { forgetRates } from "@/lib/exchange-rates";
 import { runScheduledCheck } from "@/lib/cron";
 import { checkEveryAlert } from "@/lib/total-alerts";
 import { createDemoUser } from "@/lib/demo-user";
@@ -54,6 +55,25 @@ describe("checkAlerts", () => {
     setPrice(12);
     expect((await checkAlerts(id)).triggered).toHaveLength(1);
     expect(await notifications()).toBe(2);
+  });
+
+  it("watches a price in another currency at today's rate, and not without one", async () => {
+    const id = await userWithLinkAlert();
+    forgetRates();
+    // A dollar is 0.90 euros here, so $11 isn't 10 euros yet.
+    await prisma.alert.updateMany({ data: { currency: "EUR" } });
+    setPrice(11);
+    fake.state.ratesDown = true;
+    expect(await checkAlerts(id)).toMatchObject({ triggered: [], unknown: 1 });
+    fake.state.ratesDown = false;
+    await prisma.marketData.deleteMany({ where: { key: "rates" } });
+    expect(await checkAlerts(id)).toMatchObject({ triggered: [], unknown: 0 });
+    setPrice(12);
+    expect((await checkAlerts(id)).triggered).toHaveLength(1);
+    expect(await prisma.notification.findFirst()).toMatchObject({
+      title: "Chainlink is above €10.00",
+      message: "Chainlink is at €10.80. Your alert was set for above €10.00.",
+    });
   });
 
   it("tells once about the highest price in a year, until the price has been back", async () => {

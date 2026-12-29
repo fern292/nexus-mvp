@@ -1440,8 +1440,6 @@ export const pt: Words = {
   Currency: "Moeda dos valores",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Não há taxa de câmbio agora, então os valores estão em dólares americanos por enquanto.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid can be typed in that currency as well. Alerts, notifications and other downloads stay in US dollars.":
-    "Os valores são convertidos com a taxa de hoje, também o que você pagou no passado. O relatório fiscal pode usar a taxa de cada dia. Você também pode digitar nela o que pagou. Os alertas, as notificações e os outros downloads continuam em dólares americanos.",
   "{0} more, with nothing to take right now": "Mais {0}, sem nada para tirar agora",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, seu objetivo e a composição desejada.",
@@ -2192,4 +2190,8 @@ export const pt: Words = {
   "Stop following {0}": "Parar de seguir {0}",
   "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
     "O fundo do serviço por trás de nomes como vitalik.eth. Os donos de ENS votam sobre ele.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid, and the price of a new alert, can be typed in that currency as well. Other notifications and downloads stay in US dollars.":
+    "Os valores são convertidos com a taxa de hoje, também o que você pagou no passado. O relatório fiscal pode usar a taxa de cada dia. Você também pode digitar nela o que pagou e o preço de um novo alerta. As outras notificações e os outros downloads continuam em dólares americanos.",
+  "Price in {0}": "Preço em {0}",
+  "Folioheron doesn't know that currency": "O Folioheron não conhece essa moeda",
 };

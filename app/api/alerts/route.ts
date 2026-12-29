@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseThreshold, parseType } from "@/lib/alert-input";
+import { parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
+import { findCurrency } from "@/lib/exchange-rates";
 import { findToken } from "@/lib/find-token";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
@@ -16,6 +17,7 @@ const select = {
   name: true,
   symbol: true,
   threshold: true,
+  currency: true,
   isActive: true,
   armed: true,
   triggeredAt: true,
@@ -36,18 +38,25 @@ export const GET = withUser(async (user) => {
     logError("[alerts] Prices failed:", err);
   }
   return NextResponse.json({
-    data: alerts.map((a) => ({ ...a, priceUsd: prices.get(a.contract ?? "")?.usd ?? null })),
+    data: await Promise.all(
+      alerts.map(async (a) => ({
+        ...a,
+        priceUsd: prices.get(a.contract ?? "")?.usd ?? null,
+        perUsd: (await findCurrency(a.currency))?.perUsd ?? null,
+      }))
+    ),
   });
 });
 
 /**
- * POST /api/alerts: create an alert. Body: { type, contract?, threshold? }, with the
+ * POST /api/alerts: create an alert. Body: { type, contract?, threshold?, currency? }, with the
  * contract as GET /api/tokens gives it. The token doesn't have to be in a portfolio.
  */
 export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
   const type = parseType(body.type);
   const threshold = parseThreshold(body.threshold, type);
+  const currency = parseCurrency(body.currency, type);
 
   let token = {};
   if (isAboutToken(type)) {
@@ -62,7 +71,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
   }
 
   const alert = await prisma.alert.create({
-    data: { userId: user.id, type, ...token, threshold },
+    data: { userId: user.id, type, ...token, threshold, currency },
     select,
   });
   return NextResponse.json({ data: alert }, { status: 201 });

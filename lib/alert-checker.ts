@@ -1,4 +1,6 @@
 import type { Alert } from "@prisma/client";
+import { type Currency, DOLLARS } from "@/lib/currency";
+import { findCurrency } from "@/lib/exchange-rates";
 import { formatUsd } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { logError } from "@/lib/log";
@@ -27,21 +29,28 @@ export interface Evaluation {
 
 /** Decide whether a price alert's condition holds right now. */
 export function evaluateAlert(
-  alert: { type: AlertType; threshold: number | null; assetName: string },
+  alert: {
+    type: AlertType;
+    threshold: number | null;
+    assetName: string;
+    /** What it is in, at today's rate. Null when there is no rate. */
+    currency?: Currency | null;
+  },
   price: Price | undefined,
   year?: YearRange | null
 ): Evaluation {
-  if (!price) return { met: null };
-  const { type, threshold, assetName } = alert;
-  const now = formatUsd(price.usd);
+  const { type, threshold, assetName, currency = DOLLARS } = alert;
+  if (!price || !currency) return { met: null };
+  const now = formatUsd(price.usd, currency);
 
   if (type === "PRICE_ABOVE" || type === "PRICE_BELOW") {
     if (threshold === null) return { met: null };
     const above = type === "PRICE_ABOVE";
-    const met = above ? price.usd >= threshold : price.usd <= threshold;
+    const cost = price.usd * currency.perUsd;
+    const met = above ? cost >= threshold : cost <= threshold;
     if (!met) return { met };
     const word = above ? "above" : "below";
-    const limit = formatUsd(threshold);
+    const limit = formatUsd(threshold, { code: currency.code, perUsd: 1 });
     return {
       met,
       title: `${assetName} is ${word} ${limit}`,
@@ -73,7 +82,7 @@ export function evaluateAlert(
     return {
       met: true,
       title: `${assetName} is at its ${word} price in a year`,
-      message: `${assetName} is at ${now}. In the year before, its ${word} price was ${formatUsd(limit)}.`,
+      message: `${assetName} is at ${now}. In the year before, its ${word} price was ${formatUsd(limit, currency)}.`,
     };
   }
 
@@ -153,9 +162,17 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
   const result: CheckResult = { checked: alerts.length, triggered: [], unknown: 0 };
   if (alerts.length === 0) return result;
 
-  const [prices, years]: [PriceMap, Map<string, YearRange>] = await Promise.all([
+  const codes = [...new Set(alerts.map((a) => a.currency))];
+  const [prices, years, currencies]: [
+    PriceMap,
+    Map<string, YearRange>,
+    Map<string | null, Currency | null>,
+  ] = await Promise.all([
     getPrices(alerts.map((a) => a.contract!)),
     readYears(alerts.filter((a) => isAboutYear(a.type)).map((a) => a.contract!)),
+    Promise.all(codes.map(async (code) => [code, await findCurrency(code)] as const)).then(
+      (found) => new Map(found)
+    ),
   ]);
 
   for (const alert of alerts) {
@@ -165,6 +182,7 @@ export async function checkAlerts(userId?: string): Promise<CheckResult> {
         type: alert.type,
         threshold: alert.threshold === null ? null : Number(alert.threshold),
         assetName: alert.name || alert.symbol || contract,
+        currency: currencies.get(alert.currency) ?? null,
       },
       prices.get(contract),
       years.get(contract)

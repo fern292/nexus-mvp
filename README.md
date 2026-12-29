@@ -172,8 +172,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   in and handed to a US tax office.
 - **Currency:** amounts in dollars, or in one of seventy other currencies at today's rate, for each
   device. What someone paid can be typed in that currency too. Folioheron counts in dollars, so it is
-  turned into them at the rate of its day, and what was typed is kept next to it. Alerts,
-  notifications and other downloads stay in dollars.
+  turned into them at the rate of its day, and what was typed is kept next to it. An alert
+  keeps the currency it was made in. Other notifications and downloads stay in dollars.
 - **Hiding amounts:** an eye next to the total covers what someone has and what it is worth, on that
   device, also in charts and in the list of notifications. Prices and percentages stay.
 - **Private notifications:** on a phone or computer, notifications don't say how much someone has,

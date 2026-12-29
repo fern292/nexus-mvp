@@ -1971,6 +1971,20 @@ test("someone can see amounts in their own currency", async ({ page }, { project
   await page.goto("/portfolio/native");
   await expect(page.getByText("€1,440.00").filter({ visible: true }).first()).toBeVisible();
   await shot(page, "currency-coin", project.name);
+
+  // An alert in euros, which stays one when the page goes back to dollars.
+  await page
+    .getByRole("button", { name: /^(Set an alert|Alerts: )/ })
+    .first()
+    .click();
+  const alertForm = page.getByRole("dialog");
+  await alertForm.getByLabel("Price in EUR").fill("1000000");
+  await alertForm.getByRole("button", { name: "Create alert" }).click();
+  await expect(alertForm).toHaveCount(0);
+  await page.goto("/alerts");
+  const inEuros = page.getByRole("listitem").filter({ hasText: "goes above €1,000,000.00" });
+  await expect(inEuros).toContainText("Now at €");
+  await page.goBack();
   // What was paid can be typed in euros. 80 cents were a dollar that day.
   await page.getByRole("button", { name: "Add a purchase" }).click();
   const form = page.getByRole("dialog", { name: /^When you bought/ });

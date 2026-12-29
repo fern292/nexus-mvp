@@ -230,6 +230,8 @@ model Alert {
   name          String?
   symbol        String?
   threshold     Decimal?       @db.Decimal(36, 18)
+  // What its price is in, such as "EUR". None for dollars.
+  currency      String?
   // For STABLE_SLIP, how far each coin had fallen when its owner was told.
   condition     Json?
   isActive      Boolean        @default(true)

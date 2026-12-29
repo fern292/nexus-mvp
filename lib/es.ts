@@ -1441,8 +1441,6 @@ export const es: Words = {
   Currency: "Moneda para los importes",
   "There is no exchange rate just now, so amounts are in US dollars for the moment.":
     "Ahora mismo no hay tipo de cambio, así que por el momento los importes están en dólares estadounidenses.",
-  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid can be typed in that currency as well. Alerts, notifications and other downloads stay in US dollars.":
-    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. También puedes escribir en ella lo que pagaste. Las alertas, las notificaciones y las demás descargas siguen en dólares estadounidenses.",
   "{0} more, with nothing to take right now": "{0} más, sin nada que tomar ahora mismo",
   "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, your goal and the mix you want.":
     "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, tu meta y el reparto que quieres.",
@@ -2189,4 +2187,8 @@ export const es: Words = {
   "Stop following {0}": "Dejar de seguir a {0}",
   "The treasury of the service behind names such as vitalik.eth. Holders of ENS vote on it.":
     "El fondo del servicio detrás de nombres como vitalik.eth. Los dueños de ENS votan sobre él.",
+  "Amounts are turned into it at today's rate, also what you paid in the past. The tax report can use the rate of each day. What you paid, and the price of a new alert, can be typed in that currency as well. Other notifications and downloads stay in US dollars.":
+    "Los importes se convierten al cambio de hoy, también lo que pagaste en el pasado. El informe fiscal puede usar el cambio de cada día. También puedes escribir en ella lo que pagaste y el precio de una alerta nueva. Las demás notificaciones y descargas siguen en dólares estadounidenses.",
+  "Price in {0}": "Precio en {0}",
+  "Folioheron doesn't know that currency": "Folioheron no conoce esa moneda",
 };
