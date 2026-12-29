@@ -1524,8 +1524,8 @@ export const pt: Words = {
   Worth: "Vale",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "De {0} até agora, foram pagos {1}, que viraram {2}. O mínimo que valeu é {3}, e o máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want.":
-    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, lembretes de compra, seu objetivo e a composição desejada.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want.":
+    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, notas sobre moedas, lembretes de compra, seu objetivo e a composição desejada.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Você pediu um lembrete toda semana. O Folioheron nunca compra nada sozinho.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -1786,4 +1786,20 @@ export const pt: Words = {
   "Long-term within {0} days: {1}.": "De longo prazo em até {0} dias: {1}.",
   "If you sell before then, the US usually taxes a gain more.":
     "Se você vender antes disso, os EUA costumam cobrar mais imposto sobre um ganho.",
+  "Your note": "Sua nota",
+  "Your note about {0}": "Sua nota sobre {0}",
+  "Write a note about {0}": "Escrever uma nota sobre {0}",
+  "Change note": "Mudar nota",
+  "Save note": "Salvar nota",
+  "Delete note": "Excluir nota",
+  "Why you bought it, or when you plan to sell": "Por que você comprou ou quando pretende vender",
+  "It's saved in your Folioheron account. Leave out names, and never write down a password or recovery phrase.":
+    "Ela fica salva na sua conta do Folioheron. Não coloque nomes, e nunca escreva uma senha ou frase de recuperação.",
+  "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.":
+    "Isso parece uma chave privada ou uma frase de recuperação, que pode gastar suas moedas. Nunca a escreva aqui.",
+  "Leave out email addresses. Folioheron keeps nothing that names a person.":
+    "Não coloque endereços de e-mail. O Folioheron não guarda nada que identifique uma pessoa.",
+  "A note can have up to 1000 characters": "Uma nota pode ter até 1000 caracteres",
+  "Write a note": "Escreva uma nota",
+  "You can have up to {0} notes": "Você pode ter até {0} notas",
 };

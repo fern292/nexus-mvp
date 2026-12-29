@@ -85,6 +85,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   any network. Each coin has its own page, with its price over a day, a week, a month or a year,
   its key numbers, what it is, its links and contract addresses, and how much of it you have.
   Two coins can be compared side by side: how far each moved from the same start, and their size.
+- **Notes:** a few words about a coin on its page, such as why you bought it or when you plan to sell.
+  Private keys, recovery phrases and email addresses are refused, before they leave the browser.
 - **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what

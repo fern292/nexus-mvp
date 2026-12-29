@@ -14,6 +14,7 @@ import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { type Goal } from "@/lib/goal-plan";
 import { goalColumns, goalOf, parseGoal } from "@/lib/goal";
 import { isCoinKey, SOLANA } from "@/lib/networks";
+import { MAX_NOTES, parseNote } from "@/lib/notes";
 import { prisma } from "@/lib/prisma";
 import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
 import { runAfter } from "@/lib/run-after";
@@ -91,6 +92,8 @@ interface Backup {
   goal: (Goal & { isReached: boolean }) | null;
   /** Older files don't have them either. */
   plans: Array<{ contract: string; name: string; usd: number; every: Every; startsAt: string }>;
+  /** Nor these. */
+  notes: Array<{ contract: string; text: string }>;
   /** What it was all worth, once a day. */
   history: Array<{ at: string; totalUsd: string; portfolio: number | null }>;
   /** The same for each wallet. Older files don't have it. */
@@ -111,6 +114,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     picks,
     targets,
     plans,
+    notes,
     snapshots,
     values,
   ] = await Promise.all([
@@ -133,6 +137,11 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     prisma.marketPick.findMany({ where, ...oldestFirst }),
     prisma.target.findMany({ where }),
     prisma.buyingPlan.findMany({ where, ...oldestFirst }),
+    prisma.note.findMany({
+      where,
+      orderBy: { contract: asc },
+      select: { contract: true, text: true },
+    }),
     prisma.portfolioSnapshot.findMany({
       where,
       orderBy: { createdAt: "asc" },
@@ -221,6 +230,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       every: parseEvery(every),
       startsAt: startsAt.toISOString(),
     })),
+    notes,
     history: [...perDay.values()].slice(-MAX_POINTS).map((s) => ({
       at: s.createdAt.toISOString(),
       totalUsd: s.totalUsd,
@@ -419,6 +429,13 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         startsAt: startsAt.toISOString(),
       };
     }),
+    notes: unique(
+      list(file.notes ?? [], MAX_NOTES).map((n) => ({
+        contract: contractOf(n.contract),
+        text: parseNote(n.text),
+      })),
+      (n) => n.contract
+    ),
     history: list(file.history, MAX_POINTS).map((h) => ({
       ...readPoint(h),
       portfolio: placeOf(h.portfolio),
@@ -458,6 +475,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.marketPick.deleteMany({ where });
     await tx.target.deleteMany({ where });
     await tx.buyingPlan.deleteMany({ where });
+    await tx.note.deleteMany({ where });
     await tx.portfolioSnapshot.deleteMany({ where });
     await tx.wallet.deleteMany({ where });
     await tx.portfolio.deleteMany({ where });
@@ -543,6 +561,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
         createdAt: inOrder(i),
       })),
     });
+    await tx.note.createMany({ data: backup.notes.map((n) => ({ ...n, userId })) });
     await tx.portfolioSnapshot.createMany({
       data: backup.history.map(({ at, totalUsd, portfolio }) => ({
         userId,

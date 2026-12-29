@@ -1215,11 +1215,12 @@ for (const [code, [name, words]] of Object.entries(LANGUAGES)) {
       await expect(page.locator("html")).toHaveAttribute("lang", code);
       await expectNoSidewaysScroll(page);
       await shot(page, `${code}-front`, project.name);
-      /** Words that no text in these languages has, but nearly every English one does. */
+      /** Words that no text in these languages has, but nearly every English one does. An address
+       * can have such letters between its digits. */
       const expectNoEnglish = async (where: string) => {
         const lines = (await page.locator("body").innerText()).split("\n");
         const english =
-          /(?<!\p{L})(the|and|your|you|with|this|of|is|are|to|in|for|now|ago|add|coins?)(?!\p{L})/iu;
+          /(?<![\p{L}\d])(the|and|your|you|with|this|of|is|are|to|in|for|now|ago|add|coins?)(?![\p{L}\d])/iu;
         // Made for the test, a name, or August.
         const known =
           /FRED|Sign in to Folioheron|Statements|Coin of the|Enjin Coin|USD Coin|The Sandbox|Ethereum is money|^English$|dans un coin\.|^ago\.?( de)? 20\d\d$/;
@@ -1559,7 +1560,7 @@ test("a coin's page says when it looks like a scam", async ({ page }, { project 
   await shot(page, "safety-clear", project.name);
   // Bitcoin has no contract that could be looked at.
   await page.goto("/market/bitcoin");
-  await expect(page.getByText("About Bitcoin")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "About Bitcoin" })).toBeVisible();
   await expect(page.getByText("Safety check")).toHaveCount(0);
 });
 
@@ -1721,6 +1722,38 @@ test("warns when coins leave the wallet", async ({ page }, { project }) => {
   await expect(page.getByText("Coins you bought are almost long-term")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "alert-long-term", project.name);
+});
+
+test("keeps a note about a coin", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Try the demo" }).first().click();
+  await page.getByRole("button", { name: "Open the demo" }).click();
+  await page.getByRole("button", { name: "No, thanks" }).click();
+  await page.goto("/portfolio/native");
+  await page.getByRole("button", { name: "Write a note about Ethereum" }).click();
+  const box = page.getByRole("textbox", { name: "Your note about Ethereum" });
+  // A recovery phrase never leaves the browser.
+  const sent: string[] = [];
+  page.on("request", (r) => r.url().endsWith("/api/notes") && sent.push(r.postData() ?? ""));
+  await box.fill("legal winner thank year wave sausage worth useful legal winner thank yellow");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByText(/looks like a private key or a recovery phrase/)).toBeVisible();
+  expect(sent).toEqual([]);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "note-form", project.name);
+
+  await box.fill("For the long run.\nSell half above $9,000.");
+  await page.getByRole("button", { name: "Save note" }).click();
+  const note = page.getByRole("region", { name: "Your note" });
+  await expect(note).toContainText("Sell half above $9,000.");
+  await page.reload();
+  await expect(note).toContainText("For the long run.");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "note", project.name);
+
+  await note.getByRole("button", { name: "Change note" }).click();
+  await page.getByRole("button", { name: "Delete note" }).click();
+  await expect(page.getByRole("button", { name: "Write a note about Ethereum" })).toBeVisible();
 });
 
 test("says what selling today would do", async ({ page }, { project }) => {

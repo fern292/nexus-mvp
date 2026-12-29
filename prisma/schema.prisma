@@ -40,6 +40,7 @@ model User {
   pushDevices   PushDevice[]
   targets       Target[]
   buyingPlans   BuyingPlan[]
+  notes         Note[]
 }
 
 // A reminder to buy a coin for the same amount again and again. Folioheron itself never buys.
@@ -421,6 +422,17 @@ model Target {
   percent  Float
   // Whether it is known to be far off, so that it is told once.
   isFar    Boolean @default(false)
+
+  @@id([userId, contract])
+}
+
+// What someone wrote down about a coin, such as why they bought it. See lib/note-text.ts for what is
+// refused.
+model Note {
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract String
+  text     String
 
   @@id([userId, contract])
 }

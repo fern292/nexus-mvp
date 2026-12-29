@@ -213,6 +213,8 @@ export interface CoinPage {
     typed: Array<{ id: string; name: string; amount: number }>;
   } | null;
   purchases: Purchase[];
+  /** What this person wrote down about it. */
+  note: string | null;
 }
 
 /** Every coin there is, taken together. */

@@ -1552,8 +1552,8 @@ export const fr: Words = {
   Worth: "Vaut",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, reminders to buy, your goal and the mix you want.":
-    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, rappels d'achat, votre objectif et la répartition voulue.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, notes about coins, reminders to buy, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, notes sur des cryptos, rappels d'achat, votre objectif et la répartition voulue.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Vous vouliez un rappel chaque semaine. Folioheron n'achète jamais rien de lui-même.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -1816,4 +1816,21 @@ export const fr: Words = {
   "Long-term within {0} days: {1}.": "À long terme d'ici {0} jours : {1}.",
   "If you sell before then, the US usually taxes a gain more.":
     "Si vous vendez avant, les États-Unis taxent en général davantage un gain.",
+  "Your note": "Votre note",
+  "Your note about {0}": "Votre note sur {0}",
+  "Write a note about {0}": "Écrire une note sur {0}",
+  "Change note": "Modifier la note",
+  "Save note": "Enregistrer la note",
+  "Delete note": "Supprimer la note",
+  "Why you bought it, or when you plan to sell":
+    "Pourquoi vous l'avez achetée, ou quand vous pensez vendre",
+  "It's saved in your Folioheron account. Leave out names, and never write down a password or recovery phrase.":
+    "Elle est enregistrée dans votre compte Folioheron. N'y mettez pas de noms, et n'écrivez jamais un mot de passe ou une phrase de récupération.",
+  "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.":
+    "Cela ressemble à une clé privée ou à une phrase de récupération, qui permet de dépenser vos cryptos. Ne l'écrivez jamais ici.",
+  "Leave out email addresses. Folioheron keeps nothing that names a person.":
+    "N'y mettez pas d'adresse e-mail. Folioheron ne garde rien qui désigne une personne.",
+  "A note can have up to 1000 characters": "Une note peut avoir jusqu'à 1000 caractères",
+  "Write a note": "Écrivez une note",
+  "You can have up to {0} notes": "Vous pouvez avoir jusqu'à {0} notes",
 };
