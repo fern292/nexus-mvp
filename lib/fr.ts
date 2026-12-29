@@ -1997,7 +1997,6 @@ export const fr: Words = {
   "Made by selling": "Gagné en vendant",
   "Without one sale of unknown cost": "Sans une vente au coût inconnu",
   "Without {0} sales of unknown cost": "Sans {0} ventes au coût inconnu",
-  "Above what those coins cost": "Au-dessus de ce que ces cryptos ont coûté",
   "Came in once": "Reçues une fois",
   "Came in {0} times": "Reçues {0} fois",
   "What stood out": "Ce qui ressort",

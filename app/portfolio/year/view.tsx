@@ -187,7 +187,7 @@ function Review({ review }: { review: YearReview }) {
                   "Without one sale of unknown cost",
                   "Without {0} sales of unknown cost"
                 )
-              : tr("Above what those coins cost")
+              : tr("Above or below what those coins cost")
           }
         >
           {gainUsd === null ? "—" : <Change percent={gainUsd} text={tr.gain(gainUsd)} />}

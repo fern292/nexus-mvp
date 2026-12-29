@@ -1964,7 +1964,6 @@ export const es: Words = {
   "Made by selling": "Ganado al vender",
   "Without one sale of unknown cost": "Sin una venta de coste desconocido",
   "Without {0} sales of unknown cost": "Sin {0} ventas de coste desconocido",
-  "Above what those coins cost": "Por encima de lo que costaron esas monedas",
   "Came in once": "Llegaron una vez",
   "Came in {0} times": "Llegaron {0} veces",
   "What stood out": "Lo que destacó",
