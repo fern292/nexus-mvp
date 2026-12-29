@@ -7,16 +7,23 @@ export type AlertType =
   | "COINS_LEFT"
   | "LONG_TERM"
   | "VALUE_DROP"
+  | "VALUE_RISE"
   | "TOTAL_DROP"
   | "TOTAL_RISE";
 
 /** Whether an alert watches one coin. The others are about everything someone has. */
 export const isAboutToken = (type: AlertType) =>
-  type === "PRICE_ABOVE" || type === "PRICE_BELOW" || type === "VALUE_DROP";
+  type === "PRICE_ABOVE" ||
+  type === "PRICE_BELOW" ||
+  type === "VALUE_DROP" ||
+  type === "VALUE_RISE";
 
 /** Whether it waits for a percentage. The others with a level wait for a price. */
 export const isPercent = (type: AlertType) =>
-  type === "VALUE_DROP" || type === "TOTAL_DROP" || type === "TOTAL_RISE";
+  type === "VALUE_DROP" || type === "TOTAL_DROP" || isRise(type);
+
+/** Whether it waits for a rise in percent. */
+export const isRise = (type: AlertType) => type === "VALUE_RISE" || type === "TOTAL_RISE";
 
 /** Whether it waits for something to happen, and not for a level. */
 export const hasNoLevel = (type: AlertType) =>
@@ -40,6 +47,7 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   { value: "PRICE_ABOVE", label: "Price goes above", description: "When a token reaches a price" },
   { value: "PRICE_BELOW", label: "Price goes below", description: "When a token falls to a price" },
   { value: "VALUE_DROP", label: "24-hour drop", description: "When a token falls by a percentage" },
+  { value: "VALUE_RISE", label: "24-hour rise", description: "When a token gains a percentage" },
   {
     value: "TOTAL_DROP",
     label: "My total falls",
@@ -73,6 +81,8 @@ export function describe(alert: Pick<Alert, "type" | "threshold" | "name" | "sym
       return `${name} goes below ${formatUsd(Number(alert.threshold))}`;
     case "VALUE_DROP":
       return `${name} drops ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "VALUE_RISE":
+      return `${name} rises ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "TOTAL_DROP":
       return `All your coins together fall ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "TOTAL_RISE":

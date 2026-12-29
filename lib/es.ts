@@ -649,8 +649,8 @@ export const es: Words = {
     "Lleva varios portafolios. Sincroniza uno con tus billeteras, o escribe lo que quieras.",
   "All portfolios": "Todos los portafolios",
   "Alerts that reach you": "Alertas que te llegan",
-  "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Folioheron is closed.":
-    "Pon un precio o una caída en 24 horas. Entérate en la aplicación, o en tu teléfono mientras Folioheron está cerrado.",
+  "Set a price, or a rise or drop in a day. Hear about it in the app, or on your phone while Folioheron is closed.":
+    "Fija un precio, o una subida o caída en un día. Entérate en la aplicación, o en tu teléfono aunque Folioheron esté cerrado.",
   "Enjin Coin is above $0.015": "Enjin Coin está por encima de $0.015",
   "Read-only by design": "Diseñado solo para leer",
   "You sign one free message to log in. Folioheron never asks to move your funds.":
@@ -1834,4 +1834,9 @@ export const es: Words = {
   "Loss you could take today": "Pérdida que podrías tomar hoy",
   "What you'd sell": "Lo que venderías",
   "Untick a coin you'd rather keep.": "Desmarca una moneda que prefieras conservar.",
+  "24-hour rise": "Subida en 24 horas",
+  "When a token gains a percentage": "Cuando una moneda sube un porcentaje",
+  "{0} rises {1}% in 24 hours": "{0} sube {1}% en 24 horas",
+  "{0} rose {1}%": "{0} subió {1}%",
+  "{0} rose {1}% in 24 hours and is now at {2}.": "{0} subió {1}% en 24 horas y ahora está a {2}.",
 };

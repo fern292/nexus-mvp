@@ -90,7 +90,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Two coins can be compared side by side: how far each moved from the same start, and their size.
 - **Notes:** a few words about a coin on its page, such as why you bought it or when you plan to sell.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
-- **Alerts:** a price going above or below a level, or a 24-hour drop, for any token, held or not,
+- **Alerts:** a price going above or below a level, or moving by a percentage in 24 hours, for any token, held or not,
   all of someone's coins together falling or rising by a percentage in a day, a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what
   came in its place if it was a trade. Help says what to do if it wasn't you. Another tells you two weeks before

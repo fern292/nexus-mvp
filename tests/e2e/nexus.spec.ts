@@ -244,6 +244,16 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Create alert" }).click();
   await expect(page.getByText("Uniswap goes above $3.00")).toBeVisible();
 
+  // A rise can be more than 100%.
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^24-hour rise/ }).click();
+  await page.getByLabel("Find a token to watch").fill("uni");
+  await page.getByRole("button", { name: /^Uniswap/ }).click();
+  await page.getByLabel("Rise in percent").fill("150");
+  await shot(page, "new-alert-rise", project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("Uniswap rises 150% in 24 hours")).toBeVisible();
+
   // One about everything needs no token.
   await page.getByRole("button", { name: "New alert" }).click();
   await page.getByRole("button", { name: /^My total falls/ }).click();

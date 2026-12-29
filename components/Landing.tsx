@@ -172,7 +172,7 @@ export function Landing() {
           icon="bell"
           title={tr("Alerts that reach you")}
           text={tr(
-            "Set a price or a 24-hour drop. Hear about it in the app, or on your phone while Folioheron is closed."
+            "Set a price, or a rise or drop in a day. Hear about it in the app, or on your phone while Folioheron is closed."
           )}
         >
           <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">

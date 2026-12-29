@@ -25,6 +25,25 @@ describe("evaluateAlert", () => {
     expect(evaluateAlert(alert("VALUE_DROP", null), { usd: 7, change24h: -10 }).met).toBe(true);
   });
 
+  it("fires a rise alert on rises only, and says how far", () => {
+    expect(evaluateAlert(alert("VALUE_RISE", 5), { usd: 7, change24h: -12 }).met).toBe(false);
+    expect(evaluateAlert(alert("VALUE_RISE", null), { usd: 7, change24h: 9.9 }).met).toBe(false);
+    expect(evaluateAlert(alert("VALUE_RISE", 5), { usd: 7, change24h: 12 })).toEqual({
+      met: true,
+      title: "Chainlink rose 12.0%",
+      message: "Chainlink rose 12.0% in 24 hours and is now at $7.00.",
+    });
+  });
+
+  it("isn't ready again while the coin stays on the edge", () => {
+    const at = (type: AlertType, change24h: number) =>
+      evaluateAlert(alert(type, 10), { usd: 7, change24h }).isNear;
+    expect(at("VALUE_RISE", 9.5)).toBe(true);
+    expect(at("VALUE_RISE", 8)).toBe(false);
+    expect(at("VALUE_DROP", -9.5)).toBe(true);
+    expect(at("VALUE_DROP", 9.5)).toBe(false);
+  });
+
   it("says it doesn't know when there is no price, instead of saying no", () => {
     expect(evaluateAlert(alert("PRICE_BELOW", 10), undefined).met).toBeNull();
     expect(evaluateAlert(alert("VALUE_DROP", 5), { usd: 7, change24h: null }).met).toBeNull();
@@ -76,6 +95,7 @@ describe("parseThreshold", () => {
     expect(() => parseThreshold("150", "VALUE_DROP")).toThrow();
     expect(() => parseThreshold("150", "TOTAL_DROP")).toThrow();
     expect(parseThreshold("150", "TOTAL_RISE")).toBe("150");
+    expect(parseThreshold("150", "VALUE_RISE")).toBe("150");
     expect(() => parseThreshold("1001", "TOTAL_RISE")).toThrow();
   });
 });

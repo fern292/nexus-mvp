@@ -1,4 +1,4 @@
-import { type CheckResult, checkAlerts, DEFAULT_DROP_PERCENT, settle } from "@/lib/alert-checker";
+import { BACK, type CheckResult, checkAlerts, DEFAULT_PERCENT, settle } from "@/lib/alert-checker";
 import { formatUsd } from "@/lib/format";
 import { logError } from "@/lib/log";
 import { checkLongTerm } from "@/lib/long-term";
@@ -11,8 +11,6 @@ const BUDGET_MS = 10_000;
 const OLD_MS = 60 * 60 * 1000;
 /** How much of the total may be without a price for it to still mean something. */
 const MAX_MISSING = 0.05;
-/** The way back that makes an alert ready again, so a total on the edge doesn't fire all day. */
-const BACK = 0.9;
 
 type Move = Pick<Totals, "totalUsd" | "change24hUsd" | "change24hPercent">;
 
@@ -24,7 +22,7 @@ export function evaluateTotal(
 ) {
   if (!move) return { met: null };
   const isDrop = type === "TOTAL_DROP";
-  const wanted = threshold ?? DEFAULT_DROP_PERCENT;
+  const wanted = threshold ?? DEFAULT_PERCENT;
   const moved = isDrop ? -move.change24hPercent : move.change24hPercent;
   if (moved < wanted) return { met: false, isNear: moved > wanted * BACK };
   const percent = moved.toFixed(1);

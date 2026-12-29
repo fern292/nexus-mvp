@@ -9,6 +9,7 @@ import {
   hasNoLevel,
   isAboutToken,
   isPercent,
+  isRise,
   TYPES,
   type Alert,
   type AlertType,
@@ -147,7 +148,7 @@ export function AlertForm({
               htmlFor="alert-threshold"
               className="block text-[0.9375rem] font-medium text-soft"
             >
-              {type === "TOTAL_RISE"
+              {isRise(type)
                 ? tr("Rise in percent")
                 : isPercent(type)
                   ? tr("Drop in percent")
@@ -159,7 +160,7 @@ export function AlertForm({
               inputMode="decimal"
               step="any"
               min="0"
-              max={type === "TOTAL_RISE" ? 1000 : isPercent(type) ? 100 : undefined}
+              max={isRise(type) ? 1000 : isPercent(type) ? 100 : undefined}
               value={threshold}
               onChange={(e) => setThreshold(e.target.value)}
               placeholder={isPercent(type) ? "10" : ""}

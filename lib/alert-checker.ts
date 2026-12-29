@@ -5,7 +5,9 @@ import { getPrices, type Price, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import type { AlertType } from "@/lib/alert-text";
 
-export const DEFAULT_DROP_PERCENT = 10;
+export const DEFAULT_PERCENT = 10;
+/** The way back that makes an alert ready again, so one on the edge doesn't fire all day. */
+export const BACK = 0.9;
 
 export interface Evaluation {
   /** Null when there is no price to judge by. */
@@ -39,14 +41,17 @@ export function evaluateAlert(
     };
   }
 
-  if (type === "VALUE_DROP") {
+  if (type === "VALUE_DROP" || type === "VALUE_RISE") {
     if (price.change24h === null) return { met: null };
-    if (price.change24h > -(threshold ?? DEFAULT_DROP_PERCENT)) return { met: false };
-    const drop = Math.abs(price.change24h).toFixed(1);
+    const isDrop = type === "VALUE_DROP";
+    const wanted = threshold ?? DEFAULT_PERCENT;
+    const moved = isDrop ? -price.change24h : price.change24h;
+    if (moved < wanted) return { met: false, isNear: moved > wanted * BACK };
+    const percent = moved.toFixed(1);
     return {
       met: true,
-      title: `${assetName} dropped ${drop}%`,
-      message: `${assetName} fell ${drop}% in 24 hours and is now at ${now}.`,
+      title: `${assetName} ${isDrop ? "dropped" : "rose"} ${percent}%`,
+      message: `${assetName} ${isDrop ? "fell" : "rose"} ${percent}% in 24 hours and is now at ${now}.`,
     };
   }
 

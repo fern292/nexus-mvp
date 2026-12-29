@@ -1,4 +1,4 @@
-import { type AlertType, hasNoLevel, isPercent, TYPES } from "@/lib/alert-text";
+import { type AlertType, hasNoLevel, isPercent, isRise, TYPES } from "@/lib/alert-text";
 import { ApiError } from "@/lib/api";
 
 /** Coins can go up more than they can go down. */
@@ -20,10 +20,10 @@ export function parseThreshold(value: unknown, type: AlertType): string | null {
   if (!/^\d{1,15}(\.\d{1,18})?$/.test(text) || Number(text) <= 0) {
     throw new ApiError(400, "Enter a number above zero");
   }
-  if (type === "TOTAL_RISE" && Number(text) > MAX_RISE) {
+  if (isRise(type) && Number(text) > MAX_RISE) {
     throw new ApiError(400, "Enter a rise of up to 1000%");
   }
-  if (isPercent(type) && type !== "TOTAL_RISE" && Number(text) > 100) {
+  if (isPercent(type) && !isRise(type) && Number(text) > 100) {
     throw new ApiError(400, "A drop can't be more than 100%");
   }
   return text;

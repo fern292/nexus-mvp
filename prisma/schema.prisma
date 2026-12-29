@@ -244,6 +244,7 @@ enum AlertType {
   PRICE_BELOW
   NEW_ASSET
   VALUE_DROP
+  VALUE_RISE
   /// All coins together, in a day
   TOTAL_DROP
   TOTAL_RISE
