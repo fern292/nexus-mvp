@@ -4,6 +4,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
+import { ShareLink } from "@/components/ShareLink";
 import { useSignInFirst } from "@/components/SignIn";
 import { cardClass, linkClass, Notice, PageHeader, Panel, Skeleton, Switch } from "@/components/ui";
 import { api, errorMessage, useApi } from "@/lib/client-api";
@@ -87,6 +88,10 @@ export function FamousOwnerView({ id }: { id: string }) {
         <Link href="/market/famous-wallets" className={linkClass}>
           {tr("All famous wallets")}
         </Link>
+        <ShareLink
+          path={`/market/famous-wallets/${owner.id}`}
+          title={tr("{0}: crypto wallets and big moves", owner.name)}
+        />
       </PageHeader>
       <Follow id={id} />
       {error && !wallet && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}

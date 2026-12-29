@@ -2342,3 +2342,65 @@ test("someone can watch for the highest price in a year", async ({ page }, { pro
   await expect(page.getByText("Ethereum reaches its highest price in a year")).toBeVisible();
   await shot(page, "alerts-year", project.name);
 });
+
+test("a coin and a famous wallet can be shared", async ({ page, context, baseURL }, {
+  project,
+}) => {
+  const isPhone = project.name === "phone";
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.addInitScript(() => {
+    const w = window as unknown as { shared: ShareData[]; refuses?: string };
+    w.shared = [];
+    navigator.share = async (data) => {
+      w.shared.push(data!);
+      if (w.refuses) throw new DOMException("No", w.refuses);
+    };
+  });
+  const shared = () => page.evaluate(() => (window as unknown as { shared: ShareData[] }).shared);
+  const dialog = page.getByRole("dialog", { name: "Share this page" });
+  const button = page.getByRole("button", { name: "Share this", exact: true });
+
+  await page.goto("/market/bitcoin");
+  await expect(button).toBeVisible();
+  await shot(page, "coin-share-button", project.name);
+  await button.click();
+  if (isPhone) {
+    expect(await shared()).toEqual([
+      { title: "Bitcoin (BTC) price and chart", url: `${baseURL}/market/bitcoin` },
+    ]);
+    // Closed without choosing: nothing happens. Not possible after all: the window with the link.
+    await page.evaluate(() => Object.assign(window, { refuses: "AbortError" }));
+    await button.click();
+    await expect.poll(async () => (await shared()).length).toBe(2);
+    await expect(dialog).toHaveCount(0);
+    await page.evaluate(() => Object.assign(window, { refuses: "NotAllowedError" }));
+    await button.click();
+  }
+  await expect(dialog.getByLabel("Link to this page")).toHaveValue(`${baseURL}/market/bitcoin`);
+  await dialog.getByRole("button", { name: "Copy" }).click();
+  await expect(dialog.getByRole("button", { name: "Copied" })).toBeVisible();
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
+    `${baseURL}/market/bitcoin`
+  );
+  await expect(dialog.getByRole("link")).toHaveText([
+    "WhatsApp",
+    "X",
+    "Facebook",
+    "Telegram",
+    "Email",
+  ]);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "share", project.name);
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+
+  await page.goto("/market/famous-wallets/tether");
+  await expect(button).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  if (!isPhone) {
+    await button.click();
+    await expect(dialog.getByLabel("Link to this page")).toHaveValue(
+      `${baseURL}/market/famous-wallets/tether`
+    );
+  }
+});

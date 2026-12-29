@@ -2247,4 +2247,13 @@ export const fr: Words = {
   "Percent below what you paid": "Pour cent en dessous de ce que vous avez payé",
   "Waiting for a purchase of this coin": "En attente d'un achat de cette crypto",
   "· You paid {0} on average": "· Vous avez payé {0} en moyenne",
+  "Share this": "Partager",
+  "Share this page": "Partager cette page",
+  "Link to this page": "Lien vers cette page",
+  "Share it on": "Partager sur",
+  "This browser didn't allow that. Select the link and copy it yourself.":
+    "Ce navigateur ne l'a pas permis. Sélectionnez le lien et copiez-le vous-même.",
+  "Whoever opens it sees this page, and nothing about you or your coins.":
+    "La personne qui l'ouvre voit cette page, et rien sur vous ni sur vos cryptos.",
+  Email: "E-mail",
 };

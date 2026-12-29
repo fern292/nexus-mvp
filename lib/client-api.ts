@@ -182,6 +182,8 @@ export interface MarketCoin {
   contract: string;
   symbol: string;
   name: string;
+  /** On the list everyone sees. Any other is only there for whoever added it. */
+  isTop: boolean;
   rank: number | null;
   price: number | null;
   marketCap: number | null;

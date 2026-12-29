@@ -136,6 +136,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   as nobody can say what one is worth. This needs an Alchemy key.
 - **Fees paid:** what your wallets on Ethereum and its networks, Bitcoin and Solana paid for their transactions, by month
   and by network, at what the coins were worth on the day. This needs an Alchemy key.
+- **Sharing a page:** a button on coin and famous wallet pages opens a phone's own share menu, or a window with the
+  link and ways to post it. Those are plain links: nothing of another site runs on Folioheron.
 - **A picture to share:** how your coins did in percent, without amounts or addresses. Your browser
   draws it, and it is never sent to Folioheron.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins

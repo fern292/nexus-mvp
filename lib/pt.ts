@@ -2212,4 +2212,13 @@ export const pt: Words = {
   "Percent below what you paid": "Porcentagem abaixo do que você pagou",
   "Waiting for a purchase of this coin": "Aguardando uma compra desta moeda",
   "· You paid {0} on average": "· Você pagou {0} em média",
+  "Share this": "Compartilhar",
+  "Share this page": "Compartilhar esta página",
+  "Link to this page": "Link para esta página",
+  "Share it on": "Compartilhar em",
+  "This browser didn't allow that. Select the link and copy it yourself.":
+    "Este navegador não permitiu. Selecione o link e copie você mesmo.",
+  "Whoever opens it sees this page, and nothing about you or your coins.":
+    "Quem abrir verá esta página, e nada sobre você nem suas moedas.",
+  Email: "E-mail",
 };

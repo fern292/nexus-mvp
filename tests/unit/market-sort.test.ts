@@ -10,6 +10,7 @@ const coin = (name: string, symbol: string, price: number | null): MarketCoin =>
   symbol,
   name,
   price,
+  isTop: true,
   rank: null,
   marketCap: null,
   volume24h: null,

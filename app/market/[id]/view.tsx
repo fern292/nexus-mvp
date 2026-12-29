@@ -13,6 +13,7 @@ import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
 import { PositionPanel } from "@/components/PositionPanel";
 import { RangePicker } from "@/components/RangePicker";
+import { ShareLink } from "@/components/ShareLink";
 import { LookingAround, useSignInFirst } from "@/components/SignIn";
 import {
   cardClass,
@@ -39,7 +40,7 @@ import { formatAmount } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
 import type { Range } from "@/lib/history";
 import type { Purchase } from "@/lib/position";
-import { useMarketPicks } from "@/lib/use-market";
+import { coinPath, useMarketPicks } from "@/lib/use-market";
 
 const RANGE_WORDS: Record<Range, string> = {
   "1D": "in a day",
@@ -389,6 +390,13 @@ export function CoinView({
             <Icon name="plus" className="h-5 w-5" />
             {tr("Add to portfolio")}
           </button>
+          {/* One that someone added is only there for them. */}
+          {from !== "portfolio" && coin.isTop && (
+            <ShareLink
+              path={coinPath(coin)}
+              title={tr("{0} ({1}) price and chart", coin.name, coin.symbol)}
+            />
+          )}
         </div>
       </div>
       {message && <Notice tone="info">{tr.any(message)}</Notice>}
