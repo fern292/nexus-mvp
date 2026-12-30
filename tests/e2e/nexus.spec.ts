@@ -2998,6 +2998,22 @@ test("anyone sees how far coins are from their record", async ({ page }, { proje
   await shot(page, "records", project.name);
 });
 
+test("anyone sees how bumpy a coin is", async ({ page }, { project }) => {
+  await page.goto("/market/bitcoin");
+  await page.getByRole("link", { name: "How bumpy is it?" }).click();
+  await expect(page).toHaveURL(/\/market\/how-bumpy\/bitcoin$/);
+  await expect(page.getByRole("heading", { name: "How bumpy is Bitcoin?" })).toBeVisible();
+  // It doubled once, and there is nothing to hold it against.
+  const best = page.getByRole("row", { name: /^Best day/ });
+  await expect(best).toContainText("+100.00%");
+  await expect(best.getByRole("cell")).toHaveCount(1);
+  await page.getByRole("link", { name: "How bumpy is Ethereum?" }).click();
+  await expect(page.getByRole("heading", { name: "How bumpy is Ethereum?" })).toBeVisible();
+  await expect(best.getByRole("cell")).toHaveCount(2);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "how-bumpy", project.name);
+});
+
 test("anyone can check an address, which stays in their browser", async ({ page }, { project }) => {
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));

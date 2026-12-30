@@ -37,6 +37,7 @@ import {
 } from "@/lib/client-api";
 import { LARGEST_COIN, largeAsPath } from "@/lib/as-large-as";
 import { regularQuestion } from "@/lib/buying-regularly";
+import { bumpyPath } from "@/lib/bumps";
 import { pairPath } from "@/lib/convert";
 import { PRICE_BOX } from "@/lib/price-box";
 import { profitPath } from "@/lib/profit";
@@ -134,6 +135,9 @@ function PriceChart({
         </Link>
         <Link href={coinQuestion(coin.id ?? coin.contract)} className={linkClass}>
           {tr("What if you had bought it years ago?")}
+        </Link>
+        <Link href={bumpyPath(coin.id ?? coin.contract)} className={linkClass}>
+          {tr("How bumpy is it?")}
         </Link>
         {coin.price !== null && (
           <Link

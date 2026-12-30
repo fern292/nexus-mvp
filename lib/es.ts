@@ -3144,4 +3144,33 @@ export const es: Words = {
   "Nobody can bring back what was sent. This page can't tell whether the person behind an address is honest.":
     "Nadie puede recuperar lo que se envió. Esta página no puede saber si la persona detrás de una dirección es honesta.",
   "How to spot a crypto scam": "Cómo reconocer una estafa cripto",
+  "How bumpy is a coin?": "¿Qué tan inestable es una moneda?",
+  "How bumpy is it?": "¿Qué tan inestable es?",
+  "How bumpy is {0}?": "¿Qué tan inestable es {0}?",
+  "See the best and worst day of any of 1,000 coins in the last year, its deepest fall, and how much it moves on a usual day next to Bitcoin.":
+    "Mira el mejor y el peor día de cualquiera de 1,000 monedas en el último año, su mayor caída y cuánto se mueve en un día normal junto a Bitcoin.",
+  "The best and worst day of {0} in the last year, its deepest fall, and how much it moves on a usual day next to Bitcoin.":
+    "El mejor y el peor día de {0} en el último año, su mayor caída y cuánto se mueve en un día normal junto a Bitcoin.",
+  "On a usual day {0} moves {1}, up or down.":
+    "En un día normal, {0} se mueve {1}, hacia arriba o hacia abajo.",
+  "That is about as much as Bitcoin.": "Es más o menos lo mismo que Bitcoin.",
+  "That is {0} times as much as Bitcoin.": "Es {0} veces lo que se mueve Bitcoin.",
+  "That is less than Bitcoin, which moves {0}.": "Es menos que Bitcoin, que se mueve {0}.",
+  "Too few prices of {0} are known to say how bumpy it is.":
+    "Se conocen muy pocos precios de {0} para decir qué tan inestable es.",
+  "Usual day": "Día normal",
+  "Best day": "Mejor día",
+  "Worst day": "Peor día",
+  "Deepest fall": "Mayor caída",
+  "Days that moved more than {0}": "Días con más de {0} de movimiento",
+  "The last year, from day to day": "El último año, de un día a otro",
+  "{0} would have become {1} on the worst day.": "{0} se habrían vuelto {1} en el peor día.",
+  "Bought at the top, before the deepest fall, it would have gone down to {0}.":
+    "Comprando en lo más alto, antes de la mayor caída, habrían bajado a {0}.",
+  "This goes by one price a day in dollars, around noon universal time. Within a day a price can swing further.":
+    "Se basa en un precio por día en dólares, cerca del mediodía en hora universal. Dentro de un día el precio puede moverse más.",
+  "A bumpy coin can fall as fast as it rises. Only put in what you could do without for years.":
+    "Una moneda inestable puede caer tan rápido como sube. Pon solo lo que no vas a necesitar en años.",
+  "A calm year doesn't promise another one.": "Un año tranquilo no promete otro igual.",
+  "From {0} to {1}": "Del {0} al {1}",
 };

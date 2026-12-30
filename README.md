@@ -141,6 +141,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   have drifted away, and how low each went in seven days. CoinGecko says which coins those are, so nobody has to keep a list.
 - **How far from their record?** `/market/records` has the hundred largest coins with the most each ever cost, when that was, how far
   below it they are and what they would have to rise to get back. The records come along with the prices, once an hour.
+- **How bumpy is a coin?** `/market/how-bumpy` has the best and worst day of any coin in the last year, its deepest fall, and how much
+  it moves on a usual day next to Bitcoin. It goes by one price a day. `/market/how-bumpy/solana` is about Solana.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of
   someone's own wallets, the contract of a token or one nobody has the key to, and compares two addresses letter by letter. It warns about
   one that only begins and ends like a known one. `lib/read-address.ts` does all of it in the browser, and the address is never sent.

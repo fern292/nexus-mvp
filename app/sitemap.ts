@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
+import { bumpyPath, HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -32,6 +33,7 @@ const PAGES = [
   NETWORK_FEES,
   STABLECOINS,
   RECORDS,
+  HOW_BUMPY,
   CHECK_ADDRESS,
   "/market/famous-wallets",
   "/market/big-moves",
@@ -59,6 +61,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listed.map(({ id }) => `/market/${encodeURIComponent(id)}`),
     ...largest.map(({ id }) => coinQuestion(id)),
     ...largest.map(({ id }) => regularQuestion(id)),
+    ...largest.map(({ id }) => bumpyPath(id)),
     ...ASKED_SMALLER.filter(({ id }) => listed.some((c) => c.id === id)).map(({ id }) =>
       largeAsPath(id)
     ),

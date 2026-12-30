@@ -51,6 +51,7 @@ const PAGES = [
     "market/stablecoins",
     "market/records",
     "market/check-address",
+    "market/how-bumpy/ethereum",
     "shared",
   ],
   [

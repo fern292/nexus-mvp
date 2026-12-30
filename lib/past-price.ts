@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api-error";
+import { BUMP_DAYS, type BumpsAnswer, measureBumps, YARDSTICK } from "@/lib/bumps";
 import { buyingDays, type Every, followPlan, type PlanResult } from "@/lib/buying-plan";
 import { DOLLARS } from "@/lib/currency";
 import { getDailyRates } from "@/lib/daily-rates";
@@ -6,7 +7,9 @@ import { listRates } from "@/lib/exchange-rates";
 import { daysBetween, type Since } from "@/lib/had-bought";
 import { logError } from "@/lib/log";
 import { type ListedCoin, priceKey } from "@/lib/market";
+import { daysBefore } from "@/lib/price-moves";
 import { getDailyPrices, getPricesOn } from "@/lib/prices";
+import { COIN_PREFIX } from "@/lib/tokens";
 
 /** What a coin cost on a day, and what the currency was worth then. */
 export interface DayPrice {
@@ -115,4 +118,25 @@ export async function readRegular(
   };
   const result = followPlan(days, 1, priceOn, { day: today, price: coin.price * perUsdNow });
   return { ...about, result, missing: result ? null : "rate" };
+}
+
+/** How much a coin moved from day to day over the last year, next to Bitcoin. */
+export async function readBumps(coin: ListedCoin): Promise<BumpsAnswer> {
+  const { id, contract, name, symbol } = coin;
+  const days = daysBefore(BUMP_DAYS + 1);
+  const [own, bitcoin] = await Promise.all([
+    readPastPrices(coin, days),
+    id === YARDSTICK
+      ? null
+      : getDailyPrices(`${COIN_PREFIX}${YARDSTICK}`, days).catch((err) => {
+          // The coin itself is worth showing without it.
+          logError("[prices] Past prices of Bitcoin failed:", err);
+          return null;
+        }),
+  ]);
+  return {
+    coin: { id, contract, name, symbol },
+    own: measureBumps(days, own),
+    bitcoin: bitcoin && measureBumps(days, bitcoin),
+  };
 }
