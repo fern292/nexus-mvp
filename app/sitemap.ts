@@ -3,6 +3,7 @@ import { appUrl } from "@/lib/config";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
+import { coinQuestion, HAD_BOUGHT } from "@/lib/had-bought";
 import { logError } from "@/lib/log";
 import { marketCoins } from "@/lib/market-data";
 
@@ -14,6 +15,7 @@ const PAGES = [
   "/market/today",
   "/market/compare",
   CONVERTER,
+  HAD_BOUGHT,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
@@ -37,6 +39,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...GUIDES.map((id) => `/guides/${id}`),
     ...FAMOUS.map(({ id }) => `/market/famous-wallets/${id}`),
     ...listed.map(({ id }) => `/market/${encodeURIComponent(id)}`),
+    ...largest.map(({ id }) => coinQuestion(id)),
     ...largest.flatMap(({ id }) => COMMON_CURRENCIES.map((code) => pairPath(id, code))),
   ].map((path) => ({ url: `${appUrl()}${path}` }));
 }

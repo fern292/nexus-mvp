@@ -35,6 +35,10 @@ describe("search engines", () => {
     expect(urls).toContain("/market/a%26b");
     expect(urls.filter((u) => u.startsWith("/market/convert/"))).toHaveLength(6);
     expect(urls).toContain("/market/convert/bitcoin-to-eur");
+    expect(urls).toContain("/market/what-if");
+    expect(urls.filter((u) => u.startsWith("/market/what-if/"))).toEqual([
+      "/market/what-if/bitcoin",
+    ]);
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);
     expect(new Set(urls).size).toBe(urls.length);
     expect(robots().sitemap).toMatch(/\/sitemap\.xml$/);

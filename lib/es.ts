@@ -2442,4 +2442,33 @@ export const es: Words = {
     "Folioheron no calcula el impuesto en sí, porque depende de tus ingresos y de tu provincia. Es un registro para ayudarte, no asesoría fiscal.",
   "There are no exchange rates just now. Try again in a minute.":
     "No hay tipos de cambio en este momento. Inténtalo de nuevo en un minuto.",
+  "What if I had bought?": "¿Y si hubiera comprado?",
+  "What if I had bought crypto?": "¿Y si hubiera comprado criptomonedas?",
+  "What if I had bought {0}?": "¿Y si hubiera comprado {0}?",
+  "What if you had bought {0} of {1} on {2}?": "¿Y si hubieras comprado {0} de {1} el {2}?",
+  "What if you had bought it years ago?": "¿Y si la hubieras comprado hace años?",
+  "What if it was {0}?": "¿Y si fuera {0}?",
+  "Pick a coin, an amount and a day, and see what it would be worth now. With real prices, for 1,000 coins and more than seventy currencies.":
+    "Elige una moneda, una cantidad y un día, y mira cuánto valdría ahora. Con precios reales, para 1,000 monedas y más de setenta divisas.",
+  "Pick a coin, an amount and a day, and see what it would be worth now":
+    "Elige una moneda, una cantidad y un día, y mira cuánto valdría ahora",
+  "Pick an amount and a day, and see what {0} bought back then would be worth now.":
+    "Elige una cantidad y un día, y mira cuánto valdría ahora {0} comprado entonces.",
+  "You would have bought": "Habrías comprado",
+  "at {0} each": "a {0} cada una",
+  "One {0} now": "Un {0} ahora",
+  "The answer": "La respuesta",
+  "The purchase": "La compra",
+  "{0} would be {1} now": "{0} serían {1} ahora",
+  "since {0}, if you had kept your {1}": "desde el {0}, si hubieras conservado tu {1}",
+  "There is no price of {0} from {1}. The first one after it is from {2}, so this counts from then.":
+    "No hay ningún precio de {0} del {1}. El primero después es del {2}, así que se cuenta desde entonces.",
+  "Type a number, such as 100.": "Escribe un número, como 100.",
+  "Choose a day between {0} and today.": "Elige un día entre el {0} y hoy.",
+  "There is no exchange rate for that day in this currency. Try US dollars.":
+    "No hay tipo de cambio de ese día para esta divisa. Prueba con dólares estadounidenses.",
+  "Bought on": "Comprada el",
+  "1 year ago": "Hace 1 año",
+  "{0} years ago": "Hace {0} años",
+  "Other coins": "Otras monedas",
 };

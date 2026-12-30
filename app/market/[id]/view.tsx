@@ -36,6 +36,7 @@ import {
   type SafetyAnswer,
 } from "@/lib/client-api";
 import { pairPath } from "@/lib/convert";
+import { coinQuestion } from "@/lib/had-bought";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
@@ -128,6 +129,9 @@ function PriceChart({
           className={linkClass}
         >
           {tr("What if you had bought it regularly?")}
+        </Link>
+        <Link href={coinQuestion(coin.id ?? coin.contract)} className={linkClass}>
+          {tr("What if you had bought it years ago?")}
         </Link>
         <Link
           href={`/market/compare?a=${encodeURIComponent(coin.id ?? coin.contract)}`}

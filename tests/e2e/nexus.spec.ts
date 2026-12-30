@@ -2657,6 +2657,40 @@ test("anyone can turn a coin into their own money", async ({ page }, { project }
   expect((await page.goto("/market/convert/bitcoin-to-nothing"))?.status()).toBe(404);
 });
 
+test("anyone can see what a coin bought long ago would be worth", async ({ page }, { project }) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "What if I had bought?" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if I had bought Bitcoin?");
+  const answer = page.getByRole("region", { name: "The answer" });
+  // It was $25,050 then, and is $49,300 on the market now.
+  await expect(answer.getByRole("heading")).toHaveText("$100.00 would be $196.81 now");
+  await page.getByLabel("Amount in USD").fill("1,000");
+  await expect(answer.getByRole("heading")).toHaveText("$1,000.00 would be $1,968.06 now");
+  await page.getByLabel("Amount in USD").fill("a lot");
+  await expect(page.getByText("Type a number, such as 100.")).toBeVisible();
+  await page.getByLabel("Amount in USD").fill("50");
+  await page.getByLabel("Bought on").fill("2008-01-01");
+  await expect(page.getByText("Choose a day between Jan 3, 2009 and today.")).toBeVisible();
+  await page.getByRole("button", { name: "3 years ago" }).click();
+  await expect(answer).toContainText("+$48.40");
+  await page.getByRole("button", { name: /Change/ }).click();
+  await page.getByLabel("Find a coin").fill("kaspa");
+  await page.getByRole("button", { name: /Kaspa/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if I had bought Kaspa?");
+  await expect(answer).toContainText("KAS");
+  await expect(answer.locator("svg.recharts-surface")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "had-bought", project.name);
+  // The address asks the same again.
+  await expect(page).toHaveURL(/\/market\/what-if\/kaspa\?amount=50&currency=USD&day=20/);
+  await page.reload();
+  await expect(answer.getByRole("heading")).toHaveText("$50.00 would be $100.00 now");
+  await expect(page).toHaveTitle(/What if you had bought \$50\.00 of Kaspa on /);
+  await page.getByRole("link", { name: "More about Kaspa" }).click();
+  await page.getByRole("link", { name: "What if you had bought it years ago?" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if I had bought Kaspa?");
+});
+
 test("anyone can read the short guides", async ({ page }, { project }) => {
   await page.goto("/help");
   await page.getByRole("link", { name: "short guides" }).click();

@@ -2483,4 +2483,33 @@ export const fr: Words = {
     "Folioheron ne calcule pas l'impôt lui-même, car il dépend de vos revenus et de votre province. C'est un relevé pour vous aider, pas un conseil fiscal.",
   "There are no exchange rates just now. Try again in a minute.":
     "Il n'y a pas de taux de change pour le moment. Réessayez dans une minute.",
+  "What if I had bought?": "Et si j'avais acheté ?",
+  "What if I had bought crypto?": "Et si j'avais acheté des cryptos ?",
+  "What if I had bought {0}?": "Et si j'avais acheté {0} ?",
+  "What if you had bought {0} of {1} on {2}?": "Et si vous aviez acheté pour {0} de {1} le {2} ?",
+  "What if you had bought it years ago?": "Et si vous l'aviez acheté il y a des années ?",
+  "What if it was {0}?": "Et si c'était {0} ?",
+  "Pick a coin, an amount and a day, and see what it would be worth now. With real prices, for 1,000 coins and more than seventy currencies.":
+    "Choisissez une crypto, un montant et un jour, et voyez ce que cela vaudrait maintenant. Avec de vrais prix, pour 1 000 cryptos et plus de soixante-dix devises.",
+  "Pick a coin, an amount and a day, and see what it would be worth now":
+    "Choisissez une crypto, un montant et un jour, et voyez ce que cela vaudrait maintenant",
+  "Pick an amount and a day, and see what {0} bought back then would be worth now.":
+    "Choisissez un montant et un jour, et voyez ce que vaudrait maintenant {0} acheté à l'époque.",
+  "You would have bought": "Vous auriez acheté",
+  "at {0} each": "à {0} l'unité",
+  "One {0} now": "Un {0} maintenant",
+  "The answer": "La réponse",
+  "The purchase": "L'achat",
+  "{0} would be {1} now": "{0} vaudraient {1} maintenant",
+  "since {0}, if you had kept your {1}": "depuis le {0}, si vous aviez gardé vos {1}",
+  "There is no price of {0} from {1}. The first one after it is from {2}, so this counts from then.":
+    "Il n'y a pas de prix de {0} pour le {1}. Le premier ensuite est du {2}, donc le calcul part de là.",
+  "Type a number, such as 100.": "Saisissez un nombre, comme 100.",
+  "Choose a day between {0} and today.": "Choisissez un jour entre le {0} et aujourd'hui.",
+  "There is no exchange rate for that day in this currency. Try US dollars.":
+    "Il n'y a pas de taux de change de ce jour pour cette devise. Essayez les dollars américains.",
+  "Bought on": "Acheté le",
+  "1 year ago": "Il y a 1 an",
+  "{0} years ago": "Il y a {0} ans",
+  "Other coins": "Autres cryptos",
 };

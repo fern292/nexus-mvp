@@ -108,6 +108,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   coins that rose and fell the most, the largest coins, and the largest moves by famous wallets.
 - **Converter:** `/market/convert` turns any coin on the list into one of more than seventy currencies and back, open to everyone.
   Each pair has an address of its own, such as `/market/convert/bitcoin-to-eur`, and search engines get those of the ten largest coins.
+- **What if I had bought?** `/market/what-if` says what an amount of any coin, bought on a day in the past, would be worth now, in
+  any of those currencies at the exchange rate of each day, with a chart. Open to everyone, and each question has an address that can be shared.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

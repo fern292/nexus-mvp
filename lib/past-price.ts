@@ -1,0 +1,57 @@
+import { ApiError } from "@/lib/api-error";
+import { DOLLARS } from "@/lib/currency";
+import { getDailyRates } from "@/lib/daily-rates";
+import { listRates } from "@/lib/exchange-rates";
+import { daysBetween, type Since } from "@/lib/had-bought";
+import { logError } from "@/lib/log";
+import { type ListedCoin, priceKey } from "@/lib/market";
+import { getDailyPrices } from "@/lib/prices";
+
+export interface SinceAnswer {
+  coin: Pick<ListedCoin, "id" | "contract" | "name" | "symbol">;
+  since: Since | null;
+  /** What isn't known when there is no answer. */
+  missing: "price" | "rate" | null;
+}
+
+/** What a coin cost on a day, what it costs now, and in between, with the exchange rates. */
+export async function readSince(coin: ListedCoin, day: string, code: string): Promise<SinceAnswer> {
+  const { id, contract, name, symbol } = coin;
+  const nothing = (missing: "price" | "rate") => ({
+    coin: { id, contract, name, symbol },
+    since: null,
+    missing,
+  });
+  const today = new Date().toISOString().slice(0, 10);
+  const isDollars = code === DOLLARS.code;
+  const [prices, daily, rates] = await Promise.all([
+    // Any day will do to get all of those around it, and one of each stretch is in here.
+    getDailyPrices(priceKey(coin), [...daysBetween(day, today), today]).catch((err) => {
+      logError("[prices] Past prices failed:", err);
+      throw new ApiError(502, "Past prices can't be read just now. Try again in a minute.");
+    }),
+    getDailyRates(code),
+    listRates(),
+  ]);
+  const usdNow = coin.price;
+  if (usdNow === null || !(usdNow > 0)) return nothing("price");
+  const perUsdNow = isDollars ? 1 : rates[code];
+  if (!perUsdNow) return nothing("rate");
+  const now = { day: today, usd: usdNow, perUsd: perUsdNow };
+  if (day >= today) {
+    return { ...nothing("price"), since: { then: now, now, between: [] }, missing: null };
+  }
+
+  // A coin that is younger is bought on the first day it had a price.
+  const first = [...prices.keys()].filter((d) => d >= day && d < today).sort()[0];
+  if (!first) return nothing("price");
+  const quote = (on: string) => {
+    const usd = prices.get(on);
+    const perUsd = isDollars ? 1 : daily?.on(on);
+    return usd && perUsd ? { day: on, usd, perUsd } : null;
+  };
+  const then = quote(first);
+  if (!then) return nothing("rate");
+  const between = daysBetween(first, today).flatMap((on) => quote(on) ?? []);
+  return { ...nothing("price"), since: { then, now, between }, missing: null };
+}

@@ -14,6 +14,8 @@ import {
 import { Change } from "@/components/ui";
 import type { Mark } from "@/lib/chart-marks";
 import type { Mover, Slice } from "@/lib/client-api";
+import type { Currency } from "@/lib/currency";
+import { formatUsd } from "@/lib/format";
 import { COVER } from "@/lib/hidden";
 import type { Range } from "@/lib/history";
 import type { Tr } from "@/lib/language";
@@ -225,12 +227,15 @@ export function MoverBars({ movers }: { movers: Mover[] }) {
 /** What was paid so far, in steps, and what it was worth on those days. */
 export function PlanChart({
   points,
+  currency,
 }: {
   points: Array<{ at: string; paidUsd: number; worthUsd: number }>;
+  /** Instead of the one that all of Folioheron is shown in. */
+  currency?: Currency;
 }) {
   const tr = useTr();
-  const { perUsd, code } = tr.currency;
-  const say = (amount: number) => tr.price(amount / perUsd);
+  const { perUsd, code } = currency ?? tr.currency;
+  const say = (amount: number) => formatUsd(amount, { code, perUsd: 1 });
   const data = points.map((p) => ({
     at: Date.parse(p.at),
     paid: p.paidUsd * perUsd,

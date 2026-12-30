@@ -2,8 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { CONVERTER } from "@/lib/convert";
-import { sourceOf, VIA } from "@/lib/visit-sources";
+import { pageOf, sourceOf, VIA } from "@/lib/visit-sources";
 
 /** Whether this page was reached from somewhere else, and not by reloading it or going back. */
 function cameFromElsewhere(): boolean {
@@ -18,9 +17,7 @@ function cameFromElsewhere(): boolean {
  * from, only the name of a well-known website goes along.
  */
 export function CountPage() {
-  const path = usePathname();
-  // Its address changes with every coin and currency someone picks, on what is still one page.
-  const page = path.startsWith(`${CONVERTER}/`) ? CONVERTER : path;
+  const page = pageOf(usePathname());
   const last = useRef<string | null>(null);
   useEffect(() => {
     if (last.current === page) return;

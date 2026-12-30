@@ -1,9 +1,10 @@
 import { CONVERTER } from "@/lib/convert";
 import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
+import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
-import { SOURCES } from "@/lib/visit-sources";
+import { pageOf, SOURCES } from "@/lib/visit-sources";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KEEP_DAYS = 400;
@@ -22,6 +23,7 @@ const PAGES = new Set([
   CONVERTER,
   "/market/famous-wallets",
   "/market/today",
+  HAD_BOUGHT,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",
@@ -52,12 +54,12 @@ export const isProgram = (userAgent: string | null) => !userAgent || PROGRAM.tes
  */
 export async function countedPage(path: unknown): Promise<string | null> {
   if (typeof path !== "string" || path.length > 200) return null;
-  if (PAGES.has(path)) return path;
+  // Which coin and currency would make for hundreds of lines.
+  const page = pageOf(path);
+  if (PAGES.has(page)) return page;
   if (/^\/portfolio\/[^/]+$/.test(path)) return "/portfolio/a-coin";
   const famous = path.match(/^\/market\/famous-wallets\/([a-z0-9-]+)$/);
   if (famous) return famousOwner(famous[1]) ? path : null;
-  // Which coin and currency would make for hundreds of lines.
-  if (path.startsWith(`${CONVERTER}/`)) return CONVERTER;
   const coin = path.match(/^\/market\/([^/]+)$/);
   if (!coin) return null;
   let id: string;

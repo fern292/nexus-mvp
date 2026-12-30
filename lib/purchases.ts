@@ -1,6 +1,7 @@
 import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { toAmount } from "@/lib/format";
+import { FIRST_DAY } from "@/lib/had-bought";
 import { refreshPrices, takeSnapshot } from "@/lib/portfolio";
 import { applyTrades, findTypedPortfolio } from "@/lib/typed-amounts";
 import { nameCoins, type NamedCoin } from "@/lib/coin-names";
@@ -24,7 +25,6 @@ import { assetsIn, withLock } from "@/lib/scope";
 import { readNumber } from "@/lib/typed-number";
 
 export const MAX_PURCHASES = 6000;
-const FIRST_DAY = "2009-01-03"; // Bitcoin's first block
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 /** A day written as 2026-03-14, as midnight UTC. */

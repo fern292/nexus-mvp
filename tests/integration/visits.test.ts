@@ -60,6 +60,7 @@ it("doesn't write down which coin someone has or added, or an address that isn't
   await open("/market/famous-wallets/tether");
   await open("/market/convert/bitcoin-to-eur");
   await open("/market/convert");
+  await open("/market/what-if/bitcoin");
   await open("/shared");
   for (const page of ["/wp-admin", "/market/famous-wallets/me", "/market/%", "/x@y.com", 5, null]) {
     await open(page);
@@ -68,6 +69,7 @@ it("doesn't write down which coin someone has or added, or an address that isn't
     "/portfolio/a-coin": [2, 0],
     "/market/another-coin": [2, 0],
     "/market/convert": [2, 0],
+    "/market/what-if": [1, 0],
     "/shared": [1, 0],
     "/market/famous-wallets/tether": [1, 0],
   });
