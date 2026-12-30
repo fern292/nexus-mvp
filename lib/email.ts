@@ -13,9 +13,6 @@ export interface Email {
   headers?: Record<string, string>;
 }
 
-const ENTITIES: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" };
-export const escapeHtml = (text: string) => text.replace(/[&<>"]/g, (c) => ENTITIES[c]);
-
 const post = (path: string, body: unknown) =>
   fetch(`${url()}${path}`, {
     method: "POST",

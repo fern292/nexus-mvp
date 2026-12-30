@@ -58,8 +58,16 @@ export const NO_SOURCE = "Unknown";
 export const OTHER_SOURCE = "Another website";
 /** Only from our own share button, as a mail has no website it comes from. */
 const EMAIL = "Email";
+/** The box with a price that someone put on their own website. See lib/draw-price-box.ts. */
+export const PRICE_BOX_SOURCE = "Price box";
 
-export const SOURCES = new Set([...SITES.map(([name]) => name), EMAIL, NO_SOURCE, OTHER_SOURCE]);
+export const SOURCES = new Set([
+  ...SITES.map(([name]) => name),
+  EMAIL,
+  PRICE_BOX_SOURCE,
+  NO_SOURCE,
+  OTHER_SOURCE,
+]);
 
 /** What a link made by the share button ends with, such as `via=whatsapp`. Apps often don't say. */
 export const VIA = "via";

@@ -33,6 +33,7 @@ describe("where a visit came from", () => {
     expect(sourceOf("", "?via=whatsapp")).toBe("WhatsApp");
     expect(sourceOf("https://t.co/", "?a=1&via=email")).toBe("Email");
     expect(sourceOf("", "?via=buy-now")).toBe("Unknown");
+    expect(sourceOf("https://folioheron.com/", "?via=price+box")).toBe("Price box");
     for (const { name } of sharePlaces("https://folioheron.com/market/bitcoin", "Bitcoin")) {
       expect(SOURCES).toContain(name);
     }

@@ -7,6 +7,7 @@ import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { WORD_LIST } from "@/lib/word-list";
+import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { pageOf, SOURCES } from "@/lib/visit-sources";
 
@@ -32,6 +33,7 @@ const PAGES = new Set([
   BUYING_REGULARLY,
   PROFIT,
   AS_LARGE_AS,
+  PRICE_BOX,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",

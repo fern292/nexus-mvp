@@ -1,6 +1,7 @@
 import type { CurrentUser } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
-import { emailEnabled, escapeHtml, sendEmail, sendEmails, type Email } from "@/lib/email";
+import { emailEnabled, sendEmail, sendEmails, type Email } from "@/lib/email";
+import { escapeHtml } from "@/lib/escape-html";
 import { perDay, roomToday } from "@/lib/email-budget";
 import { logError } from "@/lib/log";
 import { prisma } from "@/lib/prisma";

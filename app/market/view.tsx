@@ -33,6 +33,7 @@ import {
   type MarketTotals,
 } from "@/lib/client-api";
 import { WORD_LIST } from "@/lib/word-list";
+import { PRICE_BOX } from "@/lib/price-box";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
@@ -606,6 +607,9 @@ export function MarketView() {
               )}{" "}
               <Link href={WORD_LIST} className={linkClass}>
                 {tr("What do these words mean?")}
+              </Link>{" "}
+              <Link href={PRICE_BOX} className={linkClass}>
+                {tr("Show a price on your own website")}
               </Link>
             </p>
             {pages > 1 && (

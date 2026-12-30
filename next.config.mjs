@@ -16,7 +16,6 @@ const nextConfig = {
         source: "/:path*",
         headers: [
           { key: "X-Content-Type-Options", value: "nosniff" },
-          { key: "X-Frame-Options", value: "DENY" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
           // Folioheron uses none of these, so nothing that sneaks in can either.
@@ -26,6 +25,12 @@ const nextConfig = {
               "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
           },
         ],
+      },
+      {
+        // No other website may show a page of Folioheron inside its own, where it could hide a button
+        // under something else. Only the price box may, which has nothing to press but a link.
+        source: "/((?!embed/[^/]+$).*)",
+        headers: [{ key: "X-Frame-Options", value: "DENY" }],
       },
     ];
   },

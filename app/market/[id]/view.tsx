@@ -38,6 +38,7 @@ import {
 import { LARGEST_COIN, largeAsPath } from "@/lib/as-large-as";
 import { regularQuestion } from "@/lib/buying-regularly";
 import { pairPath } from "@/lib/convert";
+import { PRICE_BOX } from "@/lib/price-box";
 import { profitPath } from "@/lib/profit";
 import { coinQuestion } from "@/lib/had-bought";
 import { WordLabel } from "@/components/WordLabel";
@@ -159,6 +160,14 @@ function PriceChart({
         <Link href={pairPath(coin.id ?? coin.contract, tr.currency.code)} className={linkClass}>
           {tr("Turn it into euros, pesos and more")}
         </Link>
+        {coin.isTop && coin.id && (
+          <Link
+            href={`${PRICE_BOX}?${new URLSearchParams({ coin: coin.id })}`}
+            className={linkClass}
+          >
+            {tr("Show this price on your website")}
+          </Link>
+        )}
         <Link href="/guides/how-to-read-a-price-chart" className={linkClass}>
           {tr("How to read a price chart")}
         </Link>

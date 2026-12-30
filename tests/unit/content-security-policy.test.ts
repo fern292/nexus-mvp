@@ -10,6 +10,12 @@ it("only lets WalletConnect in where it is switched on", () => {
   expect(contentSecurityPolicy("abc")).toContain("wss://relay.walletconnect.org");
 });
 
+it("shows nothing inside its pages but what is its own, and is shown inside no other", () => {
+  vi.stubEnv("NEXT_PUBLIC_WALLETCONNECT_PROJECT_ID", "");
+  expect(contentSecurityPolicy("abc")).toMatch(/frame-src 'self'(;|$)/);
+  expect(contentSecurityPolicy("abc")).toContain("frame-ancestors 'none'");
+});
+
 it("only connects to the event service where there is a key", () => {
   vi.stubEnv("ABLY_API_KEY", "");
   expect(contentSecurityPolicy("abc")).not.toContain("ably");

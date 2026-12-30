@@ -18,7 +18,7 @@ vi.mock("next/headers", () => ({
 setUpTestWorld();
 
 /** Every request the site answers, found by itself so that a new one is never forgotten. */
-const ROUTES = globSync("app/api/**/route.ts").sort();
+const ROUTES = globSync("app/**/route.ts").sort();
 const METHODS = ["GET", "POST", "PUT", "PATCH", "DELETE"] as const;
 /** What works without signing in. Anything else has to refuse. */
 const OPEN = [
@@ -45,6 +45,7 @@ const OPEN = [
   "app/api/market/today/route.ts",
   "app/api/market/trends/route.ts",
   "app/api/visits/count/route.ts",
+  "app/embed/[coin]/route.ts",
 ];
 /** These have a password or a signature of their own. */
 const FOR_MACHINES = ["app/api/cron/alerts/route.ts", "app/api/webhooks/alchemy/route.ts"];

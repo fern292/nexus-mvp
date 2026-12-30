@@ -25,7 +25,8 @@ export function contentSecurityPolicy(nonce: string): string {
     "img-src 'self' data:",
     "font-src 'self'",
     `connect-src ${connect.join(" ")}`,
-    `frame-src ${walletConnect ? WALLETCONNECT_VERIFY : "'none'"}`,
+    // Folioheron's own price box, where someone makes one for their website.
+    `frame-src 'self'${walletConnect ? ` ${WALLETCONNECT_VERIFY}` : ""}`,
     "object-src 'none'",
     "base-uri 'self'",
     "form-action 'self'",

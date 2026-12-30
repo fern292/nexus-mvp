@@ -131,6 +131,12 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **As large as Bitcoin?** `/market/as-large-as` says what one coin would cost if all of them together were worth as much as Bitcoin,
   or as any other coin on the list, and shows it for the eight largest. Open to everyone; `/market/as-large-as/bitcoin/solana` is
   Solana at the size of Bitcoin.
+- **Price box:** `/market/price-box` makes a small box with a coin's price that anyone can put on their
+  own website: they choose the coin, currency, language and look, and copy a line of code. The box is
+  `/embed/bitcoin`, the only address that other websites may show inside a page. It has no scripts,
+  cookies or session, a strict policy of its own in `lib/draw-price-box.ts`, and leads to the coin on
+  Folioheron. Visits that come from it are counted as "Price box". Every other page keeps refusing to be
+  shown inside another site.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

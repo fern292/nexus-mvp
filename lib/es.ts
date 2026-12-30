@@ -2911,4 +2911,31 @@ export const es: Words = {
   "From airdrop to whale: look up a word you came across.":
     "De airdrop a ballena: busca una palabra que hayas encontrado.",
   "What do these words mean?": "¿Qué significan estas palabras?",
+  "A crypto price box for your website": "Un recuadro con precios de cripto para tu sitio web",
+  "Show the price of Bitcoin or any of the 1,000 largest coins on your own website or blog. Free, without scripts or cookies, in four languages and more than seventy currencies.":
+    "Muestra el precio de Bitcoin o de cualquiera de las 1,000 monedas más grandes en tu sitio web o blog. Gratis, sin scripts ni cookies, en cuatro idiomas y más de setenta divisas.",
+  "A price box for your website": "Un recuadro con precios para tu sitio web",
+  "Show the price of a coin on your own website or blog, for free":
+    "Muestra gratis el precio de una moneda en tu sitio web o blog",
+  "Price of {0} by Folioheron": "Precio de {0} por Folioheron",
+  "Same as the visitor's device": "Como el dispositivo del visitante",
+  "How it looks": "Cómo se ve",
+  "Only the 1,000 largest coins can be in a price box.":
+    "Solo las 1,000 monedas más grandes pueden estar en un recuadro.",
+  "Language of the box": "Idioma del recuadro",
+  "This is what it looks like": "Así se ve",
+  "Code for your website": "Código para tu sitio web",
+  "Copy the code": "Copiar el código",
+  "This browser didn't allow that. Select the code and copy it yourself.":
+    "Este navegador no lo permitió. Selecciona el código y cópialo tú.",
+  "How to use it": "Cómo usarlo",
+  "Paste the code where the box should be. In WordPress, add a block called “Custom HTML” and paste it there.":
+    "Pega el código donde quieras el recuadro. En WordPress, añade un bloque llamado “HTML personalizado” y pégalo ahí.",
+  "The box has no scripts and no cookies, and doesn't follow your visitors. Whoever clicks it goes to the coin on Folioheron.":
+    "El recuadro no tiene scripts ni cookies, y no sigue a tus visitantes. Quien haga clic en él va a la moneda en Folioheron.",
+  "Show a price on your own website": "Muestra un precio en tu sitio web",
+  "Show this price on your website": "Muestra este precio en tu sitio web",
+  "Coin not found": "No se encontró la moneda",
+  "The price is read each time someone opens your page, and the box says what time it is from.":
+    "El precio se lee cada vez que alguien abre tu página, y el recuadro dice de qué hora es.",
 };

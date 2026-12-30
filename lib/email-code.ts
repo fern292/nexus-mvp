@@ -1,6 +1,7 @@
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 import { ApiError } from "@/lib/api-error";
-import { escapeHtml, sendEmail } from "@/lib/email";
+import { sendEmail } from "@/lib/email";
+import { escapeHtml } from "@/lib/escape-html";
 import type { Tr } from "@/lib/language";
 import { logError } from "@/lib/log";
 import { prisma } from "@/lib/prisma";

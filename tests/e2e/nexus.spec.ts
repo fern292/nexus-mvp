@@ -1,3 +1,5 @@
+import { createServer } from "node:http";
+import type { AddressInfo } from "node:net";
 import writeExcelFile from "write-excel-file/node";
 import { createHmac } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
@@ -550,7 +552,10 @@ test("a visitor watches the market", async ({ page }, { project }) => {
   await expect(page.getByText("A second paragraph.")).toHaveCount(0);
   await page.getByRole("button", { name: "Read more" }).click();
   await expect(page.getByText("A second paragraph.")).toBeVisible();
-  await expect(page.getByRole("link", { name: "Website" })).toHaveAttribute("rel", /noreferrer/);
+  await expect(page.getByRole("link", { name: "Website", exact: true })).toHaveAttribute(
+    "rel",
+    /noreferrer/
+  );
   await expect(page.getByText("in a week")).toBeVisible();
   await page.getByRole("button", { name: "One year" }).click();
   await expect(page.getByText("in a year")).toBeVisible();
@@ -2927,6 +2932,58 @@ test("anyone can see a coin at the size of Bitcoin", async ({ page }, { project 
   await page.goto("/market");
   await page.getByRole("link", { name: "As large as Bitcoin?" }).click();
   await expect(title).toHaveText("What if Ethereum was as large as Bitcoin?");
+});
+
+test("anyone can put a price on their own website, but no other page", async ({
+  page,
+  context,
+  baseURL,
+}, { project }) => {
+  await page.goto("/market/kaspa");
+  await page.getByRole("link", { name: "Show this price on your website" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("A price box for your website");
+  await page.getByLabel("Language of the box").selectOption("es");
+  await page.getByLabel("Light or dark").selectOption("dark");
+  const box = page.frameLocator("iframe");
+  await expect(box.getByRole("link")).toContainText("$0.0243");
+  await expect(box.getByRole("link")).toContainText("+9.40% en un día");
+  // Its own style works, though it may have no other.
+  await expect(box.getByRole("link")).toHaveCSS("border-radius", "16px");
+  // The same in both, or the browser fills the corners.
+  await expect(box.locator("html")).toHaveCSS("color-scheme", "dark");
+  await expect(page.locator("iframe")).toHaveCSS("color-scheme", "dark");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "price-box", project.name);
+  const code = await page.getByLabel("Code for your website").inputValue();
+  expect(code).toMatch(
+    /^<iframe src="[^"]+\/embed\/kaspa\?currency=USD&amp;lang=es&amp;look=dark" title="Price of Kaspa/
+  );
+
+  // Somebody's website, which tries to show other pages as well.
+  const blog = await context.newPage();
+  const here = code.replace(/src="[^"]+(\/embed\/[^"]+)"/, `src="${baseURL}$1"`);
+  const others = ["/market", "/", "/embed/kaspa/more"].map(
+    (path) => `<iframe title="${path}" src="${baseURL}${path}"></iframe>`
+  );
+  const server = createServer((_, res) =>
+    res.setHeader("Content-Type", "text/html").end(`<h1>My blog</h1>${here}${others.join("")}`)
+  );
+  await new Promise<void>((done) => server.listen(0, "127.0.0.1", done));
+  await blog.goto(`http://127.0.0.1:${(server.address() as AddressInfo).port}/`);
+  const shown = blog.frameLocator('iframe[title^="Price of"]').getByRole("link");
+  await expect(shown).toContainText("Kaspa");
+  for (const path of ["/market", "/", "/embed/kaspa/more"]) {
+    await expect(blog.frameLocator(`iframe[title="${path}"]`).locator("body")).not.toContainText(
+      /Folioheron|not found/i
+    );
+    const { headers } = await fetch(baseURL + path);
+    expect(headers.get("x-frame-options")).toBe("DENY");
+    expect(headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+  }
+  const [opened] = await Promise.all([context.waitForEvent("page"), shown.click()]);
+  await expect(opened).toHaveURL(/\/market\/kaspa/);
+  await expect(opened.getByRole("heading", { level: 1 })).toContainText("Kaspa");
+  server.close();
 });
 
 test("a word someone doesn't know leads to what it means", async ({ page }, { project }) => {

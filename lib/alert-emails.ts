@@ -1,7 +1,8 @@
 import { ApiError } from "@/lib/api-error";
 import { appUrl } from "@/lib/config";
 import { countAlertEmail, roomToday } from "@/lib/email-budget";
-import { type Email, emailEnabled, escapeHtml, sendEmail } from "@/lib/email";
+import { type Email, emailEnabled, sendEmail } from "@/lib/email";
+import { escapeHtml } from "@/lib/escape-html";
 import { coverAmounts } from "@/lib/hidden";
 import { type Language, makeTr, readLanguage } from "@/lib/language";
 import { logError } from "@/lib/log";

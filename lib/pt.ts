@@ -2916,4 +2916,31 @@ export const pt: Words = {
   "From airdrop to whale: look up a word you came across.":
     "De airdrop a baleia: procure uma palavra que você encontrou.",
   "What do these words mean?": "O que significam estas palavras?",
+  "A crypto price box for your website": "Uma caixa com preços de cripto para o seu site",
+  "Show the price of Bitcoin or any of the 1,000 largest coins on your own website or blog. Free, without scripts or cookies, in four languages and more than seventy currencies.":
+    "Mostre o preço do Bitcoin ou de qualquer uma das 1.000 maiores moedas no seu site ou blog. Grátis, sem scripts nem cookies, em quatro idiomas e mais de setenta moedas de países.",
+  "A price box for your website": "Uma caixa com preços para o seu site",
+  "Show the price of a coin on your own website or blog, for free":
+    "Mostre de graça o preço de uma moeda no seu site ou blog",
+  "Price of {0} by Folioheron": "Preço de {0} por Folioheron",
+  "Same as the visitor's device": "Como o aparelho do visitante",
+  "How it looks": "Como fica",
+  "Only the 1,000 largest coins can be in a price box.":
+    "Só as 1.000 maiores moedas podem estar em uma caixa de preço.",
+  "Language of the box": "Idioma da caixa",
+  "This is what it looks like": "Fica assim",
+  "Code for your website": "Código para o seu site",
+  "Copy the code": "Copiar o código",
+  "This browser didn't allow that. Select the code and copy it yourself.":
+    "Este navegador não permitiu. Selecione o código e copie você mesmo.",
+  "How to use it": "Como usar",
+  "Paste the code where the box should be. In WordPress, add a block called “Custom HTML” and paste it there.":
+    "Cole o código onde a caixa deve ficar. No WordPress, adicione um bloco chamado “HTML personalizado” e cole ali.",
+  "The box has no scripts and no cookies, and doesn't follow your visitors. Whoever clicks it goes to the coin on Folioheron.":
+    "A caixa não tem scripts nem cookies, e não segue os seus visitantes. Quem clica nela vai para a moeda no Folioheron.",
+  "Show a price on your own website": "Mostre um preço no seu site",
+  "Show this price on your website": "Mostre este preço no seu site",
+  "Coin not found": "Moeda não encontrada",
+  "The price is read each time someone opens your page, and the box says what time it is from.":
+    "O preço é lido cada vez que alguém abre a sua página, e a caixa diz de que horas ele é.",
 };

@@ -28,7 +28,8 @@ export function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     {
-      source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
+      // The price box, /embed/bitcoin, has a stricter policy of its own. See lib/draw-price-box.ts.
+      source: "/((?!api|embed/[^/]+$|_next/static|_next/image|favicon.ico).*)",
       missing: [
         { type: "header", key: "next-router-prefetch" },
         { type: "header", key: "purpose", value: "prefetch" },

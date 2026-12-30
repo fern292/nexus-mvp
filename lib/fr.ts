@@ -2953,4 +2953,31 @@ export const fr: Words = {
   "From airdrop to whale: look up a word you came across.":
     "D'airdrop à baleine : cherchez un mot que vous avez croisé.",
   "What do these words mean?": "Que veulent dire ces mots ?",
+  "A crypto price box for your website": "Un encadré de prix crypto pour votre site",
+  "Show the price of Bitcoin or any of the 1,000 largest coins on your own website or blog. Free, without scripts or cookies, in four languages and more than seventy currencies.":
+    "Affichez le prix de Bitcoin ou de l'une des 1,000 plus grandes cryptos sur votre site ou blog. Gratuit, sans scripts ni cookies, en quatre langues et plus de soixante-dix devises.",
+  "A price box for your website": "Un encadré de prix pour votre site",
+  "Show the price of a coin on your own website or blog, for free":
+    "Affichez gratuitement le prix d'une crypto sur votre site ou blog",
+  "Price of {0} by Folioheron": "Prix de {0} par Folioheron",
+  "Same as the visitor's device": "Comme l'appareil du visiteur",
+  "How it looks": "Son apparence",
+  "Only the 1,000 largest coins can be in a price box.":
+    "Seules les 1,000 plus grandes cryptos peuvent figurer dans un encadré.",
+  "Language of the box": "Langue de l'encadré",
+  "This is what it looks like": "Voici le résultat",
+  "Code for your website": "Code pour votre site",
+  "Copy the code": "Copier le code",
+  "This browser didn't allow that. Select the code and copy it yourself.":
+    "Ce navigateur ne l'a pas permis. Sélectionnez le code et copiez-le vous-même.",
+  "How to use it": "Comment l'utiliser",
+  "Paste the code where the box should be. In WordPress, add a block called “Custom HTML” and paste it there.":
+    "Collez le code à l'endroit voulu. Dans WordPress, ajoutez un bloc « HTML personnalisé » et collez-le dedans.",
+  "The box has no scripts and no cookies, and doesn't follow your visitors. Whoever clicks it goes to the coin on Folioheron.":
+    "L'encadré n'a ni scripts ni cookies, et ne suit pas vos visiteurs. Un clic mène à la crypto sur Folioheron.",
+  "Show a price on your own website": "Afficher un prix sur votre site",
+  "Show this price on your website": "Afficher ce prix sur votre site",
+  "Coin not found": "Crypto introuvable",
+  "The price is read each time someone opens your page, and the box says what time it is from.":
+    "Le prix est lu chaque fois que quelqu'un ouvre votre page, et l'encadré indique son heure.",
 };

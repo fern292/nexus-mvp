@@ -48,6 +48,7 @@ describe("search engines", () => {
     ]);
     expect(urls).toContain("/market/buying-regularly");
     expect(urls).toContain("/market/profit");
+    expect(urls).toContain("/market/price-box");
     expect(urls.filter((u) => u.startsWith("/market/as-large-as"))).toEqual([
       "/market/as-large-as",
       "/market/as-large-as/bitcoin/solana",
