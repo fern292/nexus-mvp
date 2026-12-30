@@ -63,6 +63,7 @@ it("doesn't write down which coin someone has or added, or an address that isn't
   await open("/market/what-if/bitcoin");
   await open("/market/buying-regularly/bitcoin");
   await open("/market/profit");
+  await open("/market/as-large-as/bitcoin/ethereum");
   await open("/shared");
   for (const page of ["/wp-admin", "/market/famous-wallets/me", "/market/%", "/x@y.com", 5, null]) {
     await open(page);
@@ -74,6 +75,7 @@ it("doesn't write down which coin someone has or added, or an address that isn't
     "/market/what-if": [1, 0],
     "/market/buying-regularly": [1, 0],
     "/market/profit": [1, 0],
+    "/market/as-large-as": [1, 0],
     "/shared": [1, 0],
     "/market/famous-wallets/tether": [1, 0],
   });

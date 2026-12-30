@@ -16,9 +16,15 @@ export const askLabel = "mb-2 block text-[0.9375rem] font-medium text-soft";
 /** The coin a question about the past is about, and a way to pick another. */
 export function CoinField({
   coin,
+  label,
+  except = coin?.contract,
   onPick,
 }: {
   coin: SinceAnswer["coin"] | undefined;
+  /** Where the page asks for more than one. */
+  label?: string;
+  /** The contract of one that can't be picked. */
+  except?: string;
   onPick: (coin: string) => void;
 }) {
   const tr = useTr();
@@ -27,7 +33,7 @@ export function CoinField({
   return (
     <div>
       <span id={id} className={askLabel}>
-        {tr("Coin")}
+        {label ?? tr("Coin")}
       </span>
       <button
         onClick={() => setPicking(true)}
@@ -41,7 +47,7 @@ export function CoinField({
       {isPicking && (
         <Dialog title={tr("Choose a coin")} onClose={() => setPicking(false)}>
           <CoinChooser
-            except={coin?.contract}
+            except={except}
             onPick={(picked) => {
               setPicking(false);
               onPick(picked.id ?? picked.contract);

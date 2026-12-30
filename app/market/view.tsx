@@ -360,6 +360,9 @@ export function MarketView() {
         <Link href="/market/profit" className={secondaryButton}>
           {tr("Profit calculator")}
         </Link>
+        <Link href="/market/as-large-as" className={secondaryButton}>
+          {tr("As large as Bitcoin?")}
+        </Link>
         <Link href="/market/compare" className={secondaryButton}>
           {tr("Compare two coins")}
         </Link>

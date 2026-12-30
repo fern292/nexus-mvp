@@ -128,6 +128,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Profit calculator:** `/market/profit` says what buying a coin at one price and selling it at another would bring in, after the
   fees of both, and the price at which nothing is lost. It works in the browser, for everyone, and starts with today's price when
   opened from the page of a coin.
+- **As large as Bitcoin?** `/market/as-large-as` says what one coin would cost if all of them together were worth as much as Bitcoin,
+  or as any other coin on the list, and shows it for the eight largest. Open to everyone; `/market/as-large-as/bitcoin/solana` is
+  Solana at the size of Bitcoin.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

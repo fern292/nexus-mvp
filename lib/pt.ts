@@ -2880,4 +2880,30 @@ export const pt: Words = {
   "Fee when you sell, in %": "Taxa na venda, em %",
   "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
     "Digite um número em cada campo, como 100. Uma taxa pode ser 0, e é menor que 100.",
+  "As large as Bitcoin?": "Tão grande quanto o Bitcoin?",
+  "What if it was as large as Bitcoin?": "E se fosse tão grande quanto o Bitcoin?",
+  "What if a coin was as large as Bitcoin?": "E se uma moeda fosse tão grande quanto o Bitcoin?",
+  "See what one coin would cost if it was as large as Bitcoin, or as any other of the 1,000 largest cryptocurrencies.":
+    "Veja quanto custaria uma moeda se fosse tão grande quanto o Bitcoin, ou quanto qualquer outra das 1,000 maiores criptomoedas.",
+  "What if {0} was as large as {1}?": "E se {0} fosse tão grande quanto {1}?",
+  "See what one {0} would cost if all of them together were worth as much as {1}.":
+    "Veja quanto custaria um {0} se todos juntos valessem tanto quanto {1}.",
+  "Nobody knows how large one of these coins is, so this can't be worked out.":
+    "Ninguém sabe o tamanho de uma destas moedas, então não dá para calcular isto.",
+  "Price now": "Preço agora",
+  "Market cap of {0}": "Valor de mercado de {0}",
+  "{0} of it would be": "{0} nesta moeda seriam",
+  "One {0} would cost {1}": "Um {0} custaria {1}",
+  "{0} times today's price": "{0} vezes o preço de hoje",
+  "This is only a sum, with as many coins around as now. It doesn't say that it will happen: most coins never get near the size of the largest ones.":
+    "É só uma conta, com tantas moedas em circulação quanto agora. Não diz que vai acontecer: a maioria das moedas nunca chega perto do tamanho das maiores.",
+  "What is a market cap?": "O que é valor de mercado?",
+  "{0} at the size of other coins": "{0} com o tamanho de outras moedas",
+  "As large as": "Tão grande quanto",
+  "Times today's": "Vezes o de hoje",
+  "See what one coin would cost at the size of another":
+    "Veja quanto custaria uma moeda com o tamanho de outra",
+  "The two coins": "As duas moedas",
+  "The other way round": "Ao contrário",
+  "Compare the two": "Comparar as duas",
 };

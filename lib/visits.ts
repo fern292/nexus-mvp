@@ -1,3 +1,4 @@
+import { AS_LARGE_AS } from "@/lib/as-large-as";
 import { CONVERTER } from "@/lib/convert";
 import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
@@ -28,6 +29,7 @@ const PAGES = new Set([
   HAD_BOUGHT,
   BUYING_REGULARLY,
   PROFIT,
+  AS_LARGE_AS,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",

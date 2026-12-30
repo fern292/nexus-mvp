@@ -2875,4 +2875,30 @@ export const es: Words = {
   "Fee when you sell, in %": "Comisión al vender, en %",
   "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
     "Escribe un número en cada campo, como 100. Una comisión puede ser 0, y es menor que 100.",
+  "As large as Bitcoin?": "¿Tan grande como Bitcoin?",
+  "What if it was as large as Bitcoin?": "¿Y si fuera tan grande como Bitcoin?",
+  "What if a coin was as large as Bitcoin?": "¿Y si una moneda fuera tan grande como Bitcoin?",
+  "See what one coin would cost if it was as large as Bitcoin, or as any other of the 1,000 largest cryptocurrencies.":
+    "Mira cuánto costaría una moneda si fuera tan grande como Bitcoin, o como cualquier otra de las 1,000 criptomonedas más grandes.",
+  "What if {0} was as large as {1}?": "¿Y si {0} fuera tan grande como {1}?",
+  "See what one {0} would cost if all of them together were worth as much as {1}.":
+    "Mira cuánto costaría un {0} si todos juntos valieran tanto como {1}.",
+  "Nobody knows how large one of these coins is, so this can't be worked out.":
+    "Nadie sabe qué tan grande es una de estas monedas, así que esto no se puede calcular.",
+  "Price now": "Precio ahora",
+  "Market cap of {0}": "Capitalización de {0}",
+  "{0} of it would be": "{0} en esta moneda serían",
+  "One {0} would cost {1}": "Un {0} costaría {1}",
+  "{0} times today's price": "{0} veces el precio de hoy",
+  "This is only a sum, with as many coins around as now. It doesn't say that it will happen: most coins never get near the size of the largest ones.":
+    "Es solo un cálculo, con tantas monedas en circulación como ahora. No dice que vaya a pasar: la mayoría de las monedas nunca se acerca al tamaño de las más grandes.",
+  "What is a market cap?": "¿Qué es la capitalización?",
+  "{0} at the size of other coins": "{0} con el tamaño de otras monedas",
+  "As large as": "Tan grande como",
+  "Times today's": "Veces el de hoy",
+  "See what one coin would cost at the size of another":
+    "Mira cuánto costaría una moneda con el tamaño de otra",
+  "The two coins": "Las dos monedas",
+  "The other way round": "Al revés",
+  "Compare the two": "Comparar las dos",
 };

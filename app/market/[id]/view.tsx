@@ -35,6 +35,7 @@ import {
   type MarketCoin,
   type SafetyAnswer,
 } from "@/lib/client-api";
+import { LARGEST_COIN, largeAsPath } from "@/lib/as-large-as";
 import { regularQuestion } from "@/lib/buying-regularly";
 import { pairPath } from "@/lib/convert";
 import { profitPath } from "@/lib/profit";
@@ -141,6 +142,11 @@ function PriceChart({
             className={linkClass}
           >
             {tr("Work out your profit")}
+          </Link>
+        )}
+        {coin.marketCap !== null && coin.id !== LARGEST_COIN && (
+          <Link href={largeAsPath(coin.id ?? coin.contract)} className={linkClass}>
+            {tr("What if it was as large as Bitcoin?")}
           </Link>
         )}
         <Link

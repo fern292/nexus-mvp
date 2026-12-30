@@ -49,7 +49,15 @@ const PAGES = [
     "market/buying-regularly/bitcoin",
     "shared",
   ],
-  ["market/profit", "guides/crypto-taxes-in-spain", "alerts", "wallets", "settings", "help"],
+  [
+    "market/profit",
+    "market/as-large-as/bitcoin/ethereum",
+    "guides/crypto-taxes-in-spain",
+    "alerts",
+    "wallets",
+    "settings",
+    "help",
+  ],
   ["guides", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
 ];
 const LOOKS = ["dark", "light"];

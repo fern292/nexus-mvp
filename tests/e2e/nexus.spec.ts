@@ -2897,6 +2897,38 @@ test("anyone can work out a profit, with the fees", async ({ page }, { project }
   await expect(answer).toContainText("You would gain 18.80% on what you paid");
 });
 
+test("anyone can see a coin at the size of Bitcoin", async ({ page }, { project }) => {
+  await page.goto("/market/kaspa");
+  await page.getByRole("link", { name: "What if it was as large as Bitcoin?" }).click();
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("What if Kaspa was as large as Bitcoin?");
+  await expect(page).toHaveTitle(/^What if Kaspa was as large as Bitcoin\?/);
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer.getByRole("heading")).toHaveText("One Kaspa would cost $36.52");
+  await expect(answer).toContainText("1,503 times today's price");
+  await expect(answer).toContainText("$150,303.03");
+  const sizes = page.getByRole("table", { name: "Kaspa at the size of other coins" });
+  await expect(sizes.getByRole("row", { name: /Ethereum/ })).toContainText("$7.11");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "as-large-as", project.name);
+  // The two can't be the same coin.
+  await page.getByRole("button", { name: /Bitcoin.*Change/ }).click();
+  await page.getByLabel("Find a coin").fill("kaspa");
+  await expect(page.getByText("No coin by that name.")).toBeVisible();
+  await page.getByLabel("Find a coin").fill("chainlink");
+  await page.getByRole("button", { name: /Chainlink/ }).click();
+  await expect(title).toHaveText("What if Kaspa was as large as Chainlink?");
+  await expect(page).toHaveURL(/as-large-as\/chainlink\/kaspa$/);
+  await page.reload();
+  await expect(title).toHaveText("What if Kaspa was as large as Chainlink?");
+  await page.getByRole("link", { name: "The other way round" }).click();
+  await expect(title).toHaveText("What if Chainlink was as large as Kaspa?");
+  await expect(answer).toContainText("0.118 times today's price");
+  await page.goto("/market");
+  await page.getByRole("link", { name: "As large as Bitcoin?" }).click();
+  await expect(title).toHaveText("What if Ethereum was as large as Bitcoin?");
+});
+
 test("anyone can read the short guides", async ({ page }, { project }) => {
   await page.goto("/help");
   await page.getByRole("link", { name: "short guides" }).click();

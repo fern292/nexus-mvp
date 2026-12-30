@@ -21,7 +21,12 @@ const coin = (id: string, isTop: boolean) => ({
 
 describe("search engines", () => {
   it("get a list of the pages open to all, and only those", async () => {
-    const coins = [coin("bitcoin", true), coin("a&b", true), coin("someones-own", false)];
+    const coins = [
+      coin("bitcoin", true),
+      coin("solana", true),
+      coin("a&b", true),
+      coin("someones-own", false),
+    ];
     await prisma.marketData.create({
       data: { key: "coins", data: coins, fetchedAt: new Date(), startedAt: new Date() },
     });
@@ -42,6 +47,10 @@ describe("search engines", () => {
     ]);
     expect(urls).toContain("/market/buying-regularly");
     expect(urls).toContain("/market/profit");
+    expect(urls.filter((u) => u.startsWith("/market/as-large-as"))).toEqual([
+      "/market/as-large-as",
+      "/market/as-large-as/bitcoin/solana",
+    ]);
     expect(urls).toContain("/market/buying-regularly/bitcoin");
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);
     expect(new Set(urls).size).toBe(urls.length);

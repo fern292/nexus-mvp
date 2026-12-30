@@ -2917,4 +2917,30 @@ export const fr: Words = {
   "Fee when you sell, in %": "Frais à la vente, en %",
   "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
     "Saisissez un nombre dans chaque champ, comme 100. Les frais peuvent être de 0, et sont inférieurs à 100.",
+  "As large as Bitcoin?": "Aussi gros que Bitcoin ?",
+  "What if it was as large as Bitcoin?": "Et si elle était aussi grosse que Bitcoin ?",
+  "What if a coin was as large as Bitcoin?": "Et si une crypto était aussi grosse que Bitcoin ?",
+  "See what one coin would cost if it was as large as Bitcoin, or as any other of the 1,000 largest cryptocurrencies.":
+    "Voyez ce que coûterait une crypto si elle était aussi grosse que Bitcoin, ou que n'importe laquelle des 1,000 plus grandes cryptomonnaies.",
+  "What if {0} was as large as {1}?": "Et si {0} était aussi gros que {1} ?",
+  "See what one {0} would cost if all of them together were worth as much as {1}.":
+    "Voyez ce que coûterait un {0} si tous ensemble valaient autant que {1}.",
+  "Nobody knows how large one of these coins is, so this can't be worked out.":
+    "Personne ne connaît la taille de l'une de ces cryptos, ce calcul est donc impossible.",
+  "Price now": "Prix actuel",
+  "Market cap of {0}": "Capitalisation de {0}",
+  "{0} of it would be": "{0} de cette crypto deviendraient",
+  "One {0} would cost {1}": "Un {0} coûterait {1}",
+  "{0} times today's price": "{0} fois le prix d'aujourd'hui",
+  "This is only a sum, with as many coins around as now. It doesn't say that it will happen: most coins never get near the size of the largest ones.":
+    "Ce n'est qu'un calcul, avec autant de cryptos en circulation qu'aujourd'hui. Il ne dit pas que cela arrivera : la plupart des cryptos n'approchent jamais la taille des plus grandes.",
+  "What is a market cap?": "Qu'est-ce qu'une capitalisation ?",
+  "{0} at the size of other coins": "{0} à la taille d'autres cryptos",
+  "As large as": "Aussi gros que",
+  "Times today's": "Fois le prix actuel",
+  "See what one coin would cost at the size of another":
+    "Voyez ce que coûterait une crypto à la taille d'une autre",
+  "The two coins": "Les deux cryptos",
+  "The other way round": "Dans l'autre sens",
+  "Compare the two": "Comparer les deux",
 };

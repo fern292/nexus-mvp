@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
+import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
 import { PROFIT } from "@/lib/profit";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
@@ -20,6 +21,7 @@ const PAGES = [
   HAD_BOUGHT,
   BUYING_REGULARLY,
   PROFIT,
+  AS_LARGE_AS,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
@@ -45,6 +47,9 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...listed.map(({ id }) => `/market/${encodeURIComponent(id)}`),
     ...largest.map(({ id }) => coinQuestion(id)),
     ...largest.map(({ id }) => regularQuestion(id)),
+    ...ASKED_SMALLER.filter(({ id }) => listed.some((c) => c.id === id)).map(({ id }) =>
+      largeAsPath(id)
+    ),
     ...largest.flatMap(({ id }) => COMMON_CURRENCIES.map((code) => pairPath(id, code))),
   ].map((path) => ({ url: `${appUrl()}${path}` }));
 }
