@@ -3018,7 +3018,7 @@ test("anyone sees the mood of the market", async ({ page }, { project }) => {
   const answer = page.getByRole("region", { name: "The answer" });
   await expect(answer.getByRole("paragraph").first()).toHaveText(/greed$/i, { timeout: 20_000 });
   await expect(page.getByRole("img", { name: /^\d+ of 100$/ })).toBeVisible();
-  await expect(page.getByText("It is at its highest price in a year.")).toBeVisible();
+  await expect(page.getByText(/below its highest price in a year\.$/)).toBeVisible();
   await expect(page.getByRole("heading", { name: "The last year" })).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "mood", project.name);

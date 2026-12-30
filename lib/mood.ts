@@ -69,8 +69,8 @@ export function moodOn(at: number, bitcoin: Prices, others: Prices[]): DayMood |
 
   // Twice as bumpy as usual is all fear, and half as bumpy all greed.
   const usual = usualMove(year);
-  if (!(usual > 0)) return null;
-  const times = usualMove([...month, price]) / usual;
+  // A price that never moved isn't bumpier than usual.
+  const times = usual > 0 ? usualMove([...month, price]) / usual : 1;
   const calm = times > 0 ? 50 - 50 * Math.log2(times) : 100;
 
   // At its highest of a year is all greed, and half of it all fear.

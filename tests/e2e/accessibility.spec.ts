@@ -50,12 +50,8 @@ const PAGES = [
     "market/fees",
     "market/stablecoins",
     "market/records",
-    "market/check-address",
-    "market/how-bumpy/ethereum",
-    "market/mood",
-    "market/halving",
-    "shared",
   ],
+  ["market/check-address", "market/how-bumpy/ethereum", "market/mood", "market/halving", "shared"],
   [
     "market/profit",
     "market/price-box?coin=bitcoin",
