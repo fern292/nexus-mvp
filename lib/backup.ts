@@ -3,8 +3,14 @@ import { isAddress } from "viem";
 import { rewardsFromNow } from "@/lib/auto-rewards";
 import { hasSwaps, swapsFromNow } from "@/lib/auto-swaps";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
-import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
-import { isAboutToken, readWait, type WaitMethod } from "@/lib/alert-text";
+import {
+  MAX_ALERTS,
+  parseCurrency,
+  parseFeeNetwork,
+  parseThreshold,
+  parseType,
+} from "@/lib/alert-input";
+import { isAboutFee, isAboutToken, readWait, type WaitMethod } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { CURRENCIES } from "@/lib/currency";
 import { type Every, nextTime } from "@/lib/buying-plan";
@@ -415,9 +421,13 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       const type = parseType(a.type);
       return {
         type,
-        contract: !isAboutToken(type) ? null : contractOf(a.contract),
-        name: maybe(a.name, (v) => text(v, 60)),
-        symbol: maybe(a.symbol, (v) => text(v, 60)),
+        ...(isAboutFee(type)
+          ? parseFeeNetwork(a.contract)
+          : {
+              contract: !isAboutToken(type) ? null : contractOf(a.contract),
+              name: maybe(a.name, (v) => text(v, 60)),
+              symbol: maybe(a.symbol, (v) => text(v, 60)),
+            }),
         threshold: parseThreshold(a.threshold, type),
         currency: parseCurrency(a.currency, type),
         ...(type === "LONG_TERM" && { wait: readWait(a.wait) }),

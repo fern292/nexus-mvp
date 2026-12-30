@@ -21,7 +21,7 @@ import { EmailSwitch } from "@/components/EmailSwitch";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
-import { describe, isAboutCost, type Alert, type AlertType } from "@/lib/alert-text";
+import { describe, isAboutCost, isAboutFee, type Alert, type AlertType } from "@/lib/alert-text";
 import { api, errorMessage, useApi } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
@@ -53,9 +53,11 @@ function AlertRow({ alert }: { alert: Alert }) {
   if (!alert.isActive) status = "Paused";
   else if (isWithoutCost) status = "Waiting for a purchase of this coin";
   else if (!alert.armed)
-    status = alert.type.startsWith("TOTAL")
-      ? "Fired, ready again once your total moves back"
-      : "Fired, ready again once the price moves back";
+    status = isAboutFee(alert.type)
+      ? "Fired, ready again once sending costs more"
+      : alert.type.startsWith("TOTAL")
+        ? "Fired, ready again once your total moves back"
+        : "Fired, ready again once the price moves back";
 
   return (
     <li className={`${cardClass} p-4`}>

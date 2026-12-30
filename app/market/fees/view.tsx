@@ -138,6 +138,9 @@ export function FeesView() {
           <Link href="/guides/what-are-network-fees" className={linkClass}>
             {tr("What are network fees?")}
           </Link>
+          <Link href="/alerts" className={linkClass}>
+            {tr("Get an alert when sending gets cheap")}
+          </Link>
           {session && (
             <Link href="/portfolio/fees" className={linkClass}>
               {tr("What you paid in fees so far")}

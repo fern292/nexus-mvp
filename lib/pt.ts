@@ -3254,4 +3254,20 @@ export const pt: Words = {
   "Bitcoin's network can't be read just now. Try again in a minute.":
     "Não é possível ler a rede do Bitcoin agora. Tente de novo em um minuto.",
   "What is Bitcoin?": "O que é o Bitcoin?",
+  "Cheap to send": "Barato para enviar",
+  "When the network fee on Bitcoin or Ethereum falls to an amount":
+    "Quando a taxa de rede do Bitcoin ou do Ethereum cai a um valor",
+  "Sending on {0} costs {1} or less": "Enviar na rede {0} custa {1} ou menos",
+  "Sending on {0} is cheap now": "Enviar na rede {0} está barato agora",
+  "A plain transaction on {0} costs about {1}. Your alert was set for {2} or less.":
+    "Uma transação simples na rede {0} custa cerca de {1}. Seu alerta era para {2} ou menos.",
+  "A plain transaction costs about {0} now.": "Uma transação simples custa cerca de {0} agora.",
+  "Sending a stablecoin on Ethereum costs about three times as much, and using an app more. You hear about it twice a day at most.":
+    "Enviar uma stablecoin no Ethereum custa cerca de três vezes mais, e usar um aplicativo, ainda mais. Avisamos no máximo duas vezes por dia.",
+  "Fee in {0}": "Taxa em {0}",
+  "Fired, ready again once sending costs more":
+    "Disparou, volta a funcionar quando enviar custar mais",
+  "Get an alert when sending gets cheap": "Receba um alerta quando enviar ficar barato",
+  "Pick a network": "Escolha uma rede",
+  "Enter an amount": "Digite um valor",
 };

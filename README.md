@@ -167,7 +167,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Alerts:** a price going above or below a level, moving by a percentage in 24 hours, being a percentage above or below what someone paid
   for it on average, or being the highest or lowest in a year,
   for any token, held or not, a coin someone has that is meant to stay at $1 slipping below it,
-  all of someone's coins together falling or rising by a percentage in a day, a new token
+  all of someone's coins together falling or rising by a percentage in a day, sending on Bitcoin or Ethereum
+  costing no more than an amount (told twice a day at most), a new token
   arriving in a wallet, and coins leaving one, from $1 up. That warning says what was sent, and what
   came in its place if it was a trade. Help says what to do if it wasn't you. Another tells you two weeks before
   coins you bought have been kept long enough to pay less tax in the United States, Germany, Australia or Portugal. Each crossing sends one notification, and the alert is

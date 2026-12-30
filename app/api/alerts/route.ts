@@ -1,10 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
-import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
-import { type AlertType, isAboutCost, isAboutToken, readWait } from "@/lib/alert-text";
+import {
+  MAX_ALERTS,
+  parseCurrency,
+  parseFeeNetwork,
+  parseThreshold,
+  parseType,
+} from "@/lib/alert-input";
+import { type AlertType, isAboutCost, isAboutFee, isAboutToken, readWait } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { readAverageCosts } from "@/lib/average-cost";
 import { findCurrency } from "@/lib/exchange-rates";
+import { feeUsd } from "@/lib/fee-alerts";
 import { findToken } from "@/lib/find-token";
+import { storedFees } from "@/lib/network-fees";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
@@ -40,7 +48,7 @@ export const GET = withUser(async (user) => {
     orderBy: { createdAt: "desc" },
     select,
   });
-  const contracts = alerts.flatMap((a) => a.contract ?? []);
+  const contracts = alerts.flatMap((a) => (isAboutFee(a.type) ? [] : (a.contract ?? [])));
   let prices: PriceMap = new Map();
   try {
     if (contracts.length > 0) prices = await getPrices(contracts);
@@ -50,11 +58,14 @@ export const GET = withUser(async (user) => {
   const averageCost = await readAverageCosts(
     alerts.filter((a) => isAboutCost(a.type)).map(({ contract }) => ({ userId: user.id, contract }))
   );
+  const fees = alerts.some((a) => isAboutFee(a.type)) ? await storedFees() : null;
+  const feeOn = (name: string | null) => feeUsd(fees?.data.find((f) => f.name === name));
   return NextResponse.json({
     data: await Promise.all(
       alerts.map(async (a) => ({
         ...toAlert(a),
-        priceUsd: prices.get(a.contract ?? "")?.usd ?? null,
+        // For one about a fee, what sending costs.
+        priceUsd: isAboutFee(a.type) ? feeOn(a.name) : (prices.get(a.contract ?? "")?.usd ?? null),
         paidUsd: isAboutCost(a.type)
           ? averageCost({ userId: user.id, contract: a.contract })
           : null,
@@ -66,7 +77,7 @@ export const GET = withUser(async (user) => {
 
 /**
  * POST /api/alerts: create an alert. Body: { type, contract?, threshold?, currency?, wait? }, with the
- * contract as GET /api/tokens gives it, and for LONG_TERM one of WAITS. The token doesn't have to be in a portfolio.
+ * contract as GET /api/tokens gives it, or one of FEE_NETWORKS, and for LONG_TERM one of WAITS. The token doesn't have to be in a portfolio.
  */
 export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
@@ -80,7 +91,7 @@ export const POST = withUser(async (user, request: NextRequest) => {
       throw new ApiError(400, "Pick a token");
     const { contract, name, symbol } = await findToken(body.contract);
     token = { contract, name, symbol };
-  }
+  } else if (isAboutFee(type)) token = parseFeeNetwork(body.contract);
 
   if ((await prisma.alert.count({ where: { userId: user.id } })) >= MAX_ALERTS) {
     throw new ApiError(400, `You can have up to ${MAX_ALERTS} alerts`);

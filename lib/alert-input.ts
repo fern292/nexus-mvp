@@ -1,6 +1,8 @@
 import {
   type AlertType,
   hasNoLevel,
+  FEE_NETWORKS,
+  isAboutFee,
   isAboutToken,
   isPercent,
   isRise,
@@ -21,10 +23,18 @@ export function parseType(value: unknown): AlertType {
 
 /** What the price of a coin is in. Null for dollars, and for an alert that isn't about a price. */
 export function parseCurrency(value: unknown, type: AlertType): string | null {
-  if (value === undefined || value === null || !isAboutToken(type)) return null;
+  if (value === undefined || value === null) return null;
+  if (!isAboutToken(type) && !isAboutFee(type)) return null;
   const code = CURRENCIES.find((c) => c === value);
   if (!code) throw new ApiError(400, "Folioheron doesn't know that currency");
   return code === DOLLARS.code ? null : code;
+}
+
+/** The network a fee alert is about, by the coin its fee is paid in. */
+export function parseFeeNetwork(value: unknown) {
+  const network = FEE_NETWORKS.find((n) => n.contract === value);
+  if (!network) throw new ApiError(400, "Pick a network");
+  return network;
 }
 
 /** A plain decimal string the database can store exactly, or null when it was left empty. */
@@ -33,7 +43,7 @@ export function parseThreshold(value: unknown, type: AlertType): string | null {
   const text = value === undefined || value === null ? "" : String(value).trim();
   if (text === "") {
     if (isPercent(type)) return null;
-    throw new ApiError(400, "Enter a price");
+    throw new ApiError(400, isAboutFee(type) ? "Enter an amount" : "Enter a price");
   }
   if (!/^\d{1,15}(\.\d{1,18})?$/.test(text) || Number(text) <= 0) {
     throw new ApiError(400, "Enter a number above zero");

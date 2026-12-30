@@ -15,7 +15,8 @@ export type AlertType =
   | "YEAR_LOW"
   | "STABLE_SLIP"
   | "TOTAL_DROP"
-  | "TOTAL_RISE";
+  | "TOTAL_RISE"
+  | "FEE_BELOW";
 
 /** Whether it compares a price with those of the year before. */
 export const isAboutYear = (type: AlertType) => type === "YEAR_HIGH" || type === "YEAR_LOW";
@@ -31,6 +32,15 @@ export const isAboutToken = (type: AlertType) =>
   type === "VALUE_RISE" ||
   isAboutCost(type) ||
   isAboutYear(type);
+
+/** Whether it is about what sending costs. It keeps the network's name, and the coin its fee is paid in. */
+export const isAboutFee = (type: AlertType) => type === "FEE_BELOW";
+
+/** The networks whose fees change enough to wait for. Sending is always cheap on the others. */
+export const FEE_NETWORKS = [
+  { name: "Bitcoin", contract: "coingecko:bitcoin", symbol: "BTC" },
+  { name: "Ethereum", contract: "native", symbol: "ETH" },
+];
 
 /** Whether it waits for a percentage. The others with a level wait for a price. */
 export const isPercent = (type: AlertType) =>
@@ -123,6 +133,11 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
     label: "Dollar coin slips",
     description: "When a coin you have that should stay at $1, such as USDC, falls below it",
   },
+  {
+    value: "FEE_BELOW",
+    label: "Cheap to send",
+    description: "When the network fee on Bitcoin or Ethereum falls to an amount",
+  },
   { value: "NEW_ASSET", label: "New token", description: "When one arrives in a synced wallet" },
   {
     value: "COINS_LEFT",
@@ -168,6 +183,8 @@ export function describe(
       return `All your coins together rise ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "STABLE_SLIP":
       return "A dollar coin you have slips below $1";
+    case "FEE_BELOW":
+      return `Sending on ${alert.name} costs ${level} or less`;
     case "NEW_ASSET":
       return "A new token arrives in a synced wallet";
     case "COINS_LEFT":

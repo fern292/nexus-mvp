@@ -1,4 +1,5 @@
 import { BACK, type CheckResult, checkAlerts, DEFAULT_PERCENT, settle } from "@/lib/alert-checker";
+import { checkFees } from "@/lib/fee-alerts";
 import { formatUsd } from "@/lib/format";
 import { logError } from "@/lib/log";
 import { checkLongTerm } from "@/lib/long-term";
@@ -93,6 +94,7 @@ export async function checkEveryAlert(userId?: string): Promise<CheckResult> {
     checkTotals(userId),
     checkLongTerm(userId),
     checkStable(userId),
+    checkFees(userId),
   ]);
   return {
     checked: all.reduce((sum, r) => sum + r.checked, 0),

@@ -268,6 +268,18 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Create alert" }).click();
   await expect(page.getByText("All your coins together fall 15% in 24 hours")).toBeVisible();
 
+  // One about what sending costs only needs a network.
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^Cheap to send/ }).click();
+  await page.getByLabel("Network", { exact: true }).selectOption("Ethereum");
+  await expect(page.getByText(/^A plain transaction costs about \$0\.03/)).toBeVisible();
+  await page.getByLabel("Fee in USD").fill("0.02");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-alert-fee", project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("Sending on Ethereum costs $0.02 or less")).toBeVisible();
+  await expect(page.getByText(/^Watching · Now at \$0\.03/)).toBeVisible();
+
   await page.getByRole("button", { name: "Leave demo" }).click();
   await expect(page.getByText("Sign in to see this page")).toBeVisible();
   expect(problems).toEqual([]);

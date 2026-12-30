@@ -6,7 +6,9 @@ import { useState } from "react";
 import { TokenDetails, TokenPicker } from "@/components/TokenSearch";
 import { inputClass, Notice, primaryButton, quietButton, secondaryButton } from "@/components/ui";
 import {
+  FEE_NETWORKS,
   hasNoLevel,
+  isAboutFee,
   isAboutCost,
   isAboutYear,
   isAboutToken,
@@ -22,6 +24,7 @@ import {
 import { Select } from "@/components/PortfolioPicker";
 import { useTaxMethod } from "@/lib/use-tax-method";
 import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
+import { type NetworkFees } from "@/lib/fee-list";
 import { DOLLARS } from "@/lib/currency";
 
 /** A token in a portfolio. Offered first, though an alert can watch any other too. */
@@ -39,6 +42,25 @@ const WAIT_NOTES: Record<WaitMethod, string> = {
     "In Australia, half of the gain doesn't count on coins you kept for at least 12 months.",
   portugal: "In Portugal, coins you kept for 365 days or more are tax-free.",
 };
+
+/** What sending costs now, to pick a level by. */
+function FeeNow({ contract }: { contract: string }) {
+  const tr = useTr();
+  const { data } = useApi<NetworkFees>("/api/market/fees");
+  const fee = data?.data.find(
+    (f) => f.contract === contract && FEE_NETWORKS.some((n) => n.name === f.name)
+  );
+  return (
+    <p className="text-sm text-mute">
+      {fee && fee.coin !== null && fee.price !== null && (
+        <>{tr("A plain transaction costs about {0} now.", tr.price(fee.coin * fee.price))} </>
+      )}
+      {tr(
+        "Sending a stablecoin on Ethereum costs about three times as much, and using an app more. You hear about it twice a day at most."
+      )}
+    </p>
+  );
+}
 
 /** Make an alert. For one token when it is given, and otherwise for any the visitor picks. */
 export function AlertForm({
@@ -59,13 +81,14 @@ export function AlertForm({
   // Whoever chose a country for the tax report probably wants the same one here.
   const [method] = useTaxMethod();
   const [chosen, setChosen] = useState<WaitMethod | null>(null);
+  const [network, setNetwork] = useState(FEE_NETWORKS[0].contract);
   const wait = chosen ?? readWait(method);
 
   const create = useMutation({
     mutationFn: () =>
       api<{ data: Alert }>("/api/alerts", "POST", {
         type,
-        contract: isAboutToken(type) ? token?.contract : undefined,
+        contract: isAboutToken(type) ? token?.contract : isAboutFee(type) ? network : undefined,
         threshold,
         currency: tr.currency.code,
         ...(type === "LONG_TERM" && { wait }),
@@ -203,6 +226,29 @@ export function AlertForm({
               )}
             </div>
           )}
+          {isAboutFee(type) && (
+            <div className="space-y-2">
+              <label
+                htmlFor="alert-network"
+                className="block text-[0.9375rem] font-medium text-soft"
+              >
+                {tr("Network")}
+              </label>
+              <Select
+                id="alert-network"
+                value={network}
+                onChange={(e) => setNetwork(e.target.value)}
+                className="w-full sm:w-64"
+              >
+                {FEE_NETWORKS.map(({ name, contract }) => (
+                  <option key={contract} value={contract}>
+                    {name}
+                  </option>
+                ))}
+              </Select>
+              <FeeNow contract={network} />
+            </div>
+          )}
           {!hasNoLevel(type) && (
             <div className="sm:max-w-sm">
               <label
@@ -217,9 +263,11 @@ export function AlertForm({
                       ? tr("Rise in percent")
                       : isPercent(type)
                         ? tr("Drop in percent")
-                        : tr.currency.code === DOLLARS.code
-                          ? tr("Price in dollars")
-                          : tr("Price in {0}", tr.currency.code)}
+                        : isAboutFee(type)
+                          ? tr("Fee in {0}", tr.currency.code)
+                          : tr.currency.code === DOLLARS.code
+                            ? tr("Price in dollars")
+                            : tr("Price in {0}", tr.currency.code)}
               </label>
               <input
                 id="alert-threshold"
@@ -234,7 +282,7 @@ export function AlertForm({
                 required={!isPercent(type)}
                 className={`${inputClass} mt-2`}
               />
-              {!needsToken && (
+              {!needsToken && isPercent(type) && (
                 <p className="mt-1 text-sm text-mute">
                   {tr("It goes by prices, so buying or selling doesn't set it off.")}
                 </p>

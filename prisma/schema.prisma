@@ -299,6 +299,8 @@ enum AlertType {
   /// A coin costs that much more, or less, than someone paid for it on average
   COST_ABOVE
   COST_BELOW
+  /// Sending on a network costs no more than that
+  FEE_BELOW
 }
 
 model PortfolioSnapshot {
