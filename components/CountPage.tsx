@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { CONVERTER } from "@/lib/convert";
 import { sourceOf, VIA } from "@/lib/visit-sources";
 
 /** Whether this page was reached from somewhere else, and not by reloading it or going back. */
@@ -17,7 +18,9 @@ function cameFromElsewhere(): boolean {
  * from, only the name of a well-known website goes along.
  */
 export function CountPage() {
-  const page = usePathname();
+  const path = usePathname();
+  // Its address changes with every coin and currency someone picks, on what is still one page.
+  const page = path.startsWith(`${CONVERTER}/`) ? CONVERTER : path;
   const last = useRef<string | null>(null);
   useEffect(() => {
     if (last.current === page) return;
@@ -30,7 +33,7 @@ export function CountPage() {
       // It has done its work, and shouldn't go along when someone copies the address.
       rest.delete(VIA);
       const query = rest.size > 0 ? `?${rest}` : "";
-      window.history.replaceState(null, "", `${page}${query}${hash}`);
+      window.history.replaceState(null, "", `${window.location.pathname}${query}${hash}`);
     }
     fetch("/api/visits/count", {
       method: "POST",

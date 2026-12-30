@@ -45,6 +45,7 @@ const PAGES = [
     "market/famous-wallets/tether",
     "market/big-moves",
     "market/today",
+    "market/convert/bitcoin-to-eur",
     "alerts",
     "wallets",
     "settings",

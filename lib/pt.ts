@@ -2329,4 +2329,26 @@ export const pt: Words = {
   "How do crypto taxes work?": "Como funcionam os impostos sobre cripto?",
   "What is staking?": "O que é staking?",
   "How to read a price chart": "Como ler um gráfico de preços",
+  Converter: "Conversor",
+  "Crypto converter": "Conversor de criptomoedas",
+  "What Bitcoin, Ethereum or any of 1,000 coins is worth right now in dollars, euros, pesos and more than seventy currencies, and how much of a coin your money buys.":
+    "Quanto valem agora Bitcoin, Ethereum ou qualquer uma de 1.000 moedas em dólares, euros, reais e mais de setenta moedas de países, e quanto dá para comprar com o seu dinheiro.",
+  "{0} ({1}) to {2} converter": "Conversor de {0} ({1}) para {2}",
+  "What any amount of {0} ({1}) is worth in {2} right now, and how much {0} your {2} buys.":
+    "Quanto vale agora qualquer quantidade de {0} ({1}) em {2}, e quanto {0} dá para comprar com {2}.",
+  "Amount in {0}": "Valor em {0}",
+  "Type a number, such as 0.5.": "Digite um número, como 0.5.",
+  "Nobody knows a price of {0} right now.": "No momento ninguém sabe o preço de {0}.",
+  "There is no exchange rate for this currency just now. Try another one.":
+    "No momento não há taxa de câmbio para esta moeda. Tente outra.",
+  "1 {0} is {1}": "1 {0} é {1}",
+  "in US dollars, in a day": "em dólares, em um dia",
+  "{0} to {1}": "{0} para {1}",
+  "Other currencies": "Outras moedas",
+  "More about {0}": "Mais sobre {0}",
+  "Prices are an average of many exchanges, and currency rates are renewed every hour. An exchange or a card adds its own fee, so what you get or pay will differ a little.":
+    "Os preços são uma média de muitas corretoras, e as taxas de câmbio são renovadas a cada hora. Uma corretora ou um cartão soma a própria tarifa, então o que você recebe ou paga será um pouco diferente.",
+  "What a coin is worth in your money, and what your money buys":
+    "Quanto uma moeda vale no seu dinheiro, e o que ele compra",
+  "Turn it into euros, pesos and more": "Converter em euros, reais e mais",
 };

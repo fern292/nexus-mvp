@@ -2366,4 +2366,26 @@ export const fr: Words = {
   "How do crypto taxes work?": "Comment fonctionnent les impôts sur les cryptos ?",
   "What is staking?": "Qu'est-ce que le staking ?",
   "How to read a price chart": "Comment lire un graphique de prix",
+  Converter: "Convertisseur",
+  "Crypto converter": "Convertisseur de cryptos",
+  "What Bitcoin, Ethereum or any of 1,000 coins is worth right now in dollars, euros, pesos and more than seventy currencies, and how much of a coin your money buys.":
+    "Ce que valent en ce moment Bitcoin, Ethereum ou l'une des 1 000 cryptos en dollars, en euros et dans plus de soixante-dix devises, et combien votre argent permet d'en acheter.",
+  "{0} ({1}) to {2} converter": "Convertir {0} ({1}) en {2}",
+  "What any amount of {0} ({1}) is worth in {2} right now, and how much {0} your {2} buys.":
+    "Ce que vaut en ce moment n'importe quelle quantité de {0} ({1}) en {2}, et combien de {0} vos {2} permettent d'acheter.",
+  "Amount in {0}": "Montant en {0}",
+  "Type a number, such as 0.5.": "Saisissez un nombre, par exemple 0.5.",
+  "Nobody knows a price of {0} right now.": "Personne ne connaît de prix pour {0} en ce moment.",
+  "There is no exchange rate for this currency just now. Try another one.":
+    "Il n'y a pas de taux de change pour cette devise en ce moment. Essayez-en une autre.",
+  "1 {0} is {1}": "1 {0} vaut {1}",
+  "in US dollars, in a day": "en dollars, en un jour",
+  "{0} to {1}": "{0} en {1}",
+  "Other currencies": "Autres devises",
+  "More about {0}": "En savoir plus sur {0}",
+  "Prices are an average of many exchanges, and currency rates are renewed every hour. An exchange or a card adds its own fee, so what you get or pay will differ a little.":
+    "Les prix sont une moyenne de nombreuses plateformes, et les taux de change sont renouvelés toutes les heures. Une plateforme ou une carte ajoute ses propres frais, donc ce que vous recevez ou payez sera un peu différent.",
+  "What a coin is worth in your money, and what your money buys":
+    "Ce que vaut une crypto dans votre monnaie, et ce que votre argent achète",
+  "Turn it into euros, pesos and more": "Convertir en euros, en dollars et plus",
 };

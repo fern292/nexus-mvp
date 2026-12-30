@@ -23,7 +23,7 @@ export function formatBalance(balance: string, decimals: number): string {
 }
 
 /** Yen and pesos of some countries have no cents. */
-const digitsOf = (code: string) =>
+export const digitsOf = (code: string) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: code }).resolvedOptions()
     .maximumFractionDigits ?? 2;
 

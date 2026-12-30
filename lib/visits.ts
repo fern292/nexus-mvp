@@ -1,3 +1,4 @@
+import { CONVERTER } from "@/lib/convert";
 import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
 import { marketCoins } from "@/lib/market-data";
@@ -18,6 +19,7 @@ const PAGES = new Set([
   "/market",
   "/market/big-moves",
   "/market/compare",
+  CONVERTER,
   "/market/famous-wallets",
   "/market/today",
   "/portfolio",
@@ -53,6 +55,8 @@ export async function countedPage(path: unknown): Promise<string | null> {
   if (/^\/portfolio\/[^/]+$/.test(path)) return "/portfolio/a-coin";
   const famous = path.match(/^\/market\/famous-wallets\/([a-z0-9-]+)$/);
   if (famous) return famousOwner(famous[1]) ? path : null;
+  // Which coin and currency would make for hundreds of lines.
+  if (path.startsWith(`${CONVERTER}/`)) return CONVERTER;
   const coin = path.match(/^\/market\/([^/]+)$/);
   if (!coin) return null;
   let id: string;

@@ -1,4 +1,4 @@
-import { type Currency, DOLLARS } from "@/lib/currency";
+import { CURRENCIES, type Currency, DOLLARS } from "@/lib/currency";
 import { logError } from "@/lib/log";
 import { claim, getJson, save } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
@@ -64,6 +64,16 @@ export async function findCurrency(code: string | null): Promise<Currency | null
   if (code === null) return DOLLARS;
   const found = await getCurrency(code);
   return found.code === code ? found : null;
+}
+
+/** How much of each currency on the list a dollar is, as far as there are rates. */
+export async function listRates(): Promise<Record<string, number>> {
+  const rates = await readRates().catch((err: unknown) => {
+    logError("[rates] Reading failed:", err);
+    return null;
+  });
+  const known = CURRENCIES.flatMap((code) => (rates?.[code] ? [[code, rates[code]] as const] : []));
+  return { ...Object.fromEntries(known), [DOLLARS.code]: DOLLARS.perUsd };
 }
 
 /** For tests, where another server would start with nothing in mind. */

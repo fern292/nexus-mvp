@@ -335,6 +335,7 @@ test("search engines can read the pages open to all, and are kept off the rest",
     "/market/famous-wallets/tether",
     "/market/big-moves",
     "/market/today",
+    "/market/convert/kaspa-to-eur",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
@@ -2533,6 +2534,44 @@ test("anyone can see what crypto did today", async ({ page }, { project }) => {
   await shot(page, "today", project.name);
   await page.getByRole("list", { name: "The largest coins" }).getByRole("link").first().click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bitcoin");
+});
+
+test("anyone can turn a coin into their own money", async ({ page }, { project }) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "Converter" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bitcoin to USD");
+  const price = Number(await page.getByLabel("Amount in USD").inputValue());
+  expect(price).toBeGreaterThan(0);
+  await page.getByLabel("Amount of Bitcoin").fill("0.5");
+  await expect(page.getByLabel("Amount in USD")).toHaveValue((price / 2).toFixed(2));
+  await page.getByLabel("Currency").selectOption("EUR");
+  await expect(page).toHaveURL(/\/market\/convert\/bitcoin-to-eur$/);
+  // What was typed stays, and a dollar is 0.9 euros in the tests.
+  await expect(page.getByLabel("Amount of Bitcoin")).toHaveValue("0.5");
+  await expect(page.getByLabel("Amount in EUR")).toHaveValue((price * 0.45).toFixed(2));
+  await page.getByLabel("Amount in EUR").fill(String(price * 1.8));
+  await expect(page.getByLabel("Amount of Bitcoin")).toHaveValue("2");
+  await page.getByLabel("Amount in EUR").fill("a lot");
+  await expect(page.getByText("Type a number, such as 0.5.")).toBeVisible();
+  await expect(page.getByLabel("Amount of Bitcoin")).toHaveValue("");
+  await page.getByLabel("Amount in EUR").fill("100");
+  await page.getByRole("button", { name: /Change/ }).click();
+  await page.getByLabel("Find a coin").fill("kaspa");
+  await page.getByRole("button", { name: /Kaspa/ }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa to EUR");
+  await expect(page.getByLabel("Amount in EUR")).toHaveValue("100");
+  await expect(page.getByRole("table", { name: "EUR to KAS" })).toContainText("€10.00");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "convert", project.name);
+  // The address opens the same again.
+  await page.reload();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa to EUR");
+  await page.getByRole("link", { name: "KAS to MXN" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa to MXN");
+  await page.getByRole("link", { name: "More about Kaspa" }).click();
+  await page.getByRole("link", { name: "Turn it into euros, pesos and more" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Kaspa to USD");
+  expect((await page.goto("/market/convert/bitcoin-to-nothing"))?.status()).toBe(404);
 });
 
 test("anyone can read the short guides", async ({ page }, { project }) => {

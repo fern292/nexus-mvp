@@ -58,12 +58,15 @@ it("doesn't write down which coin someone has or added, or an address that isn't
   await open("/market/someones-own");
   await open("/market/0x514910771af9ca656af840dff83e8264ecf986ca");
   await open("/market/famous-wallets/tether");
+  await open("/market/convert/bitcoin-to-eur");
+  await open("/market/convert");
   for (const page of ["/wp-admin", "/market/famous-wallets/me", "/market/%", "/x@y.com", 5, null]) {
     await open(page);
   }
   expect(await counted()).toEqual({
     "/portfolio/a-coin": [2, 0],
     "/market/another-coin": [2, 0],
+    "/market/convert": [2, 0],
     "/market/famous-wallets/tether": [1, 0],
   });
 });

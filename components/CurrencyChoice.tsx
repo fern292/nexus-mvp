@@ -6,8 +6,18 @@ import { CURRENCIES, CURRENCY_COOKIE, DOLLARS } from "@/lib/currency";
 
 const YEAR_SECONDS = 365 * 24 * 60 * 60;
 
-/** What amounts are shown in, on this device. */
-export function CurrencyChoice({ asked }: { asked: string }) {
+export function CurrencySelect({
+  value,
+  onChoose,
+  label,
+  className = "",
+}: {
+  value: string;
+  onChoose: (code: string) => void;
+  /** When nothing next to it says what it is for. */
+  label?: string;
+  className?: string;
+}) {
   const tr = useTr();
   const names = new Intl.DisplayNames(tr.locale, { type: "currency" });
   const nameOf = (code: string) => {
@@ -18,6 +28,26 @@ export function CurrencyChoice({ asked }: { asked: string }) {
   const sorted = rest.map((code) => ({ code, name: nameOf(code) }));
   sorted.sort((a, b) => a.name.localeCompare(b.name, tr.locale));
   return (
+    <select
+      aria-label={label}
+      value={value}
+      onChange={(e) => onChoose(e.target.value)}
+      className={`rounded-xl border border-edge bg-ground px-3 py-2.5 text-base text-ink ${className}`}
+    >
+      <option value={first}>{nameOf(first)}</option>
+      {sorted.map(({ code, name }) => (
+        <option key={code} value={code}>
+          {name}
+        </option>
+      ))}
+    </select>
+  );
+}
+
+/** What amounts are shown in, on this device. */
+export function CurrencyChoice({ asked }: { asked: string }) {
+  const tr = useTr();
+  return (
     <section className={`${cardClass} p-5 sm:p-6`}>
       <label className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
         <span>
@@ -26,23 +56,16 @@ export function CurrencyChoice({ asked }: { asked: string }) {
             {tr("For all of Folioheron, on this device.")}
           </span>
         </span>
-        <select
+        <CurrencySelect
           value={asked}
-          onChange={(e) => {
+          onChoose={(code) => {
             const secure = window.location.protocol === "https:" ? "; secure" : "";
-            document.cookie = `${CURRENCY_COOKIE}=${e.target.value}; path=/; max-age=${YEAR_SECONDS}; samesite=lax${secure}`;
+            document.cookie = `${CURRENCY_COOKIE}=${code}; path=/; max-age=${YEAR_SECONDS}; samesite=lax${secure}`;
             // The rate comes with the page.
             window.location.reload();
           }}
-          className="w-full rounded-xl border border-edge bg-ground px-3 py-2.5 text-base text-ink sm:w-auto sm:max-w-64"
-        >
-          <option value={first}>{nameOf(first)}</option>
-          {sorted.map(({ code, name }) => (
-            <option key={code} value={code}>
-              {name}
-            </option>
-          ))}
-        </select>
+          className="w-full sm:w-auto sm:max-w-64"
+        />
       </label>
       <p className="mt-3 text-[0.9375rem] text-soft">
         {asked !== DOLLARS.code && tr.currency.code === DOLLARS.code

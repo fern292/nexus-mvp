@@ -35,6 +35,7 @@ import {
   type MarketCoin,
   type SafetyAnswer,
 } from "@/lib/client-api";
+import { pairPath } from "@/lib/convert";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
@@ -133,6 +134,9 @@ function PriceChart({
           className={linkClass}
         >
           {tr("Compare with another coin")}
+        </Link>
+        <Link href={pairPath(coin.id ?? coin.contract, tr.currency.code)} className={linkClass}>
+          {tr("Turn it into euros, pesos and more")}
         </Link>
         <Link href="/guides/how-to-read-a-price-chart" className={linkClass}>
           {tr("How to read a price chart")}

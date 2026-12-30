@@ -2325,4 +2325,26 @@ export const es: Words = {
   "How do crypto taxes work?": "¿Cómo funcionan los impuestos de las criptomonedas?",
   "What is staking?": "¿Qué es el staking?",
   "How to read a price chart": "Cómo leer un gráfico de precios",
+  Converter: "Conversor",
+  "Crypto converter": "Conversor de criptomonedas",
+  "What Bitcoin, Ethereum or any of 1,000 coins is worth right now in dollars, euros, pesos and more than seventy currencies, and how much of a coin your money buys.":
+    "Cuánto valen ahora mismo Bitcoin, Ethereum o cualquiera de 1,000 monedas en dólares, euros, pesos y más de setenta divisas, y cuánto puedes comprar con tu dinero.",
+  "{0} ({1}) to {2} converter": "Conversor de {0} ({1}) a {2}",
+  "What any amount of {0} ({1}) is worth in {2} right now, and how much {0} your {2} buys.":
+    "Cuánto vale ahora mismo cualquier cantidad de {0} ({1}) en {2}, y cuánto {0} compras con tus {2}.",
+  "Amount in {0}": "Cantidad en {0}",
+  "Type a number, such as 0.5.": "Escribe un número, como 0.5.",
+  "Nobody knows a price of {0} right now.": "Ahora mismo nadie conoce un precio de {0}.",
+  "There is no exchange rate for this currency just now. Try another one.":
+    "Ahora mismo no hay tipo de cambio para esta divisa. Prueba con otra.",
+  "1 {0} is {1}": "1 {0} son {1}",
+  "in US dollars, in a day": "en dólares, en un día",
+  "{0} to {1}": "{0} a {1}",
+  "Other currencies": "Otras divisas",
+  "More about {0}": "Más sobre {0}",
+  "Prices are an average of many exchanges, and currency rates are renewed every hour. An exchange or a card adds its own fee, so what you get or pay will differ a little.":
+    "Los precios son un promedio de muchos exchanges y los tipos de cambio se renuevan cada hora. Un exchange o una tarjeta suma su propia comisión, así que lo que recibas o pagues será un poco distinto.",
+  "What a coin is worth in your money, and what your money buys":
+    "Lo que vale una moneda en tu dinero, y lo que compras con él",
+  "Turn it into euros, pesos and more": "Pásalo a euros, pesos y más",
 };

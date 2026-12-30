@@ -12,7 +12,12 @@ vi.mock("next/headers", () => ({
 
 setUpTestWorld();
 
-const coin = (id: string, isTop: boolean) => ({ id, contract: `coingecko:${id}`, isTop });
+const coin = (id: string, isTop: boolean) => ({
+  id,
+  contract: `coingecko:${id}`,
+  isTop,
+  rank: id === "bitcoin" ? 1 : null,
+});
 
 describe("search engines", () => {
   it("get a list of the pages open to all, and only those", async () => {
@@ -28,6 +33,8 @@ describe("search engines", () => {
     expect(urls).toContain("/guides/what-is-a-stablecoin");
     expect(urls).toContain("/market/bitcoin");
     expect(urls).toContain("/market/a%26b");
+    expect(urls.filter((u) => u.startsWith("/market/convert/"))).toHaveLength(6);
+    expect(urls).toContain("/market/convert/bitcoin-to-eur");
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);
     expect(new Set(urls).size).toBe(urls.length);
     expect(robots().sitemap).toMatch(/\/sitemap\.xml$/);

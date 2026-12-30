@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
 import { appUrl } from "@/lib/config";
+import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
 import { logError } from "@/lib/log";
@@ -12,6 +13,7 @@ const PAGES = [
   "/market",
   "/market/today",
   "/market/compare",
+  CONVERTER,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
@@ -25,10 +27,16 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     logError("[sitemap] Coins failed:", err);
     return [];
   });
+  const listed = coins.filter((c) => c.isTop);
+  const largest = listed
+    .filter((c) => c.rank !== null)
+    .sort((a, b) => a.rank! - b.rank!)
+    .slice(0, COMMON_COINS);
   return [
     ...PAGES,
     ...GUIDES.map((id) => `/guides/${id}`),
     ...FAMOUS.map(({ id }) => `/market/famous-wallets/${id}`),
-    ...coins.filter((c) => c.isTop).map(({ id }) => `/market/${encodeURIComponent(id)}`),
+    ...listed.map(({ id }) => `/market/${encodeURIComponent(id)}`),
+    ...largest.flatMap(({ id }) => COMMON_CURRENCIES.map((code) => pairPath(id, code))),
   ].map((path) => ({ url: `${appUrl()}${path}` }));
 }
