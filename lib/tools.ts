@@ -1,0 +1,277 @@
+import { AS_LARGE_AS } from "@/lib/as-large-as";
+import { HOW_BUMPY } from "@/lib/bumps";
+import { BUYING_REGULARLY } from "@/lib/buying-regularly";
+import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECKUP } from "@/lib/checkup-notes";
+import { CONVERTER } from "@/lib/convert";
+import { FAMILY_SHEET } from "@/lib/family-sheet";
+import { NETWORK_FEES } from "@/lib/fee-list";
+import { HAD_BOUGHT } from "@/lib/had-bought";
+import { HALVING } from "@/lib/halving";
+import { MONTHS } from "@/lib/months";
+import { MOOD } from "@/lib/mood";
+import { PRICE_BOX } from "@/lib/price-box";
+import { PROFIT } from "@/lib/profit";
+import { RECORDS } from "@/lib/record-list";
+import { STABLECOINS } from "@/lib/stable-list";
+import { STAKING } from "@/lib/staking";
+import { COINS_TO_COME } from "@/lib/supply-list";
+import { WORD_LIST } from "@/lib/word-list";
+
+/** Where anyone finds every calculator and list. */
+export const TOOLS = "/tools";
+
+export interface Tool {
+  href: string;
+  name: string;
+  /** One sentence, with the words someone would search for. */
+  about: string;
+}
+
+export interface ToolGroup {
+  id: string;
+  title: string;
+  /** Whether these are about someone's own coins, and so ask to sign in. */
+  isOwn: boolean;
+  tools: Tool[];
+}
+
+/** In English, which is also the key of each translation. A new page belongs in here as well. */
+export const TOOL_GROUPS: ToolGroup[] = [
+  {
+    id: "calculators",
+    title: "Work something out",
+    isOwn: false,
+    tools: [
+      {
+        href: PROFIT,
+        name: "Crypto profit calculator",
+        about: "What you gain or lose when you sell, with the fees.",
+      },
+      {
+        href: CONVERTER,
+        name: "Crypto converter",
+        about: "What a coin is worth in dollars, euros or another currency.",
+      },
+      {
+        href: STAKING,
+        name: "Staking calculator",
+        about: "What a coin could earn in a year, like interest.",
+      },
+      {
+        href: HAD_BOUGHT,
+        name: "What if I had bought?",
+        about: "What a purchase on a day in the past would be worth now.",
+      },
+      {
+        href: BUYING_REGULARLY,
+        name: "What if I had bought crypto every month?",
+        about: "The same small amount, week after week or month after month.",
+      },
+      {
+        href: AS_LARGE_AS,
+        name: "What if a coin was as large as Bitcoin?",
+        about: "The price a coin would have with the market cap of another.",
+      },
+    ],
+  },
+  {
+    id: "market",
+    title: "See how the market is doing",
+    isOwn: false,
+    tools: [
+      {
+        href: "/market",
+        name: "Market Watch",
+        about: "The thousand largest coins with their prices.",
+      },
+      {
+        href: "/market/today",
+        name: "Crypto today",
+        about: "The biggest winners and losers of the last 24 hours.",
+      },
+      {
+        href: MOOD,
+        name: "Is the market fearful or greedy?",
+        about: "The mood from 0 to 100, and how it was over the last year.",
+      },
+      {
+        href: NETWORK_FEES,
+        name: "What does it cost to send right now?",
+        about: "Network fees, also called gas, on Bitcoin, Ethereum, Solana and more.",
+      },
+      {
+        href: STABLECOINS,
+        name: "Are stablecoins at $1?",
+        about: "Whether USDT, USDC and others are where they should be.",
+      },
+      {
+        href: RECORDS,
+        name: "How far from their record?",
+        about: "The highest price each large coin ever had.",
+      },
+      {
+        href: COINS_TO_COME,
+        name: "Which coins have many more to come?",
+        about: "How many of each large coin aren't out yet.",
+      },
+      {
+        href: HALVING,
+        name: "When is the next Bitcoin halving?",
+        about: "A countdown, and what the price did after earlier ones.",
+      },
+      {
+        href: MONTHS,
+        name: "Bitcoin month by month",
+        about: "How much the price rose or fell in each month since 2013",
+      },
+      {
+        href: "/market/famous-wallets",
+        name: "Famous wallets",
+        about: "What well-known people and companies hold.",
+      },
+      {
+        href: "/market/big-moves",
+        name: "Big moves",
+        about: "The latest large amounts those wallets sent or received.",
+      },
+    ],
+  },
+  {
+    id: "coins",
+    title: "Look into a coin or an address",
+    isOwn: false,
+    tools: [
+      {
+        href: CHECK_ADDRESS,
+        name: "Check an address before you send",
+        about: "Typing mistakes, the wrong network, and signs of a scam.",
+      },
+      {
+        href: "/market/compare",
+        name: "Compare two coins",
+        about: "Price, size and change next to each other, with a chart.",
+      },
+      {
+        href: HOW_BUMPY,
+        name: "How bumpy is a coin?",
+        about: "How much its price jumps around, which says how risky it is.",
+      },
+    ],
+  },
+  {
+    id: "learn",
+    title: "Learn and share",
+    isOwn: false,
+    tools: [
+      {
+        href: "/guides",
+        name: "Short guides",
+        about: "Crypto in plain words, about two minutes each",
+      },
+      {
+        href: WORD_LIST,
+        name: "Crypto words, explained simply",
+        about: "From airdrop to whale: look up a word you came across.",
+      },
+      {
+        href: PRICE_BOX,
+        name: "Show a price on your own website",
+        about: "A small box with a live price, free to use.",
+      },
+    ],
+  },
+  {
+    id: "yours",
+    title: "For your own coins",
+    isOwn: true,
+    tools: [
+      {
+        href: CHECKUP,
+        name: "Portfolio checkup",
+        about: "What stands out about your coins, in plain words.",
+      },
+      {
+        href: "/portfolio/compare",
+        name: "Compare with Bitcoin",
+        about: "Whether you'd have done better just holding Bitcoin.",
+      },
+      {
+        href: "/portfolio/sell",
+        name: "What if I sold today?",
+        about: "Your gain or loss on each coin, and the tax on it.",
+      },
+      {
+        href: "/portfolio/losses",
+        name: "Losses you could use",
+        about: "Coins you could sell at a loss to pay less tax.",
+      },
+      {
+        href: "/portfolio/taxes",
+        name: "Tax report",
+        about: "Your sales of a year, ready for your tax return.",
+      },
+      {
+        href: "/portfolio/history",
+        name: "Purchases and sales",
+        about: "Everything you bought and sold, in one list.",
+      },
+      {
+        href: "/portfolio/targets",
+        name: "Target mix",
+        about: "How much of each coin you want, and what to buy or sell for that.",
+      },
+      {
+        href: "/portfolio/plan",
+        name: "Buying regularly",
+        about: "A plan with reminders for your next purchase.",
+      },
+      {
+        href: "/portfolio/year",
+        name: "Year in review",
+        about: "How your year went, with its best and worst moments.",
+      },
+      {
+        href: "/portfolio/fees",
+        name: "Fees paid",
+        about: "What sending and swapping cost you.",
+      },
+      {
+        href: FAMILY_SHEET,
+        name: "A sheet for your family",
+        about: "A page to print that says which coins you have and where.",
+      },
+      {
+        href: "/portfolio/notes",
+        name: "Notes and reminders",
+        about: "Why you bought a coin, and when to look at it again.",
+      },
+      {
+        href: "/portfolio/nfts",
+        name: "NFTs",
+        about: "The pictures and collectibles in your wallets.",
+      },
+      {
+        href: "/alerts",
+        name: "Alerts",
+        about: "A message when a price, a fee or your total gets where you want it.",
+      },
+    ],
+  },
+];
+
+/** Without capitals and accents, so that "taxa" and "Táxa" are the same. */
+const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+
+/** The groups with what fits every word that was typed, in someone's own language or in English. */
+export function findTools(query: string, tr: (text: string) => string): ToolGroup[] {
+  const words = plain(query).split(/\s+/).filter(Boolean);
+  const fits = ({ name, about }: Tool, title: string) => {
+    const text = plain([name, about, title].flatMap((t) => [t, tr(t)]).join(" "));
+    return words.every((word) => text.includes(word));
+  };
+  return TOOL_GROUPS.map((group) => ({
+    ...group,
+    tools: group.tools.filter((tool) => fits(tool, group.title)),
+  })).filter((group) => group.tools.length > 0);
+}

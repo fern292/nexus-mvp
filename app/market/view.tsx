@@ -32,6 +32,7 @@ import {
   type MarketPick,
   type MarketTotals,
 } from "@/lib/client-api";
+import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
@@ -135,6 +136,7 @@ function ImportCoin({
 
 /** Pages about the whole market. */
 const MORE = [
+  [TOOLS, "All tools"],
   [MOOD, "Is the market fearful or greedy?"],
   [HALVING, "When is the next Bitcoin halving?"],
   [MONTHS, "Bitcoin month by month"],
@@ -396,6 +398,9 @@ export function MarketView() {
         </Link>
         <Link href="/market/famous-wallets" className={secondaryButton}>
           {tr("Famous wallets")}
+        </Link>
+        <Link href={TOOLS} className={secondaryButton}>
+          {tr("All tools")}
         </Link>
         <button onClick={() => first(() => setImporting(true))} className={primaryButton}>
           <Icon name="plus" />

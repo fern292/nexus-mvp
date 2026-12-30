@@ -3442,4 +3442,86 @@ export const fr: Words = {
   "not made yet": "pas encore créés",
   "Locked coins exist already, and are released bit by bit. Those not made yet are the most that could still come, and some never will: BNB, for one, destroys coins for good.":
     "Les jetons bloqués existent déjà et sortent peu à peu. Ceux qui ne sont pas encore créés sont le maximum qui pourrait venir, et certains ne viendront jamais : BNB, par exemple, en détruit définitivement.",
+  "All tools": "Tous les outils",
+  "Free crypto calculators and tools": "Calculateurs et outils crypto gratuits",
+  "Every calculator and list in one place: profit, staking, converter, network fees, stablecoins, the Bitcoin halving and more. Free, and most work without an account.":
+    "Tous les calculateurs et listes au même endroit : gains, staking, convertisseur, frais de réseau, stablecoins, halving du Bitcoin et plus encore. Gratuit, et la plupart fonctionnent sans compte.",
+  "Every calculator and list in one place. Most work without an account.":
+    "Tous les calculateurs et listes au même endroit. La plupart fonctionnent sans compte.",
+  "{0} tools": "{0} outils",
+  "1 tool": "1 outil",
+  "Find a tool": "Trouver un outil",
+  "Nothing fits that. Try one word, such as fees.":
+    "Rien ne correspond. Essayez un seul mot, comme frais.",
+  "These ask you to sign in, or to look around in the demo.":
+    "Ceux-ci demandent de vous connecter ou d'ouvrir la démo.",
+  "Try fees, tax or staking": "Essayez frais, impôts ou staking",
+  "Work something out": "Calculer quelque chose",
+  "See how the market is doing": "Voir comment va le marché",
+  "Look into a coin or an address": "Examiner une crypto ou une adresse",
+  "Learn and share": "Apprendre et partager",
+  "For your own coins": "Pour vos propres cryptos",
+  "What you gain or lose when you sell, with the fees.":
+    "Ce que vous gagnez ou perdez en vendant, frais compris.",
+  "What a coin is worth in dollars, euros or another currency.":
+    "Ce que vaut une crypto en dollars, en euros ou dans une autre devise.",
+  "What a coin could earn in a year, like interest.":
+    "Ce qu'une crypto pourrait rapporter en un an, comme des intérêts.",
+  "What a purchase on a day in the past would be worth now.":
+    "Ce que vaudrait aujourd'hui un achat fait un jour du passé.",
+  "The same small amount, week after week or month after month.":
+    "La même petite somme, semaine après semaine ou mois après mois.",
+  "The price a coin would have with the market cap of another.":
+    "Le prix qu'aurait une crypto avec la capitalisation d'une autre.",
+  "The thousand largest coins with their prices.": "Les mille plus grandes cryptos avec leur prix.",
+  "The biggest winners and losers of the last 24 hours.":
+    "Les plus fortes hausses et baisses des dernières 24 heures.",
+  "The mood from 0 to 100, and how it was over the last year.":
+    "L'humeur de 0 à 100, et son évolution depuis un an.",
+  "Network fees, also called gas, on Bitcoin, Ethereum, Solana and more.":
+    "Frais de réseau, aussi appelés gas, sur Bitcoin, Ethereum, Solana et d'autres.",
+  "Whether USDT, USDC and others are where they should be.":
+    "Si l'USDT, l'USDC et les autres sont là où ils devraient être.",
+  "The highest price each large coin ever had.":
+    "Le prix le plus haut jamais atteint par chaque grande crypto.",
+  "How many of each large coin aren't out yet.":
+    "La part de chaque grande crypto qui n'est pas encore sortie.",
+  "A countdown, and what the price did after earlier ones.":
+    "Un compte à rebours, et ce qu'a fait le prix après les précédents.",
+  "What well-known people and companies hold.":
+    "Ce que détiennent des personnes et des entreprises connues.",
+  "The latest large amounts those wallets sent or received.":
+    "Les dernières grosses sommes envoyées ou reçues par ces portefeuilles.",
+  "Typing mistakes, the wrong network, and signs of a scam.":
+    "Fautes de frappe, mauvais réseau et signes d'arnaque.",
+  "Price, size and change next to each other, with a chart.":
+    "Prix, taille et variation côte à côte, avec un graphique.",
+  "How much its price jumps around, which says how risky it is.":
+    "À quel point son prix bouge, ce qui dit si elle est risquée.",
+  "A small box with a live price, free to use.": "Un petit cadre avec le prix en direct, gratuit.",
+  "Whether you'd have done better just holding Bitcoin.":
+    "Si vous auriez mieux fait de garder seulement du Bitcoin.",
+  "Your gain or loss on each coin, and the tax on it.":
+    "Votre gain ou perte sur chaque crypto, et l'impôt dessus.",
+  "Coins you could sell at a loss to pay less tax.":
+    "Des cryptos à vendre à perte pour payer moins d'impôts.",
+  "Your sales of a year, ready for your tax return.":
+    "Vos ventes d'une année, prêtes pour votre déclaration d'impôts.",
+  "Everything you bought and sold, in one list.":
+    "Tout ce que vous avez acheté et vendu, dans une seule liste.",
+  "How much of each coin you want, and what to buy or sell for that.":
+    "La part de chaque crypto que vous voulez, et quoi acheter ou vendre pour y arriver.",
+  "A plan with reminders for your next purchase.":
+    "Un plan avec des rappels pour votre prochain achat.",
+  "How your year went, with its best and worst moments.":
+    "Votre année, avec ses meilleurs et ses pires moments.",
+  "What sending and swapping cost you.": "Ce que vous ont coûté les envois et les échanges.",
+  "A page to print that says which coins you have and where.":
+    "Une page à imprimer qui dit quelles cryptos vous avez et où.",
+  "Why you bought a coin, and when to look at it again.":
+    "Pourquoi vous avez acheté une crypto, et quand la revoir.",
+  "The pictures and collectibles in your wallets.":
+    "Les images et objets de collection de vos portefeuilles.",
+  "A message when a price, a fee or your total gets where you want it.":
+    "Un message quand un prix, des frais ou votre total atteint ce que vous voulez.",
 };

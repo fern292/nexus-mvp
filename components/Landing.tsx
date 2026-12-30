@@ -8,6 +8,7 @@ import { SyncBadge } from "@/components/PortfolioPicker";
 import { SignInButton, DemoButton } from "@/components/SignIn";
 import { cardClass, Change, linkClass, quietButton, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
+import { TOOLS } from "@/lib/tools";
 
 // Everything pictured here is made up, and the page says so.
 const TOKENS = [
@@ -152,6 +153,10 @@ export function Landing() {
           <span aria-hidden> · </span>
           <Link href="/guides" className={linkClass}>
             {tr("Short guides")}
+          </Link>
+          <span aria-hidden> · </span>
+          <Link href={TOOLS} className={linkClass}>
+            {tr("All tools")}
           </Link>
           <span aria-hidden> · </span>
           <Link href="/privacy" className={linkClass}>

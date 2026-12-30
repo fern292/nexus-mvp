@@ -25,6 +25,7 @@ import type { CoinSize } from "@/lib/coin-size";
 import { doEarlyTap } from "@/lib/early-taps";
 import { prepareForOffline } from "@/lib/install";
 import { AuthProvider } from "@/lib/wallet";
+import { TOOLS } from "@/lib/tools";
 
 function DemoBanner() {
   const tr = useTr();
@@ -114,14 +115,19 @@ function Frame({ children }: { children: React.ReactNode }) {
             {tr("Folioheron")}
           </Link>
           <div className="ml-auto flex min-w-0 items-center gap-4 sm:gap-5">
-            {status === "unauthenticated" && (
-              <Link
-                href="/market"
-                className="hidden rounded text-[0.9375rem] font-medium text-soft hover:text-ink sm:inline"
-              >
-                {tr("Market Watch")}
-              </Link>
-            )}
+            {status === "unauthenticated" &&
+              [
+                ["/market", "Market Watch"],
+                [TOOLS, "All tools"],
+              ].map(([href, label]) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className="hidden rounded text-[0.9375rem] font-medium text-soft hover:text-ink sm:inline"
+                >
+                  {tr(label)}
+                </Link>
+              ))}
             {!signedIn && <LanguageSelect className="py-2 text-[0.9375rem]" />}
             <ExtraLink to="help" />
             {signedIn && <ExtraLink to="settings" />}

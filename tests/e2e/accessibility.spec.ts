@@ -64,6 +64,7 @@ const PAGES = [
     "market/mood",
     "market/halving",
     "market/coins-to-come",
+    "tools",
     "shared",
   ],
   [

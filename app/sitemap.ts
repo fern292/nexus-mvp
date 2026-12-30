@@ -20,12 +20,14 @@ import { GUIDES } from "@/lib/guides";
 import { coinQuestion, HAD_BOUGHT } from "@/lib/had-bought";
 import { logError } from "@/lib/log";
 import { marketCoins } from "@/lib/market-data";
+import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 
 export const dynamic = "force-dynamic";
 
 const PAGES = [
   "",
+  TOOLS,
   "/market",
   "/market/today",
   "/market/compare",

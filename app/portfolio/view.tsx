@@ -29,6 +29,7 @@ import { useApi, type AssetPage, type Summary } from "@/lib/client-api";
 import { formatPercent } from "@/lib/format";
 import type { Tr } from "@/lib/language";
 import { describeView, usePortfolio } from "@/lib/use-portfolio";
+import { TOOLS } from "@/lib/tools";
 
 const SharePicture = dynamic(
   () => import("@/components/SharePicture").then((m) => m.SharePicture),
@@ -248,6 +249,9 @@ export function PortfolioView() {
             </Link>
             <Link href="/portfolio/notes" className={`${linkClass} -my-2 py-2`}>
               {tr("Notes and reminders")}
+            </Link>
+            <Link href={TOOLS} className={`${linkClass} -my-2 py-2`}>
+              {tr("All tools")}
             </Link>
           </div>
         </div>

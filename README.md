@@ -123,6 +123,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   the famous wallets are open to everyone. Starring a coin, an alert or a portfolio asks to sign in first.
 - **Crypto today:** `/market/today` sums up the last 24 hours for anyone: how large the market is, the ten
   coins that rose and fell the most, the largest coins, and the largest moves by famous wallets.
+- **All tools:** `/tools` lists every calculator and list with a sentence about each, and a field to find one, in someone's own language or in English.
+  A new page belongs in `lib/tools.ts` as well, and `tests/unit/tools.test.ts` names the ones that are missing.
 - **Converter:** `/market/convert` turns any coin on the list into one of more than seventy currencies and back, open to everyone.
   Each pair has an address of its own, such as `/market/convert/bitcoin-to-eur`, and search engines get those of the ten largest coins.
   With `?day=2024-03-03` it uses the price of that day around noon, and the exchange rate of that day from the central bank where there is one, which is handy for taxes.

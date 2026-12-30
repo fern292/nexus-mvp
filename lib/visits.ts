@@ -7,6 +7,7 @@ import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { CHECKUP } from "@/lib/checkup-notes";
+import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
@@ -71,6 +72,7 @@ const PAGES = new Set([
   "/privacy",
   "/settings",
   "/shared",
+  TOOLS,
   "/wallets",
   ...GUIDES.map((id) => `/guides/${id}`),
 ]);

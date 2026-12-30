@@ -3065,6 +3065,22 @@ test("someone prints a sheet for their family", async ({ page }, { project }) =>
   expect(sent.filter((s) => /green box|sausage/i.test(s))).toEqual([]);
 });
 
+test("anyone finds a tool among all of them", async ({ page }, { project }) => {
+  await page.goto("/");
+  await page.getByRole("main").getByRole("link", { name: "All tools" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "All tools" })).toBeVisible();
+  await expect(page.getByText("These ask you to sign in")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "tools", project.name);
+  const search = page.getByLabel("Find a tool");
+  await search.fill("zebra");
+  await expect(page.getByText("Nothing fits that.")).toBeVisible();
+  await search.fill("gas");
+  await expect(page.getByText("1 tool", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /^What does it cost to send right now/ }).click();
+  await expect(page).toHaveURL(/\/market\/fees$/);
+});
+
 test("someone works out what staking could earn", async ({ page }, { project }) => {
   await page.goto("/market/staking?amount=1000&currency=USD");
   const answer = page.getByRole("region", { name: "The answer" });
