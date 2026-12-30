@@ -2934,6 +2934,20 @@ test("anyone can see a coin at the size of Bitcoin", async ({ page }, { project 
   await expect(title).toHaveText("What if Ethereum was as large as Bitcoin?");
 });
 
+test("anyone sees what sending costs right now", async ({ page }, { project }) => {
+  await page.goto("/guides/what-are-network-fees");
+  await page.getByRole("link", { name: "What does it cost to send right now?" }).click();
+  await expect(page).toHaveURL(/\/market\/fees$/);
+  const row = (name: string) =>
+    page.getByRole("row").filter({ has: page.getByRole("rowheader", { name }) });
+  await expect(row("Ethereum")).toContainText("$0.0336");
+  await expect(row("Ethereum")).toContainText("0.000065 ETH");
+  await expect(row("Base")).toContainText("Less than $0.01");
+  await expect(row("Bitcoin")).toContainText("Not possible");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "fees-now", project.name);
+});
+
 test("anyone can put a price on their own website, but no other page", async ({
   page,
   context,

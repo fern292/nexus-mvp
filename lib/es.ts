@@ -2938,4 +2938,33 @@ export const es: Words = {
   "Coin not found": "No se encontró la moneda",
   "The price is read each time someone opens your page, and the box says what time it is from.":
     "El precio se lee cada vez que alguien abre tu página, y el recuadro dice de qué hora es.",
+  "Network fees right now: Bitcoin, Ethereum, Solana and more":
+    "Comisiones de red ahora: Bitcoin, Ethereum, Solana y más",
+  "What it costs to send a coin or a stablecoin right now on Bitcoin, Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche, side by side.":
+    "Lo que cuesta enviar una moneda o una stablecoin ahora en Bitcoin, Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, BNB Chain y Avalanche, lado a lado.",
+  "What does it cost to send right now?": "¿Cuánto cuesta enviar ahora?",
+  "Network fees side by side, the cheapest first":
+    "Comisiones de red lado a lado, la más barata primero",
+  "Less than {0}": "Menos de {0}",
+  "Not known just now": "No se sabe por ahora",
+  "Not possible": "No es posible",
+  "Paid in {0}": "Se paga en {0}",
+  "Sending its own coin": "Enviar su propia moneda",
+  "Sending a stablecoin": "Enviar una stablecoin",
+  "Read from the networks themselves {0}.": "Leído de las propias redes {0}.",
+  "These are estimates. Your wallet shows the exact fee before you agree to it.":
+    "Son estimaciones. Tu billetera muestra la comisión exacta antes de que la aceptes.",
+  "Before you send": "Antes de enviar",
+  "Cheap only helps if it arrives. Send on a network that the other side says they accept, or your coins can be lost.":
+    "Lo barato solo sirve si llega. Envía por una red que la otra parte diga que acepta, o puedes perder tus monedas.",
+  "Keep a little of the network's own coin in your wallet. Without it you can't send anything there.":
+    "Guarda un poco de la moneda propia de la red en tu billetera. Sin ella no puedes enviar nada ahí.",
+  "Taking coins out of an exchange costs what the exchange asks, which is often more than this.":
+    "Sacar monedas de una plataforma cuesta lo que ella pida, que a menudo es más que esto.",
+  "Swapping coins or using an app usually costs several times as much.":
+    "Intercambiar monedas o usar una app suele costar varias veces más.",
+  "On Solana, sending a token to someone who never had it costs about 0.002 SOL more, to make room for it.":
+    "En Solana, enviar un token a alguien que nunca lo tuvo cuesta unos 0.002 SOL más, para hacerle sitio.",
+  "What are network fees?": "¿Qué son las comisiones de red?",
+  "What you paid in fees so far": "Lo que has pagado en comisiones hasta ahora",
 };

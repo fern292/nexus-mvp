@@ -131,6 +131,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **As large as Bitcoin?** `/market/as-large-as` says what one coin would cost if all of them together were worth as much as Bitcoin,
   or as any other coin on the list, and shows it for the eight largest. Open to everyone; `/market/as-large-as/bitcoin/solana` is
   Solana at the size of Bitcoin.
+- **Network fees:** `/market/fees` says what sending a coin or a stablecoin costs right now on Ethereum and its networks, Bitcoin and
+  Solana, the cheapest first. The networks are asked themselves, at most every two minutes and only while someone looks. One that
+  doesn't answer keeps its last fee for an hour, and then says that it isn't known.
 - **Price box:** `/market/price-box` makes a small box with a coin's price that anyone can put on their
   own website: they choose the coin, currency, language and look, and copy a line of code. The box is
   `/embed/bitcoin`, the only address that other websites may show inside a page. It has no scripts,

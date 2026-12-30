@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
+import { NETWORK_FEES } from "@/lib/fee-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
@@ -25,6 +26,7 @@ const PAGES = [
   PROFIT,
   AS_LARGE_AS,
   PRICE_BOX,
+  NETWORK_FEES,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",

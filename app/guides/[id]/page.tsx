@@ -4,11 +4,13 @@ import { notFound } from "next/navigation";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
+import { NETWORK_FEES } from "@/lib/fee-list";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
 import { TAX_GUIDES, taxOfficeOf } from "@/lib/guides/tax-guides";
 import { WORD_LIST } from "@/lib/word-list";
 import { describePage, getLanguage, getTr } from "@/lib/language-server";
 
+const FEES = "what-are-network-fees";
 const TAXES = "how-crypto-taxes-work";
 const TAX_RULES_CHECKED = "2026-12-30";
 
@@ -67,6 +69,13 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </section>
         ))}
+        {id === FEES && (
+          <p>
+            <Link href={NETWORK_FEES} className={linkClass}>
+              {tr("What does it cost to send right now?")}
+            </Link>
+          </p>
+        )}
         {office ? (
           <>
             <p>

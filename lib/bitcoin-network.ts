@@ -194,3 +194,26 @@ export async function readTransactions(text: string, until: number) {
     .sort((a, b) => b.status.block_time - a.status.block_time);
   return { transactions, mine: new Set(addresses), hasMore: cut > 0 };
 }
+
+/**
+ * What a transaction pays for each unit of its size to be written down within about half an hour,
+ * in the smallest part of a bitcoin.
+ */
+export async function readBitcoinRate(): Promise<number> {
+  const ask = async (url: string) => {
+    const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(6_000) });
+    if (!res.ok) throw new Error(`The Bitcoin service answered HTTP ${res.status}`);
+    return (await res.json()) as Record<string, unknown>;
+  };
+  const [first, second] = services();
+  const rate = await ask(`${first}/v1/fees/recommended`).then(
+    (fees) => fees.halfHourFee,
+    async (err) => {
+      if (!second) throw err;
+      // How many blocks to wait, and what that costs. One comes about every ten minutes.
+      return (await ask(`${second}/fee-estimates`))["3"];
+    }
+  );
+  if (typeof rate !== "number" || !(rate > 0)) throw new Error("Bitcoin named no fee");
+  return rate;
+}

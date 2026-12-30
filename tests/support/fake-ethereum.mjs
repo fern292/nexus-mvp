@@ -23,6 +23,8 @@ const NAMES = parseAbi([
   "function reverseWithGateways(bytes reverseName, uint256 coinType, string[] gateways) view returns (string resolvedName, address resolver, address reverseResolver)",
 ]);
 const READ_NAME = toFunctionSelector(NAMES[0]);
+/** What Base and Optimism ask for writing on Ethereum. */
+const FEE_ORACLE = "0x420000000000000000000000000000000000000f";
 const NOBODY = "0x0000000000000000000000000000000000000000";
 
 // Shaped like https://tokens.uniswap.org.
@@ -337,6 +339,20 @@ export function createFakeEthereum() {
       const address = params[0].toLowerCase();
       return reply(state.accounts[address]?.code ?? (state.tokenInfo[address] ? "0x60" : "0x"));
     }
+    if (method === "eth_feeHistory") {
+      // One gwei on Ethereum with the tip in the middle, and a hundredth of that elsewhere.
+      const gwei = (n) => numberToHex(BigInt(Math.round(n * (network ? 1e7 : 1e9))));
+      return reply({
+        oldestBlock: "0x1",
+        baseFeePerGas: [gwei(5), gwei(0.9)],
+        gasUsedRatio: [0.5],
+        reward: [[gwei(0.1)], [gwei(0.05)], [gwei(9)]],
+      });
+    }
+    if (method === "eth_estimateGas")
+      return reply(numberToHex(network === "arbitrum" ? 22000 : 21000));
+    if (params?.[0]?.to?.toLowerCase() === FEE_ORACLE)
+      return reply(numberToHex(10n ** 9n, { size: 32 }));
     if (method === "eth_call") return reply(call(params[0], network));
     if (method === "eth_getTransactionReceipt") return reply(state.receipts[params[0]] ?? null);
     if (method === "eth_getTransactionByHash") {
@@ -439,6 +455,10 @@ export function createFakeEthereum() {
       const here = listeners.get(name) ?? new Set();
       listeners.set(name, here.add(res));
       return req.on("close", () => here.delete(res));
+    }
+    if (req.url === "/bitcoin/v1/fees/recommended") {
+      if (state.unreachable.has("bitcoin")) return send(503, {});
+      return send(200, { fastestFee: 6, halfHourFee: 4, hourFee: 2 });
     }
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});

@@ -47,6 +47,7 @@ const PAGES = [
     "market/convert/bitcoin-to-eur",
     "market/what-if/bitcoin",
     "market/buying-regularly/bitcoin",
+    "market/fees",
     "shared",
   ],
   [

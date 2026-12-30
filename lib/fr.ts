@@ -2980,4 +2980,33 @@ export const fr: Words = {
   "Coin not found": "Crypto introuvable",
   "The price is read each time someone opens your page, and the box says what time it is from.":
     "Le prix est lu chaque fois que quelqu'un ouvre votre page, et l'encadré indique son heure.",
+  "Network fees right now: Bitcoin, Ethereum, Solana and more":
+    "Frais de réseau en ce moment : Bitcoin, Ethereum, Solana et autres",
+  "What it costs to send a coin or a stablecoin right now on Bitcoin, Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche, side by side.":
+    "Ce que coûte l'envoi d'une crypto ou d'un stablecoin en ce moment sur Bitcoin, Ethereum, Solana, Base, Arbitrum, Optimism, Polygon, BNB Chain et Avalanche, côte à côte.",
+  "What does it cost to send right now?": "Combien coûte un envoi en ce moment ?",
+  "Network fees side by side, the cheapest first":
+    "Les frais de réseau côte à côte, les moins chers d'abord",
+  "Less than {0}": "Moins de {0}",
+  "Not known just now": "Inconnu pour le moment",
+  "Not possible": "Impossible",
+  "Paid in {0}": "Payés en {0}",
+  "Sending its own coin": "Envoyer sa propre crypto",
+  "Sending a stablecoin": "Envoyer un stablecoin",
+  "Read from the networks themselves {0}.": "Lu auprès des réseaux eux-mêmes {0}.",
+  "These are estimates. Your wallet shows the exact fee before you agree to it.":
+    "Ce sont des estimations. Votre portefeuille affiche les frais exacts avant que vous les acceptiez.",
+  "Before you send": "Avant d'envoyer",
+  "Cheap only helps if it arrives. Send on a network that the other side says they accept, or your coins can be lost.":
+    "Le moins cher ne sert que si l'envoi arrive. Utilisez un réseau que le destinataire dit accepter, sinon vos cryptos peuvent être perdues.",
+  "Keep a little of the network's own coin in your wallet. Without it you can't send anything there.":
+    "Gardez un peu de la crypto propre au réseau dans votre portefeuille. Sans elle, vous ne pouvez rien y envoyer.",
+  "Taking coins out of an exchange costs what the exchange asks, which is often more than this.":
+    "Retirer des cryptos d'une plateforme coûte ce qu'elle demande, souvent plus que ceci.",
+  "Swapping coins or using an app usually costs several times as much.":
+    "Échanger des cryptos ou utiliser une application coûte en général plusieurs fois plus.",
+  "On Solana, sending a token to someone who never had it costs about 0.002 SOL more, to make room for it.":
+    "Sur Solana, envoyer un jeton à quelqu'un qui ne l'a jamais eu coûte environ 0.002 SOL de plus, pour lui faire de la place.",
+  "What are network fees?": "Que sont les frais de réseau ?",
+  "What you paid in fees so far": "Ce que vous avez payé en frais jusqu'ici",
 };
