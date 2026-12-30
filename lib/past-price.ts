@@ -5,7 +5,32 @@ import { listRates } from "@/lib/exchange-rates";
 import { daysBetween, type Since } from "@/lib/had-bought";
 import { logError } from "@/lib/log";
 import { type ListedCoin, priceKey } from "@/lib/market";
-import { getDailyPrices } from "@/lib/prices";
+import { getDailyPrices, getPricesOn } from "@/lib/prices";
+
+/** What a coin cost on a day, and what the currency was worth then. */
+export interface DayPrice {
+  /** Around noon, universal time. Null when nobody knows. */
+  usd: number | null;
+  /** How much of the currency a dollar was that day. Null when nobody knows. */
+  perUsd: number | null;
+  /** The central bank that rate is from, if it is from one. */
+  bank: string | null;
+}
+
+/** The same for a coin by its price key, in dollars or another currency. */
+export async function readDayPrice(key: string, day: string, code: string): Promise<DayPrice> {
+  const [usd, rates] = await Promise.all([
+    getPricesOn([key], new Date(day))
+      .then((prices) => prices.get(key) ?? null)
+      .catch((err) => {
+        logError("[prices] Past price failed:", err);
+        return null;
+      }),
+    getDailyRates(code),
+  ]);
+  if (code === DOLLARS.code) return { usd, perUsd: 1, bank: null };
+  return { usd, perUsd: rates?.on(day) ?? null, bank: rates?.bank ?? null };
+}
 
 export interface SinceAnswer {
   coin: Pick<ListedCoin, "id" | "contract" | "name" | "symbol">;

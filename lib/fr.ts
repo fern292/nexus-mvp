@@ -2512,4 +2512,15 @@ export const fr: Words = {
   "1 year ago": "Il y a 1 an",
   "{0} years ago": "Il y a {0} ans",
   "Other coins": "Autres cryptos",
+  "{0} in {1} on {2}": "{0} en {1} le {2}",
+  "What {0} ({1}) was worth in {2} on a day in the past, at the exchange rate of that day.":
+    "Ce que valait {0} ({1}) en {2} un jour passé, au taux de change de ce jour.",
+  "At the price of": "Au prix du",
+  "At the price of {0}": "Au prix du {0}",
+  "Back to today": "Revenir à aujourd'hui",
+  "Nobody recorded a price of {0} on {1}.": "Personne n'a relevé de prix de {0} le {1}.",
+  "1 {0} was {1} on {2}": "1 {0} valait {1} le {2}",
+  "The price around noon, universal time, at that day's rate of this central bank: {0}.":
+    "Le prix vers midi, temps universel, au taux de ce jour de cette banque centrale : {0}.",
+  "The price around noon, universal time.": "Le prix vers midi, temps universel.",
 };

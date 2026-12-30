@@ -2657,6 +2657,33 @@ test("anyone can turn a coin into their own money", async ({ page }, { project }
   expect((await page.goto("/market/convert/bitcoin-to-nothing"))?.status()).toBe(404);
 });
 
+test("anyone can turn a coin into money at the price of a past day", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/market/convert/bitcoin-to-eur");
+  const money = page.getByLabel("Amount in EUR");
+  // $49,300, at 0.9 euros to the dollar.
+  await expect(money).toHaveValue("44370.00");
+  await page.getByLabel("At the price of").fill("2024-03-03");
+  // $25,050 in the tests, at 0.8 from the central bank.
+  await expect(money).toHaveValue("20040.00");
+  await expect(page.getByText("1 BTC was €20,040.00 on Mar 3, 2024")).toBeVisible();
+  await expect(page.getByText(/rate of this central bank: European Central Bank/)).toBeVisible();
+  await expect(page).toHaveURL(/bitcoin-to-eur\?day=2024-03-03$/);
+  await page.getByLabel("Amount of Bitcoin").fill("2");
+  await expect(money).toHaveValue("40080.00");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "convert-past", project.name);
+  await page.getByRole("link", { name: "BTC to USD" }).click();
+  await expect(page.getByLabel("Amount in USD")).toHaveValue("25050.00");
+  await expect(page).toHaveTitle(/^Bitcoin in USD on Mar 3, 2024/);
+  await page.getByLabel("At the price of").fill("2008-03-03");
+  await expect(page.getByText("Choose a day between Jan 3, 2009 and today.")).toBeVisible();
+  await page.getByRole("button", { name: "Back to today" }).click();
+  await expect(page.getByLabel("Amount in USD")).toHaveValue("49300.00");
+  await expect(page).toHaveURL(/bitcoin-to-usd$/);
+});
+
 test("anyone can see what a coin bought long ago would be worth", async ({ page }, { project }) => {
   await page.goto("/market");
   await page.getByRole("link", { name: "What if I had bought?" }).click();

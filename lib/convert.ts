@@ -7,9 +7,12 @@ export const CONVERTER = "/market/convert";
 export const COMMON_CURRENCIES = ["USD", "EUR", "GBP", "MXN", "BRL", "CAD"];
 export const COMMON_COINS = 10;
 
-/** Where one coin is converted to one currency, such as /market/convert/bitcoin-to-eur. */
-export const pairPath = (coin: string, code: string) =>
-  `${CONVERTER}/${encodeURIComponent(`${coin}-to-${code.toLowerCase()}`)}`;
+/**
+ * Where one coin is converted to one currency, such as /market/convert/bitcoin-to-eur. With a day it
+ * is at the price of that day.
+ */
+export const pairPath = (coin: string, code: string, day?: string | null) =>
+  `${CONVERTER}/${encodeURIComponent(`${coin}-to-${code.toLowerCase()}`)}${day ? `?day=${day}` : ""}`;
 
 /** The coin and the currency in such an address. Null when it isn't one. */
 export function readPair(pair: string): { coin: string; code: string } | null {

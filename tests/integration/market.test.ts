@@ -748,8 +748,11 @@ describe("purchases", () => {
 
     const price = (query: string) =>
       readPrice(request(`/?day=2018-05-02${query}`), { params: Promise.resolve({ id: LINK }) });
-    expect((await answer(price("&currency=EUR"))).data).toMatchObject({ perUsd: 0.8 });
-    expect((await answer(price(""))).data).not.toHaveProperty("perUsd");
+    expect((await answer(price("&currency=EUR"))).data).toMatchObject({
+      perUsd: 0.8,
+      bank: "European Central Bank",
+    });
+    expect((await answer(price(""))).data).toMatchObject({ perUsd: 1, bank: null });
   });
 
   it("make a tax report for a year, only of what is theirs", async () => {
@@ -879,11 +882,17 @@ describe("purchases", () => {
     fake.state.prices = { "coingecko:chainlink": { usd: 8, change24h: 1 } };
     const on = async (day: string, status = 200) =>
       (await answer(readPrice(request(`/?day=${day}`), own("chainlink")), status)).data;
-    expect(await on("2024-02-29")).toEqual({ usd: 4 });
-    expect(await on(new Date().toISOString().slice(0, 10))).toEqual({ usd: 8 });
+    expect(await on("2024-02-29")).toMatchObject({ usd: 4 });
+    expect(await on(new Date().toISOString().slice(0, 10))).toMatchObject({ usd: 8 });
     await on("yesterday", 400);
+    // Someone who isn't signed in can ask about coins on the list, and no others.
+    const { user } = session;
+    session.user = null;
+    expect(await on("2024-02-29")).toMatchObject({ usd: 4 });
+    await answer(readPrice(request("/?day=2024-02-29"), own(UNLISTED)), 404);
+    session.user = user;
     fake.state.pricesDown = true;
-    expect(await on("2024-03-01")).toEqual({ usd: null });
+    expect(await on("2024-03-01")).toMatchObject({ usd: null });
   });
 
   it("work for a coin in a portfolio that isn't on the list, also while the market is down", async () => {

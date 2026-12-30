@@ -5,6 +5,9 @@ import { readNumber } from "@/lib/typed-number";
 describe("the converter", () => {
   it("has an address for every coin and currency, and reads it back", () => {
     expect(pairPath("bitcoin", "EUR")).toBe("/market/convert/bitcoin-to-eur");
+    expect(pairPath("bitcoin", "EUR", "2024-03-03")).toBe(
+      "/market/convert/bitcoin-to-eur?day=2024-03-03"
+    );
     for (const coin of ["bitcoin", "road-to-usd", "coingecko:a-to-eur", "0xabc", "a&b"]) {
       const pair = decodeURIComponent(pairPath(coin, "MXN").split("/").at(-1)!);
       expect(readPair(pair)).toEqual({ coin, code: "MXN" });

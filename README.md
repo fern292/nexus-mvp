@@ -108,6 +108,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   coins that rose and fell the most, the largest coins, and the largest moves by famous wallets.
 - **Converter:** `/market/convert` turns any coin on the list into one of more than seventy currencies and back, open to everyone.
   Each pair has an address of its own, such as `/market/convert/bitcoin-to-eur`, and search engines get those of the ten largest coins.
+  With `?day=2024-03-03` it uses the price of that day around noon, and the exchange rate of that day from the central bank where there is one, which is handy for taxes.
 - **What if I had bought?** `/market/what-if` says what an amount of any coin, bought on a day in the past, would be worth now, in
   any of those currencies at the exchange rate of each day, with a chart. Open to everyone, and each question has an address that can be shared.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
