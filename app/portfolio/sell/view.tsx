@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { type ReactNode, useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { Select } from "@/components/PortfolioPicker";
@@ -15,18 +15,55 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
-import { useApi } from "@/lib/client-api";
+import { type PooledSales, useApi } from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
-import { addUpOutcomes, sellPart, type Outcome, type Sellable } from "@/lib/what-if";
+import type { TaxMethod } from "@/lib/tax-report";
+import { useTaxMethod } from "@/lib/use-tax-method";
+import { addUpOutcomes, PARTS, sellPart, type Outcome, type Sellable } from "@/lib/what-if";
+import { PooledResult } from "./pooled";
 
 type Coin = Sellable<NamedCoin>;
-const PARTS = [25, 50, 75, 100];
 
-const NOTES = [
-  "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
-  "Losses count against gains. When you sell at a loss, it lowers what you owe on other sales.",
-  "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
-  "Folioheron doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.",
+/** The countries whose rules Folioheron knows, by the way their cost is counted. */
+const COUNTRIES: Array<{ method: TaxMethod; label: string; subtitle: string; notes: string[] }> = [
+  {
+    method: "first",
+    label: "United States",
+    subtitle: "What you'd gain or lose, and how US taxes would count it. Nothing is sold.",
+    notes: [
+      "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
+      "Losses count against gains. When you sell at a loss, it lowers what you owe on other sales.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.",
+    ],
+  },
+  {
+    method: "uk",
+    label: "United Kingdom",
+    subtitle: "What you'd gain or lose, worked out the way HMRC wants it. Nothing is sold.",
+    notes: [
+      "What you'd sell is matched with what you bought today, and then with all your other coins of that kind at their average cost.",
+      "Buying the same coin again within 30 days changes what the sale made, as it is then matched with that purchase first.",
+      "The first £3,000 you gain in a tax year is tax-free, after taking off your losses. It is the same for 2026/27 and 2027/28. Above that you pay 18% or 24%, depending on your income.",
+      "Purchases count at the Bank of England's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  {
+    method: "average",
+    label: "Canada",
+    subtitle: "What you'd gain or lose, worked out the way Canada wants it. Nothing is sold.",
+    notes: [
+      "Each coin you'd sell counts as costing the average of all you have of it, wherever it is and however long you kept it.",
+      "Half of what you gain is added to your income. Half of a loss can only be taken off gains, of this year or another.",
+      "A loss doesn't count right away when you buy the same coin within 30 days before or after the sale, and still have it 30 days after.",
+      "When you trade a lot, the tax office can see it as a business. Then all of it counts, not half.",
+      "Purchases count at the Bank of Canada's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income and your province. This is a record to help you, not tax advice.",
+    ],
+  },
 ];
 
 function CoinRow({ item, outcome }: { item: Coin; outcome: Outcome }) {
@@ -128,68 +165,126 @@ function Result({ coins, part }: { coins: Coin[]; part: number }) {
   );
 }
 
-/** What selling would bring in, and how the United States would count it. Nothing is sold. */
-export function SellView({ first }: { first: string }) {
+/** Which coins to sell and how much of them, with what that would do. */
+function Choice({
+  coins,
+  first,
+  children,
+}: {
+  coins: NamedCoin[];
+  first: string;
+  /** Gets the coin that was chosen, or null for all of them. */
+  children: (contract: string | null, part: number) => ReactNode;
+}) {
   const tr = useTr();
   const [chosen, setChosen] = useState(first);
   const [part, setPart] = useState(100);
+  const only = coins.some((coin) => coin.contract === chosen) ? chosen : null;
+  if (coins.length === 0) {
+    return (
+      <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
+        {tr("You have no coins with a price yet, so there is nothing to work out.")}
+      </p>
+    );
+  }
+  return (
+    <>
+      <div className="flex flex-wrap items-center gap-3">
+        <Select
+          aria-label={tr("Coin")}
+          value={only ?? ""}
+          onChange={(e) => setChosen(e.target.value)}
+          className="w-full sm:w-64"
+        >
+          <option value="">{tr("All my coins")}</option>
+          {coins.map((coin) => (
+            <option key={coin.contract} value={coin.contract}>
+              {coin.name}
+            </option>
+          ))}
+        </Select>
+        <div role="group" aria-label={tr("How much to sell")} className="flex flex-wrap gap-2">
+          {PARTS.map((p) => (
+            <button
+              key={p}
+              onClick={() => setPart(p)}
+              aria-pressed={p === part}
+              className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
+            >
+              {p}%
+            </button>
+          ))}
+        </div>
+      </div>
+      {children(only, part)}
+    </>
+  );
+}
+
+function Loading({ error }: { error: Error | null }) {
+  const tr = useTr();
+  if (error) return <Notice tone="error">{tr.any(error.message)}</Notice>;
+  return <Skeleton className="h-96" />;
+}
+
+function UsSale({ first }: { first: string }) {
   const { data, error } = useApi<{ data: Coin[] }>("/api/what-if");
-  const all = data?.data;
-  const only = all?.filter((item) => item.coin.contract === chosen);
-  const coins = only?.length ? only : all;
+  if (!data) return <Loading error={error} />;
+  const all = data.data;
+  return (
+    <Choice coins={all.map((item) => item.coin)} first={first}>
+      {(only, part) => (
+        <Result coins={all.filter((c) => !only || c.coin.contract === only)} part={part} />
+      )}
+    </Choice>
+  );
+}
+
+function PooledSale({ first, method }: { first: string; method: "uk" | "average" }) {
+  const { data, error } = useApi<{ data: PooledSales }>(`/api/what-if?method=${method}`);
+  if (!data) return <Loading error={error} />;
+  const sales = data.data;
+  return (
+    <Choice coins={sales.coins.map((item) => item.coin)} first={first}>
+      {(only, part) => (
+        <PooledResult sales={sales} only={only} part={part} isUk={method === "uk"} />
+      )}
+    </Choice>
+  );
+}
+
+/** What selling would bring in, and how someone's country would count it. Nothing is sold. */
+export function SellView({ first }: { first: string }) {
+  const tr = useTr();
+  const [method, setMethod] = useTaxMethod();
+  const { subtitle, notes } = COUNTRIES.find((c) => c.method === method)!;
   return (
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
         <Icon name="down" className="h-4 w-4 rotate-90" />
         {tr("Portfolio")}
       </Link>
-      <PageHeader
-        title={tr("What if I sold today?")}
-        subtitle={tr("What you'd gain or lose, and how US taxes would count it. Nothing is sold.")}
-      />
-      {error && !all ? (
-        <Notice tone="error">{tr.any(error.message)}</Notice>
-      ) : !all || !coins ? (
-        <Skeleton className="h-96" />
-      ) : all.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
-          {tr("You have no coins with a price yet, so there is nothing to work out.")}
-        </p>
+      <PageHeader title={tr("What if I sold today?")} subtitle={tr(subtitle)} />
+      <div role="group" aria-label={tr("Whose taxes")} className="flex flex-wrap gap-2">
+        {COUNTRIES.map((country) => (
+          <button
+            key={country.method}
+            onClick={() => setMethod(country.method)}
+            aria-pressed={country.method === method}
+            className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
+          >
+            {tr(country.label)}
+          </button>
+        ))}
+      </div>
+      {method === "first" ? (
+        <UsSale first={first} />
       ) : (
-        <>
-          <div className="flex flex-wrap items-center gap-3">
-            <Select
-              aria-label={tr("Coin")}
-              value={only?.length ? chosen : ""}
-              onChange={(e) => setChosen(e.target.value)}
-              className="w-full sm:w-64"
-            >
-              <option value="">{tr("All my coins")}</option>
-              {all.map(({ coin }) => (
-                <option key={coin.contract} value={coin.contract}>
-                  {coin.name}
-                </option>
-              ))}
-            </Select>
-            <div role="group" aria-label={tr("How much to sell")} className="flex flex-wrap gap-2">
-              {PARTS.map((p) => (
-                <button
-                  key={p}
-                  onClick={() => setPart(p)}
-                  aria-pressed={p === part}
-                  className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
-                >
-                  {p}%
-                </button>
-              ))}
-            </div>
-          </div>
-          <Result coins={coins} part={part} />
-        </>
+        <PooledSale key={method} first={first} method={method} />
       )}
       <Panel title={tr("Before you use this")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
-          {NOTES.map((note) => (
+          {notes.map((note) => (
             <li key={note}>{tr(note)}</li>
           ))}
         </ul>

@@ -2436,4 +2436,51 @@ export const fr: Words = {
     "C'est un fichier zip. Décompressez-le, puis choisissez le fichier qu'il contient.",
   "The dates in this file can be read in two ways. Choose the Excel file just as you downloaded it from Gemini.":
     "Les dates de ce fichier peuvent se lire de deux façons. Choisissez le fichier Excel tel que vous l'avez téléchargé depuis Gemini.",
+  "Cost {0}": "Coût {0}",
+  "You bought some within the last 30 days, so this loss may not count right away.":
+    "Vous en avez acheté au cours des 30 derniers jours, cette perte pourrait donc ne pas compter tout de suite.",
+  "Your gains this tax year": "Vos gains de cette année fiscale",
+  "With this sale. {0} is above the tax-free {1}.":
+    "Avec cette vente. {0} dépassent les {1} exonérés d'impôt.",
+  "With this sale. Up to {0} is tax-free.": "Avec cette vente. Jusqu'à {0}, c'est exonéré d'impôt.",
+  "Half of it counts": "La moitié compte",
+  "Can be taken off half of your other gains.":
+    "Peut être déduite de la moitié de vos autres gains.",
+  "Added to your income for the year.": "S'ajoute à vos revenus de l'année.",
+  "What you'd get, less what those coins cost by HMRC's rules.":
+    "Ce que vous recevriez, moins le coût de ces cryptos selon les règles de HMRC.",
+  "What you'd get, less the average of what your coins cost.":
+    "Ce que vous recevriez, moins le coût moyen de vos cryptos.",
+  "United States": "États-Unis",
+  "United Kingdom": "Royaume-Uni",
+  Canada: "Canada",
+  "Whose taxes": "Impôts de quel pays",
+  "What you'd gain or lose, worked out the way HMRC wants it. Nothing is sold.":
+    "Ce que vous gagneriez ou perdriez, calculé comme le demande HMRC. Rien n'est vendu.",
+  "What you'd sell is matched with what you bought today, and then with all your other coins of that kind at their average cost.":
+    "Ce que vous vendriez est rapproché de ce que vous avez acheté aujourd'hui, puis de toutes vos autres unités de cette crypto à leur coût moyen.",
+  "Buying the same coin again within 30 days changes what the sale made, as it is then matched with that purchase first.":
+    "Racheter la même crypto dans les 30 jours change le résultat de la vente, car elle est alors d'abord rapprochée de cet achat.",
+  "The first £3,000 you gain in a tax year is tax-free, after taking off your losses. It is the same for 2026/27 and 2027/28. Above that you pay 18% or 24%, depending on your income.":
+    "Les premières 3 000 £ gagnées dans une année fiscale sont exonérées d'impôt, une fois vos pertes déduites. C'est pareil pour 2026/27 et 2027/28. Au-delà, vous payez 18% ou 24%, selon vos revenus.",
+  "Purchases count at the Bank of England's rate of their day, and today's price at its latest rate.":
+    "Les achats comptent au taux de la Bank of England de leur jour, et le prix d'aujourd'hui à son dernier taux.",
+  "Purchases count at the Bank of Canada's rate of their day, and today's price at its latest rate.":
+    "Les achats comptent au taux de la Banque du Canada de leur jour, et le prix d'aujourd'hui à son dernier taux.",
+  "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.":
+    "Folioheron ne calcule pas l'impôt lui-même, car il dépend de vos revenus. C'est un relevé pour vous aider, pas un conseil fiscal.",
+  "What you'd gain or lose, worked out the way Canada wants it. Nothing is sold.":
+    "Ce que vous gagneriez ou perdriez, calculé comme le demande le Canada. Rien n'est vendu.",
+  "Each coin you'd sell counts as costing the average of all you have of it, wherever it is and however long you kept it.":
+    "Chaque unité que vous vendriez compte au coût moyen de toutes celles que vous avez, où qu'elles soient et quelle que soit la durée de détention.",
+  "Half of what you gain is added to your income. Half of a loss can only be taken off gains, of this year or another.":
+    "La moitié de vos gains s'ajoute à vos revenus. La moitié d'une perte ne peut être déduite que de gains, de cette année ou d'une autre.",
+  "A loss doesn't count right away when you buy the same coin within 30 days before or after the sale, and still have it 30 days after.":
+    "Une perte ne compte pas tout de suite si vous achetez la même crypto dans les 30 jours avant ou après la vente et que vous l'avez encore 30 jours après.",
+  "When you trade a lot, the tax office can see it as a business. Then all of it counts, not half.":
+    "Si vous tradez beaucoup, le fisc peut y voir une activité commerciale. Alors tout compte, pas la moitié.",
+  "Folioheron doesn't work out the tax itself, as that depends on your income and your province. This is a record to help you, not tax advice.":
+    "Folioheron ne calcule pas l'impôt lui-même, car il dépend de vos revenus et de votre province. C'est un relevé pour vous aider, pas un conseil fiscal.",
+  "There are no exchange rates just now. Try again in a minute.":
+    "Il n'y a pas de taux de change pour le moment. Réessayez dans une minute.",
 };

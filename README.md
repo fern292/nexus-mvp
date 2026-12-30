@@ -70,7 +70,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   chosen in Settings at the rate of each day. A loss counts in full even when the coin was bought back soon after.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
-  next coins become long-term. Nothing is sold.
+  next coins become long-term. For the United Kingdom and Canada it goes by their rules, in pounds or
+  Canadian dollars, and says how the sale adds to the UK's tax-free amount or to half of a gain in Canada. Nothing is sold.
 - **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
   would go in the United States: against this year's gains, against up to $3,000 of other income, and
   what is left for later years. Coins can be left out one by one.

@@ -1,8 +1,14 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { withUser } from "@/lib/api";
-import { listSellable } from "@/lib/sellable";
+import { listPooled, listSellable } from "@/lib/sellable";
+import { readMethod } from "@/lib/tax-report";
 
-/** GET /api/what-if: what could be sold now, with what each part of it had cost. */
-export const GET = withUser(async (user) =>
-  NextResponse.json({ data: await listSellable(user.id) })
-);
+/**
+ * GET /api/what-if: what could be sold now, with what each part of it had cost. With &method=uk or
+ * &method=average it is what selling would do in the United Kingdom or Canada, in their own money.
+ */
+export const GET = withUser(async (user, request: NextRequest) => {
+  const method = readMethod(request.nextUrl.searchParams.get("method"));
+  const data = await (method === "first" ? listSellable(user.id) : listPooled(user.id, method));
+  return NextResponse.json({ data });
+});

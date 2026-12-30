@@ -201,6 +201,8 @@ import type { Purchase } from "@/lib/position";
 export type { Trade } from "@/lib/purchases";
 export type { ComparisonReport } from "@/lib/compare";
 export type TaxReport = Awaited<ReturnType<typeof import("@/lib/purchases").readTaxReport>>;
+/** What selling would do in a country without short-term and long-term. */
+export type PooledSales = Awaited<ReturnType<typeof import("@/lib/sellable").listPooled>>;
 export type { WalletHistory } from "@/lib/wallet-history";
 export type { NamedMove } from "@/lib/moves";
 export type { ImportAnswer } from "@/lib/import-trades";

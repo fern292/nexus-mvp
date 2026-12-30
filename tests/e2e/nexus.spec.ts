@@ -2399,6 +2399,29 @@ test("says what selling today would do", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "50%" }).click();
   await expect(rows).toContainText("2.366 ETH");
   await shot(page, "sell-half", project.name);
+
+  // The United Kingdom and Canada, in their own money. The choice stays, also for the tax report.
+  await page.getByRole("button", { name: "United Kingdom" }).click();
+  await expect(page.getByText("Your gains this tax year")).toBeVisible();
+  await expect(page.getByText(/tax-free/).first()).toBeVisible();
+  await expect(rows.first()).toContainText("£");
+  await expect(page.getByText(/become long-term/)).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "sell-uk", project.name);
+  await page.getByRole("button", { name: "Canada" }).click();
+  await expect(page.getByText("Half of it counts")).toBeVisible();
+  await expect(rows.first()).toContainText("CA$");
+  await page.getByRole("button", { name: "50%" }).click();
+  await page.getByRole("combobox", { name: "Coin" }).selectOption({ label: "Ethereum" });
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("2.366 ETH");
+  await expect(rows).toContainText(/Cost CA\$/);
+  await shot(page, "sell-canada", project.name);
+  await page.goto("/portfolio/taxes");
+  await expect(page.getByRole("button", { name: "Average cost" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
 });
 
 test("warns when a coin is bought back soon after a loss", async ({ page }, { project }) => {

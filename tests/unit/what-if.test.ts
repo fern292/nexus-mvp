@@ -1,6 +1,13 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import type { Purchase } from "@/lib/position";
-import { addUpOutcomes, sellPart, toSellable } from "@/lib/what-if";
+import {
+  addUpOutcomes,
+  addUpPooled,
+  gainThisYear,
+  sellPart,
+  sellPooled,
+  toSellable,
+} from "@/lib/what-if";
 
 const trade = (kind: Purchase["kind"], boughtOn: string, amount: number, paidUsd: number) => ({
   id: `${kind} ${boughtOn}`,
@@ -49,5 +56,54 @@ it("adds coins up", () => {
     longUsd: 40,
     shortUsd: -50,
     unknownUsd: 30,
+  });
+});
+
+describe("in the United Kingdom and Canada", () => {
+  // 14 are left, which cost 20 + 200 at the average way: 4 of 5 each, and 10 of 20 each.
+  const coin = { held: 14, price: 15 };
+
+  it("counts what is sold at the average of all", () => {
+    expect(sellPooled(trades, coin, 1, TODAY, "average")).toEqual({
+      amount: 14,
+      received: 210,
+      gain: -10,
+      unknown: 0,
+    });
+    expect(sellPooled(trades, coin, 0.5, TODAY, "average").gain).toBeCloseTo(-5);
+    expect(sellPooled(trades, coin, 0.5, TODAY, "uk").gain).toBeCloseTo(-5);
+  });
+
+  it("uses what was bought the same day first in the UK", () => {
+    const more = [trade("BUY", TODAY, 7, 70), ...trades];
+    // 7 of the 21 for 10 each, and not the average of 290 / 21.
+    const third = { held: 21, price: 15 };
+    expect(sellPooled(more, third, 1 / 3, TODAY, "uk").gain).toBeCloseTo(35);
+    expect(sellPooled(more, third, 1 / 3, TODAY, "average").gain).toBeCloseTo(105 - 290 / 3);
+  });
+
+  it("only counts what the sale changes when more was sold that day", () => {
+    const sold = [trade("SELL", TODAY, 7, 140), ...trades];
+    expect(sellPooled(sold, { held: 7, price: 15 }, 1, TODAY, "uk").gain).toBeCloseTo(-5);
+    expect(sellPooled(sold, { held: 7, price: 15 }, 1, TODAY, "average").gain).toBeCloseTo(-5);
+  });
+
+  it("says what it doesn't know the cost of", () => {
+    expect(sellPooled([], coin, 1, TODAY, "uk")).toMatchObject({ gain: null, unknown: 210 });
+    const some = sellPooled(trades, { held: 20, price: 15 }, 1, TODAY, "average");
+    expect(some).toMatchObject({ received: 300, gain: -10 });
+    expect(some.unknown).toBeCloseTo(90);
+    expect(addUpPooled([some, sellPooled([], coin, 1, TODAY, "average")])).toEqual({
+      received: 510,
+      gain: -10,
+      unknown: expect.closeTo(300),
+    });
+  });
+
+  it("adds up the year so far, which starts on April 6 in the UK", () => {
+    // 6 for 60 that cost 5 each.
+    expect(gainThisYear(trades, TODAY, "average")).toBe(30);
+    expect(gainThisYear(trades, TODAY, "uk")).toBe(0);
+    expect(gainThisYear(trades, "2026-04-05", "uk")).toBe(30);
   });
 });

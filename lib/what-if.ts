@@ -1,5 +1,17 @@
 import type { Move, Purchase } from "@/lib/position";
-import { isLongTerm, longFrom, openLots, type OpenLot } from "@/lib/tax-report";
+import {
+  isLongTerm,
+  longFrom,
+  matchAverage,
+  matchUk,
+  openLots,
+  type OpenLot,
+  type TaxMethod,
+  taxYearOf,
+} from "@/lib/tax-report";
+
+/** How much of a coin can be sold on the page, in percent. */
+export const PARTS = [25, 50, 75, 100];
 
 /** A coin someone has, with the purchases that are still in it, the earliest first. */
 export interface Sellable<Coin> {
@@ -98,4 +110,71 @@ export const addUpOutcomes = (all: Outcome[]) =>
       Outcome,
       "amount" | "next"
     >
+  );
+
+/** The ways that don't look at how long coins were kept. */
+export type PoolMethod = Exclude<TaxMethod, "first">;
+
+/** What selling a part of a coin would do in a country without short-term and long-term. */
+export interface PoolOutcome {
+  amount: number;
+  received: number;
+  /** Null when nobody knows what any of the coins cost. */
+  gain: number | null;
+  /** What would come in for coins that nobody knows the cost of. */
+  unknown: number;
+}
+
+const matchPool = (trades: Purchase[], method: PoolMethod) =>
+  method === "uk" ? matchUk(null, trades) : matchAverage(null, trades);
+
+/**
+ * What selling a part of a coin on a day would change. It is worked out as if the sale were written
+ * down, less the same without it, so that other trades of that day and before count as they should.
+ */
+export function sellPooled(
+  trades: Purchase[],
+  { held, price }: { held: number; price: number },
+  part: number,
+  today: string,
+  method: PoolMethod
+): PoolOutcome {
+  const amount = held * part;
+  const received = amount * price;
+  const sale: Purchase = { id: "", kind: "SELL", boughtOn: today, amount, paidUsd: received };
+  const sums = (all: Purchase[]) => {
+    const lots = matchPool(all, method);
+    const known = lots.filter((lot) => lot.costUsd !== null);
+    return {
+      gain: known.reduce((sum, lot) => sum + lot.gainUsd!, 0),
+      known: known.reduce((sum, lot) => sum + lot.receivedUsd, 0),
+    };
+  };
+  const [before, after] = [sums(trades), sums([...trades, sale])];
+  const isKnown = after.known - before.known > 0;
+  const unknown = received - (after.known - before.known);
+  return {
+    amount,
+    received,
+    gain: isKnown ? after.gain - before.gain : null,
+    // The lines are rounded to cents, which can leave one over.
+    unknown: unknown > 0.02 ? unknown : 0,
+  };
+}
+
+/** What sales made in the tax year a day is in, losses taken off. */
+export const gainThisYear = (trades: Purchase[], today: string, method: PoolMethod) =>
+  matchPool(trades, method)
+    .filter((lot) => taxYearOf(lot.soldOn, method) === taxYearOf(today, method))
+    .reduce((sum, lot) => sum + (lot.gainUsd ?? 0), 0);
+
+/** Several coins together. */
+export const addUpPooled = (all: Array<Omit<PoolOutcome, "amount">>) =>
+  all.reduce<Omit<PoolOutcome, "amount">>(
+    (sum, o) => ({
+      received: sum.received + o.received,
+      gain: plus(sum.gain, o.gain),
+      unknown: sum.unknown + o.unknown,
+    }),
+    { received: 0, gain: null, unknown: 0 }
   );

@@ -301,7 +301,7 @@ export async function listTrades(userId: string): Promise<Trade[]> {
 }
 
 /** The same trades in another currency, each at the rate of its day. */
-const inCurrency = (trades: Purchase[], rates: DailyRates | null): Purchase[] =>
+export const inCurrency = (trades: Purchase[], rates: DailyRates | null): Purchase[] =>
   trades.map((trade) => {
     const rate = rates ? rates.on(trade.boughtOn) : 1;
     if (rate === null) {
@@ -309,6 +309,18 @@ const inCurrency = (trades: Purchase[], rates: DailyRates | null): Purchase[] =>
     }
     return { ...trade, paidUsd: trade.paidUsd * rate };
   });
+
+/** The rates for a currency. Null for dollars, which need none. */
+export async function readRates(currency: string): Promise<DailyRates | null> {
+  const rates = await getDailyRates(currency);
+  if (currency !== DOLLARS.code && !rates) {
+    throw new ApiError(
+      503,
+      "There are no exchange rates just now. Try again in a minute, or look at it in US dollars."
+    );
+  }
+  return rates;
+}
 
 type NamedTaxReport = TaxReport<NamedCoin> & {
   buyBacks: Array<BuyBack & { coin: NamedCoin }>;
@@ -331,14 +343,8 @@ export async function readTaxReport(
   const [byContract, moves, rates] = await Promise.all([
     groupPurchases(userId),
     groupMoves(userId),
-    getDailyRates(currency),
+    readRates(currency),
   ]);
-  if (currency !== DOLLARS.code && !rates) {
-    throw new ApiError(
-      503,
-      "There are no exchange rates just now. Try again in a minute, or look at it in US dollars."
-    );
-  }
   const taxed = [...byContract].filter(([, trades]) =>
     trades.some((t) => t.kind === "SELL" || t.isReward)
   );
