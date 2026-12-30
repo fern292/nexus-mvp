@@ -25,15 +25,12 @@ test("the front page works with a screen reader", async ({ page }) => {
   }
 });
 
-// In parts, as looking at all of them takes longer than one test may.
+// In parts of a few pages, as GitHub's computers need up to two seconds for each and a test has thirty.
 const PAGES = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history"],
   ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees", "portfolio/losses"],
+  ["portfolio/sell", "portfolio/compare", "portfolio/plan", "portfolio/notes"],
   [
-    "portfolio/sell",
-    "portfolio/compare",
-    "portfolio/plan",
-    "portfolio/notes",
     "portfolio/year",
     "market",
     "market/bitcoin",
@@ -45,20 +42,16 @@ const PAGES = [
     "market/famous-wallets/tether",
     "market/big-moves",
     "market/today",
+  ],
+  [
     "market/convert/bitcoin-to-eur",
     "market/what-if/bitcoin",
     "market/buying-regularly/bitcoin",
     "guides/crypto-taxes-in-spain",
     "shared",
-    "alerts",
-    "wallets",
-    "settings",
-    "help",
-    "guides",
-    "guides/what-is-a-stablecoin",
-    "privacy",
-    "nowhere",
   ],
+  ["alerts", "wallets", "settings", "help"],
+  ["guides", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
 ];
 const LOOKS = ["dark", "light"];
 for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {
