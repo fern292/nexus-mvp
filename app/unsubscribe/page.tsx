@@ -1,7 +1,7 @@
 import { pageTitle } from "@/lib/language-server";
 import { UnsubscribeView } from "./view";
 
-export const generateMetadata = pageTitle("News from Folioheron");
+export const generateMetadata = pageTitle("Emails from Folioheron");
 
 export default async function UnsubscribePage({
   searchParams,

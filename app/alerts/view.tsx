@@ -17,6 +17,7 @@ import {
 import { AlertForm } from "@/components/AlertForm";
 import { FollowedWallets } from "@/components/FollowedWallets";
 import { Icon, TokenMark } from "@/components/icons";
+import { EmailSwitch } from "@/components/EmailSwitch";
 import { PushSwitch } from "@/components/PushSwitch";
 import { SummarySwitch } from "@/components/SummarySwitch";
 import { SwipeToDelete } from "@/components/SwipeToDelete";
@@ -289,10 +290,11 @@ export function AlertsView() {
         </div>
         <div className="space-y-6">
           <section
-            aria-label={tr("Notifications on this device")}
+            aria-label={tr("Where alerts reach you")}
             className={`${cardClass} space-y-5 p-5`}
           >
             <PushSwitch />
+            <EmailSwitch />
             <SummarySwitch />
           </section>
           <Inbox />

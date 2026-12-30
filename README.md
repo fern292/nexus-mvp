@@ -121,6 +121,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   is closed. They go through the push service of whoever made the browser, written so that only that
   browser can read them. An iPhone or iPad wants Folioheron on its home screen first. A second switch adds
   a summary of the week on Monday mornings: what your coins are worth, and which moved most.
+  Someone with an email address in Settings can have all of these by email too, up to ten a day. An email
+  never says how much someone has, and each has a link that stops them.
 - **Installing:** Settings and Help say how to put Folioheron on the home screen of a phone or among the
   programs of a computer, with a button where the browser allows one. It is the same site, so there
   is nothing to update. Without internet it says so. It keeps no old prices to show instead. On a
@@ -161,7 +163,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   never joined.
 - **Newsletter:** people with an email address can ask for news, in a box that is empty at first or in
   Settings. The owner writes it on a page of their own, which shows how many people asked for it and
-  never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set), and only once `NEWS_ADDRESS`
+  never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set, alerts by email included), and only once `NEWS_ADDRESS`
   has a postal address to put below it. Every email has a link that stops them, without signing in.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees and scams in
   plain words, open to everyone. The texts are in `lib/guides/`, one file for each language.

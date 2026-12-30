@@ -34,7 +34,7 @@ export function SummarySwitch() {
           <p className="text-[0.9375rem] font-medium text-soft">{tr("Weekly summary")}</p>
           <p className="mt-1 text-[0.9375rem] text-mute">
             {tr(
-              "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and to devices with alerts on."
+              "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and wherever you get your alerts."
             )}{" "}
             <button onClick={() => send.mutate()} disabled={send.isPending} className={linkClass}>
               {send.isPending ? tr("Sending...") : tr("Send me one now")}

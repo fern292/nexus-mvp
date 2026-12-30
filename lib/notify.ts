@@ -1,8 +1,9 @@
+import { emailAlert } from "@/lib/alert-emails";
 import { announce } from "@/lib/live";
 import { prisma } from "@/lib/prisma";
 import { pushToDevices } from "@/lib/push";
 
-/** Tell a user something happened: in the app, and on the devices they switched on. */
+/** Tell a user something happened: in the app, on the devices they switched on, and by email. */
 export async function notify(input: {
   userId: string;
   alertId?: string;
@@ -16,5 +17,6 @@ export async function notify(input: {
   const { userId, alertId, title, message, path = "/alerts", isPublic } = input;
   await prisma.notification.create({ data: { userId, alertId, title, message } });
   announce(userId, "notifications");
-  await pushToDevices(userId, { title, message, path, isPublic });
+  const text = { title, message, path, isPublic };
+  await Promise.all([pushToDevices(userId, text), emailAlert(userId, text)]);
 }

@@ -3,8 +3,9 @@ import { DELETE } from "@/app/api/account/ways/route";
 import { GET, POST } from "@/app/api/newsletter/route";
 import { POST as unsubscribe } from "@/app/api/newsletter/unsubscribe/route";
 import { GET as settings, PUT as saveSettings } from "@/app/api/settings/route";
-import { sendDueNews, stopToken } from "@/lib/newsletter";
+import { sendDueNews } from "@/lib/newsletter";
 import { prisma } from "@/lib/prisma";
+import { stopToken } from "@/lib/stop-emails";
 import { answer, request } from "../support/http";
 import { createUser, fake, setUpTestWorld, WALLET } from "../support/setup";
 
@@ -150,10 +151,10 @@ describe("asking for news and stopping it", () => {
   it("stops with the link, without signing in, and only for whom it was made", async () => {
     const [a, b] = [await join(1), await join(2)];
     session.user = null;
-    await answer(stop(stopToken(a.id)));
+    await answer(stop(stopToken("news", a.id)));
     expect([await isOn(a.id), await isOn(b.id)]).toEqual([false, true]);
-    const forged = `${b.id}.${stopToken(a.id).split(".")[1]}`;
-    for (const bad of [forged, b.id, `${b.id}.`, "", `${stopToken(b.id)}.x`]) {
+    const forged = `${b.id}.${stopToken("news", a.id).split(".")[1]}`;
+    for (const bad of [forged, b.id, `${b.id}.`, "", `${stopToken("news", b.id)}.x`]) {
       await answer(stop(bad), 400);
     }
     expect(await isOn(b.id)).toBe(true);

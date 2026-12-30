@@ -1322,6 +1322,16 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
   const wantsNews = ways.getByRole("switch", { name: "News from Folioheron" });
   await expect(wantsNews).toBeChecked();
   await shot(page, "ways-in", project.name);
+  const byEmail = page.getByRole("switch", { name: "Alerts by email" });
+  await expect(byEmail).not.toBeChecked();
+  await byEmail.click();
+  await expect(byEmail).toBeChecked();
+  await expect(page.getByText(`They go to ${email}.`)).toBeVisible();
+  await page.goto("/alerts");
+  await expect(byEmail).toBeChecked();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "alerts-email", project.name);
+  await page.goto("/settings");
 
   // The link that is in every newsletter.
   const { user } = await (await page.request.get("/api/auth/session")).json();

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { feedbackFor, isOwner } from "@/lib/feedback";
+import { wantAlertEmails } from "@/lib/alert-emails";
+import { getLanguage } from "@/lib/language-server";
 import { wantNews } from "@/lib/newsletter";
 import { prisma } from "@/lib/prisma";
 
@@ -8,20 +10,23 @@ import { prisma } from "@/lib/prisma";
 export const GET = withUser(async (user) => {
   const known = await prisma.user.findUnique({
     where: { id: user.id },
-    select: { newsSince: true },
+    select: { newsSince: true, alertEmails: true },
   });
   return NextResponse.json({
     wantsNews: Boolean(known?.newsSince),
+    alertEmails: Boolean(known?.alertEmails),
     feedback: await feedbackFor(user),
     problems: isOwner(user) ? { count: await prisma.problem.count() } : null,
   });
 });
 
-/** PUT /api/settings: get the newsletter or not. Body: { wantsNews } */
+/** PUT /api/settings: get the newsletter or alerts by email, or not. Body: { wantsNews } or { alertEmails } */
 export const PUT = withUser(async (user, request: NextRequest) => {
-  const { wantsNews } = await readJson(request);
-  if (typeof wantsNews !== "boolean") throw new ApiError(400, "Say yes or no");
+  const { wantsNews, alertEmails } = await readJson(request);
+  const wants = wantsNews ?? alertEmails;
+  if (typeof wants !== "boolean") throw new ApiError(400, "Say yes or no");
   if (user.isDemo) throw new ApiError(403, "Not in the demo. It is deleted after a day.");
-  await wantNews(user.id, wantsNews);
+  if (wantsNews === undefined) await wantAlertEmails(user.id, wants, await getLanguage());
+  else await wantNews(user.id, wants);
   return NextResponse.json({ status: "saved" });
 });

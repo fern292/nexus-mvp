@@ -7,6 +7,7 @@ import { InstallApp } from "@/components/InstallApp";
 import Link from "next/link";
 import { useSampleArrival } from "@/components/Arrivals";
 import { Icon } from "@/components/icons";
+import { EmailSwitch } from "@/components/EmailSwitch";
 import { PushSwitch } from "@/components/PushSwitch";
 import { cardClass, PageHeader, secondaryButton, Switch } from "@/components/ui";
 import { LookChoice } from "@/components/LookChoice";
@@ -174,6 +175,7 @@ export function SettingsView({ currency }: { currency: string }) {
           <section className={`${cardClass} p-5`}>
             <h2 className="mb-4 text-lg font-semibold">{tr("Alerts")}</h2>
             <PushSwitch />
+            <EmailSwitch />
           </section>
           <ForTheOwner />
           <YourData />

@@ -262,6 +262,8 @@ export interface SyncResponse {
 export interface Settings {
   /** Whether they asked for the newsletter. */
   wantsNews: boolean;
+  /** Whether alerts come by email too. */
+  alertEmails: boolean;
   /** How much demo feedback is waiting. Null for everyone but the owner. */
   feedback: { unread: number } | null;
   /** How many kinds of things went wrong lately. Null for everyone but the owner. */

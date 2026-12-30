@@ -1,11 +1,11 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
 import type { CurrentUser } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
-import { appUrl } from "@/lib/config";
 import { emailEnabled, escapeHtml, sendEmail, sendEmails, type Email } from "@/lib/email";
+import { perDay, roomToday } from "@/lib/email-budget";
 import { logError } from "@/lib/log";
 import { prisma } from "@/lib/prisma";
 import { runAfter } from "@/lib/run-after";
+import { waysToStop } from "@/lib/stop-emails";
 
 export const MAX_SUBJECT = 150;
 export const MAX_BODY = 20_000;
@@ -14,30 +14,6 @@ const BATCHES_PER_RUN = 4;
 
 /** The law wants a postal address in every newsletter, so without one nothing goes out. */
 const postalAddress = () => process.env.NEWS_ADDRESS?.trim() ?? "";
-
-/**
- * Resend's free plan sends 100 emails a day, and codes to sign in come out of the same hundred. The
- * rest of a newsletter goes out on the days after.
- */
-const perDay = () => Math.max(1, Number(process.env.NEWS_PER_DAY) || 80);
-
-const sign = (userId: string) =>
-  createHmac("sha256", process.env.NEXTAUTH_SECRET ?? "")
-    .update(`stop-news\0${userId}`)
-    .digest("base64url");
-
-/** What the link in a newsletter carries. It can do one thing: stop them for that account. */
-export const stopToken = (userId: string) => `${userId}.${sign(userId)}`;
-
-/** Stop the news for whoever this link was made for. False when it isn't one of ours. */
-export async function stopNews(token: unknown): Promise<boolean> {
-  const [userId, given, ...rest] = String(token ?? "").split(".");
-  if (!userId || !given || rest.length > 0) return false;
-  const [a, b] = [Buffer.from(given), Buffer.from(sign(userId))];
-  if (a.length !== b.length || !timingSafeEqual(a, b)) return false;
-  await prisma.user.updateMany({ where: { id: userId }, data: { newsSince: null } });
-  return true;
-}
 
 /** Remember since when someone wants news. Asking again doesn't change since when. */
 export async function wantNews(userId: string, wants: boolean): Promise<void> {
@@ -72,8 +48,7 @@ function toHtml(body: string): string {
 }
 
 function write({ subject, body }: Letter, to: string, userId: string): Email {
-  const token = encodeURIComponent(stopToken(userId));
-  const stop = `${appUrl()}/unsubscribe?u=${token}`;
+  const { link: stop, headers } = waysToStop("news", userId);
   const why = "You get this because you asked for news from Folioheron.";
   const small = "margin:16px 0 0;font-size:13px;line-height:1.5;color:#5b6577";
   return {
@@ -81,11 +56,7 @@ function write({ subject, body }: Letter, to: string, userId: string): Email {
     subject,
     text: `${body}\n\n--\n${why}\nStop these emails: ${stop}\n\nFolioheron, ${postalAddress()}`,
     html: `<div style="max-width:560px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1b2740"><p style="margin:0;font-size:18px;font-weight:bold">Folioheron</p>${toHtml(body)}<hr style="margin:32px 0 0;border:0;border-top:1px solid #d9dfe8"><p style="${small}">${why} <a href="${stop}" style="color:#1d5fc4">Stop these emails</a></p><p style="${small}">Folioheron, ${escapeHtml(postalAddress())}</p></div>`,
-    // Gmail and others show a button of their own for this.
-    headers: {
-      "List-Unsubscribe": `<${appUrl()}/api/newsletter/unsubscribe?u=${token}>`,
-      "List-Unsubscribe-Post": "List-Unsubscribe=One-Click",
-    },
+    headers,
   };
 }
 
@@ -178,11 +149,8 @@ export async function sendDueNews(): Promise<number> {
       orderBy: { createdAt: "asc" },
     });
     if (!letter) break;
-    // The day of the email service starts at midnight in UTC.
-    const midnight = new Date(new Date().toISOString().slice(0, 10));
-    const today = await prisma.newsDelivery.count({ where: { sentAt: { gte: midnight } } });
-    const room = Math.min(BATCH, perDay() - today);
-    if (room <= 0) break;
+    const room = Math.min(BATCH, await roomToday());
+    if (room === 0) break;
 
     const newsletterId = letter.id;
     const next = await prisma.user.findMany({

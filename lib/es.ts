@@ -28,7 +28,6 @@ export const es: Words = {
   "No alerts yet": "Todavía no hay alertas",
   "Pick a token and a price, and Folioheron keeps watch for you.":
     "Elige una moneda y un precio, y Folioheron la vigila por ti.",
-  "Notifications on this device": "Notificaciones en este dispositivo",
   "Confirm that everything should be deleted": "Confirma que se debe eliminar todo",
   "Prices couldn't be read just now. Try again in a minute.":
     "No se pudieron leer los precios. Inténtalo de nuevo en un minuto.",
@@ -882,8 +881,8 @@ export const es: Words = {
   "Folioheron reads your balances. It can never move your funds.":
     "Folioheron lee tus saldos. Nunca puede mover tus fondos.",
   "Weekly summary": "Resumen semanal",
-  "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and to devices with alerts on.":
-    "Todos los lunes desde las 9 de la mañana: cómo les fue a tus monedas y cuáles se movieron más. Llega aquí, y a los dispositivos con alertas activadas.",
+  "Every Monday from 9 in the morning: how your coins did, and which moved most. It comes here, and wherever you get your alerts.":
+    "Todos los lunes desde las 9 de la mañana: cómo les fue a tus monedas y cuáles se movieron más. Llega aquí, y a donde recibas tus alertas.",
   "Sending...": "Enviando...",
   "Send me one now": "Enviarme uno ahora",
   "Sync failed": "Falló la sincronización",
@@ -2075,8 +2074,6 @@ export const es: Words = {
   "That link isn't complete. You can stop the emails in Settings too.":
     "Ese enlace no está completo. También puedes dejar de recibir los correos en Ajustes.",
   "Say yes or no": "Di sí o no",
-  "If you use your email address, Resend delivers the code, and the news if you asked for it. It sees your address and that message, and nothing of what you keep here. Your address is used for nothing else.":
-    "Si usas tu correo, Resend entrega el código, y las novedades si las pediste. Ve tu correo y ese mensaje, y nada de lo que guardas aquí. Tu correo no se usa para nada más.",
   "If you ask for news from Folioheron: since when, and which emails you got. A link in each of them stops it, and so does Settings.":
     "Si pides novedades de Folioheron: desde cuándo y qué correos recibiste. Un enlace en cada uno las detiene, y también Ajustes.",
   "Famous wallets": "Billeteras famosas",
@@ -2249,4 +2246,27 @@ export const es: Words = {
   "Want to know more? Read the <0>short guides</0>.":
     "¿Quieres saber más? Lee las <0>guías cortas</0>.",
   "Explained in plain words": "Explicado en palabras sencillas",
+  "If you use your email address, Resend delivers what goes there: codes, and the news and alerts you asked for. It sees your address and that message. Alerts name the coin, but never how much you have. Your address is used for nothing else.":
+    "Si usas tu correo, Resend entrega lo que va allí: los códigos, y las novedades y alertas que pediste. Ve tu correo y ese mensaje. Las alertas nombran la moneda, pero nunca cuánto tienes. Tu correo no se usa para nada más.",
+  "If you switch on alerts by email: the language to write them in. A link in each of them stops it.":
+    "Si activas las alertas por correo: el idioma en que se escriben. Un enlace en cada una las detiene.",
+  "Where alerts reach you": "Dónde te llegan las alertas",
+  "Emails from Folioheron": "Correos de Folioheron",
+  "Done. You won't get alerts by email any more. They are still in Folioheron.":
+    "Listo. Ya no recibirás alertas por correo. Siguen estando en Folioheron.",
+  "Alerts by email": "Alertas por correo",
+  "Add your email address in <0>Settings</0> to get your alerts there too.":
+    "Agrega tu correo en <0>Ajustes</0> para recibir tus alertas también ahí.",
+  "They go to {0}. How much you have is left out.": "Van a {0}. No dicen cuánto tienes.",
+  "Get them at {0} too, without how much you have.": "Recíbelas también en {0}, sin cuánto tienes.",
+  "This is the last email for today. If there is more, you find it in Folioheron.":
+    "Este es el último correo de hoy. Si hay más, lo encuentras en Folioheron.",
+  "You get this because you switched on alerts by email in Folioheron.":
+    "Recibes esto porque activaste las alertas por correo en Folioheron.",
+  "Open Folioheron": "Abrir Folioheron",
+  "Stop these emails": "Dejar de recibir estos correos",
+  "Alerts by email are on": "Las alertas por correo están activadas",
+  "Add your email address in Settings first": "Agrega primero tu correo en Ajustes",
+  "No more emails can go out today. Try again tomorrow.":
+    "Hoy no pueden salir más correos. Inténtalo mañana.",
 };
