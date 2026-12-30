@@ -2351,4 +2351,41 @@ export const pt: Words = {
   "What a coin is worth in your money, and what your money buys":
     "Quanto uma moeda vale no seu dinheiro, e o que ele compra",
   "Turn it into euros, pesos and more": "Converter em euros, reais e mais",
+  "Share by private link": "Compartilhar por link privado",
+  "Whoever has the link sees which coins are in {0} and how it is divided right now, in percent.":
+    "Quem tiver o link vê quais moedas estão em {0} e como está dividido agora, em porcentagem.",
+  "Whoever has the link sees which coins are in all your portfolios together and how they are divided right now, in percent.":
+    "Quem tiver o link vê quais moedas estão em todos os seus portfólios juntos e como estão divididas agora, em porcentagem.",
+  "Never amounts, your wallets or who you are. Search engines don't list it.":
+    "Nunca valores, suas carteiras nem quem você é. Os buscadores não mostram a página.",
+  "Also show how much it gained since you bought, in percent":
+    "Mostrar também quanto rendeu desde que você comprou, em porcentagem",
+  "Private link": "Link privado",
+  "Anyone it is passed on to can open it as well, until you turn it off.":
+    "Qualquer pessoa que o receber também pode abri-lo, até você desativá-lo.",
+  "Everyone who has this link sees nothing anymore. If you share again, that is a new link.":
+    "Quem tiver este link não verá mais nada. Se você compartilhar de novo, será um link novo.",
+  "Turn the link off": "Desativar o link",
+  "See what others see": "Ver o que os outros veem",
+  "Stop sharing": "Parar de compartilhar",
+  "Make a link": "Criar um link",
+  "A shared portfolio": "Um portfólio compartilhado",
+  "How it is divided": "Como está dividido",
+  "How it is divided right now, in percent": "Como está dividido agora, em porcentagem",
+  "Smaller amounts of other coins": "Quantidades menores de outras moedas",
+  "This one is from the demo, so its coins are made up.":
+    "Este é da demonstração, então as moedas são inventadas.",
+  "In 24 hours": "Em 24 horas",
+  "Since the coins were bought": "Desde a compra das moedas",
+  "There is nothing in it right now.": "Não há nada nele agora.",
+  "Whoever shared this chose to show percentages only. What someone else has is no advice to buy it.":
+    "Quem compartilhou isto escolheu mostrar só porcentagens. O que outra pessoa tem não é recomendação de compra.",
+  "Folioheron shows what your own coins are worth, all in one place. It's free.":
+    "O Folioheron mostra quanto valem as suas próprias moedas, tudo em um só lugar. É grátis.",
+  "Look at Folioheron": "Conhecer o Folioheron",
+  "This link was turned off, or part of it is missing.":
+    "Este link foi desativado, ou falta uma parte dele.",
+  "Say whether it shows the gain": "Diga se mostra o ganho",
+  "If you share a portfolio by private link: that link. Whoever has it sees which coins are in the portfolio and their share in percent, and how much it gained if you allow that. Never amounts, wallets or who you are. Turning the link off deletes it.":
+    "Se você compartilhar um portfólio por link privado: esse link. Quem o tiver vê quais moedas estão no portfólio e a parte de cada uma em porcentagem, e quanto rendeu, se você permitir. Nunca valores, carteiras nem quem você é. Ao desativar o link, ele é apagado.",
 };

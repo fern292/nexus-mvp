@@ -18,6 +18,7 @@ export const FINDABLE = [
   "place",
   "title",
   "message",
+  "linkKey",
 ] as const;
 /** The rest looks different each time, and can't be searched or sorted by. */
 export const HIDDEN = ["ensName", "label", "text", "from", "to", "p256dh", "auth"] as const;

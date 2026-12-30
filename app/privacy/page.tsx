@@ -54,6 +54,9 @@ export default async function PrivacyPage() {
               "If you switch on notifications: the address your browser gives for them, the language to write them in, and whether they may show amounts."
             ),
             tr(
+              "If you share a portfolio by private link: that link. Whoever has it sees which coins are in the portfolio and their share in percent, and how much it gained if you allow that. Never amounts, wallets or who you are. Turning the link off deletes it."
+            ),
+            tr(
               "If you switch on writing down staking rewards: what your staked SOL earned each month."
             ),
             tr(

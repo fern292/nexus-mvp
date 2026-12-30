@@ -114,6 +114,10 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
         throw new ApiError(400, EXPIRED);
       }
 
+      // Nobody who has a link should see more than what it was made for.
+      await tx.portfolioShare.deleteMany({
+        where: { OR: [{ userId: from }, { userId: to, portfolioId: null }] },
+      });
       const shared = await joinWallets(tx, to, from);
       await joinTotals(tx, to, from, shared > 0);
       await joinPortfolios(tx, to, from);

@@ -517,6 +517,8 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.famousFollow.deleteMany({ where });
     await tx.portfolioSnapshot.deleteMany({ where });
     await tx.wallet.deleteMany({ where });
+    // Also those for all portfolios, as what they show is about to be something else.
+    await tx.portfolioShare.deleteMany({ where });
     await tx.portfolio.deleteMany({ where });
     const { goal } = backup;
     await tx.user.update({

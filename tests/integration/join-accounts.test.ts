@@ -115,6 +115,14 @@ describe("joining two accounts", () => {
     await prisma.target.create({ data: { userId: other, contract: ETH, percent: 90 } });
     await prisma.user.update({ where: { id: other }, data: { goalUsd: 500, alertEmails: "es" } });
 
+    const link = (userId: string, portfolioId: string | null, linkKey: string) =>
+      prisma.portfolioShare.create({ data: { userId, portfolioId, linkKey } });
+    const main = await prisma.portfolio.findFirstOrThrow({ where: { userId: id, name: "Main" } });
+    await link(id, main.id, "stays");
+    await link(id, null, "would show more");
+    await link(other, null, "goes");
+    await link(other, hand.id, "goes too");
+
     const offer = await getOffer(true);
     expect(offer).toMatchObject({
       kind: "email",
@@ -126,6 +134,9 @@ describe("joining two accounts", () => {
     expect((await join(offer.ticket)).status).toBe(200);
 
     expect(await prisma.user.count()).toBe(1);
+    expect(await prisma.portfolioShare.findMany({ select: { linkKey: true } })).toEqual([
+      { linkKey: "stays" },
+    ]);
     const user = await prisma.user.findUniqueOrThrow({ where: { id } });
     expect(user).toMatchObject({
       signInAddress: WALLET,

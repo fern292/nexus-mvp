@@ -19,6 +19,7 @@ const SHOWN = 25;
 const NAMES: Record<string, string> = {
   "/": "Home",
   "/portfolio/a-coin": "Portfolio: a coin's page",
+  "/shared": "A portfolio someone shared",
   "/market/another-coin": "Market: a coin someone added",
 };
 const SOURCE_NAMES: Record<string, string> = {

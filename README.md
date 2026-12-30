@@ -148,6 +148,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   last week and the day it was drawn. `lib/coin-preview.tsx` draws it.
 - **A picture to share:** how your coins did in percent, without amounts or addresses. Your browser
   draws it, and it is never sent to Folioheron.
+- **A private link:** shows whoever has it how a portfolio, or all of them, is divided right now: whole
+  percentages, never amounts, wallets or a name. It can say how much it gained too. The end of the link is random and
+  comes after a `#`, so browsers don't send it to any website by themselves. Turning the link off, or making a new one,
+  closes the old one for good. Putting back a backup closes all links, and joining two accounts those of the other one and the one for all portfolios.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
   out of it, how much that is, and whether one of them is a person and not an app, which is what a
   trick looks like. Canceling is done at Revoke.cash, as Folioheron never moves or changes anything.

@@ -7,42 +7,50 @@ import { useTr } from "@/components/Language";
 import { inputClass, primaryButton, secondaryButton } from "@/components/ui";
 import { sharePlaces } from "@/lib/share-link";
 
-function ShareDialog({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+/** A link, and a button that copies it. */
+export function LinkField({ url, label }: { url: string; label: string }) {
   const tr = useTr();
   const id = useId();
   const [copied, setCopied] = useState<boolean | null>(null);
   return (
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] text-mute">
+        {label}
+      </label>
+      <div className="flex gap-2.5">
+        <input
+          id={id}
+          readOnly
+          value={url}
+          onFocus={(e) => e.target.select()}
+          className={`${inputClass} min-w-0 flex-1`}
+        />
+        <button
+          onClick={() =>
+            navigator.clipboard.writeText(url).then(
+              () => setCopied(true),
+              () => setCopied(false)
+            )
+          }
+          className={primaryButton}
+        >
+          {copied ? tr("Copied") : tr("Copy")}
+        </button>
+      </div>
+      <p role="status" className="mt-1.5 text-sm text-mute">
+        {copied === false &&
+          tr("This browser didn't allow that. Select the link and copy it yourself.")}
+      </p>
+    </div>
+  );
+}
+
+function ShareDialog({ url, title, onClose }: { url: string; title: string; onClose: () => void }) {
+  const tr = useTr();
+  return (
     <Dialog title={tr("Share this page")} onClose={onClose}>
       <div className="space-y-5">
-        <div>
-          <label htmlFor={id} className="mb-1.5 block text-[0.9375rem] text-mute">
-            {tr("Link to this page")}
-          </label>
-          <div className="flex gap-2.5">
-            <input
-              id={id}
-              readOnly
-              value={url}
-              onFocus={(e) => e.target.select()}
-              className={`${inputClass} min-w-0 flex-1`}
-            />
-            <button
-              onClick={() =>
-                navigator.clipboard.writeText(url).then(
-                  () => setCopied(true),
-                  () => setCopied(false)
-                )
-              }
-              className={primaryButton}
-            >
-              {copied ? tr("Copied") : tr("Copy")}
-            </button>
-          </div>
-          <p role="status" className="mt-1.5 text-sm text-mute">
-            {copied === false &&
-              tr("This browser didn't allow that. Select the link and copy it yourself.")}
-          </p>
-        </div>
+        <LinkField url={url} label={tr("Link to this page")} />
         <ul aria-label={tr("Share it on")} className="flex flex-wrap gap-2.5">
           {sharePlaces(url, title).map(({ name, href }) => (
             <li key={name}>

@@ -36,6 +36,7 @@ const PAGES = new Set([
   "/portfolio/year",
   "/privacy",
   "/settings",
+  "/shared",
   "/wallets",
   ...GUIDES.map((id) => `/guides/${id}`),
 ]);

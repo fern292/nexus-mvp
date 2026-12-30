@@ -1906,6 +1906,48 @@ test("someone can compare two coins", async ({ page }, { project }) => {
   await expect(numbers.getByRole("columnheader", { name: "Chainlink" })).toBeVisible();
 });
 
+test("someone can share a portfolio by private link, and turn it off", async ({
+  page,
+  browser,
+  baseURL,
+}, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("button", { name: "Share by private link" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Also show how much it gained").check();
+  await dialog.getByRole("button", { name: "Make a link" }).click();
+  const url = await dialog.getByLabel("Private link").inputValue();
+  expect(url).toMatch(/\/shared#[\w-]{32}$/);
+  await shot(page, "share-link", project.name);
+
+  const other = await browser.newContext({ ...project.use, baseURL });
+  const friend = await other.newPage();
+  const asked: string[] = [];
+  friend.on("request", (r) => asked.push(r.url() + JSON.stringify(r.headers())));
+  await friend.goto(url);
+  await expect(friend.getByRole("heading", { level: 1 })).toHaveText("A shared portfolio");
+  const coins = friend.getByRole("list", { name: "How it is divided" });
+  await expect(coins.getByRole("listitem").first()).toContainText(/\d+%/);
+  await expect(friend.getByText("Since the coins were bought")).toBeVisible();
+  await expect(friend.getByText("This one is from the demo")).toBeVisible();
+  await expect(friend.getByRole("main")).not.toContainText(/\$|0x/);
+  await expect(friend.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+  await expectNoSidewaysScroll(friend);
+  await shot(friend, "shared", project.name);
+  // What the link ends with is in no address that a server or another website gets to see.
+  expect(asked.filter((a) => a.includes(url.split("#")[1]))).toEqual([]);
+
+  await dialog.getByRole("button", { name: "Stop sharing" }).click();
+  await dialog.getByRole("button", { name: "Turn the link off" }).click();
+  await expect(dialog.getByRole("button", { name: "Make a link" })).toBeVisible();
+  await friend.reload();
+  await expect(friend.getByText("This link was turned off")).toBeVisible();
+  await expect(coins).toHaveCount(0);
+  await other.close();
+});
+
 test("someone can make a picture to share, without amounts", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

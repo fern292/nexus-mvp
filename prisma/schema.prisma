@@ -51,6 +51,7 @@ model User {
 
   newsDeliveries NewsDelivery[]
   joinedAccounts JoinedAccount[]
+  shares         PortfolioShare[]
 }
 
 /// An account that went up in another. Links in emails sent to the old one still work.
@@ -99,6 +100,23 @@ model Portfolio {
   assets    Asset[] // the ones typed in by hand
   purchases Purchase[]
   snapshots PortfolioSnapshot[]
+  share     PortfolioShare?
+
+  @@index([userId])
+}
+
+/// A link that shows how a portfolio is divided, in percent only. Gone is off.
+model PortfolioShare {
+  id          String     @id @default(cuid())
+  userId      String
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Empty for all of them together.
+  portfolioId String?    @unique
+  portfolio   Portfolio? @relation(fields: [portfolioId], references: [id], onDelete: Cascade)
+  // What the link ends with. Locked, so that a copy of the database opens nothing.
+  linkKey     String     @unique
+  showsGain   Boolean    @default(false)
+  createdAt   DateTime   @default(now())
 
   @@index([userId])
 }

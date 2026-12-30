@@ -33,6 +33,11 @@ const SharePicture = dynamic(
   { ssr: false }
 );
 
+const SharePortfolio = dynamic(
+  () => import("@/components/SharePortfolio").then((m) => m.SharePortfolio),
+  { ssr: false }
+);
+
 const SORTS = [
   { value: "valueUsd:desc", label: "Highest value" },
   { value: "valueUsd:asc", label: "Lowest value" },
@@ -62,7 +67,7 @@ export function PortfolioView() {
   const [sort, setSort] = useState(SORTS[0].value);
   const [page, setPage] = useState(1);
   const [creating, setCreating] = useState(false);
-  const [sharing, setSharing] = useState(false);
+  const [sharing, setSharing] = useState<"picture" | "link" | null>(null);
   const { portfolios, portfolio, portfolioId, scoped, error: listError } = usePortfolio();
   const deferredSearch = useDeferredValue(search.trim());
   const { sync, syncing, notice } = useSync();
@@ -159,11 +164,21 @@ export function PortfolioView() {
             </Link>
           )}
           {summary.totalUsd > 0 && (
-            <button onClick={() => setSharing(true)} className={linkClass}>
+            <button onClick={() => setSharing("picture")} className={linkClass}>
               {tr("Make a picture to share")}
             </button>
           )}
-          {sharing && <SharePicture summary={summary} onClose={() => setSharing(false)} />}
+          {summary.totalUsd > 0 && (
+            <button onClick={() => setSharing("link")} className={linkClass}>
+              {tr("Share by private link")}
+            </button>
+          )}
+          {sharing === "picture" && (
+            <SharePicture summary={summary} onClose={() => setSharing(null)} />
+          )}
+          {sharing === "link" && (
+            <SharePortfolio portfolio={portfolio} onClose={() => setSharing(null)} />
+          )}
           {uses && (
             <p className="w-full text-[0.9375rem] text-mute">
               {uses}{" "}

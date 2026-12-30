@@ -2388,4 +2388,41 @@ export const fr: Words = {
   "What a coin is worth in your money, and what your money buys":
     "Ce que vaut une crypto dans votre monnaie, et ce que votre argent achète",
   "Turn it into euros, pesos and more": "Convertir en euros, en dollars et plus",
+  "Share by private link": "Partager par lien privé",
+  "Whoever has the link sees which coins are in {0} and how it is divided right now, in percent.":
+    "Toute personne qui a le lien voit quelles cryptos sont dans {0} et leur répartition en ce moment, en pourcentage.",
+  "Whoever has the link sees which coins are in all your portfolios together and how they are divided right now, in percent.":
+    "Toute personne qui a le lien voit quelles cryptos sont dans l'ensemble de vos portfolios et leur répartition en ce moment, en pourcentage.",
+  "Never amounts, your wallets or who you are. Search engines don't list it.":
+    "Jamais les montants, vos portefeuilles ni qui vous êtes. Les moteurs de recherche ne l'affichent pas.",
+  "Also show how much it gained since you bought, in percent":
+    "Montrer aussi le gain depuis vos achats, en pourcentage",
+  "Private link": "Lien privé",
+  "Anyone it is passed on to can open it as well, until you turn it off.":
+    "Toute personne à qui il est transmis peut l'ouvrir aussi, jusqu'à ce que vous le désactiviez.",
+  "Everyone who has this link sees nothing anymore. If you share again, that is a new link.":
+    "Les personnes qui ont ce lien ne verront plus rien. Si vous partagez à nouveau, ce sera un nouveau lien.",
+  "Turn the link off": "Désactiver le lien",
+  "See what others see": "Voir ce que voient les autres",
+  "Stop sharing": "Ne plus partager",
+  "Make a link": "Créer un lien",
+  "A shared portfolio": "Un portfolio partagé",
+  "How it is divided": "Répartition",
+  "How it is divided right now, in percent": "Sa répartition en ce moment, en pourcentage",
+  "Smaller amounts of other coins": "Petites quantités d'autres cryptos",
+  "This one is from the demo, so its coins are made up.":
+    "Celui-ci vient de la démo, ses cryptos sont donc inventées.",
+  "In 24 hours": "En 24 heures",
+  "Since the coins were bought": "Depuis l'achat des cryptos",
+  "There is nothing in it right now.": "Il est vide en ce moment.",
+  "Whoever shared this chose to show percentages only. What someone else has is no advice to buy it.":
+    "La personne qui partage ceci a choisi de ne montrer que des pourcentages. Ce que possède quelqu'un d'autre n'est pas un conseil d'achat.",
+  "Folioheron shows what your own coins are worth, all in one place. It's free.":
+    "Folioheron montre ce que valent vos propres cryptos, au même endroit. C'est gratuit.",
+  "Look at Folioheron": "Découvrir Folioheron",
+  "This link was turned off, or part of it is missing.":
+    "Ce lien a été désactivé, ou il en manque une partie.",
+  "Say whether it shows the gain": "Indiquez s'il montre le gain",
+  "If you share a portfolio by private link: that link. Whoever has it sees which coins are in the portfolio and their share in percent, and how much it gained if you allow that. Never amounts, wallets or who you are. Turning the link off deletes it.":
+    "Si vous partagez un portfolio par lien privé : ce lien. Toute personne qui l'a voit quelles cryptos sont dans le portfolio et leur part en pourcentage, et le gain si vous l'autorisez. Jamais les montants, les portefeuilles ni qui vous êtes. Désactiver le lien le supprime.",
 };
