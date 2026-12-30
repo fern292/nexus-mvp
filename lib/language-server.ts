@@ -26,6 +26,8 @@ interface PublicPage {
   description: string;
   /** The title already says Folioheron. */
   isWholeTitle?: boolean;
+  /** What a shared link shows, when that isn't the same as for every other page. */
+  picture?: string;
 }
 
 /**
@@ -37,6 +39,7 @@ export const describePage = ({
   title,
   description,
   isWholeTitle = false,
+  picture = "/share.png",
 }: PublicPage): Metadata => ({
   title: isWholeTitle ? { absolute: title } : title,
   description,
@@ -48,9 +51,9 @@ export const describePage = ({
     url: path,
     type: "website",
     siteName: "Folioheron",
-    images: [{ url: "/share.png", width: 1200, height: 630, alt: "Folioheron" }],
+    images: [{ url: picture, width: 1200, height: 630, alt: title }],
   },
-  twitter: { card: "summary_large_image", title, description, images: ["/share.png"] },
+  twitter: { card: "summary_large_image", title, description, images: [picture] },
 });
 
 /** The same, for a page whose texts are always the same. */

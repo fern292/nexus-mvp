@@ -138,6 +138,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   and by network, at what the coins were worth on the day. This needs an Alchemy key.
 - **Sharing a page:** a button on coin and famous wallet pages opens a phone's own share menu, or a window with the
   link and ways to post it. Those are plain links: nothing of another site runs on Folioheron.
+- **Previews of links:** a link to a coin that is posted elsewhere shows a picture with its price, its
+  last week and the day it was drawn. `lib/coin-preview.tsx` draws it.
 - **A picture to share:** how your coins did in percent, without amounts or addresses. Your browser
   draws it, and it is never sent to Folioheron.
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins

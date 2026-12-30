@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { describePage, getTr } from "@/lib/language-server";
+import { describePage, getLanguage, getTr } from "@/lib/language-server";
 import { marketCoins } from "@/lib/market-data";
 
 export type Props = { params: Promise<{ id: string }> };
@@ -33,6 +33,7 @@ export async function coinMetadata(props: Props): Promise<Metadata> {
   return describePage({
     // A coin can also be reached by its contract address.
     path: `/market/${encodeURIComponent(coin.id)}`,
+    picture: `/api/market/coins/${encodeURIComponent(coin.id)}/preview?lang=${await getLanguage()}`,
     title: tr("{0} ({1}) price and chart", coin.name, symbol),
     description: tr(
       "What {0} ({1}) costs today, with its chart, market cap, supply, highest price ever and a check for warning signs. Set a free price alert.",

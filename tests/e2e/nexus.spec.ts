@@ -345,12 +345,15 @@ test("search engines can read the pages open to all, and are kept off the rest",
   await expect(reader).toHaveTitle("Kaspa (KAS) price and chart | Folioheron");
   await expect(robots).toHaveAttribute("content", "index, follow");
   await expect(canonical).toHaveAttribute("href", /\/market\/kaspa$/);
-  await expect(reader.locator('meta[property="og:image"]')).toHaveAttribute(
-    "content",
-    /share\.png/
-  );
+  // A shared link shows this coin's own picture. Any other page has the one of Folioheron.
+  const picture = reader.locator('meta[property="og:image"]');
+  await expect(picture).toHaveAttribute("content", /\/coins\/kaspa\/preview\?lang=en$/);
+  const drawn = await page.request.get((await picture.getAttribute("content"))!);
+  expect(drawn.headers()["content-type"]).toBe("image/png");
+  expect((await drawn.body()).readUInt32BE(16)).toBe(1200);
   await reader.goto("/market/famous-wallets/tether");
   await expect(reader.getByText("50,000 BTC")).toBeVisible();
+  await expect(picture).toHaveAttribute("content", /share\.png/);
   for (const path of ["/portfolio", "/settings", "/market/no-such-coin", "/portfolio/kaspa"]) {
     await reader.goto(path);
     await expect(robots).toHaveAttribute("content", "noindex");
