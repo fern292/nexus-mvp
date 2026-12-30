@@ -141,6 +141,10 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   have drifted away, and how low each went in seven days. CoinGecko says which coins those are, so nobody has to keep a list.
 - **How far from their record?** `/market/records` has the hundred largest coins with the most each ever cost, when that was, how far
   below it they are and what they would have to rise to get back. The records come along with the prices, once an hour.
+- **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of
+  someone's own wallets, the contract of a token or one nobody has the key to, and compares two addresses letter by letter. It warns about
+  one that only begins and ends like a known one. `lib/read-address.ts` does all of it in the browser, and the address is never sent.
+  A private key or recovery phrase is taken out of the field.
 - **Price box:** `/market/price-box` makes a small box with a coin's price that anyone can put on their
   own website: they choose up to five coins, a currency, a language and a look, and copy a line of code. The box is
   `/embed/bitcoin`, the only address that other websites may show inside a page. It has no scripts,

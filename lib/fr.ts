@@ -3115,4 +3115,80 @@ export const fr: Words = {
     "« À regarder » commence à {0} dans une crypto ou dans des cryptos qui bougent ensemble, une baisse de {1} en un jour, ou {2} dans de petites cryptos.",
   "These are observations, not advice. What suits you depends on you.":
     "Ce sont des observations, pas des conseils. Ce qui vous convient dépend de vous.",
+  "Check a crypto address before you send": "Vérifiez une adresse crypto avant d'envoyer",
+  "Paste a Bitcoin, Ethereum, Solana or other crypto address to see which network it belongs to, whether it was mistyped, and whether it is the one you were given. It never leaves your browser.":
+    "Collez une adresse Bitcoin, Ethereum, Solana ou autre pour voir à quel réseau elle appartient, si elle contient une faute et si c'est bien celle qu'on vous a donnée. Elle ne quitte jamais votre navigateur.",
+  "Check an address before you send": "Vérifiez une adresse avant d'envoyer",
+  "See which network it belongs to and whether something is wrong with it":
+    "Voyez à quel réseau elle appartient et si quelque chose cloche",
+  "This address is for Bitcoin's test network": "Cette adresse est du réseau de test de Bitcoin",
+  "Coins there have no value. Real bitcoins can't arrive at it.":
+    "Les cryptos y sont sans valeur. De vrais bitcoins ne peuvent pas y arriver.",
+  "An address on Ethereum and networks like it": "Une adresse d'Ethereum et des réseaux semblables",
+  "It is the same on {0}. Coins arrive on the network you send them on, so ask which one the other side wants. Exchanges often take only some.":
+    "C'est la même sur {0}. Les cryptos arrivent sur le réseau où vous les envoyez : demandez donc lequel l'autre personne attend. Les plateformes n'en acceptent souvent que certains.",
+  "An address on {0}": "Une adresse sur {0}",
+  "Only send coins to it on the {0} network. Anything else is lost.":
+    "N'y envoyez des cryptos que sur le réseau {0}. Tout le reste est perdu.",
+  "It wasn't mistyped": "Elle ne contient pas de faute",
+  "Such an address has a check built in, and that is right.":
+    "Une telle adresse contient un contrôle intégré, et il est bon.",
+  "Don't use it: a letter is wrong or missing":
+    "Ne l'utilisez pas : une lettre est fausse ou manque",
+  "The check built into it doesn't fit. Copy the address again from where you got it.":
+    "Le contrôle intégré ne correspond pas. Copiez à nouveau l'adresse là où vous l'avez trouvée.",
+  "A typing mistake can't be seen here": "Une faute de frappe ne se voit pas ici",
+  "Addresses on Solana have no check built in, so compare the whole address.":
+    "Les adresses Solana n'ont pas de contrôle intégré : comparez donc l'adresse entière.",
+  "Its letters are all small or all large. With both, a check is built in. Compare the whole address.":
+    "Ses lettres sont toutes minuscules ou toutes majuscules. Avec les deux, il y a un contrôle. Comparez l'adresse entière.",
+  "your wallet": "votre portefeuille",
+  "Nobody has the key to this address": "Personne n'a la clé de cette adresse",
+  "Whatever is sent there is gone for good.": "Ce qui y est envoyé est perdu pour toujours.",
+  "This is the contract of {0}, not a wallet": "C'est le contrat de {0}, pas un portefeuille",
+  "Coins sent to a contract are usually lost. Ask for the address of the wallet.":
+    "Les cryptos envoyées à un contrat sont en général perdues. Demandez l'adresse du portefeuille.",
+  "It is in your list of wallets: {0}": "Elle est dans votre liste de portefeuilles : {0}",
+  "Every letter is the same.": "Toutes les lettres sont identiques.",
+  "{0} made this address public": "{0} a rendu cette adresse publique",
+  "It looks like {0}, but it is another address":
+    "Elle ressemble à {0}, mais c'est une autre adresse",
+  "It begins and ends the same and differs in the middle. Scammers make such addresses and hope that people only look at the ends.":
+    "Elle commence et finit pareil, mais diffère au milieu. Des escrocs créent de telles adresses en espérant qu'on ne regarde que les extrémités.",
+  Different: "Différent",
+  "That looks like a private key or a recovery phrase":
+    "Cela ressemble à une clé privée ou à une phrase de récupération",
+  "Whoever has it can take your coins. Never paste it anywhere, not even here. We took it out of the field, and it wasn't sent to anyone.":
+    "Quiconque l'a peut prendre vos cryptos. Ne la collez nulle part, pas même ici. Nous l'avons retirée du champ, et elle n'a été envoyée à personne.",
+  "{0} is a name, not an address": "{0} est un nom, pas une adresse",
+  "Your wallet looks up the address behind it. Copy that one from your wallet and check it here.":
+    "Votre portefeuille cherche l'adresse qui se cache derrière. Copiez-la depuis votre portefeuille et vérifiez-la ici.",
+  "Don't use it: the length is wrong": "Ne l'utilisez pas : la longueur est fausse",
+  "An address on Ethereum has {0} letters and digits, and this one has {1}.":
+    "Une adresse Ethereum a {0} lettres et chiffres, et celle-ci en a {1}.",
+  "Folioheron doesn't know this kind of address": "Folioheron ne connaît pas ce type d'adresse",
+  "Something may be missing, or it belongs to a network that isn't known here. Copy it again to be sure.":
+    "Il manque peut-être quelque chose, ou elle vient d'un réseau inconnu ici. Copiez-la à nouveau pour être sûr.",
+  "Both are the same, letter by letter": "Les deux sont identiques, lettre par lettre",
+  "Don't send: these are two different addresses":
+    "N'envoyez pas : ce sont deux adresses différentes",
+  "They differ from letter {0} on.": "Elles diffèrent à partir de la lettre {0}.",
+  Address: "Adresse",
+  "Paste the address here": "Collez l'adresse ici",
+  "Compare with another (optional)": "Comparer avec une autre (facultatif)",
+  "Such as the one your wallet shows now": "Par exemple celle que montre votre portefeuille",
+  "Everything is checked in your browser. The address isn't sent to Folioheron.":
+    "Tout est vérifié dans votre navigateur. L'adresse n'est pas envoyée à Folioheron.",
+  "The two next to each other": "Les deux, l'une à côté de l'autre",
+  "Compare the whole address, not only how it begins and ends.":
+    "Comparez l'adresse entière, pas seulement son début et sa fin.",
+  "Ask the receiver for the address. Don't copy it from your past transactions, where scammers place lookalikes.":
+    "Demandez l'adresse au destinataire. Ne la copiez pas de vos transactions passées, où des escrocs glissent des imitations.",
+  "After pasting, look again. Some harmful programs swap an address while it is being copied.":
+    "Après avoir collé, regardez encore. Certains programmes malveillants changent l'adresse pendant la copie.",
+  "Send a small amount first, and the rest once it has arrived.":
+    "Envoyez d'abord un petit montant, puis le reste une fois qu'il est arrivé.",
+  "Nobody can bring back what was sent. This page can't tell whether the person behind an address is honest.":
+    "Personne ne peut récupérer ce qui a été envoyé. Cette page ne peut pas dire si la personne derrière une adresse est honnête.",
+  "How to spot a crypto scam": "Comment repérer une arnaque crypto",
 };

@@ -33,6 +33,7 @@ import {
   type MarketTotals,
 } from "@/lib/client-api";
 import { WORD_LIST } from "@/lib/word-list";
+import { CHECK_ADDRESS } from "@/lib/check-address";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
@@ -129,6 +130,7 @@ function ImportCoin({
 /** Pages about the whole market. */
 const MORE = [
   [RECORDS, "How far from their record?"],
+  [CHECK_ADDRESS, "Check an address before you send"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],
   [WORD_LIST, "What do these words mean?"],

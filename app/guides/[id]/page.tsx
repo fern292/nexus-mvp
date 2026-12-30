@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
+import { CHECK_ADDRESS } from "@/lib/check-address";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
@@ -16,6 +17,10 @@ const NOW: Record<string, { href: string; label: string }> = {
   "what-are-network-fees": {
     href: NETWORK_FEES,
     label: "What does it cost to send right now?",
+  },
+  "how-to-spot-a-crypto-scam": {
+    href: CHECK_ADDRESS,
+    label: "Check an address before you send",
   },
   "what-is-a-stablecoin": { href: STABLECOINS, label: "Are stablecoins at $1?" },
 };

@@ -50,6 +50,7 @@ const PAGES = [
     "market/fees",
     "market/stablecoins",
     "market/records",
+    "market/check-address",
     "shared",
   ],
   [

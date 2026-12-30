@@ -8,6 +8,7 @@ import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { WORD_LIST } from "@/lib/word-list";
+import { CHECK_ADDRESS } from "@/lib/check-address";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
@@ -41,6 +42,7 @@ const PAGES = new Set([
   NETWORK_FEES,
   STABLECOINS,
   RECORDS,
+  CHECK_ADDRESS,
   "/portfolio",
   CHECKUP,
   "/portfolio/compare",

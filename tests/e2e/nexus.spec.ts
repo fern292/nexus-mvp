@@ -2998,6 +2998,39 @@ test("anyone sees how far coins are from their record", async ({ page }, { proje
   await shot(page, "records", project.name);
 });
 
+test("anyone can check an address, which stays in their browser", async ({ page }, { project }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+  await page.goto("/market/check-address");
+  const [first, second] = [
+    page.getByLabel("Address", { exact: true }),
+    page.getByLabel("Compare with"),
+  ];
+  const right = "0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045";
+  await first.fill(right);
+  await expect(page.getByText("It wasn't mistyped")).toBeVisible();
+  await expect(page.getByText("Vitalik Buterin made this address public")).toBeVisible();
+  await second.fill("0xd8da000000000000000000000000000000006045");
+  await expect(page.getByText("Don't send: these are two different addresses")).toBeVisible();
+  await expect(page.getByText(/Scammers make such addresses/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "check-address", project.name);
+  await second.fill(right.toLowerCase());
+  await expect(page.getByText("Both are the same, letter by letter")).toBeVisible();
+  await second.fill("");
+
+  await first.fill("0xd8da000000000000000000000000000000006045");
+  await expect(
+    page.getByText("It looks like Vitalik Buterin, but it is another address")
+  ).toBeVisible();
+  await first.fill("0x514910771af9ca656af840dff83e8264ecf986ca");
+  await expect(page.getByText("This is the contract of Chainlink, not a wallet")).toBeVisible();
+  await first.fill("test test test test test test test test test test test junk");
+  await expect(page.getByText("That looks like a private key or a recovery phrase")).toBeVisible();
+  await expect(first).toHaveValue("");
+  expect(sent.filter((s) => /d8da|514910|junk/i.test(s))).toEqual([]);
+});
+
 test("anyone can put a price on their own website, but no other page", async ({
   page,
   context,

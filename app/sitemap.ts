@@ -2,6 +2,7 @@ import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
+import { CHECK_ADDRESS } from "@/lib/check-address";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
@@ -31,6 +32,7 @@ const PAGES = [
   NETWORK_FEES,
   STABLECOINS,
   RECORDS,
+  CHECK_ADDRESS,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
