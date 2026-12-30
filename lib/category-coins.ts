@@ -29,6 +29,10 @@ async function readStored(id: string) {
   };
 }
 
+/** Its coins as last fetched, without asking anyone. Null when nobody did yet. */
+export const storedCategory = async (id: string): Promise<string[] | null> =>
+  (await readStored(id))?.ids ?? null;
+
 /** The ids of a category's coins, at most a day old while the service answers. */
 export async function readCategory(id: string): Promise<string[]> {
   if (!KEPT_CATEGORIES.includes(id)) throw new ApiError(404, "There is no such category");

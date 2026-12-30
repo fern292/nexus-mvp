@@ -3001,4 +3001,33 @@ export const pt: Words = {
   "Show the prices of up to five coins on your own website or blog, for free":
     "Mostre de graça os preços de até cinco moedas no seu site ou blog",
   "Coins in the box, up to {0}": "Moedas na caixa, até {0}",
+  "How far are Bitcoin and other coins from their record?":
+    "A que distância o Bitcoin e outras moedas estão do seu recorde?",
+  "The 100 largest coins with the highest price each ever had, when that was, how far below it they are today, and how much they would have to rise to get back.":
+    "As 100 maiores moedas com o preço mais alto que cada uma já teve, quando foi, quanto abaixo estão hoje e quanto teriam de subir para voltar.",
+  "How far from their record?": "A que distância do recorde?",
+  "The largest coins, next to the most each ever cost":
+    "As maiores moedas, ao lado do máximo que cada uma já custou",
+  "The largest first": "As maiores primeiro",
+  "Closest to their record first": "As mais próximas do recorde primeiro",
+  "Furthest from their record first": "As mais distantes do recorde primeiro",
+  "At its record": "No seu recorde",
+  "Back there with {0}": "Volta com {0}",
+  "The records aren't here yet. Try again in a few minutes.":
+    "Os recordes ainda não estão aqui. Tente de novo em alguns minutos.",
+  "Half of these {0} coins are {1} or more below their record.":
+    "Metade destas {0} moedas está {1} ou mais abaixo do recorde.",
+  "Within {0} of it: {1}.": "A {0} ou menos: {1}.",
+  "Stablecoins are left out, as they are meant to stay where they are.":
+    "As stablecoins ficam de fora, porque o preço delas não deve mudar.",
+  Order: "Ordem",
+  Record: "Recorde",
+  "Below it": "Abaixo dele",
+  "Being far below its record doesn't make a coin cheap. Many coins never get back there.":
+    "Estar muito abaixo do recorde não torna uma moeda barata. Muitas nunca voltam.",
+  "The way back is longer than the way down: after losing half, a coin has to double.":
+    "O caminho de volta é maior que a queda: depois de perder metade, uma moeda precisa dobrar.",
+  "Records from a coin's first days can mislead, as a few people may have paid far too much then.":
+    "Recordes dos primeiros dias de uma moeda podem enganar, porque talvez algumas pessoas tenham pago demais.",
+  "What if it grew as large as Bitcoin?": "E se ela crescesse tanto quanto o Bitcoin?",
 };

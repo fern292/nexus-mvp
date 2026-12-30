@@ -3038,4 +3038,33 @@ export const fr: Words = {
   "Show the prices of up to five coins on your own website or blog, for free":
     "Affichez gratuitement les prix de cinq cryptos au plus sur votre site ou blog",
   "Coins in the box, up to {0}": "Cryptos dans l'encadré, {0} au plus",
+  "How far are Bitcoin and other coins from their record?":
+    "À quelle distance de leur record sont Bitcoin et les autres cryptos ?",
+  "The 100 largest coins with the highest price each ever had, when that was, how far below it they are today, and how much they would have to rise to get back.":
+    "Les 100 plus grandes cryptos avec le prix le plus haut de chacune, sa date, l'écart d'aujourd'hui et la hausse qu'il faudrait pour y revenir.",
+  "How far from their record?": "À quelle distance de leur record ?",
+  "The largest coins, next to the most each ever cost":
+    "Les plus grandes cryptos, à côté du maximum que chacune a coûté",
+  "The largest first": "Les plus grandes d'abord",
+  "Closest to their record first": "Les plus proches de leur record d'abord",
+  "Furthest from their record first": "Les plus éloignées de leur record d'abord",
+  "At its record": "À son record",
+  "Back there with {0}": "Y revient avec {0}",
+  "The records aren't here yet. Try again in a few minutes.":
+    "Les records ne sont pas encore là. Réessayez dans quelques minutes.",
+  "Half of these {0} coins are {1} or more below their record.":
+    "La moitié de ces {0} cryptos sont à {1} ou plus sous leur record.",
+  "Within {0} of it: {1}.": "À {0} ou moins : {1}.",
+  "Stablecoins are left out, as they are meant to stay where they are.":
+    "Les stablecoins n'y sont pas, car leur prix n'est pas censé bouger.",
+  Order: "Ordre",
+  Record: "Record",
+  "Below it": "En dessous",
+  "Being far below its record doesn't make a coin cheap. Many coins never get back there.":
+    "Être loin sous son record ne rend pas une crypto bon marché. Beaucoup n'y reviennent jamais.",
+  "The way back is longer than the way down: after losing half, a coin has to double.":
+    "Remonter est plus long que descendre : après avoir perdu la moitié, une crypto doit doubler.",
+  "Records from a coin's first days can mislead, as a few people may have paid far too much then.":
+    "Les records des premiers jours d'une crypto peuvent tromper, car quelques personnes ont pu payer bien trop cher.",
+  "What if it grew as large as Bitcoin?": "Et si elle devenait aussi grande que Bitcoin ?",
 };

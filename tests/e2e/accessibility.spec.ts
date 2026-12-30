@@ -49,6 +49,7 @@ const PAGES = [
     "market/buying-regularly/bitcoin",
     "market/fees",
     "market/stablecoins",
+    "market/records",
     "shared",
   ],
   [

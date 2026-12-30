@@ -34,6 +34,7 @@ import {
 } from "@/lib/client-api";
 import { WORD_LIST } from "@/lib/word-list";
 import { NETWORK_FEES } from "@/lib/fee-list";
+import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { every } from "@/lib/in-use";
@@ -124,6 +125,15 @@ function ImportCoin({
     </form>
   );
 }
+
+/** Pages about the whole market. */
+const MORE = [
+  [RECORDS, "How far from their record?"],
+  [NETWORK_FEES, "What does it cost to send right now?"],
+  [STABLECOINS, "Are stablecoins at $1?"],
+  [WORD_LIST, "What do these words mean?"],
+  [PRICE_BOX, "Show a price on your own website"],
+];
 
 function CoinRow({
   coin,
@@ -606,19 +616,7 @@ export function MarketView() {
                 ),
                 tr.ago(new Date(market.data.fetchedAt)),
                 session?.user.isDemo && tr(". Only your demo wallets are made up")
-              )}{" "}
-              <Link href={WORD_LIST} className={linkClass}>
-                {tr("What do these words mean?")}
-              </Link>{" "}
-              <Link href={NETWORK_FEES} className={linkClass}>
-                {tr("What does it cost to send right now?")}
-              </Link>{" "}
-              <Link href={STABLECOINS} className={linkClass}>
-                {tr("Are stablecoins at $1?")}
-              </Link>{" "}
-              <Link href={PRICE_BOX} className={linkClass}>
-                {tr("Show a price on your own website")}
-              </Link>
+              )}
             </p>
             {pages > 1 && (
               <div className="flex items-center gap-4">
@@ -639,6 +637,16 @@ export function MarketView() {
                 </button>
               </div>
             )}
+            <nav
+              aria-label={tr("More to look at")}
+              className="flex w-full flex-wrap gap-x-5 gap-y-2"
+            >
+              {MORE.map(([href, label]) => (
+                <Link key={href} href={href} className={linkClass}>
+                  {tr(label)}
+                </Link>
+              ))}
+            </nav>
           </div>
         )}
       </div>

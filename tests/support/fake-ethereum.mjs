@@ -88,6 +88,7 @@ const CATEGORY = {
   "layer-1": ["bitcoin", "ethereum", "kaspa"],
   "meme-token": ["bonk"],
   // At $1, $1.01 and $1.03, and one that isn't among the largest.
+  stablecoins: ["filler-1", "filler-2", "filler-4", "usd-coin"],
   "usd-stablecoin": ["filler-1", "filler-2", "filler-4", "usd-coin"],
 };
 
@@ -98,6 +99,9 @@ function market(url) {
     name,
     image: `https://coin-images.coingecko.com/coins/images/1/large/${id}.png`,
     market_cap_rank: LARGEST.findIndex((c) => c.id === id) + 1 || null,
+    // Half of their record, but for one that is past it since it was written down.
+    ath: quote.current_price * (id === "kaspa" ? 0.9 : 2),
+    ath_date: "2025-10-06T18:57:42.558Z",
     ...quote,
     ...(url.searchParams.get("sparkline") === "true" && {
       sparkline_in_7d: {

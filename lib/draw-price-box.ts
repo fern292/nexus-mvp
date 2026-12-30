@@ -17,7 +17,7 @@ const LAYOUT =
   ".one,p{display:flex;flex-direction:column;justify-content:space-between;height:100%;margin:0;padding:14px 16px;border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);font:500 15px/1.35 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;text-decoration:none;overflow:hidden}" +
   "a:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}" +
   ".many{height:100%;display:flex;flex-direction:column;padding:6px 16px 10px;border:1px solid var(--edge);border-radius:16px;background:var(--panel);color:var(--ink);font:500 15px/1.3 system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;overflow:hidden}" +
-  ".many a{color:inherit;text-decoration:none}.row{display:flex;align-items:center;gap:10px;height:48px;flex:none;border-bottom:1px solid var(--edge)}.row .name{flex:1;min-width:0}.end{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.end .move{display:block;font-size:13px;font-weight:500}.many .foot{flex:1}" +
+  ".many a{text-decoration:none}.many .row{color:inherit}.row{display:flex;align-items:center;gap:10px;height:48px;flex:none;border-bottom:1px solid var(--edge)}.row .name{flex:1;min-width:0}.end{text-align:right;font-weight:600;font-variant-numeric:tabular-nums}.end .move{display:block;font-size:13px;font-weight:500}.many .foot{flex:1}" +
   ".top,.foot{display:flex;align-items:center;gap:10px;min-width:0}.foot{justify-content:space-between;font-size:12px;color:var(--mute)}" +
   "img{width:28px;height:28px;border-radius:50%;background:#fff;object-fit:contain;flex:none}" +
   ".name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.mute{color:var(--mute);font-weight:400}" +

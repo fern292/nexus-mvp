@@ -2965,6 +2965,24 @@ test("anyone sees whether stablecoins are at $1", async ({ page }, { project }) 
   await shot(page, "stablecoins", project.name);
 });
 
+test("anyone sees how far coins are from their record", async ({ page }, { project }) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "How far from their record?" }).click();
+  // Down there a hundred logos load first, and only six at a time from the server used here.
+  await expect(page).toHaveURL(/\/market\/records$/, { timeout: 20_000 });
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows.nth(1)).toContainText("Bitcoin");
+  await expect(rows.nth(1)).toContainText("$98,600.00");
+  await expect(rows.nth(1)).toContainText("50.00%");
+  await expect(rows.nth(1)).toContainText("Back there with +100.00%");
+  await expect(rows).toHaveCount(101);
+  await page.getByLabel("Order").selectOption("closest");
+  await expect(rows.nth(1)).toContainText("Kaspa");
+  await expect(rows.nth(1)).toContainText("At its record");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "records", project.name);
+});
+
 test("anyone can put a price on their own website, but no other page", async ({
   page,
   context,

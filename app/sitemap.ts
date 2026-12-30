@@ -3,6 +3,7 @@ import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
 import { NETWORK_FEES } from "@/lib/fee-list";
+import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
@@ -29,6 +30,7 @@ const PAGES = [
   PRICE_BOX,
   NETWORK_FEES,
   STABLECOINS,
+  RECORDS,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",

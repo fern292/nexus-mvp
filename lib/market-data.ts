@@ -107,6 +107,8 @@ interface Quote {
   price_change_percentage_1h_in_currency: number | null;
   price_change_percentage_24h_in_currency: number | null;
   price_change_percentage_7d_in_currency: number | null;
+  ath?: number | null;
+  ath_date?: string | null;
   sparkline_in_7d?: { price?: Array<number | null> } | null;
 }
 
@@ -260,6 +262,25 @@ async function saveTrends(quotes: Quote[]) {
   if (Object.keys(trends).length > 0) await save("trends", trends);
 }
 
+/** The most each coin ever cost, by its id, and when that was. */
+export type MarketHighs = Record<string, { high: number; at: string }>;
+const HIGHS = "highs";
+
+/** Keep the records that came along with the prices. */
+async function saveHighs(quotes: Quote[]) {
+  const highs: MarketHighs = {};
+  for (const { id, ath, ath_date } of quotes) {
+    const [high, at] = [amount(ath), new Date(ath_date ?? "")];
+    if (high && !Number.isNaN(at.getTime())) highs[id] = { high, at: at.toISOString() };
+  }
+  if (Object.keys(highs).length > 0) await save(HIGHS, highs);
+}
+
+export async function readHighs(): Promise<MarketHighs> {
+  const row = await prisma.marketData.findUnique({ where: { key: HIGHS } });
+  return (row?.data ?? {}) as unknown as MarketHighs;
+}
+
 export async function readTrends(): Promise<MarketTrends> {
   const row = await prisma.marketData.findUnique({ where: { key: "trends" } });
   return (row?.data ?? {}) as unknown as MarketTrends;
@@ -302,11 +323,11 @@ async function readTotals(): Promise<MarketTotals | null> {
 }
 
 async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
-  const { fetchedAt: trendsAt } =
-    (await prisma.marketData.findUnique({
-      where: { key: "trends" },
-      select: { fetchedAt: true },
-    })) ?? {};
+  const kept = await prisma.marketData.findMany({
+    where: { key: { in: ["trends", HIGHS] } },
+    select: { key: true, fetchedAt: true },
+  });
+  const trendsAt = kept.find((r) => r.key === "trends")?.fetchedAt;
   const withTrends = !trendsAt || trendsAt.getTime() < Date.now() - TRENDS_FRESH_MS;
   const pages = await Promise.all(
     Array.from({ length: PAGES }, (_, i) =>
@@ -340,6 +361,7 @@ async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
     }
   }
   if (withTrends) await saveTrends([...top, ...extraQuotes]);
+  if (withTrends || !kept.some((r) => r.key === HIGHS)) await saveHighs([...top, ...extraQuotes]);
   return [...(await withKeys(top, known, true)), ...others];
 }
 

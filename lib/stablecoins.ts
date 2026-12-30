@@ -1,8 +1,7 @@
-import { readCategory } from "@/lib/category-coins";
+import { readCategory, storedCategory } from "@/lib/category-coins";
 import { listMarket, storedMarket } from "@/lib/market";
 import { DOLLAR_COINS } from "@/lib/market-categories";
 import { readTrends } from "@/lib/market-data";
-import { prisma } from "@/lib/prisma";
 import type { StableCoins } from "@/lib/stable-list";
 
 type Market = NonNullable<Awaited<ReturnType<typeof storedMarket>>>;
@@ -28,9 +27,6 @@ export async function listStablecoins(): Promise<StableCoins> {
 
 /** With what was fetched last, for a page that shouldn't wait. */
 export async function storedStablecoins(): Promise<StableCoins | null> {
-  const [market, row] = await Promise.all([
-    storedMarket(),
-    prisma.marketData.findUnique({ where: { key: `category:${DOLLAR_COINS}` } }),
-  ]);
-  return market && row?.data ? pick(market, row.data as unknown as string[]) : null;
+  const [market, ids] = await Promise.all([storedMarket(), storedCategory(DOLLAR_COINS)]);
+  return market && ids && pick(market, ids);
 }
