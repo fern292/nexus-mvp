@@ -15,6 +15,7 @@ import {
 import { errorMessage, useApi } from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
 import type { Tr } from "@/lib/language";
+import { COINS_TO_COME } from "@/lib/supply-list";
 
 interface Note {
   id: string;
@@ -110,6 +111,26 @@ function writeNotes(c: Checkup, tr: Tr): Note[] {
         "{0}. Coins this small can lose nearly everything in days, and may be hard to sell at the price you see.",
         nameAll(c.small.coins, tr)
       ),
+    });
+  }
+  if (c.toCome.length > 0) {
+    const [first] = c.toCome;
+    notes.push({
+      id: "to-come",
+      isLook: true,
+      title: tr(
+        "Many more are still to come: {0}",
+        nameAll(
+          c.toCome.map((t) => t.coin),
+          tr
+        )
+      ),
+      text: `${
+        first.isLocked
+          ? tr("{0} of all {1} is locked for now.", percent(first.percent), first.coin.name)
+          : tr("{0} of all {1} isn't made yet.", percent(first.percent), first.coin.name)
+      } ${tr("When new coins reach the market faster than people buy them, the price tends to fall.")}`,
+      link: [COINS_TO_COME, tr("Which coins have many more to come?")],
     });
   }
   if (c.drifted.length > 0) {

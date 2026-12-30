@@ -4,10 +4,12 @@ import { findDangers } from "@/lib/coin-safety";
 import { inParallel } from "@/lib/in-parallel";
 import { logError } from "@/lib/log";
 import { readCaps } from "@/lib/market-caps";
-import { marketCoins } from "@/lib/market-data";
+import { marketCoins, readSupplies } from "@/lib/market-data";
 import { dailyMoves, daysBefore } from "@/lib/price-moves";
 import { getDailyPrices } from "@/lib/prices";
 import { staysAtOne } from "@/lib/stable-alerts";
+import { endOf } from "@/lib/supplies";
+import { MANY_TO_COME, toCome } from "@/lib/supply-list";
 import { hasDrifted } from "@/lib/target-mix";
 import { readMix } from "@/lib/targets";
 
@@ -29,9 +31,10 @@ export async function readCheckup(userId: string): Promise<Checkup> {
   const worthALook = held.filter((c) => c.share >= MIN_SHARE).slice(0, MAX_LOOKED_AT);
   const past = new Map<string, Map<string, number>>();
   let failed = 0;
-  const [dangers, market] = await Promise.all([
+  const [dangers, market, supplies] = await Promise.all([
     findDangers(held.map((c) => c.coin.contract)),
     marketCoins(),
+    readSupplies(),
     inParallel(worthALook, AT_ONCE, Date.now() + TIME_MS, async ({ coin }) => {
       try {
         past.set(coin.contract, await getDailyPrices(coin.contract, days));
@@ -62,6 +65,8 @@ export async function readCheckup(userId: string): Promise<Checkup> {
   const caps =
     top.length >= WHOLE_LIST ? await readCaps(unlisted.map((c) => c.coin.contract)) : null;
   const small = unlisted.filter((c) => (caps?.get(c.coin.contract) ?? 0) < smallestCap);
+  const listedAs = new Map(market.map((c) => [c.contract, c]));
+  const isStable = new Set(stable.map((c) => c.coin.contract));
   const isDangerous = new Set(dangers);
   return {
     totalUsd: mix.totalUsd,
@@ -77,6 +82,15 @@ export async function readCheckup(userId: string): Promise<Checkup> {
     worst: knownShare >= MIN_KNOWN ? worstDay(moving, days.slice(1)) : null,
     stableShare: shareOf(stable),
     small: caps ? { coins: small.map((c) => c.coin), share: shareOf(small) } : null,
+    toCome: worthALook.flatMap(({ coin, share }) => {
+      const { id, supply } = listedAs.get(coin.contract) ?? {};
+      const known = id ? supplies[id] : undefined;
+      // More stablecoins are made whenever someone pays for them, which takes nothing from the others.
+      if (!known || !supply || isStable.has(coin.contract)) return [];
+      const { end, isLocked } = endOf(supply, known);
+      const percent = toCome({ now: supply, end });
+      return percent > MANY_TO_COME ? [{ coin, share, percent, isLocked }] : [];
+    }),
     dangers: held.filter((c) => isDangerous.has(c.coin.contract)).map((c) => c.coin),
     drifted: mix.coins
       .filter((c) => c.target !== null && hasDrifted(c.share, c.target))

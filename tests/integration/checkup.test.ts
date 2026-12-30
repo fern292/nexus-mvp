@@ -139,6 +139,20 @@ describe("someone's coins", () => {
     expect((await read()).data.small).toBeNull();
   });
 
+  it("warns about coins of which many more are to come", async () => {
+    fake.state.prices = { [LINK]: { usd: 10, change24h: 0 }, [UNI]: { usd: 4, change24h: 0 } };
+    await hold([
+      [LINK, "LINK", 60],
+      [UNI, "UNI", 50],
+    ]);
+    // Before the market was read nothing is known.
+    expect((await read()).data.toCome).toEqual([]);
+    await getMarket();
+    const { toCome } = (await read()).data;
+    expect(toCome).toMatchObject([{ coin: { contract: LINK }, share: 75, isLocked: false }]);
+    expect(toCome[0].percent).toBeCloseTo(30, 0);
+  });
+
   it("has nothing to say without coins, and says so when past prices are away", async () => {
     expect((await read()).data).toMatchObject({ count: 0, largest: null, groups: [], worst: null });
     fake.state.prices = { [LINK]: { usd: 10, change24h: 0 } };

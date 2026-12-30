@@ -3568,4 +3568,9 @@ export const pt: Words = {
   "You keep them, the loan is {0}": "Você fica com elas, o empréstimo é {0}",
   "Your coins are sold at {0} each": "Suas moedas são vendidas a {0} cada",
   "Your loan": "Seu empréstimo",
+  "Many more are still to come: {0}": "Ainda faltam muitas para sair: {0}",
+  "{0} of all {1} is locked for now.": "{0} de todo o {1} está bloqueado por enquanto.",
+  "{0} of all {1} isn't made yet.": "{0} de todo o {1} ainda não foi criado.",
+  "When new coins reach the market faster than people buy them, the price tends to fall.":
+    "Quando moedas novas chegam ao mercado mais rápido do que as pessoas compram, o preço costuma cair.",
 };

@@ -33,6 +33,8 @@ export interface Checkup {
   stableShare: number;
   /** Coins that aren't among the thousand largest. Null while that list isn't there. */
   small: { coins: NamedCoin[]; share: number } | null;
+  /** Coins of which many more are still to come. The most valuable first. */
+  toCome: Array<{ coin: NamedCoin; share: number; percent: number; isLocked: boolean }>;
   /** Coins with signs of a scam. */
   dangers: NamedCoin[];
   /** Coins that are far from the share someone said they want. */

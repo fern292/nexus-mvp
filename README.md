@@ -93,7 +93,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   sends one notification when that happens.
 - **Checkup:** what stands out about all coins together, in plain words: how much is in one coin, which coins rise and fall
   together, the worst day of the last 90 for what someone has now, how much is in stablecoins or outside the thousand largest coins,
-  signs of a scam, and coins far from the target mix. The limits are in `lib/checkup-notes.ts`. It says what it sees and never what to do.
+  signs of a scam, coins of which more than a quarter is still to come, and coins far from the target mix. The limits are in `lib/checkup-notes.ts`. It says what it sees and never what to do.
 - **What if a crash came?** `/portfolio/crash` puts what someone has now through four crashes of the past. Each coin gets the change its own price had
   between Bitcoin's highest and lowest day (`lib/crash-list.ts`). One without a price back then is counted like Ethereum, and the page says so.
 - **Did I buy at a good time?** `/portfolio/timing` puts each purchase between the lowest and highest price its coin had in that calendar year

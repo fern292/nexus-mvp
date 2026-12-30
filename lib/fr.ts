@@ -3617,4 +3617,9 @@ export const fr: Words = {
   "You keep them, the loan is {0}": "Vous les gardez, le prêt est à {0}",
   "Your coins are sold at {0} each": "Vos cryptos sont vendues à {0} pièce",
   "Your loan": "Votre prêt",
+  "Many more are still to come: {0}": "Il en reste beaucoup à venir : {0}",
+  "{0} of all {1} is locked for now.": "{0} de tout {1} est bloqué pour l'instant.",
+  "{0} of all {1} isn't made yet.": "{0} de tout {1} n'est pas encore créé.",
+  "When new coins reach the market faster than people buy them, the price tends to fall.":
+    "Quand de nouvelles cryptos arrivent sur le marché plus vite que les gens n'en achètent, le prix a tendance à baisser.",
 };
