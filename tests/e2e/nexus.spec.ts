@@ -2866,6 +2866,37 @@ test("anyone can see what buying a coin every month would have made", async ({ p
   await expect(title).toHaveText("What if I had bought Kaspa?");
 });
 
+test("anyone can work out a profit, with the fees", async ({ page }, { project }) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "Profit calculator" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Crypto profit calculator");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("You pay, in USD").fill("1,000");
+  await page.getByLabel("Price of one coin when you buy").fill("50");
+  await page.getByLabel("Price of one coin when you sell").fill("100");
+  await page.getByLabel("Fee when you buy, in %").fill("1%");
+  await page.getByLabel("Fee when you sell, in %").fill("none");
+  await expect(page.getByText("Type a number in every field, such as 100.")).toBeVisible();
+  await page.getByLabel("Fee when you sell, in %").fill("2");
+  await expect(answer.getByRole("heading")).toContainText("+$940.40");
+  await expect(answer).toContainText("You would gain 94.04% on what you paid");
+  await expect(answer).toContainText("$49.60");
+  await expect(answer).toContainText("$51.54");
+  const others = page.getByRole("table", { name: "If the price does something else" });
+  await expect(others.getByRole("row", { name: /\$25\.00 \(-50%\)/ })).toContainText("-$514.90");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "profit", project.name);
+  await page.getByLabel("Price of one coin when you sell").fill("51");
+  await expect(answer).toContainText("You would lose 1.04% of what you paid");
+  await page.getByLabel("Currency", { exact: true }).selectOption("EUR");
+  await expect(answer).toContainText("€");
+  // From a coin, it starts with today's price.
+  await page.goto("/market/kaspa");
+  await page.getByRole("link", { name: "Work out your profit" }).click();
+  await expect(page.getByLabel("Price of one coin when you buy")).not.toHaveValue("100");
+  await expect(answer).toContainText("You would gain 18.80% on what you paid");
+});
+
 test("anyone can read the short guides", async ({ page }, { project }) => {
   await page.goto("/help");
   await page.getByRole("link", { name: "short guides" }).click();

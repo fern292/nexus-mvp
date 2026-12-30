@@ -125,6 +125,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Buying regularly:** `/market/buying-regularly` says what buying a coin for the same amount every week, every two weeks or every
   month would have made, for up to ten years and in any of those currencies, and whether buying all at once did better. Open to everyone
   with an address to share. Someone signed in can get reminders of such a plan from `/portfolio/plan`.
+- **Profit calculator:** `/market/profit` says what buying a coin at one price and selling it at another would bring in, after the
+  fees of both, and the price at which nothing is lost. It works in the browser, for everyone, and starts with today's price when
+  opened from the page of a coin.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

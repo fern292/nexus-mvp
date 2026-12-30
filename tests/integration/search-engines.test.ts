@@ -41,6 +41,7 @@ describe("search engines", () => {
       "/market/what-if/bitcoin",
     ]);
     expect(urls).toContain("/market/buying-regularly");
+    expect(urls).toContain("/market/profit");
     expect(urls).toContain("/market/buying-regularly/bitcoin");
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);
     expect(new Set(urls).size).toBe(urls.length);

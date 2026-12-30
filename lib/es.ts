@@ -2851,4 +2851,28 @@ export const es: Words = {
   "This goes for people who live there and buy coins for themselves, by the rules as we knew them on {0}. It leaves out exceptions and isn't tax advice.":
     "Esto vale para quien vive allí y compra monedas para sí, con las reglas que conocíamos el {0}. Deja fuera las excepciones y no es asesoría fiscal.",
   "Check with the tax office": "Consultar a la oficina de impuestos",
+  "Profit calculator": "Calculadora de ganancias",
+  "Crypto profit calculator": "Calculadora de ganancias en cripto",
+  "Work out what you would gain or lose when you sell a coin, with the fees of your platform, and the price at which you get your money back. In more than seventy currencies.":
+    "Calcula cuánto ganarías o perderías al vender una moneda, con las comisiones de tu plataforma, y el precio con el que recuperas tu dinero. En más de setenta divisas.",
+  "See what you would gain or lose when you sell, with the fees":
+    "Mira cuánto ganarías o perderías al vender, con las comisiones",
+  "Work out your profit": "Calcula tu ganancia",
+  "You get back": "Recibes de vuelta",
+  "Coins you buy": "Monedas que compras",
+  "You lose nothing from a price of": "No pierdes nada a partir de un precio de",
+  "You would lose {0} of what you paid": "Perderías el {0} de lo que pagaste",
+  "You would gain {0} on what you paid": "Ganarías el {0} sobre lo que pagaste",
+  "Taxes aren't in this. Your platform says how much it keeps when you buy and sell.":
+    "Los impuestos no están incluidos. Tu plataforma dice cuánto se queda cuando compras y vendes.",
+  "If the price does something else": "Si el precio hace otra cosa",
+  "Selling price": "Precio de venta",
+  "Your purchase and sale": "Tu compra y tu venta",
+  "You pay, in {0}": "Pagas, en {0}",
+  "Price of one coin when you buy": "Precio de una moneda al comprar",
+  "Price of one coin when you sell": "Precio de una moneda al vender",
+  "Fee when you buy, in %": "Comisión al comprar, en %",
+  "Fee when you sell, in %": "Comisión al vender, en %",
+  "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
+    "Escribe un número en cada campo, como 100. Una comisión puede ser 0, y es menor que 100.",
 };

@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { appUrl } from "@/lib/config";
+import { PROFIT } from "@/lib/profit";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
@@ -18,6 +19,7 @@ const PAGES = [
   CONVERTER,
   HAD_BOUGHT,
   BUYING_REGULARLY,
+  PROFIT,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",

@@ -37,6 +37,7 @@ import {
 } from "@/lib/client-api";
 import { regularQuestion } from "@/lib/buying-regularly";
 import { pairPath } from "@/lib/convert";
+import { profitPath } from "@/lib/profit";
 import { coinQuestion } from "@/lib/had-bought";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
@@ -131,6 +132,17 @@ function PriceChart({
         <Link href={coinQuestion(coin.id ?? coin.contract)} className={linkClass}>
           {tr("What if you had bought it years ago?")}
         </Link>
+        {coin.price !== null && (
+          <Link
+            href={profitPath({
+              code: tr.currency.code,
+              buy: Number((coin.price * tr.currency.perUsd).toPrecision(6)),
+            })}
+            className={linkClass}
+          >
+            {tr("Work out your profit")}
+          </Link>
+        )}
         <Link
           href={`/market/compare?a=${encodeURIComponent(coin.id ?? coin.contract)}`}
           className={linkClass}

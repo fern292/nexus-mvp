@@ -2856,4 +2856,28 @@ export const pt: Words = {
   "This goes for people who live there and buy coins for themselves, by the rules as we knew them on {0}. It leaves out exceptions and isn't tax advice.":
     "Isto vale para quem mora lá e compra moedas para si, com as regras que conhecíamos em {0}. Deixa de fora as exceções e não é orientação tributária.",
   "Check with the tax office": "Consultar a autoridade fiscal",
+  "Profit calculator": "Calculadora de lucro",
+  "Crypto profit calculator": "Calculadora de lucro em cripto",
+  "Work out what you would gain or lose when you sell a coin, with the fees of your platform, and the price at which you get your money back. In more than seventy currencies.":
+    "Calcule quanto você ganharia ou perderia ao vender uma moeda, com as taxas da sua corretora, e o preço em que recupera o seu dinheiro. Em mais de setenta moedas de países.",
+  "See what you would gain or lose when you sell, with the fees":
+    "Veja quanto você ganharia ou perderia ao vender, com as taxas",
+  "Work out your profit": "Calcule o seu lucro",
+  "You get back": "Você recebe de volta",
+  "Coins you buy": "Moedas que você compra",
+  "You lose nothing from a price of": "Você não perde nada a partir de um preço de",
+  "You would lose {0} of what you paid": "Você perderia {0} do que pagou",
+  "You would gain {0} on what you paid": "Você ganharia {0} sobre o que pagou",
+  "Taxes aren't in this. Your platform says how much it keeps when you buy and sell.":
+    "Os impostos não estão incluídos. A sua corretora diz quanto fica para ela quando você compra e vende.",
+  "If the price does something else": "Se o preço fizer outra coisa",
+  "Selling price": "Preço de venda",
+  "Your purchase and sale": "Sua compra e sua venda",
+  "You pay, in {0}": "Você paga, em {0}",
+  "Price of one coin when you buy": "Preço de uma moeda na compra",
+  "Price of one coin when you sell": "Preço de uma moeda na venda",
+  "Fee when you buy, in %": "Taxa na compra, em %",
+  "Fee when you sell, in %": "Taxa na venda, em %",
+  "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
+    "Digite um número em cada campo, como 100. Uma taxa pode ser 0, e é menor que 100.",
 };

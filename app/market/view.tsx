@@ -357,6 +357,9 @@ export function MarketView() {
         <Link href="/market/buying-regularly" className={secondaryButton}>
           {tr("Buying regularly")}
         </Link>
+        <Link href="/market/profit" className={secondaryButton}>
+          {tr("Profit calculator")}
+        </Link>
         <Link href="/market/compare" className={secondaryButton}>
           {tr("Compare two coins")}
         </Link>

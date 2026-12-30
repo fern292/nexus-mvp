@@ -2893,4 +2893,28 @@ export const fr: Words = {
   "This goes for people who live there and buy coins for themselves, by the rules as we knew them on {0}. It leaves out exceptions and isn't tax advice.":
     "Cela vaut pour les personnes qui y habitent et achètent des cryptos pour elles-mêmes, selon les règles connues le {0}. Les exceptions n'y sont pas, et ce n'est pas un conseil fiscal.",
   "Check with the tax office": "Vérifier auprès du service des impôts",
+  "Profit calculator": "Calculateur de gains",
+  "Crypto profit calculator": "Calculateur de gains en crypto",
+  "Work out what you would gain or lose when you sell a coin, with the fees of your platform, and the price at which you get your money back. In more than seventy currencies.":
+    "Calculez ce que vous gagneriez ou perdriez en vendant une crypto, avec les frais de votre plateforme, et le prix auquel vous récupérez votre argent. Dans plus de soixante-dix devises.",
+  "See what you would gain or lose when you sell, with the fees":
+    "Voyez ce que vous gagneriez ou perdriez en vendant, avec les frais",
+  "Work out your profit": "Calculer votre gain",
+  "You get back": "Vous récupérez",
+  "Coins you buy": "Cryptos que vous achetez",
+  "You lose nothing from a price of": "Vous ne perdez rien à partir d'un prix de",
+  "You would lose {0} of what you paid": "Vous perdriez {0} de ce que vous avez payé",
+  "You would gain {0} on what you paid": "Vous gagneriez {0} sur ce que vous avez payé",
+  "Taxes aren't in this. Your platform says how much it keeps when you buy and sell.":
+    "Les impôts ne sont pas compris. Votre plateforme indique ce qu'elle garde quand vous achetez et vendez.",
+  "If the price does something else": "Si le prix évolue autrement",
+  "Selling price": "Prix de vente",
+  "Your purchase and sale": "Votre achat et votre vente",
+  "You pay, in {0}": "Vous payez, en {0}",
+  "Price of one coin when you buy": "Prix d'une crypto à l'achat",
+  "Price of one coin when you sell": "Prix d'une crypto à la vente",
+  "Fee when you buy, in %": "Frais à l'achat, en %",
+  "Fee when you sell, in %": "Frais à la vente, en %",
+  "Type a number in every field, such as 100. A fee can be 0, and is less than 100.":
+    "Saisissez un nombre dans chaque champ, comme 100. Les frais peuvent être de 0, et sont inférieurs à 100.",
 };

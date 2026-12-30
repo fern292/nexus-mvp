@@ -47,10 +47,9 @@ const PAGES = [
     "market/convert/bitcoin-to-eur",
     "market/what-if/bitcoin",
     "market/buying-regularly/bitcoin",
-    "guides/crypto-taxes-in-spain",
     "shared",
   ],
-  ["alerts", "wallets", "settings", "help"],
+  ["market/profit", "guides/crypto-taxes-in-spain", "alerts", "wallets", "settings", "help"],
   ["guides", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
 ];
 const LOOKS = ["dark", "light"];

@@ -5,6 +5,7 @@ import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { PROFIT } from "@/lib/profit";
 import { pageOf, SOURCES } from "@/lib/visit-sources";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -26,6 +27,7 @@ const PAGES = new Set([
   "/market/today",
   HAD_BOUGHT,
   BUYING_REGULARLY,
+  PROFIT,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",
