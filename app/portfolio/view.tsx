@@ -1,5 +1,6 @@
 "use client";
 
+import { CHECKUP } from "@/lib/checkup-notes";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import dynamic from "next/dynamic";
@@ -214,6 +215,9 @@ export function PortfolioView() {
         <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
           <h2 className="font-semibold">{tr("Holdings")}</h2>
           <div className="flex flex-wrap gap-x-5">
+            <Link href={CHECKUP} className={`${linkClass} -my-2 py-2`}>
+              {tr("Portfolio checkup")}
+            </Link>
             <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
               {tr("Target mix")}
             </Link>

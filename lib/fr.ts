@@ -3067,4 +3067,52 @@ export const fr: Words = {
   "Records from a coin's first days can mislead, as a few people may have paid far too much then.":
     "Les records des premiers jours d'une crypto peuvent tromper, car quelques personnes ont pu payer bien trop cher.",
   "What if it grew as large as Bitcoin?": "Et si elle devenait aussi grande que Bitcoin ?",
+  "Portfolio checkup": "Bilan du portfolio",
+  "What stands out about your coins, in plain words.":
+    "Ce qui ressort de vos cryptos, en mots simples.",
+  "Signs of a scam: {0}": "Signes d'arnaque : {0}",
+  "Don't follow links that came with such a coin, and don't try to sell it on a site you don't know. Its page says what was found.":
+    "Ne suivez pas les liens arrivés avec une telle crypto, et n'essayez pas de la vendre sur un site que vous ne connaissez pas. Sa page dit ce qui a été trouvé.",
+  "Look at {0}": "Voir {0}",
+  "Everything is in one coin: {0}": "Tout est dans une seule crypto : {0}",
+  "{0} is in one coin: {1}": "{0} est dans une seule crypto : {1}",
+  "No coin is more than {0} of everything": "Aucune crypto ne dépasse {0} du total",
+  "It is meant to stay at $1. If it ever lost that, most of the harm would be here.":
+    "Son prix est censé rester à $1. Si elle le perdait un jour, c'est ici que serait l'essentiel des dégâts.",
+  "If {0} lost half its price, you would lose {1} of everything.":
+    "Si {0} perdait la moitié de son prix, vous perdriez {1} du total.",
+  "The largest is {0} with {1}. Trouble with one coin leaves most of the rest alone.":
+    "La plus grande est {0} avec {1}. Un problème sur une crypto épargne presque tout le reste.",
+  "These usually rise and fall together: {0}":
+    "Celles-ci montent et baissent souvent ensemble : {0}",
+  "They are {0} of what you have. On a bad day for one, the others tend to fall too, so they protect you less than their number suggests.":
+    "Elles font {0} de ce que vous avez. Un mauvais jour pour l'une, les autres baissent souvent aussi : elles vous protègent donc moins que leur nombre ne le laisse croire.",
+  "Your worst day would have been {0}: down {1}":
+    "Votre pire jour aurait été le {0} : {1} de moins",
+  "That is the largest fall in a day over the last {0} days, had you had the same coins as now. With what you have today it would be {1}.":
+    "C'est la plus forte baisse en un jour des {0} derniers jours, si vous aviez eu les mêmes cryptos que maintenant. Avec ce que vous avez aujourd'hui, ce serait {1}.",
+  "{0} is in coins outside the thousand largest":
+    "{0} est dans des cryptos hors des mille plus grandes",
+  "{0}. Coins this small can lose nearly everything in days, and may be hard to sell at the price you see.":
+    "{0}. Des cryptos aussi petites peuvent perdre presque tout en quelques jours, et être difficiles à vendre au prix affiché.",
+  "Far from the mix you want: {0}": "Loin de la répartition voulue : {0}",
+  "You wrote down a share for each coin, and these are five points or more away.":
+    "Vous avez noté une part pour chaque crypto, et celles-ci en sont à cinq points ou plus.",
+  "{0} is in stablecoins": "{0} est dans des stablecoins",
+  "Nothing is in stablecoins": "Rien n'est dans des stablecoins",
+  "That part hardly moves when the market does, so everything together falls and rises less.":
+    "Cette part ne bouge presque pas quand le marché bouge, donc l'ensemble baisse et monte moins.",
+  "So everything moves with the market, up as well as down.":
+    "Tout bouge donc avec le marché, à la hausse comme à la baisse.",
+  "Worth a look": "À regarder",
+  "Nothing stands out.": "Rien ne ressort.",
+  "One thing is worth a look.": "Une chose est à regarder.",
+  "{0} things are worth a look.": "{0} choses sont à regarder.",
+  "How this is worked out": "Comment c'est calculé",
+  "Which coins move together, and the worst day, come from one price a day over the last {0} days. The next {0} can be different.":
+    "Les cryptos qui bougent ensemble et le pire jour viennent d'un prix par jour sur les {0} derniers jours. Les {0} prochains peuvent être différents.",
+  '"Worth a look" starts at {0} in one coin or in coins that move together, a fall of {1} in a day, or {2} in small coins.':
+    "« À regarder » commence à {0} dans une crypto ou dans des cryptos qui bougent ensemble, une baisse de {1} en un jour, ou {2} dans de petites cryptos.",
+  "These are observations, not advice. What suits you depends on you.":
+    "Ce sont des observations, pas des conseils. Ce qui vous convient dépend de vous.",
 };

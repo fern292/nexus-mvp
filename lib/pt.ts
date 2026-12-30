@@ -3030,4 +3030,49 @@ export const pt: Words = {
   "Records from a coin's first days can mislead, as a few people may have paid far too much then.":
     "Recordes dos primeiros dias de uma moeda podem enganar, porque talvez algumas pessoas tenham pago demais.",
   "What if it grew as large as Bitcoin?": "E se ela crescesse tanto quanto o Bitcoin?",
+  "Portfolio checkup": "Exame do portfólio",
+  "What stands out about your coins, in plain words.":
+    "O que chama a atenção nas suas moedas, em palavras simples.",
+  "Signs of a scam: {0}": "Sinais de golpe: {0}",
+  "Don't follow links that came with such a coin, and don't try to sell it on a site you don't know. Its page says what was found.":
+    "Não siga links que vieram com uma moeda assim, nem tente vendê-la em um site que você não conhece. A página dela diz o que foi encontrado.",
+  "Look at {0}": "Ver {0}",
+  "Everything is in one coin: {0}": "Tudo está em uma só moeda: {0}",
+  "{0} is in one coin: {1}": "{0} está em uma só moeda: {1}",
+  "No coin is more than {0} of everything": "Nenhuma moeda passa de {0} do total",
+  "It is meant to stay at $1. If it ever lost that, most of the harm would be here.":
+    "O preço dela deve ficar em $1. Se um dia ela perdesse isso, a maior parte do dano estaria aqui.",
+  "If {0} lost half its price, you would lose {1} of everything.":
+    "Se {0} perdesse metade do preço, você perderia {1} do total.",
+  "The largest is {0} with {1}. Trouble with one coin leaves most of the rest alone.":
+    "A maior é {0} com {1}. Um problema com uma moeda deixa quase todo o resto em paz.",
+  "These usually rise and fall together: {0}": "Estas costumam subir e cair juntas: {0}",
+  "They are {0} of what you have. On a bad day for one, the others tend to fall too, so they protect you less than their number suggests.":
+    "Elas são {0} do que você tem. Em um dia ruim para uma, as outras costumam cair também, então protegem você menos do que a quantidade sugere.",
+  "Your worst day would have been {0}: down {1}": "Seu pior dia teria sido {0}: {1} a menos",
+  "That is the largest fall in a day over the last {0} days, had you had the same coins as now. With what you have today it would be {1}.":
+    "É a maior queda em um dia nos últimos {0} dias, se você tivesse as mesmas moedas de agora. Com o que você tem hoje, seriam {1}.",
+  "{0} is in coins outside the thousand largest": "{0} está em moedas fora das mil maiores",
+  "{0}. Coins this small can lose nearly everything in days, and may be hard to sell at the price you see.":
+    "{0}. Moedas tão pequenas podem perder quase tudo em dias, e pode ser difícil vendê-las pelo preço que você vê.",
+  "Far from the mix you want: {0}": "Longe da composição que você quer: {0}",
+  "You wrote down a share for each coin, and these are five points or more away.":
+    "Você anotou uma parte para cada moeda, e estas estão a cinco pontos ou mais.",
+  "{0} is in stablecoins": "{0} está em stablecoins",
+  "Nothing is in stablecoins": "Nada está em stablecoins",
+  "That part hardly moves when the market does, so everything together falls and rises less.":
+    "Essa parte quase não se mexe quando o mercado se mexe, então o total cai e sobe menos.",
+  "So everything moves with the market, up as well as down.":
+    "Então tudo se move com o mercado, tanto na alta quanto na baixa.",
+  "Worth a look": "Vale a pena olhar",
+  "Nothing stands out.": "Nada chama a atenção.",
+  "One thing is worth a look.": "Uma coisa vale a pena olhar.",
+  "{0} things are worth a look.": "{0} coisas valem a pena olhar.",
+  "How this is worked out": "Como isto é calculado",
+  "Which coins move together, and the worst day, come from one price a day over the last {0} days. The next {0} can be different.":
+    "Quais moedas se movem juntas e o pior dia vêm de um preço por dia dos últimos {0} dias. Os próximos {0} podem ser diferentes.",
+  '"Worth a look" starts at {0} in one coin or in coins that move together, a fall of {1} in a day, or {2} in small coins.':
+    '"Vale a pena olhar" começa com {0} em uma moeda ou em moedas que se movem juntas, uma queda de {1} em um dia, ou {2} em moedas pequenas.',
+  "These are observations, not advice. What suits you depends on you.":
+    "São observações, não conselhos. O que é bom para você depende de você.",
 };

@@ -29,7 +29,7 @@ test("the front page works with a screen reader", async ({ page }) => {
 const PAGES = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history"],
   ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees", "portfolio/losses"],
-  ["portfolio/sell", "portfolio/compare", "portfolio/plan", "portfolio/notes"],
+  ["portfolio/checkup", "portfolio/sell", "portfolio/compare", "portfolio/plan", "portfolio/notes"],
   [
     "portfolio/year",
     "market",

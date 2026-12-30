@@ -987,6 +987,20 @@ test("a visitor gets a summary of their week", async ({ page }, { project }) => 
   await expect(toggle).not.toBeChecked();
 });
 
+test("a visitor lets their coins be checked", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Portfolio checkup" }).click();
+  await expect(page.getByRole("heading", { name: "Portfolio checkup" })).toBeVisible();
+  // Every coin here doubled on the same day.
+  await expect(page.getByText(/^These usually rise and fall together: /)).toBeVisible();
+  await expect(page.getByText(/worth a look\.$/)).toBeVisible();
+  await expect(page.getByText("How this is worked out")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "checkup", project.name);
+});
+
 test("a visitor says how much of each coin they want", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -1662,7 +1676,7 @@ test("all of Folioheron can have larger text", async ({ page }, { project }) => 
 // In parts, as looking at every page takes longer than one test may.
 const TRANSLATED = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history", "portfolio/taxes"],
-  ["portfolio/sell", "portfolio/losses", "portfolio/notes", "portfolio/year"],
+  ["portfolio/checkup", "portfolio/sell", "portfolio/losses", "portfolio/notes", "portfolio/year"],
   ["portfolio/targets", "portfolio/compare", "portfolio/plan", "portfolio/nfts", "portfolio/fees"],
   ["market", "market/compare", "alerts", "wallets", "settings", "help", "privacy"],
 ];
@@ -2100,6 +2114,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/sell",
     "portfolio/losses",
     "portfolio/year",
+    "portfolio/checkup",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);

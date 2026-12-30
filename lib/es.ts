@@ -3025,4 +3025,50 @@ export const es: Words = {
   "Records from a coin's first days can mislead, as a few people may have paid far too much then.":
     "Los récords de los primeros días de una moneda pueden engañar, porque quizá unas pocas personas pagaron demasiado.",
   "What if it grew as large as Bitcoin?": "¿Y si creciera tanto como Bitcoin?",
+  "Portfolio checkup": "Chequeo del portafolio",
+  "What stands out about your coins, in plain words.":
+    "Lo que llama la atención de tus monedas, en palabras sencillas.",
+  "Signs of a scam: {0}": "Señales de estafa: {0}",
+  "Don't follow links that came with such a coin, and don't try to sell it on a site you don't know. Its page says what was found.":
+    "No sigas enlaces que vengan con una moneda así, ni intentes venderla en un sitio que no conoces. Su página dice qué se encontró.",
+  "Look at {0}": "Ver {0}",
+  "Everything is in one coin: {0}": "Todo está en una sola moneda: {0}",
+  "{0} is in one coin: {1}": "{0} está en una sola moneda: {1}",
+  "No coin is more than {0} of everything": "Ninguna moneda pasa del {0} del total",
+  "It is meant to stay at $1. If it ever lost that, most of the harm would be here.":
+    "Su precio debe quedarse en $1. Si algún día lo perdiera, aquí estaría la mayor parte del daño.",
+  "If {0} lost half its price, you would lose {1} of everything.":
+    "Si {0} perdiera la mitad de su precio, perderías {1} del total.",
+  "The largest is {0} with {1}. Trouble with one coin leaves most of the rest alone.":
+    "La mayor es {0} con {1}. Un problema con una moneda deja en paz a casi todo lo demás.",
+  "These usually rise and fall together: {0}": "Estas suelen subir y bajar juntas: {0}",
+  "They are {0} of what you have. On a bad day for one, the others tend to fall too, so they protect you less than their number suggests.":
+    "Son {0} de lo que tienes. En un mal día para una, las otras suelen caer también, así que te protegen menos de lo que parece por su cantidad.",
+  "Your worst day would have been {0}: down {1}": "Tu peor día habría sido el {0}: {1} menos",
+  "That is the largest fall in a day over the last {0} days, had you had the same coins as now. With what you have today it would be {1}.":
+    "Es la mayor caída en un día de los últimos {0} días, si hubieras tenido las mismas monedas que ahora. Con lo que tienes hoy serían {1}.",
+  "{0} is in coins outside the thousand largest":
+    "{0} está en monedas fuera de las mil más grandes",
+  "{0}. Coins this small can lose nearly everything in days, and may be hard to sell at the price you see.":
+    "{0}. Monedas tan pequeñas pueden perder casi todo en días, y puede ser difícil venderlas al precio que ves.",
+  "Far from the mix you want: {0}": "Lejos del reparto que quieres: {0}",
+  "You wrote down a share for each coin, and these are five points or more away.":
+    "Anotaste una parte para cada moneda, y estas están a cinco puntos o más.",
+  "{0} is in stablecoins": "{0} está en stablecoins",
+  "Nothing is in stablecoins": "Nada está en stablecoins",
+  "That part hardly moves when the market does, so everything together falls and rises less.":
+    "Esa parte casi no se mueve cuando lo hace el mercado, así que el total baja y sube menos.",
+  "So everything moves with the market, up as well as down.":
+    "Así que todo se mueve con el mercado, tanto al subir como al bajar.",
+  "Worth a look": "Vale la pena mirarlo",
+  "Nothing stands out.": "Nada llama la atención.",
+  "One thing is worth a look.": "Hay una cosa que vale la pena mirar.",
+  "{0} things are worth a look.": "Hay {0} cosas que vale la pena mirar.",
+  "How this is worked out": "Cómo se calcula",
+  "Which coins move together, and the worst day, come from one price a day over the last {0} days. The next {0} can be different.":
+    "Qué monedas se mueven juntas y el peor día salen de un precio por día de los últimos {0} días. Los próximos {0} pueden ser distintos.",
+  '"Worth a look" starts at {0} in one coin or in coins that move together, a fall of {1} in a day, or {2} in small coins.':
+    '"Vale la pena mirarlo" empieza con {0} en una moneda o en monedas que se mueven juntas, una caída de {1} en un día, o {2} en monedas pequeñas.',
+  "These are observations, not advice. What suits you depends on you.":
+    "Son observaciones, no consejos. Lo que te conviene depende de ti.",
 };

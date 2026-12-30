@@ -682,13 +682,17 @@ export function createFakeEthereum() {
     if (pathname.startsWith("/chart/")) {
       const start = Number(url.searchParams.get("start")) || timestamp - 7 * 24 * 60 * 60;
       const points = (coin) => {
-        const { usd, days = 7, past } = lookup(coin);
+        const { usd, days = 7, past, daily } = lookup(coin);
         if (url.searchParams.get("period") === "1d") {
           // Like the prices of single days above.
           const day = 24 * 60 * 60;
           return Array.from({ length: Number(url.searchParams.get("span")) }, (_, i) => ({
             timestamp: start + i * day - 1,
-            price: past ?? usd * (start + i * day < timestamp - 2 * day ? 0.5 : 1),
+            // A test can say what it cost, by how many days ago that was.
+            price:
+              daily?.(Math.floor(timestamp / day) - Math.floor((start + i * day) / day)) ??
+              past ??
+              usd * (start + i * day < timestamp - 2 * day ? 0.5 : 1),
           })).filter((p) => p.timestamp <= timestamp);
         }
         const count = days * 6;
