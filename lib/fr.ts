@@ -3553,4 +3553,32 @@ export const fr: Words = {
   "To get back, it has to rise": "Pour revenir, il faut une hausse de",
   "You have {0} now.": "Vous avez {0} aujourd'hui.",
   "You would have left": "Il vous resterait",
+  "Did I buy at a good time?": "Ai-je acheté au bon moment ?",
+  "{0} each": "{0} pièce",
+  "{0} for {1}": "{0} pour {1}",
+  "Each purchase next to the lowest and highest price of that year.":
+    "Chaque achat à côté du prix le plus bas et le plus haut de cette année-là.",
+  "Highest in {0}: {1}": "Plus haut en {0} : {1}",
+  "Highest this year so far {0}": "Plus haut cette année jusqu'ici : {0}",
+  "Left out, as their past prices aren't known: {0}":
+    "Laissés de côté, car leurs prix passés ne sont pas connus : {0}",
+  "Lowest {0}": "Plus bas : {0}",
+  "Near the highest": "Près du plus haut",
+  "Near the lowest": "Près du plus bas",
+  "Nobody can know the lowest day beforehand. Buying a small amount regularly takes the guessing out of it.":
+    "Personne ne peut connaître à l'avance le jour le plus bas. Acheter un peu régulièrement évite d'avoir à deviner.",
+  "On a scale from 0, the lowest price of the year, to 100, the highest, you are at {0}. Larger purchases count for more.":
+    "Sur une échelle de 0, le prix le plus bas de l'année, à 100, le plus haut, vous êtes à {0}. Les achats plus importants comptent davantage.",
+  "Show all {0}": "Afficher les {0}",
+  "The lowest and highest go by one price a day. Rewards, gifts and stablecoins aren't in this.":
+    "Le plus bas et le plus haut se basent sur un prix par jour. Les récompenses, les cadeaux et les stablecoins ne sont pas comptés.",
+  "There are no past prices for the coins you bought, so nothing can be said yet.":
+    "Il n'y a pas de prix passés pour les cryptos que vous avez achetées, donc rien ne peut encore être dit.",
+  "There is nothing to compare yet. Write down what you bought, other than stablecoins.":
+    "Il n'y a encore rien à comparer. Notez ce que vous avez acheté, hors stablecoins.",
+  "You bought at about the middle": "Vous avez acheté à peu près au milieu",
+  "You mostly bought when prices were high":
+    "Vous avez surtout acheté quand les prix étaient hauts",
+  "You mostly bought when prices were low": "Vous avez surtout acheté quand les prix étaient bas",
+  "Your purchases": "Vos achats",
 };

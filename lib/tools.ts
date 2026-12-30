@@ -2,6 +2,7 @@ import { AS_LARGE_AS } from "@/lib/as-large-as";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { CONVERTER } from "@/lib/convert";
 import { CRASHES } from "@/lib/crash-list";
@@ -196,6 +197,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CRASHES,
         name: "What if a crash came?",
         about: "What the crashes of the past would do to the coins you have now.",
+      },
+      {
+        href: TIMING,
+        name: "Did I buy at a good time?",
+        about: "Each purchase next to the lowest and highest price of that year.",
       },
       {
         href: "/portfolio/compare",

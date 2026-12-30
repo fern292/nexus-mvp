@@ -7,6 +7,7 @@ import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
@@ -60,6 +61,7 @@ const PAGES = new Set([
   "/portfolio",
   CHECKUP,
   CRASHES,
+  TIMING,
   "/portfolio/compare",
   "/portfolio/fees",
   "/portfolio/history",

@@ -3506,4 +3506,31 @@ export const pt: Words = {
   "To get back, it has to rise": "Para se recuperar, precisa subir",
   "You have {0} now.": "Você tem {0} agora.",
   "You would have left": "Sobraria para você",
+  "Did I buy at a good time?": "Comprei em um bom momento?",
+  "{0} each": "{0} cada",
+  "{0} for {1}": "{0} por {1}",
+  "Each purchase next to the lowest and highest price of that year.":
+    "Cada compra ao lado do preço mais baixo e mais alto daquele ano.",
+  "Highest in {0}: {1}": "Mais alto em {0}: {1}",
+  "Highest this year so far {0}": "Mais alto este ano até agora: {0}",
+  "Left out, as their past prices aren't known: {0}":
+    "Deixadas de fora, porque seus preços passados não são conhecidos: {0}",
+  "Lowest {0}": "Mais baixo: {0}",
+  "Near the highest": "Perto do mais alto",
+  "Near the lowest": "Perto do mais baixo",
+  "Nobody can know the lowest day beforehand. Buying a small amount regularly takes the guessing out of it.":
+    "Ninguém consegue saber antes qual será o dia mais baixo. Comprar um pouco com regularidade evita ter que adivinhar.",
+  "On a scale from 0, the lowest price of the year, to 100, the highest, you are at {0}. Larger purchases count for more.":
+    "Em uma escala de 0, o preço mais baixo do ano, a 100, o mais alto, você está em {0}. Compras maiores contam mais.",
+  "Show all {0}": "Mostrar todas as {0}",
+  "The lowest and highest go by one price a day. Rewards, gifts and stablecoins aren't in this.":
+    "O mais baixo e o mais alto usam um preço por dia. Recompensas, presentes e stablecoins não entram.",
+  "There are no past prices for the coins you bought, so nothing can be said yet.":
+    "Não há preços passados das moedas que você comprou, então ainda não dá para dizer nada.",
+  "There is nothing to compare yet. Write down what you bought, other than stablecoins.":
+    "Ainda não há nada para comparar. Anote o que você comprou, além de stablecoins.",
+  "You bought at about the middle": "Você comprou mais ou menos no meio",
+  "You mostly bought when prices were high": "Você comprou principalmente com preços altos",
+  "You mostly bought when prices were low": "Você comprou principalmente com preços baixos",
+  "Your purchases": "Suas compras",
 };

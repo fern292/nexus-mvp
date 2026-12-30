@@ -32,6 +32,7 @@ const PAGES = [
   [
     "portfolio/checkup",
     "portfolio/crash",
+    "portfolio/timing",
     "portfolio/family-sheet",
     "portfolio/sell",
     "portfolio/compare",

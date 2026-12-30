@@ -2129,6 +2129,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/checkup",
     "portfolio/family-sheet",
     "portfolio/crash",
+    "portfolio/timing",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
@@ -3095,6 +3096,20 @@ test("someone sees what past crashes would do to their coins", async ({ page }, 
   ).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "crash", project.name);
+});
+
+test("someone sees whether they bought at a good time", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Did I buy at a good time?" }).click();
+  await expect(page.getByRole("region", { name: "In short" }).getByRole("heading")).toContainText(
+    /bought/
+  );
+  await expect(page.getByText(/^Near the|^In the middle/).first()).toBeVisible();
+  await expect(page.getByText(/^Lowest \$/).first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "timing", project.name);
 });
 
 test("anyone finds a tool among all of them", async ({ page }, { project }) => {

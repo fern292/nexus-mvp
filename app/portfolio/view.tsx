@@ -1,6 +1,7 @@
 "use client";
 
 import { FAMILY_SHEET } from "@/lib/family-sheet";
+import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { CRASHES } from "@/lib/crash-list";
 import { HideButton } from "@/components/HideAmounts";
@@ -223,6 +224,9 @@ export function PortfolioView() {
             </Link>
             <Link href={CRASHES} className={`${linkClass} -my-2 py-2`}>
               {tr("What if a crash came?")}
+            </Link>
+            <Link href={TIMING} className={`${linkClass} -my-2 py-2`}>
+              {tr("Did I buy at a good time?")}
             </Link>
             <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
               {tr("Target mix")}
