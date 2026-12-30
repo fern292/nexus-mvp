@@ -2998,6 +2998,18 @@ test("anyone sees how far coins are from their record", async ({ page }, { proje
   await shot(page, "records", project.name);
 });
 
+test("anyone sees the mood of the market", async ({ page }, { project }) => {
+  await page.goto("/market/mood");
+  // Every price doubled two days ago, which is as greedy as it gets, apart from the swings.
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer.getByRole("paragraph").first()).toHaveText(/greed$/i, { timeout: 20_000 });
+  await expect(page.getByRole("img", { name: /^\d+ of 100$/ })).toBeVisible();
+  await expect(page.getByText("It is at its highest price in a year.")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "The last year" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "mood", project.name);
+});
+
 test("anyone sees how bumpy a coin is", async ({ page }, { project }) => {
   await page.goto("/market/bitcoin");
   await page.getByRole("link", { name: "How bumpy is it?" }).click();

@@ -3173,4 +3173,46 @@ export const es: Words = {
     "Una moneda inestable puede caer tan rápido como sube. Pon solo lo que no vas a necesitar en años.",
   "A calm year doesn't promise another one.": "Un año tranquilo no promete otro igual.",
   "From {0} to {1}": "Del {0} al {1}",
+  "Is the crypto market fearful or greedy?": "¿El mercado cripto tiene miedo o codicia?",
+  "Is the market fearful or greedy?": "¿El mercado tiene miedo o codicia?",
+  "One number from 0 to 100 for the mood of the crypto market today, with the four things it is made of explained in plain words, and how it was over the last year.":
+    "Un número del 0 al 100 para el ánimo del mercado cripto hoy, con las cuatro cosas que lo forman explicadas en palabras sencillas, y cómo fue en el último año.",
+  "Market mood": "Ánimo del mercado",
+  Mood: "Ánimo",
+  "Whether the market looks fearful or greedy, going by prices":
+    "Si el mercado parece tener miedo o codicia, según los precios",
+  "{0} of 100": "{0} de 100",
+  "Worked out {0}": "Calculado {0}",
+  "What it is made of": "De qué está hecho",
+  "Four things count a quarter each, from 0 for fear to 100 for greed.":
+    "Cuatro cosas cuentan un cuarto cada una, de 0 para miedo a 100 para codicia.",
+  "Bitcoin against its own average": "Bitcoin frente a su propio promedio",
+  "It costs {0} more than its average of the last 90 days.":
+    "Cuesta {0} más que su promedio de los últimos 90 días.",
+  "It costs {0} less than its average of the last 90 days.":
+    "Cuesta {0} menos que su promedio de los últimos 90 días.",
+  "How many large coins are rising": "Cuántas monedas grandes suben",
+  "{0} of the {1} largest cost more than a month ago.":
+    "{0} de las {1} más grandes cuestan más que hace un mes.",
+  "How calm it is": "Qué tan tranquilo está",
+  "Bitcoin moved more in the last month than on usual days of the year.":
+    "Bitcoin se movió más en el último mes que en los días normales del año.",
+  "Bitcoin moved less in the last month than on usual days of the year.":
+    "Bitcoin se movió menos en el último mes que en los días normales del año.",
+  "How far Bitcoin is from its high": "Qué tan lejos está Bitcoin de su máximo",
+  "It is at its highest price in a year.": "Está en su precio más alto en un año.",
+  "It is {0} below its highest price in a year.":
+    "Está {0} por debajo de su precio más alto en un año.",
+  "A week ago": "Hace una semana",
+  "A month ago": "Hace un mes",
+  "Half a year ago": "Hace medio año",
+  "Over the last year it was between {0} and {1}.": "En el último año estuvo entre {0} y {1}.",
+  "It says how prices behaved, and not what happens next. It is no sign to buy or sell.":
+    "Dice cómo se portaron los precios, no lo que viene después. No es una señal para comprar ni vender.",
+  "Stablecoins and copies of other coins are left out. The line goes by the coins that are large today.":
+    "No cuentan las stablecoins ni las copias de otras monedas. La línea usa las monedas que son grandes hoy.",
+  "Others have such a number too, and make it from other things. So theirs can differ.":
+    "Otros también tienen un número así y lo forman con otras cosas. Por eso el suyo puede ser distinto.",
+  "CoinGecko's, which Market Watch shows as fear and greed, is at {0} now.":
+    "El de CoinGecko, que la página del mercado muestra como miedo y codicia, está ahora en {0}.",
 };

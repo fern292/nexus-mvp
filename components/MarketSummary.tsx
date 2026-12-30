@@ -4,9 +4,10 @@ import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useMemo } from "react";
 import { TokenMark } from "@/components/icons";
-import { Change, Panel } from "@/components/ui";
+import { Change, linkClass, Panel } from "@/components/ui";
 import type { MarketCoin, MarketTotals } from "@/lib/client-api";
 import { coinPath } from "@/lib/use-market";
+import { MOOD } from "@/lib/mood";
 import { describeMood, findMovers, MIN_VOLUME_USD } from "@/lib/market-movers";
 
 const SHOWN = 5;
@@ -49,7 +50,7 @@ function Movers({ title, coins }: { title: string; coins: MarketCoin[] }) {
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({ label, children }: { label: React.ReactNode; children: React.ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3">
       <dt className="text-mute">{label}</dt>
@@ -97,7 +98,13 @@ export function MarketSummary({
                 <Fact label={tr("Ethereum's share")}>{share(totals.ethereum)}</Fact>
               )}
               {totals.mood !== null && (
-                <Fact label={tr("Fear and greed")}>
+                <Fact
+                  label={
+                    <Link href={MOOD} className={linkClass}>
+                      {tr("Fear and greed")}
+                    </Link>
+                  }
+                >
                   {tr(
                     "{0} of 100, {1}",
                     Math.round(totals.mood),

@@ -52,6 +52,7 @@ const PAGES = [
     "market/records",
     "market/check-address",
     "market/how-bumpy/ethereum",
+    "market/mood",
     "shared",
   ],
   [
