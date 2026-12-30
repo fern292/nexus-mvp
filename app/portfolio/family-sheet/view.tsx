@@ -85,7 +85,7 @@ function NoteField({
 /** What was typed, or lines to write on by hand. */
 function Written({ title, text }: { title: string; text: string | undefined }) {
   return (
-    <div className="mt-3 break-inside-avoid">
+    <div className="mt-3 break-before-avoid break-inside-avoid">
       <p className="text-sm font-medium text-mute">{title}</p>
       {text?.trim() ? (
         <p className="whitespace-pre-wrap break-words">{text.trim()}</p>
