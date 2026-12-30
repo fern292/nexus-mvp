@@ -56,9 +56,11 @@ export function mostLoss(outcomes: PoolOutcome[]): (PoolOutcome & { gain: number
 
 /**
  * The same where a loss never comes off other income. `counts` is how much less there is to pay tax
- * on this year: in the UK what was above the tax-free part, and in Canada half of the gain.
+ * on this year: in the UK what was above the tax-free part, and in Canada half of the gain. In
+ * Brazil a loss does nothing.
  */
 export function spreadPooledLoss(loss: number, gainSoFar: number, method: PoolMethod) {
+  if (method === "brazil") return { againstGains: 0, counts: 0, later: 0 };
   const againstGains = Math.min(loss, Math.max(0, gainSoFar));
   const counts =
     method === "uk" ? Math.min(loss, Math.max(0, gainSoFar - UK_FREE)) : againstGains / 2;

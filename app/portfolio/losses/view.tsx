@@ -4,11 +4,25 @@ import Link from "next/link";
 import { CountryChoice } from "@/components/CountryChoice";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
-import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
-import { type LotSales, type PooledSales, type TaxReport, useApi } from "@/lib/client-api";
+import { cardClass, linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
+import {
+  type FrenchSales,
+  type LotSales,
+  type PooledSales,
+  type TaxReport,
+  useApi,
+} from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
 import { AGE_WORDS } from "@/lib/age-words";
-import { germanLimit, isCounted, spreadLotLoss, countGermany } from "@/lib/lot-rules";
+import { sellFrench } from "@/lib/france";
+import {
+  countIberia,
+  germanLimit,
+  isCounted,
+  isOldFree,
+  spreadLotLoss,
+  countGermany,
+} from "@/lib/lot-rules";
 import { mostLoss, partWithMostLoss, spreadLoss, spreadPooledLoss } from "@/lib/losses";
 import {
   addUpLots,
@@ -86,6 +100,54 @@ const PAGES: Record<TaxMethod, { subtitle: string; notes: string[] }> = {
       "Losses come off before the discount of 50% is taken. So against gains on coins you kept for 12 months or more, a loss saves you half as much.",
       "Don't sell a coin and buy it back soon only for the tax. The ATO can refuse such a loss.",
       "Purchases count at the Reserve Bank of Australia's rate of their day, or at an average of several central banks before 2023. Today's price counts at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  spain: {
+    subtitle:
+      "Selling a coin at a loss can lower your Spanish taxes on savings. Here is what you could sell. Nothing is sold.",
+    notes: [
+      "A sale has to happen by December 31 to count for this year.",
+      "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss.",
+      "Losses come off gains of the same year first, then off up to a quarter of your interest, dividends and staking. What is left counts in the next four years.",
+      "Buying a coin back soon after selling it at a loss can delay that loss. It isn't clear which waiting time goes for coins, two months or a year, so ask before you count on it.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  france: {
+    subtitle:
+      "In France, a sale only counts as a loss when all your coins together are worth less than they cost. Nothing is sold.",
+    notes: [
+      "A sale has to happen by December 31 to count for this year.",
+      "France looks at all your coins as one. So selling a coin that lost money can still count as a gain.",
+      "A loss only comes off gains of the same year. What is left is lost.",
+      "This is for selling for money. Swapping one coin for another isn't taxed, also when the other is a dollar coin such as USDC.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  portugal: {
+    subtitle:
+      "Selling a coin at a loss can lower your Portuguese taxes on other sales. Here is what you could sell. Nothing is sold.",
+    notes: [
+      "A sale has to happen by December 31 to count for this year.",
+      "Only coins you kept for less than 365 days count. After that a loss is worth nothing for your taxes.",
+      "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss that counts.",
+      "Losses come off gains of the same year. What is left only counts in the next five years if you choose to have them taxed like your other income.",
+      "Sell for money. A swap for another coin isn't a sale in Portugal, so it doesn't give you a loss.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  brazil: {
+    subtitle:
+      "In Brazil a loss mostly doesn't lower your taxes. Here is what you could sell at a loss. Nothing is sold.",
+    notes: [
+      "For coins at an exchange in Brazil or in your own wallet, a loss doesn't come off gains.",
+      "For coins at an exchange abroad it does: it comes off gains abroad of the same year, and what is left counts in later years.",
+      "A sale at a loss also counts for the R$35,000 of a month, so it can make gains of that month taxed.",
+      "Purchases count at the Central Bank of Brazil's rate of their day, and today's price at its latest rate.",
       "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
     ],
   },
@@ -176,13 +238,14 @@ function PooledLosses({ method }: { method: PoolMethod }) {
   if (!data) return <Loading error={error} />;
   const { coins, currency, yearGain } = data.data;
   const isUk = method === "uk";
+  const isBrazil = method === "brazil";
   const year = nameTaxYear(taxYearOf(today(), method), method);
   const rows = coins.flatMap(({ coin, outcomes, isRecent }) => {
     const best = mostLoss(outcomes);
     if (!best) return [];
     const held = Math.max(...outcomes.map((o) => o.amount));
     // Someone who has none of it left can't be told to have bought it back.
-    const isDoubtful = !isUk && isRecent && best.amount < held;
+    const isDoubtful = method === "average" && isRecent && best.amount < held;
     const note = isDoubtful
       ? tr("You bought some within the last 30 days, so this loss may not count right away.")
       : undefined;
@@ -199,6 +262,7 @@ function PooledLosses({ method }: { method: PoolMethod }) {
         rows={rows}
         currency={currency}
         uses={(loss) => {
+          if (isBrazil) return [];
           const { againstGains, counts, later } = spreadPooledLoss(loss, yearGain, method);
           return [
             { label: tr("Against this year's gains"), amount: againstGains, note: soFar },
@@ -245,13 +309,15 @@ function LotLosses({ method }: { method: LotMethod }) {
       shortUsd !== null && tr(words.short, tr.dollarGain(shortUsd, currency)),
       longUsd !== null && tr(words.long, tr.dollarGain(longUsd, currency)),
     ].filter(Boolean);
-    const loss = -((shortUsd ?? 0) + (isGerman ? 0 : (longUsd ?? 0)));
+    const loss = -((shortUsd ?? 0) + (isOldFree(method) ? 0 : (longUsd ?? 0)));
     const { coin, held } = item;
     return [{ coin, held, amount, received: receivedUsd, loss, note: terms.join(" · ") }];
   });
   const gainSoFar = isGerman
     ? countGermany(soFar, year).net
-    : soFar.shortGains + soFar.longGains - soFar.shortLosses - soFar.longLosses;
+    : method === "australia"
+      ? soFar.shortGains + soFar.longGains - soFar.shortLosses - soFar.longLosses
+      : countIberia(soFar).net;
   return (
     <>
       {coins.some((item) => sellPart(item, 1, day).unknownUsd > 0) && <UnknownCost />}
@@ -260,15 +326,29 @@ function LotLosses({ method }: { method: LotMethod }) {
         currency={currency}
         uses={(loss) => {
           const { againstGains, counts, later } = spreadLotLoss(loss, soFar, year, method);
+          const first = {
+            label: tr("Against this year's gains"),
+            amount: againstGains,
+            note:
+              gainSoFar > 0
+                ? tr("Your sales in {0} made {1} so far", name, tr.dollars(gainSoFar, currency))
+                : tr("Your sales in {0} made no gain so far", name),
+          };
+          if (method === "spain" || method === "portugal") {
+            return [
+              first,
+              {
+                label: tr("Left over"),
+                amount: later,
+                note:
+                  method === "spain"
+                    ? tr("It comes off a part of your interest and dividends, or later gains")
+                    : tr("It only counts in later years if you choose that"),
+              },
+            ];
+          }
           return [
-            {
-              label: tr("Against this year's gains"),
-              amount: againstGains,
-              note:
-                gainSoFar > 0
-                  ? tr("Your sales in {0} made {1} so far", name, tr.dollars(gainSoFar, currency))
-                  : tr("Your sales in {0} made no gain so far", name),
-            },
+            first,
             {
               label: tr("Less income to pay tax on"),
               amount: counts,
@@ -282,6 +362,64 @@ function LotLosses({ method }: { method: LotMethod }) {
               note: isGerman
                 ? tr("It comes off gains of the same kind only")
                 : tr("It counts the same way in the next years"),
+            },
+          ];
+        }}
+      />
+    </>
+  );
+}
+
+function FrenchLosses() {
+  const tr = useTr();
+  const { data, error } = useApi<{ data: FrenchSales }>("/api/what-if?method=france");
+  if (!data) return <Loading error={error} />;
+  const { coins, currency, soFar, paid } = data.data;
+  const { rate } = sellFrench({ coins, paid }, 0);
+  const worth = coins.reduce((sum, { held, price }) => sum + held * price, 0);
+  const year = new Date().getUTCFullYear();
+  const money = (amount: number) => tr.dollars(amount, currency);
+  const isUnknown = coins.some(({ unknown, price }) => unknown * price > 0.01);
+  if (rate >= 0) {
+    return (
+      <>
+        {isUnknown && <UnknownCost />}
+        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
+          {worth > 0
+            ? tr(
+                "Your coins are worth {0} together and cost {1}. So today every sale would count as a gain, also of a coin that lost money.",
+                money(worth),
+                money(paid)
+              )
+            : tr("None of your coins would sell at a loss today, so there is nothing to use.")}
+        </p>
+      </>
+    );
+  }
+  return (
+    <>
+      {isUnknown && <UnknownCost />}
+      <LossSheet
+        rows={coins.map(({ coin, held, price }) => {
+          const received = held * price;
+          return { coin, held, amount: held, received, loss: -rate * received };
+        })}
+        currency={currency}
+        uses={(loss) => {
+          const against = Math.min(loss, Math.max(0, soFar.net));
+          return [
+            {
+              label: tr("Against this year's gains"),
+              amount: against,
+              note:
+                soFar.net > 0
+                  ? tr("Your sales in {0} made {1} so far", year, money(soFar.net))
+                  : tr("Your sales in {0} made no gain so far", year),
+            },
+            {
+              label: tr("Lost"),
+              amount: loss - against,
+              note: tr("A loss doesn't count in other years."),
             },
           ];
         }}
@@ -305,6 +443,8 @@ export function LossesView() {
       <CountryChoice method={method} onChoose={setMethod} />
       {method === "first" ? (
         <UsLosses />
+      ) : method === "france" ? (
+        <FrenchLosses />
       ) : isPoolMethod(method) ? (
         <PooledLosses key={method} method={method} />
       ) : (

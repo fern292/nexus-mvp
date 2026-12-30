@@ -16,19 +16,23 @@ import {
 } from "@/components/ui";
 import { type TaxReport, useApi } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
-import { countAustralia, countGermany, splitByAge } from "@/lib/lot-rules";
+import { BRAZIL_LIMIT, countBrazil } from "@/lib/brazil";
+import { countFrance, FRENCH_LIMIT } from "@/lib/france";
+import { countAustralia, countGermany, countIberia, splitByAge } from "@/lib/lot-rules";
 import {
   addUpLots,
   addUpRewards,
   countDisposals,
   DOLLAR_NOTE,
   isLotMethod,
+  isOwnMoneyOnly,
   type LotMethod,
   METHOD_CURRENCY,
   METHOD_NOTES,
   nameTaxYear,
   RATE_NOTES,
   splitGains,
+  SWAP_NOTE,
   type TaxMethod,
 } from "@/lib/tax-report";
 import { useTaxMethod } from "@/lib/use-tax-method";
@@ -42,7 +46,38 @@ const METHODS: Array<{ value: TaxMethod; label: string }> = [
   { value: "uk", label: "UK rules" },
   { value: "germany", label: "German rules" },
   { value: "australia", label: "Australian rules" },
+  { value: "spain", label: "Spanish rules" },
+  { value: "france", label: "French rules" },
+  { value: "portugal", label: "Portuguese rules" },
+  { value: "brazil", label: "Brazilian rules" },
 ];
+
+/** Those that aren't named after a currency. */
+const TITLES: Partial<Record<TaxMethod, string>> = {
+  average: "Tax report at average cost",
+  uk: "UK tax report",
+  germany: "German tax report",
+  australia: "Australian tax report",
+  spain: "Spanish tax report",
+  france: "French tax report",
+  portugal: "Portuguese tax report",
+  brazil: "Brazilian tax report",
+};
+
+const FIRST_SUBTITLE =
+  "What you made by selling, where the coins you bought first are sold first, and what came in as rewards.";
+const AVERAGE_SUBTITLE =
+  "What you made by selling, where each coin cost the average of all you had, and what came in as rewards.";
+const SUBTITLES: Partial<Record<TaxMethod, string>> = {
+  average: AVERAGE_SUBTITLE,
+  brazil: AVERAGE_SUBTITLE,
+  uk: "What you made by selling, matched with your purchases the way HMRC wants it, and what came in as rewards.",
+  france:
+    "What you made by selling, where all your coins count as one, and what came in as rewards.",
+};
+
+const UNKNOWN_NOTE =
+  "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it.";
 
 /** What the UK matched a sale with, in words. */
 const RULES = {
@@ -65,6 +100,7 @@ function LotRow({ lot, currency }: { lot: Lot; currency: string }) {
     movedFrom,
     isAssumed,
     rule,
+    whole,
   } = lot;
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
@@ -83,6 +119,15 @@ function LotRow({ lot, currency }: { lot: Lot; currency: string }) {
         </p>
         {rule && (
           <p className="text-sm text-mute">{tr(RULES[rule], boughtOn && tr.day(boughtOn))}</p>
+        )}
+        {whole && (
+          <p className="text-sm text-mute">
+            {tr(
+              "All your coins were worth {0} then, and had cost {1}",
+              tr.dollars(whole.worth, currency),
+              tr.dollars(whole.paid, currency)
+            )}
+          </p>
         )}
         {movedFrom && (
           <p className="text-sm text-mute">
@@ -262,9 +307,7 @@ function AverageReport({ report }: { report: TaxReport }) {
         key={`unknown ${year}`}
         currency={currency}
         title={tr("Cost unknown")}
-        note={tr(
-          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
-        )}
+        note={tr(UNKNOWN_NOTE)}
         lots={lots.filter((l) => l.costUsd === null)}
       />
       <Lots
@@ -327,9 +370,7 @@ function UkReport({ report }: { report: TaxReport }) {
         key={`unknown ${year}`}
         currency={currency}
         title={tr("Cost unknown")}
-        note={tr(
-          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
-        )}
+        note={tr(UNKNOWN_NOTE)}
         lots={lots.filter((l) => l.costUsd === null)}
       />
       <Lots
@@ -351,120 +392,391 @@ function UkReport({ report }: { report: TaxReport }) {
   );
 }
 
-/** What someone sold in a year in Germany or Australia, split by how long they had kept it. */
+interface Figure {
+  label: string;
+  /** Null when there is nothing to add up. */
+  usd: number | null;
+  note: string;
+  /** What is taxed isn't good or bad news, so it has no color. */
+  isPlain?: boolean;
+}
+
+function Figures({ figures, currency }: { figures: Figure[]; currency: string }) {
+  const tr = useTr();
+  return (
+    <dl className="grid gap-4 sm:grid-cols-3">
+      {figures.map(({ label, usd, note, isPlain }) => (
+        <div key={label} className={`${cardClass} p-5`}>
+          <dt className="font-medium text-soft">{label}</dt>
+          <dd>
+            <span className="block text-2xl font-medium tabular-nums">
+              {usd === null ? (
+                <span className="text-mute">{tr("None")}</span>
+              ) : isPlain ? (
+                tr.dollars(usd, currency)
+              ) : (
+                <Change percent={usd} text={tr.dollarGain(usd, currency)} />
+              )}
+            </span>
+            <span className="mt-1 block text-sm text-mute">{note}</span>
+          </dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/** Coins given for others, in countries that don't tax that. */
+function Swaps({ report }: { report: TaxReport }) {
+  const tr = useTr();
+  const { swaps, currency } = report;
+  if (swaps.length === 0) return null;
+  return (
+    <Panel title={tr("Swaps, which aren't taxed")}>
+      <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">{tr(SWAP_NOTE)}</p>
+      <ul>
+        {swaps.map(({ day, from, to, worth }, i) => (
+          <li
+            key={i}
+            className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
+          >
+            <TokenMark contract={to.coin.contract} />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">
+                {tr(
+                  "{0} {1} for {2} {3}",
+                  tr.amount(from.amount),
+                  from.coin.symbol || from.coin.name,
+                  tr.amount(to.amount),
+                  to.coin.symbol || to.coin.name
+                )}
+              </p>
+              <p className="text-sm text-mute">{tr.day(day)}</p>
+            </div>
+            <p className="shrink-0 font-medium tabular-nums">{tr.dollars(worth, currency)}</p>
+          </li>
+        ))}
+      </ul>
+    </Panel>
+  );
+}
+
+/** How each country names coins by the time they were kept, and what it does with rewards. */
+const LOT_PAGES: Record<
+  LotMethod,
+  { short: string; long: string; longNote: string; rewards: string }
+> = {
+  germany: {
+    short: "Kept for a year or less",
+    long: "Tax-free",
+    longNote: "Coins you kept for more than a year. Neither a gain nor a loss on them counts.",
+    rewards:
+      "{0} came in as rewards in {1}, counted at what they were worth on the day. Germany taxes that as income, unless it stays under €256 in the year with other income of that kind.",
+  },
+  australia: {
+    short: "Kept for less than 12 months",
+    long: "Kept for 12 months or more",
+    longNote: "Half of what is left of these gains counts, once losses are off.",
+    rewards:
+      "{0} came in as rewards in {1}, counted at what they were worth on the day. Australia usually taxes that as income.",
+  },
+  spain: {
+    short: "Sales",
+    long: "Sales",
+    longNote: "",
+    rewards:
+      "{0} came in as rewards in {1}, counted at what they were worth on the day. Spain taxes staking with your savings income.",
+  },
+  portugal: {
+    short: "Kept for less than 365 days",
+    long: "Tax-free",
+    longNote: "Coins you kept for 365 days or more. Neither a gain nor a loss on them counts.",
+    rewards:
+      "{0} came in as rewards in {1}, counted at what they were worth on the day. Portugal usually only taxes that once you sell the coins.",
+  },
+};
+
+/** What a year comes to in a country where the coins bought first go first. */
+function useLotFigures({ year, lots, currency }: TaxReport, method: LotMethod): Figure[] {
+  const tr = useTr();
+  const money = (amount: number) => tr.dollars(amount, currency);
+  const name = nameTaxYear(year, method);
+  const split = splitByAge(lots);
+  const hasShort = lots.some((l) => l.isLong === false);
+  const hasLong = lots.some((l) => l.isLong === true);
+  if (method === "germany") {
+    const { net, free, taxed, limit } = countGermany(split, year);
+    return [
+      {
+        label: tr("Kept for a year or less"),
+        usd: hasShort ? net : null,
+        note: tr("Counts for taxes."),
+      },
+      {
+        label: tr("Tax-free"),
+        usd: hasLong ? free : null,
+        note: tr("Kept for more than a year."),
+      },
+      {
+        label: tr("Taxed in {0}", name),
+        usd: taxed,
+        note:
+          taxed > 0
+            ? tr("From {0} on, all of it counts.", money(limit))
+            : tr("Under {0} nothing is taxed.", money(limit)),
+        isPlain: true,
+      },
+    ];
+  }
+  if (method === "australia") {
+    const { discount, taxed, later } = countAustralia(split);
+    return [
+      {
+        label: tr("Gain or loss in {0}", name),
+        usd: hasShort || hasLong ? addUpLots(lots.filter((l) => l.isLong !== null)).gainUsd : null,
+        note: tr("All sales with a known cost"),
+      },
+      {
+        label: tr("Discount"),
+        usd: discount > 0 ? -discount : null,
+        note: tr("Half of the gain on coins you kept for 12 months or more, once losses are off."),
+        isPlain: true,
+      },
+      {
+        label: tr("Added to your income"),
+        usd: taxed,
+        note:
+          later > 0
+            ? tr("{0} of losses is left for later years.", money(later))
+            : tr("After losses and the discount."),
+        isPlain: true,
+      },
+    ];
+  }
+  const { net, free, taxed, later } = countIberia(split);
+  const last = {
+    label: tr("Taxed in {0}", name),
+    usd: taxed,
+    note:
+      later > 0
+        ? tr("{0} of losses found no gain this year.", money(later))
+        : tr("What is left of your gains after your losses."),
+    isPlain: true,
+  };
+  if (method === "portugal") {
+    return [
+      {
+        label: tr("Kept for less than 365 days"),
+        usd: hasShort ? net : null,
+        note: tr("Counts for taxes."),
+      },
+      { label: tr("Tax-free"), usd: hasLong ? free : null, note: tr("Kept for 365 days or more.") },
+      last,
+    ];
+  }
+  return [
+    {
+      label: tr("Gains"),
+      usd: hasShort ? split.shortGains : null,
+      note: tr("Of the sales that made something"),
+    },
+    {
+      label: tr("Losses"),
+      usd: hasShort ? -split.shortLosses : null,
+      note: tr("Of the sales that lost something"),
+    },
+    last,
+  ];
+}
+
+/** What someone sold in a year in a country with rules of its own, by how long they had kept it. */
 function LotReport({ report, method }: { report: TaxReport; method: LotMethod }) {
   const tr = useTr();
   const { year, lots, currency } = report;
-  const isGerman = method === "germany";
-  const name = nameTaxYear(year, method);
-  const money = (amount: number) => tr.dollars(amount, currency);
-  const split = splitByAge(lots);
-  const germany = countGermany(split, year);
-  const australia = countAustralia(split);
-  const short = lots.filter((l) => l.isLong === false);
-  const long = lots.filter((l) => l.isLong === true);
-  const known = [...short, ...long];
-  const { gainUsd } = addUpLots(known);
-  const figures = isGerman
-    ? [
-        {
-          label: tr("Kept for a year or less"),
-          usd: short.length > 0 ? germany.net : null,
-          note: tr("Counts for taxes."),
-        },
-        {
-          label: tr("Tax-free"),
-          usd: long.length > 0 ? germany.free : null,
-          note: tr("Kept for more than a year."),
-        },
-      ]
-    : [
-        {
-          label: tr("Gain or loss in {0}", name),
-          usd: known.length > 0 ? gainUsd : null,
-          note: tr("All sales with a known cost"),
-        },
-        {
-          label: tr("Discount"),
-          usd: australia.discount > 0 ? -australia.discount : null,
-          note: tr(
-            "Half of the gain on coins you kept for 12 months or more, once losses are off."
-          ),
-          isPlain: true,
-        },
-      ];
-  const taxed = isGerman ? germany.taxed : australia.taxed;
-  const taxedNote = isGerman
-    ? taxed > 0
-      ? tr("From {0} on, all of it counts.", money(germany.limit))
-      : tr("Under {0} nothing is taxed.", money(germany.limit))
-    : australia.later > 0
-      ? tr("{0} of losses is left for later years.", money(australia.later))
-      : tr("After losses and the discount.");
+  const { short, long, longNote, rewards } = LOT_PAGES[method];
   return (
     <>
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {[
-          ...figures,
-          {
-            label: isGerman ? tr("Taxed in {0}", name) : tr("Added to your income"),
-            usd: taxed,
-            note: taxedNote,
-            isPlain: true,
-          },
-        ].map(({ label, usd, note, isPlain }) => (
-          <div key={label} className={`${cardClass} p-5`}>
-            <dt className="font-medium text-soft">{label}</dt>
-            <dd>
-              <span className="block text-2xl font-medium tabular-nums">
-                {usd === null ? (
-                  <span className="text-mute">{tr("None")}</span>
-                ) : isPlain ? (
-                  money(usd)
-                ) : (
-                  <Change percent={usd} text={tr.dollarGain(usd, currency)} />
-                )}
-              </span>
-              <span className="mt-1 block text-sm text-mute">{note}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <Figures figures={useLotFigures(report, method)} currency={currency} />
       <Lots
         key={`unknown ${year}`}
         currency={currency}
         title={tr("Cost unknown")}
-        note={tr(
-          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
-        )}
+        note={tr(UNKNOWN_NOTE)}
         lots={lots.filter((l) => l.isLong === null)}
       />
       <Lots
         key={`short ${year}`}
         currency={currency}
-        title={isGerman ? tr("Kept for a year or less") : tr("Kept for less than 12 months")}
+        title={tr(short)}
         note={tr("What you sold them for, less what they cost.")}
-        lots={short}
+        lots={lots.filter((l) => l.isLong === false)}
       />
       <Lots
         key={`long ${year}`}
         currency={currency}
-        title={isGerman ? tr("Tax-free") : tr("Kept for 12 months or more")}
-        note={
-          isGerman
-            ? tr("Coins you kept for more than a year. Neither a gain nor a loss on them counts.")
-            : tr("Half of what is left of these gains counts, once losses are off.")
-        }
-        lots={long}
+        title={tr(long)}
+        note={tr(longNote)}
+        lots={lots.filter((l) => l.isLong === true)}
+      />
+      <Swaps report={report} />
+      <Rewards report={report} note={rewards} yearName={nameTaxYear(year, method)} />
+    </>
+  );
+}
+
+/** What someone sold in a year in France, where all their coins are one. */
+function FrenchReport({ report }: { report: TaxReport }) {
+  const tr = useTr();
+  const { year, lots, currency, unpriced } = report;
+  const { received, net, taxed } = countFrance(lots);
+  const limit = tr.dollars(FRENCH_LIMIT, currency);
+  const hasSales = lots.length > 0;
+  return (
+    <>
+      {lots.some((lot) => lot.whole?.isShort) && (
+        <Notice tone="info">
+          {tr(
+            "You sold more of some coins than you wrote down buying. What those cost is missing, so the gain here is too high. Open the coin and add when you bought it."
+          )}
+        </Notice>
+      )}
+      {unpriced.length > 0 && (
+        <Notice tone="info">
+          {tr(
+            "Nobody has a price for {0} on some of the days you sold. They count as worth nothing here, which makes the gain too low.",
+            tr.list(unpriced)
+          )}
+        </Notice>
+      )}
+      <Figures
+        currency={currency}
+        figures={[
+          {
+            label: tr("Sold for money"),
+            usd: hasSales ? received : null,
+            note: tr("Swaps between coins aren't in it."),
+            isPlain: true,
+          },
+          {
+            label: tr("Gain or loss in {0}", year),
+            usd: hasSales ? net : null,
+            note: tr("All sales of the year together"),
+          },
+          {
+            label: tr("Taxed in {0}", year),
+            usd: taxed,
+            note:
+              received <= FRENCH_LIMIT
+                ? tr("With sales of {0} or less in a year, nothing is taxed.", limit)
+                : net < 0
+                  ? tr("A loss doesn't count in other years.")
+                  : tr("With sales above {0} in a year, the whole gain is taxed.", limit),
+            isPlain: true,
+          },
+        ]}
+      />
+      <Lots
+        key={`sales ${year}`}
+        currency={currency}
+        title={tr("Sales")}
+        note={tr("What you sold each for, less its part of what all your coins cost.")}
+        lots={lots}
+      />
+      <Swaps report={report} />
+      <Rewards
+        report={report}
+        note="{0} came in as rewards in {1}, counted at what they were worth on the day. France usually taxes that as income."
+      />
+    </>
+  );
+}
+
+/** What someone sold in a year in Brazil, where each month is looked at on its own. */
+function BrazilReport({ report }: { report: TaxReport }) {
+  const tr = useTr();
+  const { year, lots, currency } = report;
+  const known = lots.filter((l) => l.costUsd !== null);
+  const months = countBrazil(lots);
+  const taxed = months.reduce((sum, m) => sum + m.taxed, 0);
+  const free = months.reduce((sum, m) => sum + (m.taxed > 0 ? 0 : m.gains), 0);
+  const limit = tr.dollars(BRAZIL_LIMIT, currency);
+  const nameMonth = (month: string) =>
+    new Date(`${month}-01`).toLocaleDateString(tr.locale, {
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+    });
+  return (
+    <>
+      <Figures
+        currency={currency}
+        figures={[
+          {
+            label: tr("Gain or loss in {0}", year),
+            usd: known.length > 0 ? addUpLots(known).gainUsd : null,
+            note: tr("All sales with a known cost"),
+          },
+          {
+            label: tr("Tax-free"),
+            usd: free > 0 ? free : null,
+            note: tr("Gains of months with sales of {0} or less.", limit),
+          },
+          {
+            label: tr("Taxed in {0}", year),
+            usd: taxed,
+            note: tr("Gains of the other months. Losses don't come off them."),
+            isPlain: true,
+          },
+        ]}
+      />
+      {months.length > 0 && (
+        <Panel title={tr("By month")}>
+          <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
+            {tr(
+              "Brazil looks at each month on its own. This goes for coins at an exchange in Brazil or in your own wallet."
+            )}
+          </p>
+          <ul>
+            {months.map(({ month, received, gains, taxed }) => (
+              <li
+                key={month}
+                className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="font-semibold first-letter:uppercase">{nameMonth(month)}</p>
+                  <p className="text-sm text-mute">
+                    {tr(
+                      "Sold for {0}, with gains of {1}",
+                      tr.dollars(received, currency),
+                      tr.dollars(gains, currency)
+                    )}
+                  </p>
+                </div>
+                <p className="shrink-0 font-medium tabular-nums">
+                  {taxed > 0 ? tr("{0} taxed", tr.dollars(taxed, currency)) : tr("Nothing taxed")}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </Panel>
+      )}
+      <Lots
+        key={`unknown ${year}`}
+        currency={currency}
+        title={tr("Cost unknown")}
+        note={tr(UNKNOWN_NOTE)}
+        lots={lots.filter((l) => l.costUsd === null)}
+      />
+      <Lots
+        key={`sales ${year}`}
+        currency={currency}
+        title={tr("Sales")}
+        note={tr("What you sold each for, less the average of what all you had of it cost.")}
+        lots={known}
       />
       <Rewards
         report={report}
-        note={
-          isGerman
-            ? "{0} came in as rewards in {1}, counted at what they were worth on the day. Germany taxes that as income, unless it stays under €256 in the year with other income of that kind."
-            : "{0} came in as rewards in {1}, counted at what they were worth on the day. Australia usually taxes that as income."
-        }
-        yearName={name}
+        note="{0} came in as rewards in {1}, counted at what they were worth on the day. Many countries tax that as income."
       />
     </>
   );
@@ -531,9 +843,7 @@ function Report({ report }: { report: TaxReport }) {
         key={`unknown ${year}`}
         currency={currency}
         title={tr("Cost unknown")}
-        note={tr(
-          "No purchase before these sales is written down, so they aren't in the totals. Open the coin and add when you bought it."
-        )}
+        note={tr(UNKNOWN_NOTE)}
         lots={unknown}
       />
       <Lots
@@ -573,8 +883,8 @@ export function TaxView() {
   const [asked, setAsked] = useState<string | null>(null);
   const own = tr.currency.code;
   // The limits there are in their own money, so a report in another would say something else.
-  const isLot = isLotMethod(method);
-  const choices = isLot
+  const isFixed = isOwnMoneyOnly(method);
+  const choices = isFixed
     ? [METHOD_CURRENCY[method]]
     : [...new Set([...(isUk ? [METHOD_CURRENCY.uk] : []), DOLLARS.code, own])];
   const usual = isAverage ? own : METHOD_CURRENCY[method];
@@ -592,32 +902,8 @@ export function TaxView() {
         {tr("Purchases and sales")}
       </Link>
       <PageHeader
-        title={
-          isUk
-            ? tr("UK tax report")
-            : method === "germany"
-              ? tr("German tax report")
-              : method === "australia"
-                ? tr("Australian tax report")
-                : isAverage
-                  ? tr("Tax report at average cost")
-                  : isDollars
-                    ? tr("US tax report")
-                    : tr("Tax report")
-        }
-        subtitle={
-          isUk
-            ? tr(
-                "What you made by selling, matched with your purchases the way HMRC wants it, and what came in as rewards."
-              )
-            : isAverage
-              ? tr(
-                  "What you made by selling, where each coin cost the average of all you had, and what came in as rewards."
-                )
-              : tr(
-                  "What you made by selling, where the coins you bought first are sold first, and what came in as rewards."
-                )
-        }
+        title={tr(TITLES[method] ?? (isDollars ? "US tax report" : "Tax report"))}
+        subtitle={tr(SUBTITLES[method] ?? FIRST_SUBTITLE)}
       >
         <Link href="/guides/how-crypto-taxes-work" className={linkClass}>
           {tr("How do crypto taxes work?")}
@@ -651,7 +937,7 @@ export function TaxView() {
         </div>
         <p className="mt-2 text-sm text-mute">
           {tr(
-            "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom, Germany and Australia have rules of their own."
+            "The United States counts the coins you bought first, and Canada the average cost. The other countries here have rules of their own."
           )}
         </p>
         {choices.length > 1 ? (
@@ -667,7 +953,7 @@ export function TaxView() {
               </button>
             ))}
           </div>
-        ) : isLot ? null : (
+        ) : isFixed ? null : (
           <p className="mt-2 text-sm text-mute">
             {tr.rich("For a report in another currency, choose it in <0>Settings</0>.", (s) => (
               <Link href="/settings" className={linkClass}>
@@ -703,8 +989,12 @@ export function TaxView() {
         </p>
       ) : isUk ? (
         <UkReport report={report} />
-      ) : isLot ? (
+      ) : isLotMethod(method) ? (
         <LotReport report={report} method={method} />
+      ) : method === "france" ? (
+        <FrenchReport report={report} />
+      ) : method === "brazil" ? (
+        <BrazilReport report={report} />
       ) : isAverage ? (
         <AverageReport report={report} />
       ) : (

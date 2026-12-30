@@ -16,7 +16,7 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
-import { type LotSales, type PooledSales, useApi } from "@/lib/client-api";
+import { type FrenchSales, type LotSales, type PooledSales, useApi } from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
 import { type LotMethod, type TaxMethod } from "@/lib/tax-report";
 import { useTaxMethod } from "@/lib/use-tax-method";
@@ -28,6 +28,7 @@ import {
   sellPart,
   type Sellable,
 } from "@/lib/what-if";
+import { FrenchResult } from "./french";
 import { LotResult } from "./lots";
 import { PooledResult } from "./pooled";
 import { CoinRow } from "./row";
@@ -87,6 +88,56 @@ const PAGES: Record<TaxMethod, { subtitle: string; notes: string[] }> = {
       "The coins you bought first count as sold first, wherever they are. You may choose other ones when your records show which coins you sold.",
       "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This page doesn't know those new rules yet.",
       "Purchases count at the Reserve Bank of Australia's rate of their day, or at an average of several central banks before 2023. Today's price counts at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  spain: {
+    subtitle: "What you'd gain or lose, worked out the way Spain wants it. Nothing is sold.",
+    notes: [
+      "The coins you bought first count as sold first, wherever they are. Spain takes all your wallets and exchanges together.",
+      "How long you kept a coin doesn't matter. What you gain in a year goes with your savings income, taxed at 19% up to €6,000, 21% up to €50,000, 23% up to €200,000, and more above that.",
+      "Losses come off gains of the same year first, then off up to a quarter of your interest, dividends and staking. What is left counts in the next four years.",
+      "Swapping a coin for another one counts as a sale too.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  france: {
+    subtitle: "What you'd gain or lose, worked out the way France wants it. Nothing is sold.",
+    notes: [
+      "France looks at all your coins as one. A sale costs the part of everything you paid that it is of everything your coins were worth just before.",
+      "So every coin you own has to be written down, wherever it is. A missing one makes the result wrong.",
+      "This is for selling for money. Swapping one coin for another isn't taxed, also when the other is a dollar coin such as USDC.",
+      "When all your sales of a year bring in €305 or less together, none of it is taxed. Above that, the whole gain is taxed at 31.4% since 2026, or like your other income if you choose that.",
+      "A loss only comes off gains of the same year. What is left is lost.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  portugal: {
+    subtitle: "What you'd gain or lose, and what of it Portugal leaves tax-free. Nothing is sold.",
+    notes: [
+      "Coins you kept for 365 days or more are tax-free in Portugal, and a loss on them doesn't count either. For the others, the gain of the year is taxed at 28%, or like your other income if you choose that.",
+      "The coins you bought first count as sold first, wherever they are. Portugal looks at each wallet or exchange on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
+      "This is for selling for money. Swapping one coin for another isn't taxed, but the new coin's 365 days begin again.",
+      "The 365 days don't help when the exchange or the buyer is in a country without a tax agreement with Portugal.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  brazil: {
+    subtitle: "What you'd gain or lose, worked out the way Brazil wants it. Nothing is sold.",
+    notes: [
+      "Each coin you'd sell counts as costing the average of all you have of it, wherever it is and however long you kept it.",
+      "In a month in which all your sales together bring in R$35,000 or less, no gain is taxed. Above that, all gains of that month are, at 15% up to R$5 million and more above it.",
+      "So spreading sales over several months can leave more of them tax-free.",
+      "All of this is for coins at an exchange in Brazil or in your own wallet. For coins at an exchange abroad there is no R$35,000: their gains are taxed at 15% once a year, after losses abroad.",
+      "Swapping a coin for another one counts as a sale too.",
+      "Purchases count at the Central Bank of Brazil's rate of their day, and today's price at its latest rate.",
       "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
       "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
     ],
@@ -230,9 +281,7 @@ function PooledSale({ first, method }: { first: string; method: PoolMethod }) {
   const sales = data.data;
   return (
     <Choice coins={sales.coins.map((item) => item.coin)} first={first}>
-      {(only, part) => (
-        <PooledResult sales={sales} only={only} part={part} isUk={method === "uk"} />
-      )}
+      {(only, part) => <PooledResult sales={sales} only={only} part={part} method={method} />}
     </Choice>
   );
 }
@@ -244,6 +293,17 @@ function LotSale({ first, method }: { first: string; method: LotMethod }) {
   return (
     <Choice coins={sales.coins.map((item) => item.coin)} first={first}>
       {(only, part) => <LotResult sales={sales} only={only} part={part} method={method} />}
+    </Choice>
+  );
+}
+
+function FrenchSale({ first }: { first: string }) {
+  const { data, error } = useApi<{ data: FrenchSales }>("/api/what-if?method=france");
+  if (!data) return <Loading error={error} />;
+  const sales = data.data;
+  return (
+    <Choice coins={sales.coins.map((item) => item.coin)} first={first}>
+      {(only, part) => <FrenchResult sales={sales} only={only} part={part} />}
     </Choice>
   );
 }
@@ -263,6 +323,8 @@ export function SellView({ first }: { first: string }) {
       <CountryChoice method={method} onChoose={setMethod} />
       {method === "first" ? (
         <UsSale first={first} />
+      ) : method === "france" ? (
+        <FrenchSale first={first} />
       ) : isPoolMethod(method) ? (
         <PooledSale key={method} first={first} method={method} />
       ) : (

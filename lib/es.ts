@@ -2618,8 +2618,182 @@ export const es: Words = {
     "{0} llegaron como recompensas en {1}, contados a lo que valían ese día. Australia suele cobrar impuestos por eso como ingreso.",
   "German tax report": "Informe de impuestos de Alemania",
   "Australian tax report": "Informe de impuestos de Australia",
-  "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom, Germany and Australia have rules of their own.":
-    "Estados Unidos cuenta las monedas que compraste primero, y Canadá el costo promedio. El Reino Unido, Alemania y Australia tienen sus propias reglas.",
   Germany: "Alemania",
   Australia: "Australia",
+  "The coins you bought first count as sold first, wherever they are. Spain takes all your wallets and exchanges together.":
+    "Las monedas que compraste primero cuentan como vendidas primero, estén donde estén. España junta todas tus billeteras y plataformas.",
+  "How long you kept a coin doesn't matter. What you gain in a year goes with your savings income, taxed at 19% up to €6,000, 21% up to €50,000, 23% up to €200,000, and more above that.":
+    "No importa cuánto tiempo tuviste una moneda. Lo que ganas en un año va a la base del ahorro, con un 19% hasta 6.000 €, un 21% hasta 50.000 €, un 23% hasta 200.000 € y más a partir de ahí.",
+  "Losses come off gains of the same year first, then off up to a quarter of your interest, dividends and staking. What is left counts in the next four years.":
+    "Las pérdidas se restan primero de las ganancias del mismo año y luego de hasta una cuarta parte de tus intereses, dividendos y staking. Lo que sobra cuenta en los cuatro años siguientes.",
+  "Buying a coin back soon after selling it at a loss can delay that loss. It isn't clear which waiting time goes for coins, two months or a year, so ask before you count on it.":
+    "Volver a comprar una moneda poco después de venderla con pérdida puede aplazar esa pérdida. No está claro qué plazo vale para las criptomonedas, dos meses o un año, así que pregunta antes de contar con ella.",
+  "Staking counts as savings income in the year it came in. Coins someone gave you for free count apart from that.":
+    "El staking cuenta como rendimiento del ahorro en el año en que llegó. Las monedas que te dieron gratis cuentan aparte.",
+  "If your coins at foreign exchanges were worth more than €50,000 at the end of the year, you may have to report them on form 721.":
+    "Si tus monedas en plataformas extranjeras valían más de 50.000 € al final del año, quizá tengas que declararlas en el modelo 721.",
+  "Folioheron takes a sale and a purchase of about the same value on the same day as a swap. Check the list of swaps: if you had money in between, that sale does count.":
+    "Folioheron toma una venta y una compra de más o menos el mismo valor en el mismo día como un intercambio. Revisa la lista de intercambios: si entre medias tuviste dinero, esa venta sí cuenta.",
+  "Swapping a coin for a dollar coin such as USDC isn't taxed either. If only the sale is written down, it counts here as if you got money, so write down the purchase of the dollar coin too.":
+    "Cambiar una moneda por una moneda en dólares como USDC tampoco paga impuestos. Si solo está anotada la venta, aquí cuenta como si hubieras recibido dinero, así que anota también la compra de la moneda en dólares.",
+  "France looks at all your coins as one. A sale costs the part of everything you paid that it is of everything your coins were worth just before.":
+    "Francia ve todas tus monedas como una sola cosa. Una venta cuesta la parte de todo lo que pagaste que esa venta representa del valor de todas tus monedas justo antes.",
+  "So every coin you own has to be written down, wherever it is. A missing one makes the result wrong.":
+    "Por eso cada moneda que tienes debe estar anotada, esté donde esté. Si falta una, el resultado sale mal.",
+  "Swapping one coin for another isn't taxed. Selling for money, or paying with a coin, is.":
+    "Cambiar una moneda por otra no paga impuestos. Vender por dinero, o pagar con una moneda, sí.",
+  "When all your sales of a year bring in €305 or less together, none of it is taxed. Above that, the whole gain is taxed at 31.4% since 2026, or like your other income if you choose that.":
+    "Cuando todas tus ventas de un año suman 305 € o menos, no se paga nada. Por encima, toda la ganancia paga un 31,4% desde 2026, o como tus otros ingresos si así lo eliges.",
+  "A loss only comes off gains of the same year. What is left is lost.":
+    "Una pérdida solo se resta de las ganancias del mismo año. Lo que sobra se pierde.",
+  "The gains go on form 2086, line by line, and the result on form 2042 C. Accounts at foreign exchanges go on form 3916-bis.":
+    "Las ganancias van en el formulario 2086, línea por línea, y el resultado en el 2042 C. Las cuentas en plataformas extranjeras van en el 3916-bis.",
+  "What your coins were worth goes by their price around noon on the day of the sale.":
+    "Lo que valían tus monedas va según su precio alrededor del mediodía del día de la venta.",
+  "Coins you kept for 365 days or more are tax-free in Portugal, and a loss on them doesn't count either. For the others, the gain of the year is taxed at 28%, or like your other income if you choose that.":
+    "Las monedas que tuviste 365 días o más están libres de impuestos en Portugal, y una pérdida en ellas tampoco cuenta. En las demás, la ganancia del año paga un 28%, o como tus otros ingresos si así lo eliges.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own.":
+    "Las monedas que compraste primero cuentan como vendidas primero, en cada billetera o plataforma por separado.",
+  "Swapping one coin for another isn't taxed. The new coin takes over what the old one cost, and its 365 days begin again.":
+    "Cambiar una moneda por otra no paga impuestos. La nueva hereda lo que costó la anterior, y sus 365 días empiezan de nuevo.",
+  "Losses come off gains of the same year. What is left only counts in the next five years if you choose to have them taxed like your other income.":
+    "Las pérdidas se restan de las ganancias del mismo año. Lo que sobra solo cuenta en los cinco años siguientes si eliges que tributen como tus otros ingresos.",
+  "The 365 days don't help when the exchange or the buyer is in a country without a tax agreement with Portugal.":
+    "Los 365 días no sirven si la plataforma o el comprador está en un país sin convenio fiscal con Portugal.",
+  "Staking paid in coins is usually only taxed when you sell those. Here they cost what they were worth on the day they came in, so ask how to report them.":
+    "El staking pagado en monedas normalmente solo tributa cuando las vendes. Aquí cuestan lo que valían el día en que llegaron, así que pregunta cómo declararlas.",
+  "Each coin you sell counts as costing the average of all you had of it that day, in reais, wherever it was.":
+    "Cada moneda que vendes cuenta con el costo promedio de todas las que tenías ese día, en reales, estuviera donde estuviera.",
+  "In a month in which all your sales together bring in R$35,000 or less, no gain is taxed. Above that, all gains of that month are, at 15% up to R$5 million and more above it.":
+    "En un mes en el que todas tus ventas suman R$35.000 o menos, ninguna ganancia paga impuestos. Por encima, pagan todas las de ese mes, un 15% hasta R$5 millones y más a partir de ahí.",
+  "The tax is due by the last working day of the next month, with a DARF under code 1897.":
+    "El impuesto se paga a más tardar el último día hábil del mes siguiente, con un DARF de código 1897.",
+  "A loss doesn't come off gains, so each sale that made something counts in full.":
+    "Una pérdida no se resta de las ganancias, así que cada venta que ganó algo cuenta entera.",
+  "All of this is for coins at an exchange in Brazil or in your own wallet. For coins at an exchange abroad there is no R$35,000: their gains are taxed at 15% once a year, after losses abroad.":
+    "Todo esto vale para monedas en una plataforma en Brasil o en tu propia billetera. En una plataforma en el extranjero no hay R$35.000: sus ganancias pagan un 15% una vez al año, después de restar las pérdidas en el extranjero.",
+  "Under 365 days {0}": "Menos de 365 días {0}",
+  "Gain or loss {0}": "Ganancia o pérdida {0}",
+  "What you'd gain or lose, worked out the way Spain wants it. Nothing is sold.":
+    "Lo que ganarías o perderías, calculado como lo quiere España. No se vende nada.",
+  "Swapping a coin for another one counts as a sale too.":
+    "Cambiar una moneda por otra también cuenta como venta.",
+  "What you'd gain or lose, worked out the way France wants it. Nothing is sold.":
+    "Lo que ganarías o perderías, calculado como lo quiere Francia. No se vende nada.",
+  "This is for selling for money. Swapping one coin for another isn't taxed, also when the other is a dollar coin such as USDC.":
+    "Esto vale para vender por dinero. Cambiar una moneda por otra no paga impuestos, tampoco si la otra es una moneda en dólares como USDC.",
+  "What you'd gain or lose, and what of it Portugal leaves tax-free. Nothing is sold.":
+    "Lo que ganarías o perderías, y qué parte deja Portugal libre de impuestos. No se vende nada.",
+  "The coins you bought first count as sold first, wherever they are. Portugal looks at each wallet or exchange on its own, so selling in one place can come out differently. The tax report does that with sales you write down.":
+    "Las monedas que compraste primero cuentan como vendidas primero, estén donde estén. Portugal mira cada billetera o plataforma por separado, así que vender en un solo lugar puede dar otro resultado. El informe de impuestos lo hace con las ventas que anotas.",
+  "This is for selling for money. Swapping one coin for another isn't taxed, but the new coin's 365 days begin again.":
+    "Esto vale para vender por dinero. Cambiar una moneda por otra no paga impuestos, pero los 365 días de la nueva empiezan de nuevo.",
+  "What you'd gain or lose, worked out the way Brazil wants it. Nothing is sold.":
+    "Lo que ganarías o perderías, calculado como lo quiere Brasil. No se vende nada.",
+  "So spreading sales over several months can leave more of them tax-free.":
+    "Por eso, repartir las ventas en varios meses puede dejar más de ellas libres de impuestos.",
+  "Purchases count at the Central Bank of Brazil's rate of their day, and today's price at its latest rate.":
+    "Las compras cuentan al tipo de cambio del Banco Central de Brasil de su día, y el precio de hoy al último que publicó.",
+  "What you'd get, less its part of what all your coins cost.":
+    "Lo que recibirías, menos su parte de lo que costaron todas tus monedas.",
+  "With sales of {0} or less in a year, nothing is taxed.":
+    "Con ventas de {0} o menos en un año, no se paga nada.",
+  "With all sales of this year, after losses.":
+    "Con todas las ventas de este año, después de las pérdidas.",
+  "You have {0} of coins without a purchase written down. What they cost is missing, so the gain here is too high. Open the coin and add when you bought it.":
+    "Tienes {0} en monedas sin una compra anotada. Falta lo que costaron, así que la ganancia de aquí es demasiado alta. Abre la moneda y añade cuándo la compraste.",
+  "France counts the same part of every sale as a gain, whichever coin you sell.":
+    "Francia cuenta como ganancia la misma parte de cada venta, vendas la moneda que vendas.",
+  "Taxed this month": "Tributa este mes",
+  "This month's sales would be {0}. Above {1}, gains are taxed.":
+    "Las ventas de este mes serían {0}. Por encima de {1}, las ganancias pagan impuestos.",
+  "This month's sales would be {0}. Up to {1}, nothing is taxed.":
+    "Las ventas de este mes serían {0}. Hasta {1}, no se paga nada.",
+  "There are no past prices just now. Try again in a minute.":
+    "Ahora mismo no hay precios pasados. Inténtalo de nuevo en un minuto.",
+  "With all sales of this year. {0} of losses is left.":
+    "Con todas las ventas de este año. Sobran {0} de pérdidas.",
+  "What you'd get, less what those coins cost.":
+    "Lo que recibirías, menos lo que costaron esas monedas.",
+  "Kept for less than 365 days": "Menos de 365 días en tu poder",
+  "Kept for 365 days or more.": "365 días o más en tu poder.",
+  "Selling a coin at a loss can lower your Spanish taxes on savings. Here is what you could sell. Nothing is sold.":
+    "Vender una moneda con pérdida puede bajar tus impuestos del ahorro en España. Esto es lo que podrías vender. No se vende nada.",
+  "In France, a sale only counts as a loss when all your coins together are worth less than they cost. Nothing is sold.":
+    "En Francia, una venta solo cuenta como pérdida cuando todas tus monedas juntas valen menos de lo que costaron. No se vende nada.",
+  "France looks at all your coins as one. So selling a coin that lost money can still count as a gain.":
+    "Francia ve todas tus monedas como una sola cosa. Así que vender una moneda que perdió valor puede contar como ganancia.",
+  "Selling a coin at a loss can lower your Portuguese taxes on other sales. Here is what you could sell. Nothing is sold.":
+    "Vender una moneda con pérdida puede bajar tus impuestos portugueses por otras ventas. Esto es lo que podrías vender. No se vende nada.",
+  "Only coins you kept for less than 365 days count. After that a loss is worth nothing for your taxes.":
+    "Solo cuentan las monedas que tuviste menos de 365 días. Después, una pérdida no vale nada para tus impuestos.",
+  "Sell for money. A swap for another coin isn't a sale in Portugal, so it doesn't give you a loss.":
+    "Vende por dinero. Un intercambio por otra moneda no es una venta en Portugal, así que no te da una pérdida.",
+  "In Brazil a loss mostly doesn't lower your taxes. Here is what you could sell at a loss. Nothing is sold.":
+    "En Brasil una pérdida casi nunca baja tus impuestos. Esto es lo que podrías vender con pérdida. No se vende nada.",
+  "For coins at an exchange in Brazil or in your own wallet, a loss doesn't come off gains.":
+    "En monedas de una plataforma en Brasil o de tu propia billetera, una pérdida no se resta de las ganancias.",
+  "For coins at an exchange abroad it does: it comes off gains abroad of the same year, and what is left counts in later years.":
+    "En monedas de una plataforma en el extranjero sí: se resta de las ganancias en el extranjero del mismo año, y lo que sobra cuenta en años posteriores.",
+  "A sale at a loss also counts for the R$35,000 of a month, so it can make gains of that month taxed.":
+    "Una venta con pérdida también cuenta para los R$35.000 de un mes, así que puede hacer que las ganancias de ese mes paguen impuestos.",
+  "Left over": "Sobra",
+  "It comes off a part of your interest and dividends, or later gains":
+    "Se resta de una parte de tus intereses y dividendos, o de ganancias posteriores",
+  "It only counts in later years if you choose that":
+    "Solo cuenta en años posteriores si así lo eliges",
+  "Your coins are worth {0} together and cost {1}. So today every sale would count as a gain, also of a coin that lost money.":
+    "Tus monedas valen {0} juntas y costaron {1}. Así que hoy toda venta contaría como ganancia, también la de una moneda que perdió valor.",
+  Lost: "Se pierde",
+  "A loss doesn't count in other years.": "Una pérdida no cuenta en otros años.",
+  "Spanish rules": "Reglas de España",
+  "French rules": "Reglas de Francia",
+  "Portuguese rules": "Reglas de Portugal",
+  "Brazilian rules": "Reglas de Brasil",
+  "Spanish tax report": "Informe de impuestos de España",
+  "French tax report": "Informe de impuestos de Francia",
+  "Portuguese tax report": "Informe de impuestos de Portugal",
+  "Brazilian tax report": "Informe de impuestos de Brasil",
+  "What you made by selling, where all your coins count as one, and what came in as rewards.":
+    "Lo que ganaste al vender, donde todas tus monedas cuentan como una sola cosa, y lo que llegó como recompensas.",
+  "All your coins were worth {0} then, and had cost {1}":
+    "Todas tus monedas valían {0} entonces y habían costado {1}",
+  "Swaps, which aren't taxed": "Intercambios, que no pagan impuestos",
+  "{0} {1} for {2} {3}": "{0} {1} por {2} {3}",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Spain taxes staking with your savings income.":
+    "{0} llegaron como recompensas en {1}, contadas por lo que valían ese día. España grava el staking en la base del ahorro.",
+  "Coins you kept for 365 days or more. Neither a gain nor a loss on them counts.":
+    "Monedas que tuviste 365 días o más. No cuenta ni la ganancia ni la pérdida.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Portugal usually only taxes that once you sell the coins.":
+    "{0} llegaron como recompensas en {1}, contadas por lo que valían ese día. Portugal normalmente solo las grava cuando vendes las monedas.",
+  "{0} of losses found no gain this year.": "{0} de pérdidas no encontraron ganancia este año.",
+  "What is left of your gains after your losses.":
+    "Lo que queda de tus ganancias después de tus pérdidas.",
+  "You sold more of some coins than you wrote down buying. What those cost is missing, so the gain here is too high. Open the coin and add when you bought it.":
+    "Vendiste más de algunas monedas de las que anotaste haber comprado. Falta lo que costaron, así que la ganancia de aquí es demasiado alta. Abre la moneda y añade cuándo la compraste.",
+  "Nobody has a price for {0} on some of the days you sold. They count as worth nothing here, which makes the gain too low.":
+    "Nadie tiene un precio de {0} en algunos de los días en que vendiste. Aquí cuentan como si no valieran nada, lo que hace la ganancia demasiado baja.",
+  "Sold for money": "Vendido por dinero",
+  "Swaps between coins aren't in it.": "No incluye los intercambios entre monedas.",
+  "All sales of the year together": "Todas las ventas del año juntas",
+  "With sales above {0} in a year, the whole gain is taxed.":
+    "Con ventas de más de {0} en un año, toda la ganancia paga impuestos.",
+  "What you sold each for, less its part of what all your coins cost.":
+    "Por cuánto vendiste cada una, menos su parte de lo que costaron todas tus monedas.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. France usually taxes that as income.":
+    "{0} llegaron como recompensas en {1}, contadas por lo que valían ese día. Francia normalmente las grava como ingresos.",
+  "Gains of months with sales of {0} or less.": "Ganancias de los meses con ventas de {0} o menos.",
+  "Gains of the other months. Losses don't come off them.":
+    "Ganancias de los demás meses. Las pérdidas no se restan de ellas.",
+  "Brazil looks at each month on its own. This goes for coins at an exchange in Brazil or in your own wallet.":
+    "Brasil mira cada mes por separado. Esto vale para monedas en una plataforma en Brasil o en tu propia billetera.",
+  "Sold for {0}, with gains of {1}": "Vendido por {0}, con ganancias de {1}",
+  "{0} taxed": "Tributan {0}",
+  "Nothing taxed": "Nada tributa",
+  "The United States counts the coins you bought first, and Canada the average cost. The other countries here have rules of their own.":
+    "Estados Unidos cuenta las monedas que compraste primero, y Canadá el costo promedio. Los demás países de aquí tienen sus propias reglas.",
+  Spain: "España",
+  France: "Francia",
+  Portugal: "Portugal",
+  Brazil: "Brasil",
 };

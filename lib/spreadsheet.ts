@@ -1,8 +1,10 @@
+import { countBrazil } from "@/lib/brazil";
+import { countFrance } from "@/lib/france";
 import writeExcelFile from "write-excel-file/node";
 import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
-import { countAustralia, countGermany, splitByAge } from "@/lib/lot-rules";
+import { countAustralia, countGermany, countIberia, splitByAge } from "@/lib/lot-rules";
 import { listMoves } from "@/lib/moves";
 import { elsewhere, owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
@@ -11,7 +13,6 @@ import { assetsIn } from "@/lib/scope";
 import { DOLLARS as US_DOLLARS } from "@/lib/currency";
 import {
   addUpLots,
-  AVERAGE_NOTES,
   DOLLAR_NOTE,
   type LotMethod,
   METHOD_CURRENCY,
@@ -310,9 +311,128 @@ export async function writeTaxReport(userId: string, wanted: number | null, aske
   return { year, file };
 }
 
+/** For Brazil, the months of a year, each of which is taxed or not as a whole. */
+const monthSheet = ({ lots, currency }: TaxReport) => ({
+  sheet: "Months",
+  stickyRowsCount: 1,
+  columns: widths(14, 20, 20, 20),
+  data: [
+    head("Month", `Received (${currency})`, `Gains (${currency})`, `Taxed (${currency})`),
+    ...countBrazil(lots).map(({ month, received, gains, taxed }) => [
+      text(month),
+      number(received, DOLLARS),
+      number(gains, DOLLARS),
+      number(taxed, DOLLARS),
+    ]),
+  ],
+});
+
+/** Coins given for others, on a sheet of their own, where a country doesn't tax that. */
+function swapSheet({ swaps, currency }: TaxReport) {
+  if (swaps.length === 0) return [];
+  return [
+    {
+      sheet: "Swaps",
+      stickyRowsCount: 1,
+      columns: widths(14, 18, 14, 18, 14, 20),
+      data: [
+        head("Day", "Gave", "Coin", "Got", "Coin", `Worth (${currency})`),
+        ...swaps.map(({ day, from, to, worth }) => [
+          date(day, "yyyy-mm-dd"),
+          number(from.amount, COINS),
+          text(from.coin.symbol || from.coin.name),
+          number(to.amount, COINS),
+          text(to.coin.symbol || to.coin.name),
+          number(worth, DOLLARS),
+        ]),
+      ],
+    },
+  ];
+}
+
+/** What was sold in a year in France, with what form 2086 asks for each sale. */
+export async function writeFrenchReport(userId: string, wanted: number | null) {
+  const report = await readTaxReport(userId, wanted, "france", METHOD_CURRENCY.france);
+  const { year, lots, currency, unpriced } = report;
+  const { received, net, taxed } = countFrance(lots);
+  const bold = (value: string) => ({ value, fontWeight: "bold" as const });
+  const line = (label: string, amount: number) => [
+    bold(label),
+    ...Array(8).fill(null),
+    number(amount, DOLLARS),
+  ];
+  const file = await writeExcelFile([
+    {
+      sheet: "Sales",
+      stickyRowsCount: 1,
+      columns: widths(18, 10, 26, 18, 28, 20, 28, 24, 20, 22),
+      data: [
+        head(
+          "Sold",
+          "Coin",
+          "Name",
+          "Amount",
+          `All coins were worth (${currency})`,
+          `Received (${currency})`,
+          `All coins had cost (${currency})`,
+          `Part of that (${currency})`,
+          "Sold in",
+          `Gain or loss (${currency})`
+        ),
+        ...lots.map((lot) => [
+          date(lot.soldOn, "yyyy-mm-dd"),
+          text(lot.coin.symbol),
+          text(lot.coin.name),
+          number(lot.amount, COINS),
+          number(lot.whole?.worth ?? null, DOLLARS),
+          number(lot.receivedUsd, DOLLARS),
+          number(lot.whole?.paid ?? null, DOLLARS),
+          number(lot.costUsd, DOLLARS),
+          text(lot.place ?? ""),
+          number(lot.gainUsd, DOLLARS),
+        ]),
+        [
+          bold("Total"),
+          null,
+          null,
+          null,
+          null,
+          number(received, DOLLARS),
+          null,
+          null,
+          null,
+          number(net, DOLLARS),
+        ],
+        line("Taxed", taxed),
+      ],
+    },
+    ...swapSheet(report),
+    ...rewardSheet(report),
+    aboutSheet([
+      `Sales in the French tax year ${year}.`,
+      ...(unpriced.length > 0
+        ? [
+            `Without a price on some of these days, and so counted as nothing: ${unpriced.join(", ")}.`,
+          ]
+        : []),
+      ...(lots.some((lot) => lot.whole?.isShort)
+        ? ["More of some coins was sold than bought, so what they cost is missing."]
+        : []),
+      rateNote(report) ?? DOLLAR_NOTE,
+      ...METHOD_NOTES.france,
+    ]),
+  ]).toBuffer();
+  return { year, file };
+}
+
 /** What was sold in a year, where each coin cost the average of all that were there. */
-export async function writeAverageReport(userId: string, wanted: number | null, asked?: string) {
-  const report = await readTaxReport(userId, wanted, "average", asked);
+export async function writeAverageReport(
+  userId: string,
+  wanted: number | null,
+  asked?: string,
+  method: "average" | "brazil" = "average"
+) {
+  const report = await readTaxReport(userId, wanted, method, asked);
   const { year, lots, currency } = report;
   const total = addUpLots(lots);
   const file = await writeExcelFile([
@@ -352,11 +472,12 @@ export async function writeAverageReport(userId: string, wanted: number | null, 
         ],
       ],
     },
+    ...(method === "brazil" ? [monthSheet(report)] : []),
     ...rewardSheet(report),
     aboutSheet([
       `Sales in ${year}, at the average cost of each coin.`,
       rateNote(report) ?? DOLLAR_NOTE,
-      ...AVERAGE_NOTES,
+      ...METHOD_NOTES[method],
     ]),
   ]).toBuffer();
   return { year, file };
@@ -368,11 +489,24 @@ const RULES = {
   pool: "Average of the others",
 };
 
-/** What was sold in a year in Germany or Australia, with how long it was kept. */
+const COUNTRY: Record<LotMethod, string> = {
+  germany: "German",
+  australia: "Australian",
+  spain: "Spanish",
+  portugal: "Portuguese",
+};
+const KEPT_FOR: Record<LotMethod, [short: string, long: string]> = {
+  germany: ["A year or less", "More than a year"],
+  australia: ["Less than 12 months", "12 months or more"],
+  portugal: ["Less than 365 days", "365 days or more"],
+  // It makes no difference there.
+  spain: ["", ""],
+};
+
+/** What was sold in a year where the coins bought first go first, with how long it was kept. */
 export async function writeLotReport(userId: string, wanted: number | null, method: LotMethod) {
   const report = await readTaxReport(userId, wanted, method, METHOD_CURRENCY[method]);
   const { year, lots, currency } = report;
-  const isGerman = method === "germany";
   const total = addUpLots(lots);
   const split = splitByAge(lots);
   const bold = (value: string) => ({ value, fontWeight: "bold" as const });
@@ -382,9 +516,19 @@ export async function writeLotReport(userId: string, wanted: number | null, meth
     number(amount, DOLLARS),
   ];
   const sums = () => {
-    if (isGerman) {
+    if (method === "germany") {
       const { net, free, taxed } = countGermany(split, year);
       return [line("Kept for a year or less", net), line("Tax-free", free), line("Taxed", taxed)];
+    }
+    if (method !== "australia") {
+      const { net, free, taxed, later } = countIberia(split);
+      return [
+        ...(method === "portugal"
+          ? [line("Kept for less than 365 days", net), line("Tax-free", free)]
+          : [line("Gains", split.shortGains), line("Losses", -split.shortLosses)]),
+        line("Taxed", taxed),
+        line("Losses left", later),
+      ];
     }
     const { discount, taxed, later } = countAustralia(split);
     return [
@@ -393,9 +537,7 @@ export async function writeLotReport(userId: string, wanted: number | null, meth
       line("Losses left for later years", later),
     ];
   };
-  const [short, long] = isGerman
-    ? ["A year or less", "More than a year"]
-    : ["Less than 12 months", "12 months or more"];
+  const [short, long] = KEPT_FOR[method];
   const file = await writeExcelFile([
     {
       sheet: "Sales",
@@ -441,9 +583,10 @@ export async function writeLotReport(userId: string, wanted: number | null, meth
         ...sums(),
       ],
     },
+    ...swapSheet(report),
     ...rewardSheet(report),
     aboutSheet([
-      `Sales in the ${isGerman ? "German" : "Australian"} tax year ${nameTaxYear(year, method)}.`,
+      `Sales in the ${COUNTRY[method]} tax year ${nameTaxYear(year, method)}.`,
       rateNote(report) ?? DOLLAR_NOTE,
       ...METHOD_NOTES[method],
     ]),

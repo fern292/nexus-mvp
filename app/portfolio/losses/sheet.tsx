@@ -103,19 +103,21 @@ export function LossSheet({
       <div className={`${cardClass} p-5`}>
         <p className="font-medium text-soft">{tr("Loss you could take today")}</p>
         <p className="text-3xl font-medium tabular-nums">{tr.dollars(loss, currency)}</p>
-        <dl className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
-          {uses(loss).map(({ label, amount, note }) => (
-            <div key={label}>
-              <dt className="font-medium text-soft">{label}</dt>
-              <dd>
-                <span className="block text-xl font-medium tabular-nums">
-                  {tr.dollars(amount, currency)}
-                </span>
-                <span className="mt-1 block text-sm text-mute">{note}</span>
-              </dd>
-            </div>
-          ))}
-        </dl>
+        {uses(loss).length > 0 && (
+          <dl className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
+            {uses(loss).map(({ label, amount, note }) => (
+              <div key={label}>
+                <dt className="font-medium text-soft">{label}</dt>
+                <dd>
+                  <span className="block text-xl font-medium tabular-nums">
+                    {tr.dollars(amount, currency)}
+                  </span>
+                  <span className="mt-1 block text-sm text-mute">{note}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+        )}
       </div>
       <Panel title={tr("What you'd sell")}>
         <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">

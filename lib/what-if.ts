@@ -1,11 +1,11 @@
 import type { Move, Purchase } from "@/lib/position";
 import {
   isLongTerm,
-  longFrom,
   matchAverage,
   matchUk,
   isLotMethod,
   type LotMethod,
+  oldFrom,
   openLots,
   type OpenLot,
   type TaxMethod,
@@ -21,6 +21,8 @@ export interface Sellable<Coin> {
   held: number;
   price: number;
   lots: OpenLot[];
+  /** Whose rules say when coins are kept for long. Without one, those of the United States. */
+  method?: LotMethod;
 }
 
 export const toSellable = <Coin>(
@@ -30,7 +32,13 @@ export const toSellable = <Coin>(
   trades: Purchase[],
   moves: Move[] = [],
   method: LotMethod | "first" = "first"
-): Sellable<Coin> => ({ coin, held, price, lots: openLots(trades, moves, method) });
+): Sellable<Coin> => ({
+  coin,
+  held,
+  price,
+  lots: openLots(trades, moves, method),
+  ...(method !== "first" && { method }),
+});
 
 export interface Outcome {
   amount: number;
@@ -46,7 +54,7 @@ export interface Outcome {
 
 /** What selling a part of a coin would bring in on a day, the coins bought first going first. */
 export function sellPart(
-  { held, price, lots }: Sellable<unknown>,
+  { held, price, lots, method }: Sellable<unknown>,
   part: number,
   today: string
 ): Outcome & { parts: Array<{ gainUsd: number; isLong: boolean }> } {
@@ -62,14 +70,15 @@ export function sellPart(
     const sold = Math.min(rest, lot.amount);
     const gain = sold * (price - lot.each);
     rest -= sold;
-    const isLong = isLongTerm(lot.boughtOn, today);
+    const isLong = isLongTerm(lot.boughtOn, today, method);
     parts.push({ gainUsd: gain, isLong });
     if (isLong) {
       longUsd = (longUsd ?? 0) + gain;
       continue;
     }
     shortUsd = (shortUsd ?? 0) + gain;
-    const day = longFrom(lot.boughtOn);
+    const day = oldFrom(lot.boughtOn, method);
+    if (!day) continue;
     if (!next) next = { day, amount: sold };
     else if (next.day === day) next.amount += sold;
   }
@@ -88,15 +97,19 @@ export function sellPart(
  * The coins someone still has that become long-term after one day, and at the latest on another.
  * The earliest first.
  */
-export function becomingLong({ held, lots }: Sellable<unknown>, after: string, until: string) {
+export function becomingLong(
+  { held, lots, method }: Sellable<unknown>,
+  after: string,
+  until: string
+) {
   let rest = held;
   const soon: Array<{ day: string; amount: number }> = [];
   for (const lot of lots) {
     const amount = Math.min(rest, lot.amount);
     if (amount <= 0) break;
     rest -= amount;
-    const day = longFrom(lot.boughtOn);
-    if (day > after && day <= until) soon.push({ day, amount });
+    const day = oldFrom(lot.boughtOn, method);
+    if (day && day > after && day <= until) soon.push({ day, amount });
   }
   return soon.sort((a, b) => a.day.localeCompare(b.day));
 }
@@ -120,9 +133,9 @@ export const addUpOutcomes = (all: Outcome[]) =>
   );
 
 /** The ways that don't look at how long coins were kept. */
-export type PoolMethod = Exclude<TaxMethod, "first" | LotMethod>;
+export type PoolMethod = Exclude<TaxMethod, "first" | "france" | LotMethod>;
 export const isPoolMethod = (method: TaxMethod): method is PoolMethod =>
-  method !== "first" && !isLotMethod(method);
+  method !== "first" && method !== "france" && !isLotMethod(method);
 
 /** What selling a part of a coin would do in a country without short-term and long-term. */
 export interface PoolOutcome {

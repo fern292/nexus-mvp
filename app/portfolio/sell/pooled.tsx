@@ -5,8 +5,9 @@ import { TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { cardClass, Change, Notice, Panel } from "@/components/ui";
 import type { PooledSales } from "@/lib/client-api";
+import { BRAZIL_LIMIT, countMonth } from "@/lib/brazil";
 import { UK_FREE } from "@/lib/losses";
-import { addUpPooled, PARTS } from "@/lib/what-if";
+import { addUpPooled, PARTS, type PoolMethod, type PoolOutcome } from "@/lib/what-if";
 
 type Item = PooledSales["coins"][number];
 
@@ -61,48 +62,90 @@ function CoinRow({
   );
 }
 
-/** What a sale would do in the United Kingdom or Canada, where it doesn't matter how long coins were kept. */
+interface Card {
+  label: string;
+  value: number | null;
+  note: string;
+  /** What is taxed isn't good or bad news, so it has no color. */
+  isPlain?: boolean;
+}
+
+/** What a sale comes to with the others of the tax year, or in Brazil of the month. */
+function useThird(
+  { received, gain, gains }: Pick<PoolOutcome, "received" | "gain"> & { gains: number },
+  { currency, yearGain, month }: PooledSales,
+  method: PoolMethod
+): Card {
+  const tr = useTr();
+  if (method === "brazil") {
+    const all = month.received + received;
+    const taxed = countMonth(all, month.gains + gains);
+    const limit = tr.dollars(BRAZIL_LIMIT, currency);
+    return {
+      label: tr("Taxed this month"),
+      value: taxed,
+      note:
+        all > BRAZIL_LIMIT
+          ? tr(
+              "This month's sales would be {0}. Above {1}, gains are taxed.",
+              tr.dollars(all, currency),
+              limit
+            )
+          : tr(
+              "This month's sales would be {0}. Up to {1}, nothing is taxed.",
+              tr.dollars(all, currency),
+              limit
+            ),
+      isPlain: true,
+    };
+  }
+  if (method === "average") {
+    return {
+      label: tr("Half of it counts"),
+      value: gain === null ? null : gain / 2,
+      note:
+        (gain ?? 0) < 0
+          ? tr("Can be taken off half of your other gains.")
+          : tr("Added to your income for the year."),
+    };
+  }
+  const year = yearGain + (gain ?? 0);
+  return {
+    label: tr("Your gains this tax year"),
+    value: year,
+    note:
+      year > UK_FREE
+        ? tr(
+            "With this sale. {0} is above the tax-free {1}.",
+            tr.dollars(year - UK_FREE, currency),
+            tr.dollars(UK_FREE, currency)
+          )
+        : tr("With this sale. Up to {0} is tax-free.", tr.dollars(UK_FREE, currency)),
+  };
+}
+
+/** What a sale would do in a country that counts the average cost, where it doesn't matter how long coins were kept. */
 export function PooledResult({
   sales,
   only,
   part,
-  isUk,
+  method,
 }: {
   sales: PooledSales;
   /** The contract of the one coin to sell, or null for all. */
   only: string | null;
   part: number;
-  isUk: boolean;
+  method: PoolMethod;
 }) {
   const tr = useTr();
-  const { currency, yearGain } = sales;
+  const { currency } = sales;
+  const isUk = method === "uk";
   const coins = sales.coins.filter((item) => !only || item.coin.contract === only);
-  const { received, gain, unknown } = addUpPooled(
-    coins.map((item) => item.outcomes[PARTS.indexOf(part)])
-  );
-  const year = yearGain + (gain ?? 0);
-  const third = isUk
-    ? {
-        label: tr("Your gains this tax year"),
-        value: year,
-        note:
-          year > UK_FREE
-            ? tr(
-                "With this sale. {0} is above the tax-free {1}.",
-                tr.dollars(year - UK_FREE, currency),
-                tr.dollars(UK_FREE, currency)
-              )
-            : tr("With this sale. Up to {0} is tax-free.", tr.dollars(UK_FREE, currency)),
-      }
-    : {
-        label: tr("Half of it counts"),
-        value: gain === null ? null : gain / 2,
-        note:
-          (gain ?? 0) < 0
-            ? tr("Can be taken off half of your other gains.")
-            : tr("Added to your income for the year."),
-      };
-  const cards = [
+  const outcomes = coins.map((item) => item.outcomes[PARTS.indexOf(part)]);
+  const { received, gain, unknown } = addUpPooled(outcomes);
+  const gains = outcomes.reduce((sum, o) => sum + Math.max(0, o.gain ?? 0), 0);
+  const third = useThird({ received, gain, gains }, sales, method);
+  const cards: Card[] = [
     {
       label: tr("Gain or loss"),
       value: gain,
@@ -124,13 +167,15 @@ export function PooledResult({
             <span className="mt-1 block text-sm text-mute">{tr("At today's prices")}</span>
           </dd>
         </div>
-        {cards.map(({ label, value, note }) => (
+        {cards.map(({ label, value, note, isPlain }) => (
           <div key={label} className={`${cardClass} p-5`}>
             <dt className="font-medium text-soft">{label}</dt>
             <dd>
               <span className="block text-2xl font-medium tabular-nums">
                 {value === null ? (
                   <span className="text-mute">{tr("None")}</span>
+                ) : isPlain ? (
+                  tr.dollars(value, currency)
                 ) : (
                   <Change percent={value} text={tr.dollarGain(value, currency)} />
                 )}
@@ -157,7 +202,7 @@ export function PooledResult({
               part={part}
               currency={currency}
               // With nothing left of it, there is nothing that still has to be sold.
-              warnsOfLoss={!isUk && part < 100}
+              warnsOfLoss={method === "average" && part < 100}
             />
           ))}
         </ul>

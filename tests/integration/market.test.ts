@@ -827,6 +827,10 @@ describe("purchases", () => {
     for (const [method, name] of [
       ["germany", "germany-taxes-2025"],
       ["australia", "australia-taxes-2024-25"],
+      ["spain", "spain-taxes-2025"],
+      ["portugal", "portugal-taxes-2025"],
+      ["france", "france-taxes-2025"],
+      ["brazil", "brazil-taxes-2025"],
     ]) {
       const year = name.match(/\d{4}/)![0];
       const file = await download(request(`/?as=tax&year=${year}&method=${method}`));

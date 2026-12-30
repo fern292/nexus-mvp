@@ -1,8 +1,9 @@
 import { isLongTerm, type LotMethod, taxYearOf } from "@/lib/tax-report";
 
 /**
- * What Germany and Australia do with a year's sales. Both look at how long the coins were kept,
- * and both begin with the same four sums, none of them below zero.
+ * What countries where the coins bought first go first do with a year's sales. Most look at how long
+ * the coins were kept, and all begin with the same four sums, none of them below zero. In Spain
+ * nothing is ever kept for long.
  */
 export interface GainSplit {
   /** Of coins kept for a year or less. */
@@ -88,18 +89,40 @@ export function countAustralia(split: GainSplit) {
   };
 }
 
+/**
+ * Spain and Portugal tax what is left of a year's gains after its losses, from the first euro. In
+ * Portugal neither counts for coins kept for 365 days or more, article 10 CIRS.
+ */
+export function countIberia(split: GainSplit) {
+  const net = cents(split.shortGains - split.shortLosses);
+  return {
+    net,
+    free: cents(split.longGains - split.longLosses),
+    taxed: Math.max(0, net),
+    /** Losses that found no gain this year. */
+    later: Math.max(0, -net),
+  };
+}
+
 /** What a year adds to someone's income. */
 export const countTaxed = (split: GainSplit, year: number, method: LotMethod) =>
-  method === "germany" ? countGermany(split, year).taxed : countAustralia(split).taxed;
+  method === "germany"
+    ? countGermany(split, year).taxed
+    : method === "australia"
+      ? countAustralia(split).taxed
+      : countIberia(split).taxed;
 
-/** Whether a sale of these coins counts for taxes at all. In Germany old ones don't. */
+/** Whether a sale of these coins counts for taxes at all. In Germany and Portugal old ones don't. */
 export const isCounted = (boughtOn: string, soldOn: string, method: LotMethod) =>
-  method !== "germany" || !isLongTerm(boughtOn, soldOn);
+  !isOldFree(method) || !isLongTerm(boughtOn, soldOn, method);
+
+/** Countries where coins that were kept for long are tax-free. */
+export const isOldFree = (method: LotMethod) => method === "germany" || method === "portugal";
 
 /** Where a loss on coins would go, next to what this year's sales made so far. */
 export function spreadLotLoss(loss: number, soFar: GainSplit, year: number, method: LotMethod) {
   const net =
-    method === "germany"
+    method !== "australia"
       ? soFar.shortGains - soFar.shortLosses
       : soFar.shortGains + soFar.longGains - soFar.shortLosses - soFar.longLosses;
   const againstGains = Math.min(loss, Math.max(0, net));

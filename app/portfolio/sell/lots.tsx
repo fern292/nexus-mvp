@@ -7,6 +7,7 @@ import {
   addSplits,
   countAustralia,
   countGermany,
+  countIberia,
   type GainSplit,
   splitByAge,
 } from "@/lib/lot-rules";
@@ -31,6 +32,17 @@ function useYear(split: GainSplit, year: number, method: LotMethod, currency: st
           : tr("With all sales of this tax year, after losses and the discount."),
     };
   }
+  if (method !== "germany") {
+    const { taxed, later } = countIberia(split);
+    return {
+      label: tr("Taxed this year"),
+      value: taxed,
+      note:
+        later > 0
+          ? tr("With all sales of this year. {0} of losses is left.", tr.dollars(later, currency))
+          : tr("With all sales of this year, after losses."),
+    };
+  }
   const { net, limit, taxed } = countGermany(split, year);
   return {
     label: tr("Taxed this year"),
@@ -49,7 +61,7 @@ function useYear(split: GainSplit, year: number, method: LotMethod, currency: st
   };
 }
 
-/** What a sale would do in Germany or Australia, where it matters how long coins were kept. */
+/** What a sale would do in countries where the coins bought first go first. */
 export function LotResult({
   sales,
   only,
@@ -71,28 +83,53 @@ export function LotResult({
   const split = addSplits(soFar, splitByAge(outcomes.flatMap((o) => o.parts)));
   const year = useYear(split, taxYearOf(today, method), method, currency);
   const cards =
-    method === "germany"
+    method === "spain"
       ? [
-          { label: tr("Kept for a year or less"), value: shortUsd, note: tr("Counts for taxes.") },
-          { label: tr("Tax-free"), value: longUsd, note: tr("Kept for more than a year.") },
+          {
+            label: tr("Gain or loss"),
+            value: shortUsd,
+            note: tr("What you'd get, less what those coins cost."),
+          },
           year,
         ]
-      : [
-          {
-            label: tr("Kept for less than 12 months"),
-            value: shortUsd,
-            note: tr("All of a gain counts."),
-          },
-          {
-            label: tr("Kept for 12 months or more"),
-            value: longUsd,
-            note: tr("Half of a gain counts, once losses are off."),
-          },
-          year,
-        ];
+      : method === "portugal"
+        ? [
+            {
+              label: tr("Kept for less than 365 days"),
+              value: shortUsd,
+              note: tr("Counts for taxes."),
+            },
+            { label: tr("Tax-free"), value: longUsd, note: tr("Kept for 365 days or more.") },
+            year,
+          ]
+        : method === "germany"
+          ? [
+              {
+                label: tr("Kept for a year or less"),
+                value: shortUsd,
+                note: tr("Counts for taxes."),
+              },
+              { label: tr("Tax-free"), value: longUsd, note: tr("Kept for more than a year.") },
+              year,
+            ]
+          : [
+              {
+                label: tr("Kept for less than 12 months"),
+                value: shortUsd,
+                note: tr("All of a gain counts."),
+              },
+              {
+                label: tr("Kept for 12 months or more"),
+                value: longUsd,
+                note: tr("Half of a gain counts, once losses are off."),
+              },
+              year,
+            ];
   return (
     <>
-      <dl className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <dl
+        className={`grid gap-4 ${cards.length > 2 ? "sm:grid-cols-2 lg:grid-cols-4" : "sm:grid-cols-3"}`}
+      >
         <div className={`${cardClass} p-5`}>
           <dt className="font-medium text-soft">{tr("You'd get about")}</dt>
           <dd>

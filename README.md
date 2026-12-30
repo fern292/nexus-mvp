@@ -69,17 +69,22 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   with an Excel file of its own. Germany has a report in euros that tells coins kept for more than a
   year, which are tax-free there, from the others, and knows its limit of €1,000 a year. Australia has one in
   its own dollars for the tax year from July 1, which takes losses off first and then half off the gains on coins
-  kept for 12 months or more. The others can be in US dollars, or in the currency
+  kept for 12 months or more. Spain has one where all places count together and only the year's gains and losses
+  matter, and Portugal one that leaves coins kept for 365 days or more tax-free. France has one that looks at all
+  coins as one, with their value on the day of each sale, for form 2086 and its limit of €305 a year. In France and
+  Portugal swaps between coins aren't taxed: a sale and a purchase of the same value on the same day count as one, and
+  the report lists them. Brazil has one in reais by month, with its limit of R$35,000. The United States, the
+  average cost and the United Kingdom can be in US dollars, or in the currency
   chosen in Settings at the rate of each day. A loss counts in full even when the coin was bought back soon after.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. For the United Kingdom and Canada it goes by their rules, in pounds or
   Canadian dollars, and says how the sale adds to the UK's tax-free amount or to half of a gain in Canada.
   For Germany and Australia it says when coins become tax-free or get the discount, and what this year's sales
-  would add to someone's income. Nothing is sold.
+  would add to someone's income. Spain, France, Portugal and Brazil have their rules here too. Nothing is sold.
 - **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
   would go in the United States: against this year's gains, against up to $3,000 of other income, and
-  what is left for later years. For the United Kingdom, Canada, Germany and Australia it follows their rules, in
+  what is left for later years. For the other countries it follows their rules, in
   their own money. Coins can be left out one by one.
 - **Buying back:** writing down a purchase within 30 days of a sale at a loss, or the other way round,
   says what that can mean for taxes, and the tax report lists those sales.

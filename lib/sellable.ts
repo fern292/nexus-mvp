@@ -5,9 +5,18 @@ import { groupMoves } from "@/lib/moves";
 import { owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
 import { NO_GAINS, addSplits, type GainSplit, splitThisYear } from "@/lib/lot-rules";
-import { groupPurchases, inCurrency, readRates } from "@/lib/purchases";
+import { bookFrance, groupPurchases, inCurrency, readRates } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
-import { type LotMethod, matchSales, METHOD_CURRENCY } from "@/lib/tax-report";
+import { countBrazil } from "@/lib/brazil";
+import { countFrance } from "@/lib/france";
+import {
+  type LotMethod,
+  matchAverage,
+  matchPortugal,
+  matchSales,
+  METHOD_CURRENCY,
+  taxYearOf,
+} from "@/lib/tax-report";
 import {
   gainThisYear,
   PARTS,
@@ -70,7 +79,7 @@ async function readRateNow(currency: string, today: string) {
 }
 
 /**
- * Everything someone could sell, for Germany or Australia, in the money of that country: purchases
+ * Everything someone could sell, for a country where the coins bought first go first, in the money of that country: purchases
  * at the rate of their day, and today's price at the last rate there is. With it comes what the
  * sales of this tax year made so far, also of coins that are all gone by now.
  */
@@ -85,6 +94,26 @@ export async function listLots(userId: string, method: LotMethod) {
   const trades = new Map(
     [...purchases].map(([contract, own]) => [contract, inCurrency(own, rates)] as const)
   );
+  if (method === "portugal") {
+    const { sold, lots } = matchPortugal(
+      [...trades].map(([contract, own]) => ({
+        coin: { contract },
+        trades: own,
+        moves: moves.get(contract),
+      }))
+    );
+    return {
+      currency,
+      soFar: splitThisYear(sold, today, method),
+      coins: held.map(({ coin, held, price }) => ({
+        coin,
+        held,
+        price: price * rate,
+        lots: lots.get(coin.contract) ?? [],
+        method,
+      })),
+    };
+  }
   return {
     currency,
     soFar: [...trades].reduce<GainSplit>(
@@ -111,8 +140,8 @@ export async function listLots(userId: string, method: LotMethod) {
 const NEAR_DAYS = 30;
 
 /**
- * What selling a quarter, half, three quarters or all of each coin would do in the United Kingdom
- * or Canada, in the money of that country: purchases at the rate of their day, and today's price
+ * What selling a quarter, half, three quarters or all of each coin would do in a country that looks
+ * at the average cost, in the money of that country: purchases at the rate of their day, and today's price
  * at the last rate there is.
  */
 export async function listPooled(userId: string, method: PoolMethod) {
@@ -128,6 +157,10 @@ export async function listPooled(userId: string, method: PoolMethod) {
   );
   return {
     currency,
+    /** For Brazil, what this month's sales brought in, and the gains among them. */
+    month: countBrazil(
+      [...trades].flatMap(([contract, own]) => matchAverage({ contract }, own))
+    ).find(({ month }) => month === today.slice(0, 7)) ?? { received: 0, gains: 0 },
     /** Also from coins that are all gone by now. */
     yearGain: [...trades.values()].reduce((sum, t) => sum + gainThisYear(t, today, method), 0),
     coins: held.map(({ coin, held, price }) => {
@@ -142,5 +175,37 @@ export async function listPooled(userId: string, method: PoolMethod) {
         ),
       };
     }),
+  };
+}
+
+/**
+ * Everything someone could sell, for France, where all of it is one portfolio. In euros: purchases
+ * at the rate of their day, and today's prices at the last rate there is.
+ */
+export async function listFrench(userId: string) {
+  const currency = METHOD_CURRENCY.france;
+  const today = new Date().toISOString().slice(0, 10);
+  const [{ held, purchases }, { rates, rate }] = await Promise.all([
+    listHeld(userId),
+    readRateNow(currency, today),
+  ]);
+  const trades = [...purchases].map(([contract, own]) => ({
+    coin: { contract },
+    trades: inCurrency(own, rates),
+  }));
+  const book = await bookFrance(trades, rates);
+  const year = taxYearOf(today);
+  return {
+    currency,
+    /** What all coins cost together, less the part that went with what was sold. */
+    paid: book.paid,
+    soFar: countFrance(book.sold.filter((lot) => taxYearOf(lot.soldOn) === year)),
+    coins: held.map(({ coin, held, price }) => ({
+      coin,
+      held,
+      price: price * rate,
+      /** How much of it nobody wrote a purchase down for. */
+      unknown: Math.max(0, held - (book.held.get(coin.contract) ?? 0)),
+    })),
   };
 }

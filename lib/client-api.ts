@@ -203,8 +203,10 @@ export type { ComparisonReport } from "@/lib/compare";
 export type TaxReport = Awaited<ReturnType<typeof import("@/lib/purchases").readTaxReport>>;
 /** What selling would do in a country without short-term and long-term. */
 export type PooledSales = Awaited<ReturnType<typeof import("@/lib/sellable").listPooled>>;
-/** What could be sold in Germany or Australia, which look at how long coins were kept. */
+/** What could be sold in countries where the coins bought first go first. */
 export type LotSales = Awaited<ReturnType<typeof import("@/lib/sellable").listLots>>;
+/** What could be sold in France, where all coins are one portfolio. */
+export type FrenchSales = Awaited<ReturnType<typeof import("@/lib/sellable").listFrench>>;
 export type { WalletHistory } from "@/lib/wallet-history";
 export type { NamedMove } from "@/lib/moves";
 export type { ImportAnswer } from "@/lib/import-trades";

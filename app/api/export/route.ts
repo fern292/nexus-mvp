@@ -5,12 +5,13 @@ import { listTrades } from "@/lib/purchases";
 import { allowAttempt } from "@/lib/rate-limit";
 import {
   writeAverageReport,
+  writeFrenchReport,
   writeLotReport,
   writeSpreadsheet,
   writeTaxReport,
   writeUkReport,
 } from "@/lib/spreadsheet";
-import { isLotMethod, nameTaxYear, readMethod } from "@/lib/tax-report";
+import { isLotMethod, METHOD_CURRENCY, nameTaxYear, readMethod } from "@/lib/tax-report";
 import { writeCsv } from "@/lib/trade-table";
 
 const TYPES = {
@@ -23,8 +24,8 @@ const TYPES = {
  * purchases and sales, and sales by year. ?as=csv has only the purchases and sales, and can be
  * imported again. ?as=tax&year=2026 has what was sold that year, for US taxes,
  * with &method=average for countries that count the average cost, and with &method=uk for the tax
- * year that began in that one in the United Kingdom. &method=germany and &method=australia go by
- * their rules, always in their own money. &currency=EUR has any of them in euros, at the rate of each day.
+ * year that began in that one in the United Kingdom. The other countries in TAX_METHODS go by their
+ * rules, always in their own money. &currency=EUR has any of them in euros, at the rate of each day.
  */
 export const GET = withUser(async (user, request: NextRequest) => {
   if (!(await allowAttempt("export", user.id))) {
@@ -47,6 +48,19 @@ export const GET = withUser(async (user, request: NextRequest) => {
       const { year, file } = await writeLotReport(user.id, readYear(params), method);
       const name = nameTaxYear(year, method).replace("–", "-");
       return send(new Uint8Array(file), `folioheron-${method}-taxes-${name}.xlsx`);
+    }
+    if (method === "france") {
+      const { year, file } = await writeFrenchReport(user.id, readYear(params));
+      return send(new Uint8Array(file), `folioheron-france-taxes-${year}.xlsx`);
+    }
+    if (method === "brazil") {
+      const { year, file } = await writeAverageReport(
+        user.id,
+        readYear(params),
+        METHOD_CURRENCY.brazil,
+        method
+      );
+      return send(new Uint8Array(file), `folioheron-brazil-taxes-${year}.xlsx`);
     }
     if (method === "average") {
       const { year, file } = await writeAverageReport(user.id, readYear(params), currency);

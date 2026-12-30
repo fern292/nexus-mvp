@@ -1,3 +1,6 @@
+import { getPricesOnDays } from "@/lib/prices";
+import { type CoinTrades, type Swap } from "@/lib/swaps";
+import { type FrenchBook, frenchSaleDays, matchFrance } from "@/lib/france";
 import type { Prisma } from "@prisma/client";
 import { ApiError } from "@/lib/api";
 import { toAmount } from "@/lib/format";
@@ -14,7 +17,10 @@ import { prisma } from "@/lib/prisma";
 import {
   listRewards,
   matchAverage,
+  type CoinBook,
+  matchPortugal,
   matchSales,
+  type SoldLot,
   matchUk,
   reportYear,
   type TaxMethod,
@@ -324,6 +330,15 @@ export async function readRates(currency: string): Promise<DailyRates | null> {
 
 type NamedTaxReport = TaxReport<NamedCoin> & {
   buyBacks: Array<BuyBack & { coin: NamedCoin }>;
+  /** Coins given for others, where a country doesn't tax that. Elsewhere they are among the sales. */
+  swaps: Array<{
+    day: string;
+    from: { coin: NamedCoin; amount: number };
+    to: { coin: NamedCoin; amount: number };
+    worth: number;
+  }>;
+  /** For France, the names of coins without a price on a day something was sold. */
+  unpriced: string[];
   /** What every amount in it is in, also those that are called usd. */
   currency: string;
   /** The central bank the exchange rates are from. Null for an average of several, or dollars. */
@@ -345,8 +360,10 @@ export async function readTaxReport(
     groupMoves(userId),
     readRates(currency),
   ]);
-  const taxed = [...byContract].filter(([, trades]) =>
-    trades.some((t) => t.kind === "SELL" || t.isReward)
+  // France looks at all coins together, and in Portugal a coin can take over what another cost.
+  const isTogether = method === "france" || method === "portugal";
+  const taxed = [...byContract].filter(
+    ([, trades]) => isTogether || trades.some((t) => t.kind === "SELL" || t.isReward)
   );
   const names = await nameCoins(
     userId,
@@ -355,15 +372,11 @@ export async function readTaxReport(
   const coins = taxed.map(([contract, trades]) => ({
     coin: names.get(contract) ?? { contract, id: null, symbol: "", name: contract },
     trades: inCurrency(trades, rates),
+    moves: moves.get(contract),
   }));
+  const { sold, swaps } = await matchAll(coins, rates, method);
   const report = reportYear(
-    coins.flatMap(({ coin, trades }) =>
-      method === "average"
-        ? matchAverage(coin, trades)
-        : method === "uk"
-          ? matchUk(coin, trades)
-          : matchSales(coin, trades, moves.get(coin.contract), method)
-    ),
+    sold,
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
     year,
     method
@@ -374,5 +387,54 @@ export async function readTaxReport(
     )
     .filter((b) => taxYearOf(b.soldOn, method) === report.year)
     .sort((a, b) => a.soldOn.localeCompare(b.soldOn));
-  return { ...report, buyBacks, currency, bank: rates?.bank ?? null };
+  const unpriced = new Set(report.lots.flatMap((lot) => lot.whole?.unpriced ?? []));
+  return {
+    ...report,
+    buyBacks,
+    swaps: swaps
+      .filter((swap) => taxYearOf(swap.day, method) === report.year)
+      .map(({ day, from, to }) => ({
+        day,
+        from: { coin: from.coin, amount: from.trade.amount },
+        to: { coin: to.coin, amount: to.trade.amount },
+        worth: from.trade.paidUsd,
+      })),
+    unpriced: [...unpriced].map((contract) => names.get(contract)?.name ?? contract),
+    currency,
+    bank: rates?.bank ?? null,
+  };
+}
+
+/** Everything that was sold, with what it cost by the rules of a country. */
+async function matchAll(
+  coins: CoinBook<NamedCoin>[],
+  rates: DailyRates | null,
+  method: TaxMethod
+): Promise<{ sold: SoldLot<NamedCoin>[]; swaps: Swap<NamedCoin>[] }> {
+  if (method === "france") return bookFrance(coins, rates);
+  if (method === "portugal") return matchPortugal(coins);
+  const sold = coins.flatMap(({ coin, trades, moves }) =>
+    method === "average" || method === "brazil"
+      ? matchAverage(coin, trades)
+      : method === "uk"
+        ? matchUk(coin, trades)
+        : matchSales(coin, trades, moves, method)
+  );
+  return { sold, swaps: [] };
+}
+
+/** The French rules, with the price of every coin on each day something was sold. */
+export async function bookFrance<Coin extends { contract: string }>(
+  coins: CoinTrades<Coin>[],
+  rates: DailyRates | null
+): Promise<FrenchBook<Coin>> {
+  const contracts = coins.map(({ coin }) => coin.contract);
+  const prices = await getPricesOnDays(contracts, frenchSaleDays(coins)).catch(() => {
+    throw new ApiError(503, "There are no past prices just now. Try again in a minute.");
+  });
+  return matchFrance(coins, (contract, day) => {
+    const price = prices.get(day)?.get(contract);
+    const rate = rates ? rates.on(day) : 1;
+    return price && rate ? price * rate : null;
+  });
 }

@@ -18,4 +18,11 @@ export const AGE_WORDS: Record<LotMethod | "first", { short: string; long: strin
       long: "12 months or more {0}",
       next: "{0} {1} get the discount from {2}",
     },
+    portugal: {
+      short: "Under 365 days {0}",
+      long: "Tax-free {0}",
+      next: "{0} {1} become tax-free on {2}",
+    },
+    // Spain doesn't look at how long, so the other two are never said.
+    spain: { short: "Gain or loss {0}", long: "", next: "" },
   };

@@ -1,3 +1,4 @@
+import { type CoinTrades, findSwaps, stepByStep, type Swap } from "@/lib/swaps";
 import { inOrder, isSpeck, type Move, type Purchase } from "@/lib/position";
 
 /** Coins that were bought together and sold together: one line of the US Form 8949. */
@@ -20,6 +21,16 @@ export interface SoldLot<Coin> {
   isAssumed?: boolean;
   /** Which of the UK's rules the cost comes from. */
   rule?: "same day" | "30 days" | "pool";
+  /** For France, where a sale costs a part of what all coins cost. */
+  whole?: {
+    /** What all coins were worth just before, and what they had cost. */
+    worth: number;
+    paid: number;
+    /** The contracts of coins that nobody has a price of for that day. */
+    unpriced: string[];
+    /** More was sold than was bought, so not all of what the coins cost is known. */
+    isShort: boolean;
+  };
 }
 
 /**
@@ -33,15 +44,39 @@ export function longFrom(boughtOn: string): string {
   return from.toISOString().slice(0, 10);
 }
 
-/** Whether coins were kept for more than a year. */
-export const isLongTerm = (boughtOn: string, soldOn: string) => soldOn >= longFrom(boughtOn);
+const DAY_MS = 24 * 60 * 60 * 1000;
+/** Portugal counts days, also in a leap year. */
+const PORTUGAL_DAYS = 365;
+
+/**
+ * The first day coins count as kept for long in a country, which is a day after the year is over.
+ * Null in Spain, which doesn't look at that.
+ */
+export function oldFrom(boughtOn: string, method: LotMethod | "first" = "first"): string | null {
+  if (method === "spain") return null;
+  if (method !== "portugal") return longFrom(boughtOn);
+  return new Date(Date.parse(boughtOn) + PORTUGAL_DAYS * DAY_MS).toISOString().slice(0, 10);
+}
+
+/** Whether coins were kept for long, which mostly is for more than a year. */
+export function isLongTerm(
+  boughtOn: string,
+  soldOn: string,
+  method: LotMethod | "first" = "first"
+): boolean {
+  const from = oldFrom(boughtOn, method);
+  return from !== null && soldOn >= from;
+}
 
 const cents = (usd: number) => Math.round(usd * 100) / 100;
 
 /** From this day on the IRS looks at each wallet or account on its own. Before, at all together. */
 const PLACES_APART_SINCE = "2025-01-01";
-/** For countries that always did. */
+/** For countries that always did, and for Spain, which never does. */
 const ALWAYS = "";
+const NEVER = "9999";
+const apartSince = (method: LotMethod | "first") =>
+  method === "first" ? PLACES_APART_SINCE : method === "spain" ? NEVER : ALWAYS;
 const samePlace = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** Coins that were bought together and are in one place. */
@@ -88,7 +123,7 @@ export const matchSales = <Coin>(
   trades: Purchase[],
   moves: Move[] = [],
   method: LotMethod | "first" = "first"
-) => walk(coin, trades, moves, method === "first" ? PLACES_APART_SINCE : ALWAYS).sold;
+) => walk(coin, trades, moves, method).sold;
 
 /** Coins that were bought together and weren't sold yet, with what each of them cost. */
 export interface OpenLot {
@@ -102,34 +137,45 @@ export const openLots = (
   trades: Purchase[],
   moves: Move[] = [],
   method: LotMethod | "first" = "first"
-): OpenLot[] =>
-  walk(null, trades, moves, method === "first" ? PLACES_APART_SINCE : ALWAYS).lots.map(
-    ({ boughtOn, left, each }) => ({
-      boughtOn,
-      amount: left,
-      each,
-    })
-  );
+): OpenLot[] => walk(null, trades, moves, method).lots.map(toOpenLot);
 
-function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[], apartSince: string) {
+const toOpenLot = ({ boughtOn, left, each }: Lot): OpenLot => ({ boughtOn, amount: left, each });
+
+function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[], method: LotMethod | "first") {
+  const book = openBook(coin, moves, method);
+  const sold = inOrder(trades).flatMap((trade) => {
+    if (trade.kind === "SELL") return book.sell(trade);
+    book.buy(trade);
+    return [];
+  });
+  return { sold, lots: book.lots() };
+}
+
+/** The purchases of one coin that are left, from which sales take what they need, day by day. */
+function openBook<Coin>(coin: Coin, moves: Move[], method: LotMethod | "first") {
   let lots: Lot[] = [];
-  const sold: SoldLot<Coin>[] = [];
   const waiting = [...moves].sort((a, b) => a.day.localeCompare(b.day));
-  for (const trade of inOrder(trades)) {
-    // Within a day coins are bought first, then moved, then sold.
+  // Within a day coins are bought first, then moved, then sold.
+  const moveUntil = (trade: Purchase) => {
     const isBefore = ({ day }: Move) =>
       trade.kind === "SELL" ? day <= trade.boughtOn : day < trade.boughtOn;
     while (waiting.length > 0 && isBefore(waiting[0])) lots = moveLots(lots, waiting.shift()!);
+  };
+  /** They cost what was paid, unless they took over the cost of other coins. */
+  const buy = (trade: Purchase, cost = trade.paidUsd) => {
+    moveUntil(trade);
+    const { boughtOn, amount } = trade;
+    const place = trade.place ?? undefined;
+    lots.push({ boughtOn, left: amount, each: cost / amount, place, origin: place });
+  };
+  const sell = (trade: Purchase): SoldLot<Coin>[] => {
+    moveUntil(trade);
     const each = trade.paidUsd / trade.amount;
     const place = trade.place ?? undefined;
-    if (trade.kind === "BUY") {
-      lots.push({ boughtOn: trade.boughtOn, left: trade.amount, each, place, origin: place });
-      continue;
-    }
     const soldOn = trade.boughtOn;
     const parts: SoldLot<Coin>[] = [];
     let rest = trade.amount;
-    const isApart = place !== undefined && soldOn >= apartSince;
+    const isApart = place !== undefined && soldOn >= apartSince(method);
     const nextLot = () =>
       (isApart &&
         (lots.find((l) => l.place && samePlace(l.place, place)) ?? lots.find((l) => !l.place))) ||
@@ -145,7 +191,7 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[], apartSince: s
         receivedUsd: cents(amount * each),
         costUsd: cents(amount * lot.each),
         gainUsd: null,
-        isLong: isLongTerm(lot.boughtOn, soldOn),
+        isLong: isLongTerm(lot.boughtOn, soldOn, method),
         ...(place && { place }),
         ...(place && lot.origin && !samePlace(lot.origin, place) && { movedFrom: lot.origin }),
         ...(place && lot.place && !samePlace(lot.place, place) && { isAssumed: true }),
@@ -166,22 +212,71 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[], apartSince: s
     for (const part of parts) {
       if (part.costUsd !== null) part.gainUsd = cents(part.receivedUsd - part.costUsd);
     }
-    sold.push(...parts);
+    return parts;
+  };
+  return { buy, sell, lots: () => lots };
+}
+
+/** Coins with everything that happened to them. */
+export interface CoinBook<Coin> extends CoinTrades<Coin> {
+  moves?: Move[];
+}
+
+/**
+ * What was sold of all coins, the way Portugal counts it. Giving one coin for another isn't a sale
+ * there: the new coin costs what the old one did, and its days begin again. When nobody knows what
+ * the old one cost, it counts as a sale after all, and the new coin costs what it was worth.
+ */
+export function matchPortugal<Coin extends { contract: string }>(coins: CoinBook<Coin>[]) {
+  const books = new Map(
+    coins.map(({ coin, moves }) => [coin.contract, openBook(coin, moves ?? [], "portugal")])
+  );
+  const bookOf = ({ contract }: Coin) => books.get(contract)!;
+  const sold: SoldLot<Coin>[] = [];
+  const swaps: Swap<Coin>[] = [];
+  for (const step of stepByStep(coins, findSwaps(coins))) {
+    if (step.kind === "buy") bookOf(step.coin).buy(step.trade);
+    else if (step.kind === "sell") sold.push(...bookOf(step.coin).sell(step.trade));
+    else if (step.kind === "swap") {
+      const { day, from, to } = step;
+      const parts = bookOf(from.coin).sell(from.trade);
+      if (parts.some((part) => part.costUsd === null)) {
+        sold.push(...parts);
+        bookOf(to.coin).buy(to.trade);
+      } else {
+        swaps.push({ day, from, to });
+        bookOf(to.coin).buy(to.trade, addUpLots(parts).costUsd);
+      }
+    }
   }
-  return { sold, lots };
+  const lots = new Map(
+    [...books].map(([contract, book]) => [contract, book.lots().map(toOpenLot)])
+  );
+  return { sold, swaps, lots };
 }
 
 /**
  * How the cost of what was sold is counted: the coins bought first, the average of all, or the way
- * the United Kingdom, Germany or Australia does it.
+ * a country of its own does it.
  */
-export const TAX_METHODS = ["first", "average", "uk", "germany", "australia"] as const;
+export const TAX_METHODS = [
+  "first",
+  "average",
+  "uk",
+  "germany",
+  "australia",
+  "spain",
+  "france",
+  "portugal",
+  "brazil",
+] as const;
 export type TaxMethod = (typeof TAX_METHODS)[number];
 
 /** Those where the coins bought first go first, and that aren't the United States. */
-export type LotMethod = "germany" | "australia";
+const LOT_METHODS = ["germany", "australia", "spain", "portugal"] as const;
+export type LotMethod = (typeof LOT_METHODS)[number];
 export const isLotMethod = (method: TaxMethod): method is LotMethod =>
-  method === "germany" || method === "australia";
+  LOT_METHODS.some((own) => own === method);
 
 /** The money each country wants its taxes in. */
 export const METHOD_CURRENCY: Record<TaxMethod, string> = {
@@ -190,7 +285,18 @@ export const METHOD_CURRENCY: Record<TaxMethod, string> = {
   uk: "GBP",
   germany: "EUR",
   australia: "AUD",
+  spain: "EUR",
+  france: "EUR",
+  portugal: "EUR",
+  brazil: "BRL",
 };
+
+/**
+ * Those with limits in their own money, or rules that only make sense in it. A report in another
+ * would say something else.
+ */
+export const isOwnMoneyOnly = (method: TaxMethod) =>
+  isLotMethod(method) || method === "france" || method === "brazil";
 
 export const readMethod = (value: unknown): TaxMethod =>
   TAX_METHODS.find((method) => method === value) ?? "first";
@@ -233,7 +339,6 @@ export function matchAverage<Coin>(coin: Coin, trades: Purchase[]): SoldLot<Coin
 }
 
 const UK_DAYS = 30;
-const DAY_MS = 24 * 60 * 60 * 1000;
 
 /**
  * What was sold of one coin, matched the way HMRC describes in its Cryptoassets Manual from
@@ -485,6 +590,59 @@ export const AUSTRALIA_NOTES = [
   "This is a record to help you, not tax advice.",
 ];
 
+export const SPAIN_NOTES = [
+  "The coins you bought first count as sold first, wherever they are. Spain takes all your wallets and exchanges together.",
+  "How long you kept a coin doesn't matter. What you gain in a year goes with your savings income, taxed at 19% up to €6,000, 21% up to €50,000, 23% up to €200,000, and more above that.",
+  "Losses come off gains of the same year first, then off up to a quarter of your interest, dividends and staking. What is left counts in the next four years.",
+  "Buying a coin back soon after selling it at a loss can delay that loss. It isn't clear which waiting time goes for coins, two months or a year, so ask before you count on it.",
+  "Staking counts as savings income in the year it came in. Coins someone gave you for free count apart from that.",
+  "If your coins at foreign exchanges were worth more than €50,000 at the end of the year, you may have to report them on form 721.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "This is a record to help you, not tax advice.",
+];
+
+/** How swaps are found, for the countries that don't tax them. */
+export const SWAP_NOTE =
+  "Folioheron takes a sale and a purchase of about the same value on the same day as a swap. Check the list of swaps: if you had money in between, that sale does count.";
+/** The other way around: imports only write down the coin that was sold. */
+export const DOLLAR_COIN_NOTE =
+  "Swapping a coin for a dollar coin such as USDC isn't taxed either. If only the sale is written down, it counts here as if you got money, so write down the purchase of the dollar coin too.";
+
+export const FRANCE_NOTES = [
+  "France looks at all your coins as one. A sale costs the part of everything you paid that it is of everything your coins were worth just before.",
+  "So every coin you own has to be written down, wherever it is. A missing one makes the result wrong.",
+  "Swapping one coin for another isn't taxed. Selling for money, or paying with a coin, is.",
+  SWAP_NOTE,
+  DOLLAR_COIN_NOTE,
+  "When all your sales of a year bring in €305 or less together, none of it is taxed. Above that, the whole gain is taxed at 31.4% since 2026, or like your other income if you choose that.",
+  "A loss only comes off gains of the same year. What is left is lost.",
+  "The gains go on form 2086, line by line, and the result on form 2042 C. Accounts at foreign exchanges go on form 3916-bis.",
+  "What your coins were worth goes by their price around noon on the day of the sale.",
+  "This is a record to help you, not tax advice.",
+];
+
+export const PORTUGAL_NOTES = [
+  "Coins you kept for 365 days or more are tax-free in Portugal, and a loss on them doesn't count either. For the others, the gain of the year is taxed at 28%, or like your other income if you choose that.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own.",
+  "Swapping one coin for another isn't taxed. The new coin takes over what the old one cost, and its 365 days begin again.",
+  SWAP_NOTE,
+  DOLLAR_COIN_NOTE,
+  "Losses come off gains of the same year. What is left only counts in the next five years if you choose to have them taxed like your other income.",
+  "The 365 days don't help when the exchange or the buyer is in a country without a tax agreement with Portugal.",
+  "Staking paid in coins is usually only taxed when you sell those. Here they cost what they were worth on the day they came in, so ask how to report them.",
+  "This is a record to help you, not tax advice.",
+];
+
+export const BRAZIL_NOTES = [
+  "Each coin you sell counts as costing the average of all you had of it that day, in reais, wherever it was.",
+  "In a month in which all your sales together bring in R$35,000 or less, no gain is taxed. Above that, all gains of that month are, at 15% up to R$5 million and more above it.",
+  "The tax is due by the last working day of the next month, with a DARF under code 1897.",
+  "A loss doesn't come off gains, so each sale that made something counts in full.",
+  "All of this is for coins at an exchange in Brazil or in your own wallet. For coins at an exchange abroad there is no R$35,000: their gains are taxed at 15% once a year, after losses abroad.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "This is a record to help you, not tax advice.",
+];
+
 /** What to know before using a report, by the way its cost is counted. */
 export const METHOD_NOTES: Record<TaxMethod, string[]> = {
   first: TAX_NOTES,
@@ -492,4 +650,8 @@ export const METHOD_NOTES: Record<TaxMethod, string[]> = {
   uk: UK_NOTES,
   germany: GERMANY_NOTES,
   australia: AUSTRALIA_NOTES,
+  spain: SPAIN_NOTES,
+  france: FRANCE_NOTES,
+  portugal: PORTUGAL_NOTES,
+  brazil: BRAZIL_NOTES,
 };

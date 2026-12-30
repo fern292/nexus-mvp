@@ -796,6 +796,24 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   expect((await australia).suggestedFilename()).toMatch(
     /^folioheron-australia-taxes-\d+-\d\d\.xlsx$/
   );
+  // The others each look at something else: savings, everything together, 365 days, and months.
+  for (const [rules, title, seen, name] of [
+    ["Spanish rules", "Spanish tax report", /^Taxed in 20\d\d$/, "spain"],
+    ["French rules", "French tax report", /^Sold for money$/, "france"],
+    ["Portuguese rules", "Portuguese tax report", /^Tax-free$/, "portugal"],
+    ["Brazilian rules", "Brazilian tax report", /^By month$/, "brazil"],
+  ] as const) {
+    await page.getByRole("button", { name: rules }).click();
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await shot(page, `taxes-${name}`, project.name);
+    const file = page.waitForEvent("download");
+    await page.getByRole("link", { name: /^Download 20\d\d for Excel/ }).click();
+    expect((await file).suggestedFilename()).toMatch(
+      new RegExp(`^folioheron-${name}-taxes-\\d+\\.xlsx$`)
+    );
+  }
   await page.getByRole("button", { name: "Average cost" }).click();
   await expect(page.getByRole("heading", { name: "Tax report at average cost" })).toBeVisible();
   await page.reload();
@@ -2421,6 +2439,19 @@ test("says which losses someone could use", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Australia" }).click();
   await expect(total).toHaveText(/^A\$[\d,]+\.\d\d$/);
   await shot(page, "losses-australia", project.name);
+  await page.getByRole("button", { name: "Spain" }).click();
+  await expect(page.getByText("Left over")).toBeVisible();
+  await shot(page, "losses-spain", project.name);
+  // All coins count as one in France, and this one cost a lot.
+  await page.getByRole("button", { name: "France" }).click();
+  await expect(page.getByText("Lost", { exact: true })).toBeVisible();
+  await shot(page, "losses-france", project.name);
+  await page.getByRole("button", { name: "Portugal" }).click();
+  await expect(page.getByText(/None of your coins would sell at a loss/)).toBeVisible();
+  await page.getByRole("button", { name: "Brazil" }).click();
+  await expect(total).toHaveText(/^R\$/);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "losses-brazil", project.name);
   await page.getByRole("button", { name: "Canada" }).click();
   // It is remembered, also on the page about selling.
   await page.goto("/portfolio/sell");
@@ -2480,6 +2511,18 @@ test("says what selling today would do", async ({ page }, { project }) => {
   await expect(page.getByText(/get the discount from/).first()).toBeVisible();
   await expect(rows.first()).toContainText("A$");
   await shot(page, "sell-australia", project.name);
+  for (const [country, seen, money] of [
+    ["Spain", "Taxed this year", "€"],
+    ["France", "France counts the same part of every sale", "€"],
+    ["Portugal", "Kept for less than 365 days", "€"],
+    ["Brazil", "Taxed this month", "R$"],
+  ]) {
+    await page.getByRole("button", { name: country }).click();
+    await expect(page.getByText(seen).first()).toBeVisible();
+    await expect(rows.first()).toContainText(money);
+    await expectNoSidewaysScroll(page);
+    await shot(page, `sell-${country.toLowerCase()}`, project.name);
+  }
   await page.getByRole("button", { name: "Canada" }).click();
   await page.goto("/portfolio/taxes");
   await expect(page.getByRole("button", { name: "Average cost" })).toHaveAttribute(

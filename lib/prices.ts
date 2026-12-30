@@ -193,6 +193,40 @@ export async function getDailyPrices(
   return prices;
 }
 
+/** What several tokens cost around noon on several days, by day and then by token. */
+export async function getPricesOnDays(
+  contracts: string[],
+  days: string[]
+): Promise<Map<string, Map<string, number>>> {
+  // One question for each day, or one for each stretch of a token, whichever are fewer.
+  if (days.length <= contracts.length) {
+    const found = await Promise.all(
+      days.map(async (day) => [day, await getPricesOnDay(contracts, day)] as const)
+    );
+    return new Map(found);
+  }
+  const byDay = new Map(days.map((day) => [day, new Map<string, number>()] as const));
+  await Promise.all(
+    contracts.map(async (contract) => {
+      const prices = await getDailyPrices(contract, days);
+      for (const [day, own] of byDay) {
+        const price = prices.get(day);
+        if (price !== undefined) own.set(contract, price);
+      }
+    })
+  );
+  return byDay;
+}
+
+async function getPricesOnDay(contracts: string[], day: string) {
+  const prices = new Map<string, number>();
+  for (let i = 0; i < contracts.length; i += BATCH_SIZE) {
+    const some = await getPricesOn(contracts.slice(i, i + BATCH_SIZE), new Date(day));
+    for (const [contract, price] of some) prices.set(contract, price);
+  }
+  return prices;
+}
+
 const YEAR_DAYS = 365;
 /** With fewer days than this, a highest price says little. */
 const MIN_DAYS = 30;
