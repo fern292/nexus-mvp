@@ -3413,4 +3413,30 @@ export const fr: Words = {
   "so far": "pour l'instant",
   "These months together": "Ces mois ensemble",
   "The whole year": "Toute l'année",
+  "Which coins have many more to come?": "De quelles cryptos en reste-t-il beaucoup à venir ?",
+  "The 100 largest coins with how many of each are out already and how many are still to come, which can weigh on the price.":
+    "Les 100 plus grandes cryptos, avec la part déjà en circulation et celle encore à venir, ce qui peut peser sur le prix.",
+  "{0} of these {1} coins have more than a quarter still to come.":
+    "Pour {0} de ces {1} cryptos, plus d'un quart est encore à venir.",
+  "Coins to come often belong to the team and early investors, who paid far less than today's price.":
+    "Les jetons à venir appartiennent souvent à l'équipe et aux premiers investisseurs, qui ont payé bien moins que le prix du jour.",
+  "Most still to come first": "D'abord celles qui en ont le plus à venir",
+  "Fewest still to come first": "D'abord celles qui en ont le moins à venir",
+  "It matters how fast they come. Bitcoin's last coins take more than a hundred years, while others release most of theirs in a few.":
+    "La vitesse compte. Les derniers bitcoins mettront plus de cent ans à arriver, alors que d'autres cryptos en libèrent la plupart en quelques années.",
+  "New coins are often sold by whoever gets them. If no more people want to buy, that pushes the price down.":
+    "Ceux qui reçoivent les nouveaux jetons les vendent souvent. S'il n'y a pas plus d'acheteurs, cela fait baisser le prix.",
+  "no fixed limit": "sans limite fixe",
+  "Projects report these numbers themselves, and some destroy coins again or never release them all.":
+    "Les projets donnent eux-mêmes ces chiffres, et certains détruisent des jetons ou ne les libèrent jamais tous.",
+  "Stablecoins are left out, as they are made and destroyed all the time.":
+    "Les stablecoins n'y sont pas, car on en crée et en détruit sans cesse.",
+  "Still to come": "Encore à venir",
+  "The largest coins, and how many of each aren't out yet":
+    "Les plus grandes cryptos, et la part de chacune qui n'est pas encore sortie",
+  "The numbers aren't here yet. Try again in a few minutes.":
+    "Les chiffres ne sont pas encore là. Réessayez dans quelques minutes.",
+  "Without a fixed limit, only coins that exist but can't be sold yet are counted. New ones can be added to those forever.":
+    "Sans limite fixe, seuls comptent les jetons qui existent mais ne peuvent pas encore être vendus. De nouveaux peuvent toujours s'y ajouter.",
+  "Worth at today's price": "Valeur au prix du jour",
 };

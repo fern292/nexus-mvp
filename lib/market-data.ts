@@ -104,6 +104,8 @@ interface Quote {
   market_cap_rank: number | null;
   total_volume: number | null;
   circulating_supply: number | null;
+  total_supply?: number | null;
+  max_supply?: number | null;
   price_change_percentage_1h_in_currency: number | null;
   price_change_percentage_24h_in_currency: number | null;
   price_change_percentage_7d_in_currency: number | null;
@@ -281,6 +283,25 @@ export async function readHighs(): Promise<MarketHighs> {
   return (row?.data ?? {}) as unknown as MarketHighs;
 }
 
+/** How many of each coin exist, also locked ones, and the most there will ever be, by its id. */
+export type MarketSupplies = Record<string, { total: number | null; max: number | null }>;
+const SUPPLIES = "supplies";
+
+/** Keep the numbers of coins that came along with the prices. */
+async function saveSupplies(quotes: Quote[]) {
+  const supplies: MarketSupplies = {};
+  for (const { id, total_supply, max_supply } of quotes) {
+    const [total, max] = [amount(total_supply), amount(max_supply)];
+    if (total || max) supplies[id] = { total, max };
+  }
+  if (Object.keys(supplies).length > 0) await save(SUPPLIES, supplies);
+}
+
+export async function readSupplies(): Promise<MarketSupplies> {
+  const row = await prisma.marketData.findUnique({ where: { key: SUPPLIES } });
+  return (row?.data ?? {}) as unknown as MarketSupplies;
+}
+
 export async function readTrends(): Promise<MarketTrends> {
   const row = await prisma.marketData.findUnique({ where: { key: "trends" } });
   return (row?.data ?? {}) as unknown as MarketTrends;
@@ -324,7 +345,7 @@ async function readTotals(): Promise<MarketTotals | null> {
 
 async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
   const kept = await prisma.marketData.findMany({
-    where: { key: { in: ["trends", HIGHS] } },
+    where: { key: { in: ["trends", HIGHS, SUPPLIES] } },
     select: { key: true, fetchedAt: true },
   });
   const trendsAt = kept.find((r) => r.key === "trends")?.fetchedAt;
@@ -361,7 +382,9 @@ async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
     }
   }
   if (withTrends) await saveTrends([...top, ...extraQuotes]);
-  if (withTrends || !kept.some((r) => r.key === HIGHS)) await saveHighs([...top, ...extraQuotes]);
+  const isDue = (key: string) => withTrends || !kept.some((r) => r.key === key);
+  if (isDue(HIGHS)) await saveHighs([...top, ...extraQuotes]);
+  if (isDue(SUPPLIES)) await saveSupplies([...top, ...extraQuotes]);
   return [...(await withKeys(top, known, true)), ...others];
 }
 

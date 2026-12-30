@@ -16,6 +16,7 @@ import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
+import { COINS_TO_COME } from "@/lib/supply-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
@@ -47,6 +48,7 @@ const PAGES = new Set([
   NETWORK_FEES,
   STABLECOINS,
   RECORDS,
+  COINS_TO_COME,
   MOOD,
   HALVING,
   MONTHS,

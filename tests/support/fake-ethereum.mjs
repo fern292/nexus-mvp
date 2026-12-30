@@ -106,6 +106,9 @@ function market(url) {
     // Half of their record, but for one that is past it since it was written down.
     ath: quote.current_price * (id === "kaspa" ? 0.9 : 2),
     ath_date: "2025-10-06T18:57:42.558Z",
+    // Half of the first filler is locked, and there will be 21 million bitcoins.
+    total_supply: quote.circulating_supply * (id === "filler-1" ? 2 : 1),
+    max_supply: { bitcoin: 21e6, chainlink: 1e9 }[id] ?? null,
     ...quote,
     ...(url.searchParams.get("sparkline") === "true" && {
       sparkline_in_7d: {

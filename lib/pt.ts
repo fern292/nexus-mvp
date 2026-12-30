@@ -3369,4 +3369,30 @@ export const pt: Words = {
   "so far": "até agora",
   "These months together": "Estes meses juntos",
   "The whole year": "O ano inteiro",
+  "Which coins have many more to come?": "De quais moedas ainda faltam muitas?",
+  "The 100 largest coins with how many of each are out already and how many are still to come, which can weigh on the price.":
+    "As 100 maiores moedas, com quantas de cada uma já estão em circulação e quantas ainda estão por vir, o que pode pesar no preço.",
+  "{0} of these {1} coins have more than a quarter still to come.":
+    "Em {0} destas {1} moedas, mais de um quarto ainda está por vir.",
+  "Coins to come often belong to the team and early investors, who paid far less than today's price.":
+    "As moedas que faltam costumam ser da equipe e dos primeiros investidores, que pagaram muito menos que o preço de hoje.",
+  "Most still to come first": "Primeiro as que mais têm por vir",
+  "Fewest still to come first": "Primeiro as que menos têm por vir",
+  "It matters how fast they come. Bitcoin's last coins take more than a hundred years, while others release most of theirs in a few.":
+    "Importa a rapidez com que chegam. Os últimos bitcoins levam mais de cem anos, enquanto outras moedas liberam a maior parte em poucos.",
+  "New coins are often sold by whoever gets them. If no more people want to buy, that pushes the price down.":
+    "Quem recebe moedas novas muitas vezes as vende. Se não houver mais gente querendo comprar, isso empurra o preço para baixo.",
+  "no fixed limit": "sem limite fixo",
+  "Projects report these numbers themselves, and some destroy coins again or never release them all.":
+    "Os próprios projetos informam esses números, e alguns voltam a destruir moedas ou nunca liberam todas.",
+  "Stablecoins are left out, as they are made and destroyed all the time.":
+    "As stablecoins ficam de fora, pois são criadas e destruídas o tempo todo.",
+  "Still to come": "Por vir",
+  "The largest coins, and how many of each aren't out yet":
+    "As maiores moedas e quantas de cada uma ainda não saíram",
+  "The numbers aren't here yet. Try again in a few minutes.":
+    "Os números ainda não estão aqui. Tente de novo em alguns minutos.",
+  "Without a fixed limit, only coins that exist but can't be sold yet are counted. New ones can be added to those forever.":
+    "Sem um limite fixo, só contam as moedas que existem mas ainda não podem ser vendidas. Sempre podem surgir novas.",
+  "Worth at today's price": "Valor ao preço de hoje",
 };

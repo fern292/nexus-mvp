@@ -41,6 +41,7 @@ import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
+import { COINS_TO_COME } from "@/lib/supply-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { every } from "@/lib/in-use";
@@ -139,6 +140,7 @@ const MORE = [
   [MONTHS, "Bitcoin month by month"],
   [STAKING, "Staking calculator"],
   [RECORDS, "How far from their record?"],
+  [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
   [CHECK_ADDRESS, "Check an address before you send"],
   [NETWORK_FEES, "What does it cost to send right now?"],

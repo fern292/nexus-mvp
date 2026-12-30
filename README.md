@@ -147,6 +147,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Market mood:** `/market/mood` is one number from 0 for fear to 100 for greed, with how it was over the last year. Four things count a quarter
   each: Bitcoin against its average of 90 days, how many of the 20 largest coins cost more than a month ago, how calm Bitcoin's month was, and
   how far it is below its high of a year. The page explains each. `lib/mood.ts` has the arithmetic, and it is worked out once an hour while someone looks.
+- **Coins still to come:** `/market/coins-to-come` lists the 100 largest coins with how many of each aren't out yet, and what those would cost at today's
+  price. The numbers arrive with the market list and are kept once an hour (`readSupplies` in `lib/market-data.ts`). A coin without a fixed limit
+  is measured by the ones that exist but are locked.
 - **Bitcoin month by month:** `/market/bitcoin-months` shows how much the price rose or fell in each month since May 2013, year by year, and how often
   each month of the calendar ended higher. Only the price on the first day of each month is kept (`lib/read-months.ts`), and past ones are asked for once.
 - **Staking calculator:** `/market/staking` says what a coin could earn in a year, and what is left of that when its price falls. The rates come from
