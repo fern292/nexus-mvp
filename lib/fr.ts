@@ -3393,4 +3393,24 @@ export const fr: Words = {
     "Ceux qui font du staking pour vous peuvent faire faillite ou être piratés, et les récompenses peuvent être imposées. Aucun service honnête ne demande votre phrase de récupération.",
   "Today's staking rates can't be read just now. You can type one yourself.":
     "Les taux de staking du jour sont illisibles pour l'instant. Vous pouvez en saisir un vous-même.",
+  "Bitcoin month by month": "Bitcoin mois par mois",
+  "How much Bitcoin's price rose or fell in each month since 2013, year by year, and how often each month of the calendar ended higher.":
+    "De combien le prix du Bitcoin a monté ou baissé chaque mois depuis 2013, année par année, et combien de fois chaque mois du calendrier a fini plus haut.",
+  "{0} of {1} years": "{0} années sur {1}",
+  "Are some months better than others?": "Certains mois sont-ils meilleurs que d'autres ?",
+  "Best month": "Meilleur mois",
+  "Worst month": "Pire mois",
+  "Bitcoin ended higher in {0} of {1} months.": "Le Bitcoin a fini plus haut {0} mois sur {1}.",
+  "Ended higher": "A fini plus haut",
+  "From the first day of a month to the first day of the next, around noon in London. Prices from DefiLlama, and today's from CoinGecko. What happened before says little about what comes next.":
+    "Du premier jour d'un mois au premier jour du suivant, vers midi à Londres. Prix de DefiLlama, et celui du jour de CoinGecko. Ce qui s'est passé avant dit peu de choses sur la suite.",
+  "How much the price rose or fell in each month since 2013":
+    "De combien le prix a monté ou baissé chaque mois depuis 2013",
+  "How often each month ended higher, and the change in the middle: as many years were better as were worse. With so few years, chance plays a large part.":
+    "Combien de fois chaque mois a fini plus haut, et la variation du milieu : autant d'années ont été meilleures que pires. Avec si peu d'années, le hasard joue beaucoup.",
+  "In short": "En bref",
+  "In the middle": "Au milieu",
+  "so far": "pour l'instant",
+  "These months together": "Ces mois ensemble",
+  "The whole year": "Toute l'année",
 };

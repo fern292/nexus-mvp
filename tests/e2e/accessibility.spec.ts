@@ -62,6 +62,7 @@ const PAGES = [
   [
     "market/profit",
     "market/staking",
+    "market/bitcoin-months",
     "market/price-box?coin=bitcoin",
     "market/as-large-as/bitcoin/ethereum",
     "guides/crypto-taxes-in-spain",

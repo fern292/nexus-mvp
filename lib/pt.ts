@@ -3349,4 +3349,24 @@ export const pt: Words = {
     "Quem faz staking por você pode quebrar ou ser hackeado, e as recompensas podem ser tributadas. Nenhum serviço honesto pede sua frase de recuperação.",
   "Today's staking rates can't be read just now. You can type one yourself.":
     "As taxas de staking de hoje não podem ser lidas agora. Você pode digitar uma.",
+  "Bitcoin month by month": "Bitcoin mês a mês",
+  "How much Bitcoin's price rose or fell in each month since 2013, year by year, and how often each month of the calendar ended higher.":
+    "Quanto o preço do Bitcoin subiu ou caiu em cada mês desde 2013, ano a ano, e quantas vezes cada mês do calendário terminou mais alto.",
+  "{0} of {1} years": "{0} de {1} anos",
+  "Are some months better than others?": "Alguns meses são melhores que outros?",
+  "Best month": "Melhor mês",
+  "Worst month": "Pior mês",
+  "Bitcoin ended higher in {0} of {1} months.": "O Bitcoin terminou mais alto em {0} de {1} meses.",
+  "Ended higher": "Terminou mais alto",
+  "From the first day of a month to the first day of the next, around noon in London. Prices from DefiLlama, and today's from CoinGecko. What happened before says little about what comes next.":
+    "Do primeiro dia de um mês ao primeiro dia do seguinte, por volta do meio-dia em Londres. Preços da DefiLlama, e o de hoje da CoinGecko. O que aconteceu antes diz pouco sobre o que vem depois.",
+  "How much the price rose or fell in each month since 2013":
+    "Quanto o preço subiu ou caiu em cada mês desde 2013",
+  "How often each month ended higher, and the change in the middle: as many years were better as were worse. With so few years, chance plays a large part.":
+    "Quantas vezes cada mês terminou mais alto, e a variação do meio: houve tantos anos melhores quanto piores. Com tão poucos anos, o acaso pesa bastante.",
+  "In short": "Em resumo",
+  "In the middle": "No meio",
+  "so far": "até agora",
+  "These months together": "Estes meses juntos",
+  "The whole year": "O ano inteiro",
 };

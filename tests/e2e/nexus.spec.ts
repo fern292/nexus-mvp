@@ -3066,6 +3066,17 @@ test("someone works out what staking could earn", async ({ page }, { project }) 
   await expect(page.getByText(/^Type an amount, and what the coin earns/)).toBeVisible();
 });
 
+test("anyone sees how each month went for Bitcoin", async ({ page }, { project }) => {
+  await page.goto("/market/bitcoin-months");
+  const year = page.getByRole("region", { name: "2020" });
+  await expect(year.getByRole("listitem")).toHaveCount(12, { timeout: 30_000 });
+  await expect(year.getByText("The whole year")).toBeVisible();
+  await expect(page.getByText(/^Bitcoin ended higher in \d+ of \d+ months\.$/)).toBeVisible();
+  await expect(page.getByRole("table").getByRole("row")).toHaveCount(13);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "bitcoin-months", project.name);
+});
+
 test("anyone sees when the next Bitcoin halving is", async ({ page }, { project }) => {
   await page.goto("/market/halving");
   const answer = page.getByRole("region", { name: "The answer" });
