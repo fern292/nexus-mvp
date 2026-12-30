@@ -55,7 +55,7 @@ export function FamousView() {
                 </span>
                 <span className="text-soft">{tr(owner.what)}</span>
                 <span className="mt-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2 text-[0.9375rem] text-mute">
-                  <span>
+                  <span suppressHydrationWarning>
                     {wallet.lastMove ? (
                       <>
                         <MoveText move={wallet.lastMove} /> · {tr.ago(wallet.lastMove.createdAt)}

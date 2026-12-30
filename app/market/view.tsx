@@ -569,7 +569,7 @@ export function MarketView() {
         )}
         {market.data && (
           <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 text-sm text-mute">
-            <p>
+            <p suppressHydrationWarning>
               {tr.rich(
                 "Real market data by <0>CoinGecko</0>, from {1}{2}.",
                 (s) => (

@@ -13,6 +13,7 @@ import {
 import { SessionProvider, useSession } from "next-auth/react";
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { Arrivals } from "@/components/Arrivals";
+import { CountPage } from "@/components/CountPage";
 import { FeedbackButton } from "@/components/FeedbackButton";
 import { Mark } from "@/components/icons";
 import { Live } from "@/components/Live";
@@ -172,6 +173,7 @@ export function AppShell({
         <PerAccount>
           <ErrorBoundary>
             <Live />
+            <CountPage />
             <Arrivals>
               <Tour>
                 <Frame>{children}</Frame>

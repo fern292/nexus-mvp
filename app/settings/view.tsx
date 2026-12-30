@@ -121,6 +121,12 @@ function ForTheOwner() {
       action: tr("Look"),
     },
     {
+      title: tr("Visitors"),
+      text: tr("How many come, and what they open."),
+      href: "/visitors",
+      action: tr("Show"),
+    },
+    {
       title: tr("Newsletter"),
       text: tr("Write to everyone who asked for news."),
       href: "/newsletter",

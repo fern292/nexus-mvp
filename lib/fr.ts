@@ -2269,4 +2269,9 @@ export const fr: Words = {
     "Voici les {0} derniers. Les plus anciens sont sur la page de chaque portefeuille.",
   "Open a wallet to be told about its next big move.":
     "Ouvrez un portefeuille pour être averti de son prochain gros mouvement.",
+  Visitors: "Visiteurs",
+  "How many come, and what they open.": "Combien viennent, et ce qu'ils ouvrent.",
+  Show: "Afficher",
+  "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
+    "Folioheron compte combien de fois chaque page est ouverte, et rien sur la personne qui l'a ouverte. Aucun cookie ni numéro ne sert à vous reconnaître, et pour une crypto de votre portfolio, il ne compte pas laquelle c'était.",
 };

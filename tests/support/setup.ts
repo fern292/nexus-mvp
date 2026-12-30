@@ -52,6 +52,7 @@ export function setUpTestWorld() {
     await prisma.famousMove.deleteMany();
     await prisma.attempt.deleteMany();
     await prisma.marketData.deleteMany();
+    await prisma.pageCount.deleteMany();
     forgetMarket();
     await prisma.feedback.deleteMany();
     await prisma.problem.deleteMany();

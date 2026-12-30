@@ -100,7 +100,7 @@ export function FamousOwnerView({ id }: { id: string }) {
         <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-2">
           <Panel title={tr("What it holds")}>
             <p className="font-mono text-3xl font-medium">{tr.price(wallet.totalUsd)}</p>
-            <p className="text-[0.9375rem] text-mute">
+            <p suppressHydrationWarning className="text-[0.9375rem] text-mute">
               {tr("Looked at {0}", tr.ago(wallet.readAt))}
             </p>
             <ul className="mt-3 divide-y divide-line">
@@ -137,7 +137,9 @@ export function FamousOwnerView({ id }: { id: string }) {
                       <span className="min-w-0 flex-1">
                         <MoveText move={move} />
                       </span>
-                      <span className="text-sm text-mute">{tr.ago(move.createdAt)}</span>
+                      <span suppressHydrationWarning className="text-sm text-mute">
+                        {tr.ago(move.createdAt)}
+                      </span>
                     </li>
                   ))}
                 </ul>

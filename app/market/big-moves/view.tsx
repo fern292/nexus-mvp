@@ -76,7 +76,9 @@ export function BigMovesView() {
                     <MoveText move={move} />
                   </span>
                 </span>
-                <span className="text-right text-sm text-mute">{tr.ago(move.createdAt)}</span>
+                <span suppressHydrationWarning className="text-right text-sm text-mute">
+                  {tr.ago(move.createdAt)}
+                </span>
               </Link>
             </li>
           ))}

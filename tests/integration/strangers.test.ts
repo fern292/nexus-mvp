@@ -38,6 +38,7 @@ const OPEN = [
   "app/api/market/logos/[id]/route.ts",
   "app/api/market/route.ts",
   "app/api/market/trends/route.ts",
+  "app/api/visits/count/route.ts",
 ];
 /** These have a password or a signature of their own. */
 const FOR_MACHINES = ["app/api/cron/alerts/route.ts", "app/api/webhooks/alchemy/route.ts"];

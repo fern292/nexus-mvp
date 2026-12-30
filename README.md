@@ -188,6 +188,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   is set to.
 - **Backup:** Settings gives you a file with everything you put in, and can put one back in place of
   what is there. Folioheron keeps no copy of it.
+- **Visitors:** the owner sees how many visits there were and which pages were opened, by day. Only totals are kept:
+  no cookie, address or code that would recognize someone. A visit is a page reached from another site or by typing the address.
 - **Feedback:** people in the demo can say what they think of it. It is kept without a name, an
   email or an IP address. Only the wallets in `OWNER_ADDRESS` can read it, from Settings.
 - **Problems:** when Folioheron itself breaks, or a service it needs stays away for an hour, the owner

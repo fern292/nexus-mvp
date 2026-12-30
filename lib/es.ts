@@ -2231,4 +2231,9 @@ export const es: Words = {
     "Estos son los últimos {0}. Los anteriores están en la página de cada billetera.",
   "Open a wallet to be told about its next big move.":
     "Abre una billetera para que te avisemos de su próximo movimiento grande.",
+  Visitors: "Visitantes",
+  "How many come, and what they open.": "Cuántos vienen y qué abren.",
+  Show: "Mostrar",
+  "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
+    "Folioheron cuenta cuántas veces se abre cada página, y nada sobre quién la abrió. No usa ninguna cookie ni número para reconocerte, y de una moneda de tu portafolio no cuenta cuál era.",
 };

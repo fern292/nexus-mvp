@@ -14,6 +14,7 @@ import { sendPlanReminders } from "@/lib/plans";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { deleteOldProblems } from "@/lib/problems";
+import { deleteOldVisits } from "@/lib/visits";
 import { watchWallets } from "@/lib/wallet-events";
 import { sendDueSummaries } from "@/lib/weekly-summary";
 import { thinOutWalletValues } from "@/lib/value-history";
@@ -84,6 +85,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
   await deleteExpiredDemoUsers();
   await lockStored("all");
   await deleteOldProblems();
+  await deleteOldVisits();
   await thinOutWalletValues();
 
   const olderThan = (hours: number) => [

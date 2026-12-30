@@ -324,8 +324,17 @@ test("search engines can read the pages open to all, and are kept off the rest",
   await expect(page.getByRole("link", { name: /^Tether/ })).toBeVisible();
   await page.goto("/market/kaspa");
   await expect(page.getByText("Kaspa is money & more.")).toBeVisible();
-  // Now that everything is there, the browser has to agree with what the server wrote.
-  for (const path of ["/", "/market", "/market/kaspa", "/market/famous-wallets/tether"]) {
+  // Now that everything is there, the browser has to agree with what the server wrote, also when
+  // minutes went by in between.
+  await page.clock.setSystemTime(Date.now() + 3 * 60_000);
+  for (const path of [
+    "/",
+    "/market",
+    "/market/kaspa",
+    "/market/famous-wallets",
+    "/market/famous-wallets/tether",
+    "/market/big-moves",
+  ]) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
     await page.waitForLoadState("networkidle");
@@ -1469,6 +1478,13 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   );
   await expectNoSidewaysScroll(owner);
   await shot(owner, "feedback", project.name);
+  await owner.goto("/settings");
+  await owner.getByRole("link", { name: "Show", exact: true }).click();
+  // This test came to the front page itself, before it signed in.
+  await expect(owner.getByRole("row", { name: /^Home/ })).toBeVisible();
+  await owner.getByText("Show as a table").click();
+  await expectNoSidewaysScroll(owner);
+  await shot(owner, "visitors", project.name);
   await owner.goto("/settings");
   await owner.getByRole("link", { name: "Write", exact: true }).click();
   await expect(owner.getByText(/asked for news/)).toBeVisible();

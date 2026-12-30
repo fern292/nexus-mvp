@@ -141,6 +141,10 @@ export interface Tr {
   usdShort: (value: number | null | undefined) => string;
   /** Someone's own, and which way it went as well. */
   gain: (value: number) => string;
+  /**
+   * On a page that the server writes too, what it is in needs `suppressHydrationWarning`: a minute
+   * can pass before the browser gets to it.
+   */
   ago: (date: string | Date) => string;
   /** "A, B and C" */
   list: (names: string[]) => string;

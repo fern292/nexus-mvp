@@ -441,6 +441,17 @@ model Attempt {
   @@index([resetAt])
 }
 
+// How often a page was opened on a day, and how often someone came to it from elsewhere. Nothing
+// about who. See lib/visits.ts.
+model PageCount {
+  day    DateTime @db.Date
+  page   String
+  views  Int      @default(0)
+  visits Int      @default(0)
+
+  @@id([day, page])
+}
+
 // What the market page shows, fetched once for everyone. See lib/market-data.ts.
 model MarketData {
   key       String    @id
