@@ -71,6 +71,7 @@ const PAGES = [
   ],
   [
     "market/profit",
+    "market/loan",
     "market/staking",
     "market/bitcoin-months",
     "market/price-box?coin=bitcoin",

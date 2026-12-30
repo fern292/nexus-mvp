@@ -37,6 +37,7 @@ import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
+import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
@@ -141,6 +142,7 @@ const MORE = [
   [HALVING, "When is the next Bitcoin halving?"],
   [MONTHS, "Bitcoin month by month"],
   [STAKING, "Staking calculator"],
+  [LOAN, "Crypto loan calculator"],
   [RECORDS, "How far from their record?"],
   [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],

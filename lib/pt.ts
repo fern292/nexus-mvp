@@ -3533,4 +3533,39 @@ export const pt: Words = {
   "You mostly bought when prices were high": "Você comprou principalmente com preços altos",
   "You mostly bought when prices were low": "Você comprou principalmente com preços baixos",
   "Your purchases": "Suas compras",
+  "Borrowing money against your coins? Work out at which price the lender would sell them, and how far the price can fall before that.":
+    "Vai pegar dinheiro emprestado com suas moedas como garantia? Calcule a que preço o credor as venderia e quanto o preço pode cair antes disso.",
+  "Crypto loan calculator": "Calculadora de empréstimo com cripto",
+  "{0} of what they are worth": "{0} do que elas valem",
+  "A lender that goes bankrupt may not give your coins back. That happened with Celsius and BlockFi in 2022.":
+    "Um credor que vai à falência pode não devolver suas moedas. Isso aconteceu com a Celsius e a BlockFi em 2022.",
+  "Coins you put up": "Moedas que você deixa em garantia",
+  "Each lender has its own level, often lower for small coins. It is called the liquidation threshold or liquidation LTV.":
+    "Cada credor tem seu próprio nível, muitas vezes menor para moedas pequenas. Chama-se limite de liquidação ou LTV de liquidação.",
+  "If the price falls": "Se o preço cair",
+  "Interest makes the loan larger every day, so the price at which your coins are sold rises too. Lenders often keep a fee when they sell.":
+    "Os juros aumentam o empréstimo a cada dia, então o preço em que suas moedas são vendidas também sobe. Os credores costumam cobrar uma taxa quando vendem.",
+  "Price of one coin": "Preço de uma moeda",
+  "Price of one coin now": "Preço de uma moeda agora",
+  "See at which price a lender would sell the coins you put up for a loan":
+    "Veja a que preço um credor venderia as moedas que você deixa em garantia",
+  "At which price a lender would sell the coins you put up for a loan.":
+    "A que preço um credor venderia as moedas que você deixa em garantia.",
+  "The last one is what Bitcoin lost from November 2021 to November 2022.":
+    "A última é o que o Bitcoin perdeu de novembro de 2021 a novembro de 2022.",
+  "The lender sells": "O credor vende",
+  "The lender sells once it is": "O credor vende quando chega a",
+  "The lender sells at, in %": "O credor vende ao chegar a, em %",
+  "Your loan is now": "Seu empréstimo é agora",
+  "The price can fall {0} until then.": "O preço pode cair {0} até lá.",
+  "This loan is too large for these coins. The lender would sell them right away.":
+    "Este empréstimo é grande demais para estas moedas. O credor as venderia na hora.",
+  "To get through a fall of {0}, borrow at most": "Para aguentar uma queda de {0}, pegue no máximo",
+  "Type a number in every field. The lender sells at 100% or less.":
+    "Digite um número em cada campo. O credor vende a 100% ou menos.",
+  "What happens": "O que acontece",
+  "You borrow, in {0}": "Você pega emprestado, em {0}",
+  "You keep them, the loan is {0}": "Você fica com elas, o empréstimo é {0}",
+  "Your coins are sold at {0} each": "Suas moedas são vendidas a {0} cada",
+  "Your loan": "Seu empréstimo",
 };

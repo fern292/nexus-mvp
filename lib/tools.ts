@@ -10,6 +10,7 @@ import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { HALVING } from "@/lib/halving";
+import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
 import { MOOD } from "@/lib/mood";
 import { PRICE_BOX } from "@/lib/price-box";
@@ -59,6 +60,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: STAKING,
         name: "Staking calculator",
         about: "What a coin could earn in a year, like interest.",
+      },
+      {
+        href: LOAN,
+        name: "Crypto loan calculator",
+        about: "At which price a lender would sell the coins you put up for a loan.",
       },
       {
         href: HAD_BOUGHT,

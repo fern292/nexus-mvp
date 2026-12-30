@@ -2,11 +2,11 @@
 
 import Link from "next/link";
 import { useId, useState } from "react";
-import { askLabel, MoneyFields } from "@/components/AskFields";
+import { MoneyFields, NumberField } from "@/components/AskFields";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { ShareLink } from "@/components/ShareLink";
-import { cardClass, Change, inputClass, linkClass, Notice, PageHeader } from "@/components/ui";
+import { cardClass, Change, linkClass, Notice, PageHeader } from "@/components/ui";
 import type { Currency } from "@/lib/currency";
 import { formatAmount, formatGain, formatPercent, formatUsd } from "@/lib/format";
 import { isAmount } from "@/lib/had-bought";
@@ -35,37 +35,6 @@ function readTrade(texts: Texts): Trade | null {
   };
   const { amount, buy, sell, buyFee, sellFee } = trade;
   return [amount, buy, sell].every(isAmount) && [buyFee, sellFee].every(isFee) ? trade : null;
-}
-
-function Field({
-  label,
-  text,
-  isRight,
-  onType,
-}: {
-  label: string;
-  text: string;
-  isRight: boolean;
-  onType: (text: string) => void;
-}) {
-  const id = useId();
-  return (
-    <div>
-      <label htmlFor={id} className={askLabel}>
-        {label}
-      </label>
-      <input
-        id={id}
-        inputMode="decimal"
-        autoComplete="off"
-        maxLength={30}
-        value={text}
-        aria-invalid={!isRight}
-        onChange={(e) => onType(e.target.value)}
-        className={inputClass}
-      />
-    </div>
-  );
 }
 
 function Answer({ trade, currency }: { trade: Trade; currency: Currency }) {
@@ -189,25 +158,25 @@ export function ProfitView({ start }: { start: AskedTrade }) {
           onType={type("amount")}
           onAsk={(change) => change.code && setCode(change.code)}
         />
-        <Field
+        <NumberField
           label={tr("Price of one coin when you buy")}
           text={texts.buy}
           isRight={isPrice(texts.buy)}
           onType={type("buy")}
         />
-        <Field
+        <NumberField
           label={tr("Price of one coin when you sell")}
           text={texts.sell}
           isRight={isPrice(texts.sell)}
           onType={type("sell")}
         />
-        <Field
+        <NumberField
           label={tr("Fee when you buy, in %")}
           text={texts.buyFee}
           isRight={isFee(readFee(texts.buyFee))}
           onType={type("buyFee")}
         />
-        <Field
+        <NumberField
           label={tr("Fee when you sell, in %")}
           text={texts.sellFee}
           isRight={isFee(readFee(texts.sellFee))}

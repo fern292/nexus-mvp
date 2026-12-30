@@ -5,6 +5,7 @@ import { appUrl } from "@/lib/config";
 import { bumpyPath, HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
+import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
@@ -36,6 +37,7 @@ const PAGES = [
   BUYING_REGULARLY,
   PROFIT,
   STAKING,
+  LOAN,
   AS_LARGE_AS,
   PRICE_BOX,
   NETWORK_FEES,

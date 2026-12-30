@@ -158,6 +158,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   is measured by the ones that exist but are locked.
 - **Bitcoin month by month:** `/market/bitcoin-months` shows how much the price rose or fell in each month since May 2013, year by year, and how often
   each month of the calendar ended higher. Only the price on the first day of each month is kept (`lib/read-months.ts`), and past ones are asked for once.
+- **Crypto loan calculator:** `/market/loan` says at which price a lender would sell the coins behind a loan, how far away that is, and what past-sized
+  falls would do (`lib/loan.ts`). Nothing that is typed there leaves the browser.
 - **Staking calculator:** `/market/staking` says what a coin could earn in a year, and what is left of that when its price falls. The rates come from
   DefiLlama once a day (`lib/read-staking.ts`): the 30-day average of large staking services, and the middle one where a coin has several. Someone can
   also type their own rate, and nothing they type is sent anywhere.

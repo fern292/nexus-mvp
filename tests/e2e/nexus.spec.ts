@@ -3122,6 +3122,23 @@ test("someone sees whether they bought at a good time", async ({ page }, { proje
   await shot(page, "timing", project.name);
 });
 
+test("anyone sees when a lender would sell their coins", async ({ page }, { project }) => {
+  await page.goto("/market/loan?amount=10000&currency=USD&coins=0.5&price=40000&limit=80");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(
+    answer.getByRole("heading", { name: "Your coins are sold at $25,000.00 each" })
+  ).toBeVisible();
+  await expect(answer.getByText("The price can fall 37.5% until then.")).toBeVisible();
+  await expect(page.getByRole("row", { name: /-25%/ })).toContainText("You keep them");
+  await expect(page.getByRole("row", { name: /-50%/ })).toContainText("The lender sells");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "loan", project.name);
+  await page.getByLabel(/^You borrow/).fill("18000");
+  await expect(answer.getByText(/This loan is too large/)).toBeVisible();
+  await page.getByLabel("Coins you put up").fill("");
+  await expect(page.getByText(/^Type a number in every field/)).toBeVisible();
+});
+
 test("anyone finds a tool among all of them", async ({ page }, { project }) => {
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "All tools" }).click();

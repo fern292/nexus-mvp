@@ -59,6 +59,38 @@ export function CoinField({
   );
 }
 
+/** A number that is kept as it was typed. */
+export function NumberField({
+  label,
+  text,
+  isRight,
+  onType,
+}: {
+  label: string;
+  text: string;
+  isRight: boolean;
+  onType: (text: string) => void;
+}) {
+  const id = useId();
+  return (
+    <div>
+      <label htmlFor={id} className={askLabel}>
+        {label}
+      </label>
+      <input
+        id={id}
+        inputMode="decimal"
+        autoComplete="off"
+        maxLength={30}
+        value={text}
+        aria-invalid={!isRight}
+        onChange={(e) => onType(e.target.value)}
+        className={inputClass}
+      />
+    </div>
+  );
+}
+
 /** How much was bought for, and in which currency. The text is kept as it was typed. */
 export function MoneyFields({
   label,
