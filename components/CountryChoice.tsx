@@ -9,6 +9,8 @@ const COUNTRIES: Array<[method: TaxMethod, name: string]> = [
   ["first", "United States"],
   ["uk", "United Kingdom"],
   ["average", "Canada"],
+  ["germany", "Germany"],
+  ["australia", "Australia"],
 ];
 
 /** Whose taxes a page is about. */

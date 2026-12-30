@@ -11,7 +11,11 @@ const MIN_LOSS_USD = 1;
  * The part of a coin to sell for the largest loss, from 0 to 1. The coins bought first go first, so
  * a purchase that lost money only counts once everything bought before it is sold too.
  */
-export function partWithMostLoss({ held, price, lots }: Sellable<unknown>): number {
+export function partWithMostLoss(
+  { held, price, lots }: Sellable<unknown>,
+  /** Whether coins bought on a day count for taxes when they are sold now. */
+  counts: (boughtOn: string) => boolean = () => true
+): number {
   let amount = 0;
   let gain = 0;
   let best = { amount: 0, gain: -MIN_LOSS_USD };
@@ -19,7 +23,7 @@ export function partWithMostLoss({ held, price, lots }: Sellable<unknown>): numb
     const sold = Math.min(held - amount, lot.amount);
     if (sold <= 0) break;
     amount += sold;
-    gain += sold * (price - lot.each);
+    if (counts(lot.boughtOn)) gain += sold * (price - lot.each);
     if (gain < best.gain) best = { amount, gain };
   }
   return best.amount / held;

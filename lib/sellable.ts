@@ -4,8 +4,10 @@ import { toAmount } from "@/lib/format";
 import { groupMoves } from "@/lib/moves";
 import { owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
+import { NO_GAINS, addSplits, type GainSplit, splitThisYear } from "@/lib/lot-rules";
 import { groupPurchases, inCurrency, readRates } from "@/lib/purchases";
 import { assetsIn } from "@/lib/scope";
+import { type LotMethod, matchSales, METHOD_CURRENCY } from "@/lib/tax-report";
 import {
   gainThisYear,
   PARTS,
@@ -58,8 +60,54 @@ export async function listSellable(userId: string): Promise<Sellable<NamedCoin>[
   );
 }
 
-/** Whose taxes each way is for, and the money those are in. */
-const POOL_CURRENCY: Record<PoolMethod, string> = { uk: "GBP", average: "CAD" };
+/** Those rates, and what a dollar is worth in that money now. */
+async function readRateNow(currency: string, today: string) {
+  const rates = await readRates(currency);
+  const rate = rates?.on(today);
+  if (!rate)
+    throw new ApiError(503, "There are no exchange rates just now. Try again in a minute.");
+  return { rates, rate };
+}
+
+/**
+ * Everything someone could sell, for Germany or Australia, in the money of that country: purchases
+ * at the rate of their day, and today's price at the last rate there is. With it comes what the
+ * sales of this tax year made so far, also of coins that are all gone by now.
+ */
+export async function listLots(userId: string, method: LotMethod) {
+  const currency = METHOD_CURRENCY[method];
+  const today = new Date().toISOString().slice(0, 10);
+  const [{ held, purchases }, moves, { rates, rate }] = await Promise.all([
+    listHeld(userId),
+    groupMoves(userId),
+    readRateNow(currency, today),
+  ]);
+  const trades = new Map(
+    [...purchases].map(([contract, own]) => [contract, inCurrency(own, rates)] as const)
+  );
+  return {
+    currency,
+    soFar: [...trades].reduce<GainSplit>(
+      (sum, [contract, own]) =>
+        addSplits(
+          sum,
+          splitThisYear(matchSales(null, own, moves.get(contract), method), today, method)
+        ),
+      NO_GAINS
+    ),
+    coins: held.map(({ coin, held, price }) =>
+      toSellable(
+        coin,
+        held,
+        price * rate,
+        trades.get(coin.contract) ?? [],
+        moves.get(coin.contract),
+        method
+      )
+    ),
+  };
+}
+
 const NEAR_DAYS = 30;
 
 /**
@@ -68,13 +116,13 @@ const NEAR_DAYS = 30;
  * at the last rate there is.
  */
 export async function listPooled(userId: string, method: PoolMethod) {
-  const currency = POOL_CURRENCY[method];
+  const currency = METHOD_CURRENCY[method];
   const today = new Date().toISOString().slice(0, 10);
   const near = new Date(Date.now() - NEAR_DAYS * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  const [{ held, purchases }, rates] = await Promise.all([listHeld(userId), readRates(currency)]);
-  const rate = rates?.on(today);
-  if (!rate)
-    throw new ApiError(503, "There are no exchange rates just now. Try again in a minute.");
+  const [{ held, purchases }, { rates, rate }] = await Promise.all([
+    listHeld(userId),
+    readRateNow(currency, today),
+  ]);
   const trades = new Map(
     [...purchases].map(([contract, own]) => [contract, inCurrency(own, rates)] as const)
   );

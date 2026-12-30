@@ -33,6 +33,10 @@ it("sells the coins that were bought first, and splits them by how long they wer
     shortUsd: -50,
     unknownUsd: 0,
     next: { day: "2027-06-02", amount: 10 },
+    parts: [
+      { gainUsd: 40, isLong: true },
+      { gainUsd: -50, isLong: false },
+    ],
   });
   expect(sellPart(coin, 0.25, TODAY)).toMatchObject({ longUsd: 35, shortUsd: null, next: null });
 });
@@ -46,6 +50,7 @@ it("says what it doesn't know the cost of", () => {
     shortUsd: null,
     unknownUsd: 30,
     next: null,
+    parts: [],
   });
 });
 

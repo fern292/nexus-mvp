@@ -1825,8 +1825,6 @@ export const pt: Words = {
   "First bought, first sold": "Primeira comprada, primeira vendida",
   "Average cost": "Custo médio",
   "How the cost counts": "Como o custo é contado",
-  "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom has rules of its own.":
-    "Os Estados Unidos contam primeiro as moedas que você comprou antes, e o Canadá o custo médio. O Reino Unido tem regras próprias.",
   "Tax report at average cost": "Relatório fiscal pelo custo médio",
   "What you made by selling, where each coin cost the average of all you had, and what came in as rewards.":
     "O que você ganhou ao vender, em que cada moeda custou a média de todas as que você tinha, e o que entrou como recompensas.",
@@ -1859,8 +1857,6 @@ export const pt: Words = {
     "O Canadá não conta esses prejuízos de imediato se você ainda tinha a moeda 30 dias depois da venda. Os totais acima os contam por inteiro.",
   "The United States still counted such losses in December 2026, and so do the totals above. A bill in Congress would change that for sales after September 14, 2026, so check before you file.":
     "Os Estados Unidos ainda contavam esses prejuízos em dezembro de 2026, e os totais acima também. Um projeto de lei no Congresso mudaria isso para vendas depois de 14 de setembro de 2026, então confira antes de declarar.",
-  "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. Before that bank published daily rates, it is an average of several central banks.":
-    "Cada valor é convertido de dólares americanos para {0} com a taxa do próprio dia, segundo: {1}. Em dias sem taxa, vale a última anterior. Antes de esse banco publicar taxas diárias, é uma média de vários bancos centrais.",
   "Each amount is turned from US dollars into {0} at the rate of its own day, an average of what several central banks published. Some countries want the rate of their own tax office instead.":
     "Cada valor é convertido de dólares americanos para {0} com a taxa do próprio dia, uma média do que vários bancos centrais publicaram. Alguns países pedem a taxa do próprio fisco.",
   "Tax report": "Relatório fiscal",
@@ -2517,4 +2513,117 @@ export const pt: Words = {
     "É descontado dos ganhos acima de £3.000 nos próximos anos",
   "It comes off gains of the three years before, or any later year":
     "É descontado dos ganhos dos três anos anteriores ou de qualquer ano seguinte",
+  "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. For days before the first rate we have from it, it is an average of several central banks.":
+    "Cada valor é convertido de dólares americanos para {0} pela cotação do próprio dia segundo o {1}. Nos dias sem cotação, vale a última anterior. Para os dias antes da primeira cotação que temos desse banco, é uma média de vários bancos centrais.",
+  "Coins you kept for more than a year are tax-free in Germany, and a loss on them doesn't count either. For the others, all of the gain is taxed like your salary.":
+    "Na Alemanha, as moedas que você manteve por mais de um ano são isentas de imposto, e um prejuízo com elas também não conta. Nas outras, todo o ganho é tributado como o seu salário.",
+  "When your gains from private sales in a year stay under €1,000 together, none of it is taxed. From €1,000 on, all of it is. Until 2023 that was €600. It is one limit for everything you sold privately, not only coins.":
+    "Se os seus ganhos com vendas particulares em um ano somarem menos de € 1.000, nada é tributado. A partir de € 1.000, tudo é. Até 2023 eram € 600. É um limite só para tudo o que você vendeu como particular, não apenas moedas.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own. The average cost is allowed too, if you stay with it for that wallet.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro, em cada carteira ou corretora separadamente. O custo médio também é permitido, se você o mantiver para aquela carteira.",
+  "Rewards and staking are taxed apart from this, unless they stay under €256 in a year. Coins you got that way have a year of their own, from the day they came in.":
+    "As recompensas e o staking são tributados à parte, a menos que fiquem abaixo de € 256 em um ano. As moedas recebidas assim têm um ano próprio, a partir do dia em que entraram.",
+  "A loss comes off gains of the same kind only, of this year or another. For that it has to be in your tax return.":
+    "Um prejuízo só é descontado de ganhos do mesmo tipo, deste ano ou de outro. Para isso, precisa estar na sua declaração de imposto.",
+  "The finance ministry proposed in September 2026 to tax coins bought from 2027 on however long you keep them. That wasn't law at the end of December 2026, so check it before you sell.":
+    "Em setembro de 2026, o ministério das finanças propôs tributar as moedas compradas a partir de 2027, não importa por quanto tempo você as mantenha. No fim de dezembro de 2026 isso não era lei, então confira antes de vender.",
+  "Half of the gain on coins you kept for at least 12 months doesn't count, without the day you bought and the day you sold. That is for people who live in Australia for tax.":
+    "Metade do ganho com moedas que você manteve por pelo menos 12 meses não conta, sem o dia da compra e o da venda. Isso vale para quem é residente fiscal na Austrália.",
+  "Losses come off first, before that half is taken. Here they come off gains without a discount first, as that lowers your tax the most.":
+    "Os prejuízos são descontados primeiro, antes de tirar essa metade. Aqui eles saem primeiro dos ganhos sem desconto, pois assim o imposto diminui mais.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own. You may choose other ones when your records show which coins you sold.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro, em cada carteira ou corretora separadamente. Você pode escolher outras quando seus registros mostram quais moedas vendeu.",
+  "The tax year runs from July 1 to June 30. 2025–26 is the one that began on July 1, 2025.":
+    "O ano fiscal vai de 1º de julho a 30 de junho. 2025–26 é o que começou em 1º de julho de 2025.",
+  "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This report doesn't know those new rules yet.":
+    "A partir de 1º de julho de 2027, o desconto dá lugar a um que acompanha a inflação, com imposto de pelo menos 30% sobre esses ganhos. O que as moedas ganharam antes desse dia mantém o desconto antigo. Este relatório ainda não conhece essas novas regras.",
+  "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This page doesn't know those new rules yet.":
+    "A partir de 1º de julho de 2027, o desconto dá lugar a um que acompanha a inflação, com imposto de pelo menos 30% sobre esses ganhos. O que as moedas ganharam antes desse dia mantém o desconto antigo. Esta página ainda não conhece essas novas regras.",
+  "The ATO can refuse a loss when you sell a coin and soon buy it back only for the tax.":
+    "A ATO pode recusar um prejuízo quando você vende uma moeda e logo a recompra só por causa do imposto.",
+  "Kept up to a year {0}": "Até um ano {0}",
+  "Tax-free {0}": "Isento de imposto {0}",
+  "{0} {1} become tax-free on {2}": "{0} {1} ficam isentos de imposto em {2}",
+  "Under 12 months {0}": "Menos de 12 meses {0}",
+  "12 months or more {0}": "12 meses ou mais {0}",
+  "{0} {1} get the discount from {2}": "{0} {1} têm o desconto a partir de {2}",
+  "What you'd gain or lose, and what of it Germany leaves tax-free. Nothing is sold.":
+    "O que você ganharia ou perderia, e que parte fica isenta de imposto na Alemanha. Nada é vendido.",
+  "The coins you bought first count as sold first, wherever they are. Germany looks at each wallet or exchange on its own, so selling in one place can come out differently. The tax report does that with sales you write down.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro, onde quer que estejam. A Alemanha olha cada carteira ou corretora separadamente, então vender em um só lugar pode dar outro resultado. O relatório de impostos faz isso com as vendas que você anota.",
+  "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.":
+    "As compras contam pela cotação do dia do Banco Central Europeu, e o preço de hoje pela última cotação dele.",
+  "What you'd gain or lose, and how much of it Australia counts. Nothing is sold.":
+    "O que você ganharia ou perderia, e quanto disso conta na Austrália. Nada é vendido.",
+  "The coins you bought first count as sold first, wherever they are. You may choose other ones when your records show which coins you sold.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro, onde quer que estejam. Você pode escolher outras quando seus registros mostram quais moedas vendeu.",
+  "Purchases count at the Reserve Bank of Australia's rate of their day, or at an average of several central banks before 2023. Today's price counts at its latest rate.":
+    "As compras contam pela cotação do dia do Banco da Reserva da Austrália, ou, antes de 2023, por uma média de vários bancos centrais. O preço de hoje conta pela última cotação dele.",
+  "Added to your income": "Somado à sua renda",
+  "With all sales of this tax year. {0} of losses is left.":
+    "Com todas as vendas deste ano fiscal. Sobram {0} de prejuízos.",
+  "With all sales of this tax year, after losses and the discount.":
+    "Com todas as vendas deste ano fiscal, depois dos prejuízos e do desconto.",
+  "Taxed this year": "Tributado este ano",
+  "With all sales of this year. From {0} on, all of it counts.":
+    "Com todas as vendas deste ano. A partir de {0}, tudo conta.",
+  "All sales of this year make {0}. Under {1} nothing is taxed.":
+    "Todas as vendas deste ano dão {0}. Abaixo de {1} nada é tributado.",
+  "Counts for taxes.": "Conta para o imposto.",
+  "Tax-free": "Isento de imposto",
+  "Kept for more than a year.": "Mantidas por mais de um ano.",
+  "Kept for less than 12 months": "Menos de 12 meses",
+  "All of a gain counts.": "Todo o ganho conta.",
+  "Kept for 12 months or more": "12 meses ou mais",
+  "Half of a gain counts, once losses are off.":
+    "Metade do ganho conta, depois de descontar os prejuízos.",
+  "Selling a coin at a loss can lower your German taxes on other sales. Here is what you could sell. Nothing is sold.":
+    "Vender uma moeda com prejuízo pode reduzir seu imposto alemão sobre outras vendas. Veja o que você poderia vender. Nada é vendido.",
+  "Only coins you kept for a year or less count. After that a loss is worth nothing for your taxes.":
+    "Só contam as moedas que você manteve por um ano ou menos. Depois disso, um prejuízo não vale nada para o imposto.",
+  "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss that counts.":
+    "As moedas que você comprou primeiro contam como vendidas primeiro. Então, para cada moeda, isto é quanto você venderia, começando pelas mais antigas, para o maior prejuízo que conta.",
+  "When your gains from private sales in a year stay under €1,000 together, none of it is taxed. A loss can bring you under that.":
+    "Se os seus ganhos com vendas particulares em um ano somarem menos de € 1.000, nada é tributado. Um prejuízo pode deixar você abaixo disso.",
+  "Selling a coin at a loss can lower your taxes on gains in Australia. Here is what you could sell. Nothing is sold.":
+    "Vender uma moeda com prejuízo pode reduzir seu imposto sobre ganhos na Austrália. Veja o que você poderia vender. Nada é vendido.",
+  "The tax year ends on June 30. A sale has to happen by then to count for this one.":
+    "O ano fiscal termina em 30 de junho. Uma venda precisa acontecer até lá para contar neste.",
+  "A loss only comes off gains, never off your salary. What is left counts in later years.":
+    "Um prejuízo só é descontado de ganhos, nunca do seu salário. O que sobra conta nos anos seguintes.",
+  "Losses come off before the discount of 50% is taken. So against gains on coins you kept for 12 months or more, a loss saves you half as much.":
+    "Os prejuízos são descontados antes do desconto de 50%. Então, contra ganhos com moedas que você manteve por 12 meses ou mais, um prejuízo economiza metade.",
+  "Don't sell a coin and buy it back soon only for the tax. The ATO can refuse such a loss.":
+    "Não venda uma moeda para recomprá-la logo só por causa do imposto. A ATO pode recusar esse prejuízo.",
+  "Under {0} nothing is taxed anyway.": "Abaixo de {0} nada é tributado de qualquer forma.",
+  "Less than the loss when it comes off gains that get the discount.":
+    "Menos que o prejuízo quando ele sai de ganhos com desconto.",
+  "It comes off gains of the same kind only": "Só é descontado de ganhos do mesmo tipo",
+  "German rules": "Regras alemãs",
+  "Australian rules": "Regras australianas",
+  "All sales with a known cost": "Todas as vendas com custo conhecido",
+  Discount: "Desconto",
+  "Half of the gain on coins you kept for 12 months or more, once losses are off.":
+    "Metade do ganho com moedas que você manteve por 12 meses ou mais, depois de descontar os prejuízos.",
+  "From {0} on, all of it counts.": "A partir de {0}, tudo conta.",
+  "Under {0} nothing is taxed.": "Abaixo de {0} nada é tributado.",
+  "{0} of losses is left for later years.": "Sobram {0} de prejuízos para os anos seguintes.",
+  "After losses and the discount.": "Depois dos prejuízos e do desconto.",
+  "Taxed in {0}": "Tributado em {0}",
+  "What you sold them for, less what they cost.":
+    "O que você recebeu por elas, menos o que custaram.",
+  "Coins you kept for more than a year. Neither a gain nor a loss on them counts.":
+    "Moedas que você manteve por mais de um ano. Nem ganho nem prejuízo conta.",
+  "Half of what is left of these gains counts, once losses are off.":
+    "Conta metade do que sobra desses ganhos, depois de descontar os prejuízos.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Germany taxes that as income, unless it stays under €256 in the year with other income of that kind.":
+    "{0} entraram como recompensas em {1}, contados pelo valor do dia. A Alemanha tributa isso como renda, a menos que fique abaixo de € 256 no ano junto com outras rendas desse tipo.",
+  "{0} came in as rewards in {1}, counted at what they were worth on the day. Australia usually taxes that as income.":
+    "{0} entraram como recompensas em {1}, contados pelo valor do dia. A Austrália costuma tributar isso como renda.",
+  "German tax report": "Relatório de impostos da Alemanha",
+  "Australian tax report": "Relatório de impostos da Austrália",
+  "The United States counts the coins you bought first, and Canada the average cost. The United Kingdom, Germany and Australia have rules of their own.":
+    "Os Estados Unidos contam as moedas que você comprou primeiro, e o Canadá o custo médio. O Reino Unido, a Alemanha e a Austrália têm regras próprias.",
+  Germany: "Alemanha",
+  Australia: "Austrália",
 };

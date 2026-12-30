@@ -40,6 +40,8 @@ const cents = (usd: number) => Math.round(usd * 100) / 100;
 
 /** From this day on the IRS looks at each wallet or account on its own. Before, at all together. */
 const PLACES_APART_SINCE = "2025-01-01";
+/** For countries that always did. */
+const ALWAYS = "";
 const samePlace = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 /** Coins that were bought together and are in one place. */
@@ -81,8 +83,12 @@ function moveLots(lots: Lot[], { amount, from, to }: Move): Lot[] {
  * have come from elsewhere: first from purchases without a place, then from other places.
  * Coins that were moved keep the day they were bought and what they cost.
  */
-export const matchSales = <Coin>(coin: Coin, trades: Purchase[], moves: Move[] = []) =>
-  walk(coin, trades, moves).sold;
+export const matchSales = <Coin>(
+  coin: Coin,
+  trades: Purchase[],
+  moves: Move[] = [],
+  method: LotMethod | "first" = "first"
+) => walk(coin, trades, moves, method === "first" ? PLACES_APART_SINCE : ALWAYS).sold;
 
 /** Coins that were bought together and weren't sold yet, with what each of them cost. */
 export interface OpenLot {
@@ -92,14 +98,20 @@ export interface OpenLot {
 }
 
 /** The purchases that are left after all sales, the earliest first. */
-export const openLots = (trades: Purchase[], moves: Move[] = []): OpenLot[] =>
-  walk(null, trades, moves).lots.map(({ boughtOn, left, each }) => ({
-    boughtOn,
-    amount: left,
-    each,
-  }));
+export const openLots = (
+  trades: Purchase[],
+  moves: Move[] = [],
+  method: LotMethod | "first" = "first"
+): OpenLot[] =>
+  walk(null, trades, moves, method === "first" ? PLACES_APART_SINCE : ALWAYS).lots.map(
+    ({ boughtOn, left, each }) => ({
+      boughtOn,
+      amount: left,
+      each,
+    })
+  );
 
-function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
+function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[], apartSince: string) {
   let lots: Lot[] = [];
   const sold: SoldLot<Coin>[] = [];
   const waiting = [...moves].sort((a, b) => a.day.localeCompare(b.day));
@@ -117,7 +129,7 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
     const soldOn = trade.boughtOn;
     const parts: SoldLot<Coin>[] = [];
     let rest = trade.amount;
-    const isApart = place !== undefined && soldOn >= PLACES_APART_SINCE;
+    const isApart = place !== undefined && soldOn >= apartSince;
     const nextLot = () =>
       (isApart &&
         (lots.find((l) => l.place && samePlace(l.place, place)) ?? lots.find((l) => !l.place))) ||
@@ -161,10 +173,24 @@ function walk<Coin>(coin: Coin, trades: Purchase[], moves: Move[]) {
 
 /**
  * How the cost of what was sold is counted: the coins bought first, the average of all, or the way
- * the United Kingdom does it.
+ * the United Kingdom, Germany or Australia does it.
  */
-export const TAX_METHODS = ["first", "average", "uk"] as const;
+export const TAX_METHODS = ["first", "average", "uk", "germany", "australia"] as const;
 export type TaxMethod = (typeof TAX_METHODS)[number];
+
+/** Those where the coins bought first go first, and that aren't the United States. */
+export type LotMethod = "germany" | "australia";
+export const isLotMethod = (method: TaxMethod): method is LotMethod =>
+  method === "germany" || method === "australia";
+
+/** The money each country wants its taxes in. */
+export const METHOD_CURRENCY: Record<TaxMethod, string> = {
+  first: "USD",
+  average: "CAD",
+  uk: "GBP",
+  germany: "EUR",
+  australia: "AUD",
+};
 
 export const readMethod = (value: unknown): TaxMethod =>
   TAX_METHODS.find((method) => method === value) ?? "first";
@@ -305,15 +331,23 @@ export function splitGains(lots: SoldLot<{ contract: string }>[]) {
   return { gainsUsd: sum(1), lossesUsd: sum(-1) };
 }
 
-/** The tax year a day is in. The UK's begins on April 6, and is named here after that year. */
+/** The day a tax year begins, and what goes between its two years, where it isn't January 1. */
+const YEAR_STARTS: Partial<Record<TaxMethod, { from: string; between: string }>> = {
+  uk: { from: "04-06", between: "/" },
+  australia: { from: "07-01", between: "–" },
+};
+
+/** The tax year a day is in. One that begins later than January is named after that first year. */
 export function taxYearOf(day: string, method: TaxMethod = "first"): number {
   const year = Number(day.slice(0, 4));
-  return method === "uk" && day.slice(5) < "04-06" ? year - 1 : year;
+  return day.slice(5) < (YEAR_STARTS[method]?.from ?? "") ? year - 1 : year;
 }
 
-/** As people there write it: 2025/26 for the UK. */
-export const nameTaxYear = (year: number, method: TaxMethod) =>
-  method === "uk" ? `${year}/${String((year + 1) % 100).padStart(2, "0")}` : String(year);
+/** As people there write it: 2025/26 for the UK, and 2025–26 for Australia. */
+export function nameTaxYear(year: number, method: TaxMethod) {
+  const between = YEAR_STARTS[method]?.between;
+  return between ? `${year}${between}${String((year + 1) % 100).padStart(2, "0")}` : String(year);
+}
 
 /** Coins that came in as a reward, with what they were worth that day. */
 export interface Reward<Coin> {
@@ -395,7 +429,7 @@ export function reportYear<Coin>(
 export const DOLLAR_NOTE =
   "All amounts are in US dollars. Your country probably wants them in its own money, at the rate of each day.";
 export const RATE_NOTES = {
-  bank: "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. Before that bank published daily rates, it is an average of several central banks.",
+  bank: "Each amount is turned from US dollars into {0} at the rate of its own day from the {1}. On days without one, the last rate before it counts. For days before the first rate we have from it, it is an average of several central banks.",
   average:
     "Each amount is turned from US dollars into {0} at the rate of its own day, an average of what several central banks published. Some countries want the rate of their own tax office instead.",
 };
@@ -429,9 +463,33 @@ export const UK_NOTES = [
   "This is a record to help you, not tax advice.",
 ];
 
+export const GERMANY_NOTES = [
+  "Coins you kept for more than a year are tax-free in Germany, and a loss on them doesn't count either. For the others, all of the gain is taxed like your salary.",
+  "When your gains from private sales in a year stay under €1,000 together, none of it is taxed. From €1,000 on, all of it is. Until 2023 that was €600. It is one limit for everything you sold privately, not only coins.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own. The average cost is allowed too, if you stay with it for that wallet.",
+  "Rewards and staking are taxed apart from this, unless they stay under €256 in a year. Coins you got that way have a year of their own, from the day they came in.",
+  "A loss comes off gains of the same kind only, of this year or another. For that it has to be in your tax return.",
+  "The finance ministry proposed in September 2026 to tax coins bought from 2027 on however long you keep them. That wasn't law at the end of December 2026, so check it before you sell.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "This is a record to help you, not tax advice.",
+];
+
+export const AUSTRALIA_NOTES = [
+  "Half of the gain on coins you kept for at least 12 months doesn't count, without the day you bought and the day you sold. That is for people who live in Australia for tax.",
+  "Losses come off first, before that half is taken. Here they come off gains without a discount first, as that lowers your tax the most.",
+  "The coins you bought first count as sold first, in each wallet or exchange on its own. You may choose other ones when your records show which coins you sold.",
+  "The tax year runs from July 1 to June 30. 2025–26 is the one that began on July 1, 2025.",
+  "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This report doesn't know those new rules yet.",
+  "The ATO can refuse a loss when you sell a coin and soon buy it back only for the tax.",
+  "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "This is a record to help you, not tax advice.",
+];
+
 /** What to know before using a report, by the way its cost is counted. */
 export const METHOD_NOTES: Record<TaxMethod, string[]> = {
   first: TAX_NOTES,
   average: AVERAGE_NOTES,
   uk: UK_NOTES,
+  germany: GERMANY_NOTES,
+  australia: AUSTRALIA_NOTES,
 };

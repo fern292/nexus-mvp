@@ -397,3 +397,29 @@ it("has a tax year that begins on April 6 for the UK", () => {
   expect(report).toMatchObject({ years: [2026, 2025], year: 2026, lots: [{ gainUsd: -6 }] });
   expect(splitGains(lots)).toEqual({ gainsUsd: 40, lossesUsd: 6 });
 });
+
+it("has a tax year that begins on July 1 for Australia", () => {
+  expect([taxYearOf("2026-06-30", "australia"), taxYearOf("2026-07-01", "australia")]).toEqual([
+    2025, 2026,
+  ]);
+  expect(nameTaxYear(2025, "australia")).toBe("2025–26");
+  expect([taxYearOf("2026-06-30", "germany"), nameTaxYear(2026, "germany")]).toEqual([
+    2026,
+    "2026",
+  ]);
+});
+
+it("always looks at each place on its own for Germany and Australia", () => {
+  // Before 2025 the United States took all coins together, whatever place they were in.
+  const trades = [
+    { ...buy("2022-01-01", 1, 10), place: "Kraken" },
+    { ...buy("2023-01-01", 1, 30), place: "Bitvavo" },
+    { ...sell("2023-06-01", 1, 50), place: "Bitvavo" },
+  ];
+  expect(matchSales("X", trades)).toMatchObject([{ boughtOn: "2022-01-01", isLong: true }]);
+  for (const method of ["germany", "australia"] as const) {
+    const [lot] = matchSales("X", trades, [], method);
+    expect(lot).toMatchObject({ boughtOn: "2023-01-01", gainUsd: 20, isLong: false });
+    expect(lot.isAssumed).toBeUndefined();
+  }
+});

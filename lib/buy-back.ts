@@ -1,5 +1,5 @@
 import type { Move, Purchase } from "@/lib/position";
-import { matchAverage, matchSales, openLots, type TaxMethod } from "@/lib/tax-report";
+import { isLotMethod, matchAverage, matchSales, openLots, type TaxMethod } from "@/lib/tax-report";
 
 /** How many days before and after a sale at a loss a purchase can get in the way of it. */
 const NEAR_DAYS = 30;
@@ -21,13 +21,14 @@ const daysApart = (a: string, b: string) => Math.abs(Date.parse(a) - Date.parse(
  * it back. Rewards and gifts weren't bought.
  *
  * The UK has nothing to warn about, as its way of matching has done something with them already.
+ * Germany and Australia have no such number of days.
  */
 export function findBuyBacks(
   trades: Purchase[],
   method: TaxMethod = "first",
   moves: Move[] = []
 ): BuyBack[] {
-  if (method === "uk") return [];
+  if (method === "uk" || isLotMethod(method)) return [];
   const lots = method === "average" ? matchAverage(null, trades) : matchSales(null, trades, moves);
   const losses = new Map<string, number>();
   for (const { soldOn, gainUsd } of lots) {

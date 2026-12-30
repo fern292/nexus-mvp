@@ -4,6 +4,8 @@ import {
   longFrom,
   matchAverage,
   matchUk,
+  isLotMethod,
+  type LotMethod,
   openLots,
   type OpenLot,
   type TaxMethod,
@@ -26,8 +28,9 @@ export const toSellable = <Coin>(
   held: number,
   price: number,
   trades: Purchase[],
-  moves: Move[] = []
-): Sellable<Coin> => ({ coin, held, price, lots: openLots(trades, moves) });
+  moves: Move[] = [],
+  method: LotMethod | "first" = "first"
+): Sellable<Coin> => ({ coin, held, price, lots: openLots(trades, moves, method) });
 
 export interface Outcome {
   amount: number;
@@ -46,19 +49,22 @@ export function sellPart(
   { held, price, lots }: Sellable<unknown>,
   part: number,
   today: string
-): Outcome {
+): Outcome & { parts: Array<{ gainUsd: number; isLong: boolean }> } {
   const amount = held * part;
   let rest = amount;
   let shortUsd: number | null = null;
   let longUsd: number | null = null;
   let next: Outcome["next"] = null;
+  const parts: Array<{ gainUsd: number; isLong: boolean }> = [];
   for (const lot of lots) {
     // Adding up typed numbers can leave a speck of difference.
     if (rest <= amount * 1e-6) break;
     const sold = Math.min(rest, lot.amount);
     const gain = sold * (price - lot.each);
     rest -= sold;
-    if (isLongTerm(lot.boughtOn, today)) {
+    const isLong = isLongTerm(lot.boughtOn, today);
+    parts.push({ gainUsd: gain, isLong });
+    if (isLong) {
       longUsd = (longUsd ?? 0) + gain;
       continue;
     }
@@ -74,6 +80,7 @@ export function sellPart(
     longUsd,
     unknownUsd: rest <= amount * 1e-6 ? 0 : rest * price,
     next,
+    parts,
   };
 }
 
@@ -113,7 +120,9 @@ export const addUpOutcomes = (all: Outcome[]) =>
   );
 
 /** The ways that don't look at how long coins were kept. */
-export type PoolMethod = Exclude<TaxMethod, "first">;
+export type PoolMethod = Exclude<TaxMethod, "first" | LotMethod>;
+export const isPoolMethod = (method: TaxMethod): method is PoolMethod =>
+  method !== "first" && !isLotMethod(method);
 
 /** What selling a part of a coin would do in a country without short-term and long-term. */
 export interface PoolOutcome {

@@ -782,6 +782,20 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   const uk = page.waitForEvent("download");
   await page.getByRole("link", { name: /^Download 20\d\d\/\d\d for Excel/ }).click();
   expect((await uk).suggestedFilename()).toMatch(/^folioheron-uk-taxes-\d+-\d\d-gbp\.xlsx$/);
+  // Germany and Australia look at how long the coins were kept.
+  await page.getByRole("button", { name: "German rules" }).click();
+  await expect(page.getByRole("heading", { name: "German tax report" })).toBeVisible();
+  await expect(page.getByText(/^Taxed in 20\d\d$/).locator("+ dd")).toContainText("€");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "taxes-germany", project.name);
+  await page.getByRole("button", { name: "Australian rules" }).click();
+  await expect(page.getByText("Added to your income").locator("+ dd")).toContainText("A$");
+  await shot(page, "taxes-australia", project.name);
+  const australia = page.waitForEvent("download");
+  await page.getByRole("link", { name: /^Download 20\d\d–\d\d for Excel/ }).click();
+  expect((await australia).suggestedFilename()).toMatch(
+    /^folioheron-australia-taxes-\d+-\d\d\.xlsx$/
+  );
   await page.getByRole("button", { name: "Average cost" }).click();
   await expect(page.getByRole("heading", { name: "Tax report at average cost" })).toBeVisible();
   await page.reload();
@@ -2401,6 +2415,13 @@ test("says which losses someone could use", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Canada" }).click();
   await expect(total).toHaveText(/^CA\$[\d,]+\.\d\d$/);
   await expect(page.getByText("Less income to pay tax on")).toBeVisible();
+  // Those are all older than a year by now, so a loss on them counts in Australia only.
+  await page.getByRole("button", { name: "Germany" }).click();
+  await expect(page.getByText(/None of your coins would sell at a loss/)).toBeVisible();
+  await page.getByRole("button", { name: "Australia" }).click();
+  await expect(total).toHaveText(/^A\$[\d,]+\.\d\d$/);
+  await shot(page, "losses-australia", project.name);
+  await page.getByRole("button", { name: "Canada" }).click();
   // It is remembered, also on the page about selling.
   await page.goto("/portfolio/sell");
   await expect(page.getByRole("button", { name: "Canada" })).toHaveAttribute(
@@ -2447,6 +2468,19 @@ test("says what selling today would do", async ({ page }, { project }) => {
   await expect(rows).toContainText("2.366 ETH");
   await expect(rows).toContainText(/Cost CA\$/);
   await shot(page, "sell-canada", project.name);
+  // Germany and Australia look at how long each coin was kept.
+  await page.getByRole("button", { name: "Germany" }).click();
+  await expect(page.getByText("Taxed this year")).toBeVisible();
+  await expect(rows.first()).toContainText("€");
+  await expect(page.getByText(/become tax-free on/).first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "sell-germany", project.name);
+  await page.getByRole("button", { name: "Australia" }).click();
+  await expect(page.getByText("Added to your income")).toBeVisible();
+  await expect(page.getByText(/get the discount from/).first()).toBeVisible();
+  await expect(rows.first()).toContainText("A$");
+  await shot(page, "sell-australia", project.name);
+  await page.getByRole("button", { name: "Canada" }).click();
   await page.goto("/portfolio/taxes");
   await expect(page.getByRole("button", { name: "Average cost" })).toHaveAttribute(
     "aria-pressed",

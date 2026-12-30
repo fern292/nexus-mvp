@@ -16,6 +16,7 @@ const BANKS: Record<string, { key: string; name: string }> = {
   EUR: { key: "ecb", name: "European Central Bank" },
   GBP: { key: "boe", name: "Bank of England" },
   CAD: { key: "boc", name: "Bank of Canada" },
+  AUD: { key: "rba", name: "Reserve Bank of Australia" },
   MXN: { key: "banxico", name: "Banco de México" },
   BRL: { key: "bcb", name: "Banco Central do Brasil" },
   COP: { key: "banrep", name: "Banco de la República" },

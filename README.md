@@ -66,16 +66,21 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   tax year from April 6. Coins that were moved to another wallet or exchange keep the day they
   were bought and what they cost: write a move down, or let Folioheron find those between your own wallets.
   For countries that count the average cost, such as Canada, the same report can be switched to that,
-  with an Excel file of its own. It can be in US dollars, or in the currency
+  with an Excel file of its own. Germany has a report in euros that tells coins kept for more than a
+  year, which are tax-free there, from the others, and knows its limit of €1,000 a year. Australia has one in
+  its own dollars for the tax year from July 1, which takes losses off first and then half off the gains on coins
+  kept for 12 months or more. The others can be in US dollars, or in the currency
   chosen in Settings at the rate of each day. A loss counts in full even when the coin was bought back soon after.
 - **What if I sold today?:** what selling everything, one coin or a part of it would bring in, and
   how much of the gain or loss US taxes would count as short-term or long-term, with the day the
   next coins become long-term. For the United Kingdom and Canada it goes by their rules, in pounds or
-  Canadian dollars, and says how the sale adds to the UK's tax-free amount or to half of a gain in Canada. Nothing is sold.
+  Canadian dollars, and says how the sale adds to the UK's tax-free amount or to half of a gain in Canada.
+  For Germany and Australia it says when coins become tax-free or get the discount, and what this year's sales
+  would add to someone's income. Nothing is sold.
 - **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
   would go in the United States: against this year's gains, against up to $3,000 of other income, and
-  what is left for later years. For the United Kingdom and Canada it follows their rules, in pounds and
-  Canadian dollars. Coins can be left out one by one.
+  what is left for later years. For the United Kingdom, Canada, Germany and Australia it follows their rules, in
+  their own money. Coins can be left out one by one.
 - **Buying back:** writing down a purchase within 30 days of a sale at a loss, or the other way round,
   says what that can mean for taxes, and the tax report lists those sales.
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or

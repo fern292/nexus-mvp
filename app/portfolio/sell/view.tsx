@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
 import { CountryChoice } from "@/components/CountryChoice";
-import { Icon, TokenMark } from "@/components/icons";
+import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { Select } from "@/components/PortfolioPicker";
 import {
@@ -16,12 +16,21 @@ import {
   secondaryButton,
   Skeleton,
 } from "@/components/ui";
-import { type PooledSales, useApi } from "@/lib/client-api";
+import { type LotSales, type PooledSales, useApi } from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
-import type { TaxMethod } from "@/lib/tax-report";
+import { type LotMethod, type TaxMethod } from "@/lib/tax-report";
 import { useTaxMethod } from "@/lib/use-tax-method";
-import { addUpOutcomes, PARTS, sellPart, type Outcome, type Sellable } from "@/lib/what-if";
+import {
+  addUpOutcomes,
+  isPoolMethod,
+  PARTS,
+  type PoolMethod,
+  sellPart,
+  type Sellable,
+} from "@/lib/what-if";
+import { LotResult } from "./lots";
 import { PooledResult } from "./pooled";
+import { CoinRow } from "./row";
 
 type Coin = Sellable<NamedCoin>;
 
@@ -58,50 +67,31 @@ const PAGES: Record<TaxMethod, { subtitle: string; notes: string[] }> = {
       "Folioheron doesn't work out the tax itself, as that depends on your income and your province. This is a record to help you, not tax advice.",
     ],
   },
+  germany: {
+    subtitle: "What you'd gain or lose, and what of it Germany leaves tax-free. Nothing is sold.",
+    notes: [
+      "Coins you kept for more than a year are tax-free in Germany, and a loss on them doesn't count either. For the others, all of the gain is taxed like your salary.",
+      "When your gains from private sales in a year stay under €1,000 together, none of it is taxed. From €1,000 on, all of it is. Until 2023 that was €600. It is one limit for everything you sold privately, not only coins.",
+      "The coins you bought first count as sold first, wherever they are. Germany looks at each wallet or exchange on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
+      "The finance ministry proposed in September 2026 to tax coins bought from 2027 on however long you keep them. That wasn't law at the end of December 2026, so check it before you sell.",
+      "Purchases count at the European Central Bank's rate of their day, and today's price at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
+  australia: {
+    subtitle: "What you'd gain or lose, and how much of it Australia counts. Nothing is sold.",
+    notes: [
+      "Half of the gain on coins you kept for at least 12 months doesn't count, without the day you bought and the day you sold. That is for people who live in Australia for tax.",
+      "Losses come off first, before that half is taken. Here they come off gains without a discount first, as that lowers your tax the most.",
+      "The coins you bought first count as sold first, wherever they are. You may choose other ones when your records show which coins you sold.",
+      "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This page doesn't know those new rules yet.",
+      "Purchases count at the Reserve Bank of Australia's rate of their day, or at an average of several central banks before 2023. Today's price counts at its latest rate.",
+      "Prices move, and an exchange keeps a fee, so you'd get a little less than this.",
+      "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
+    ],
+  },
 };
-
-function CoinRow({ item, outcome }: { item: Coin; outcome: Outcome }) {
-  const tr = useTr();
-  const { coin } = item;
-  const { shortUsd, longUsd, unknownUsd, next } = outcome;
-  const symbol = coin.symbol || coin.name;
-  const known = shortUsd === null && longUsd === null ? null : (shortUsd ?? 0) + (longUsd ?? 0);
-  const terms = [
-    shortUsd !== null && tr("Short-term {0}", tr.dollarGain(shortUsd)),
-    longUsd !== null && tr("Long-term {0}", tr.dollarGain(longUsd)),
-    unknownUsd > 0 && tr("Cost unknown for {0}", tr.dollars(unknownUsd)),
-  ].filter(Boolean);
-  return (
-    <li className="flex items-start gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
-      <TokenMark contract={coin.contract} />
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/portfolio/${encodeURIComponent(coin.contract)}`}
-          className="block rounded font-semibold hover:underline"
-        >
-          {tr.amount(outcome.amount)} {symbol}
-        </Link>
-        <p className="text-sm text-mute">{terms.join(" · ")}</p>
-        {next && (
-          <p className="text-sm text-mute">
-            {tr(
-              "{0} {1} become long-term on {2}",
-              tr.amount(next.amount),
-              symbol,
-              tr.day(next.day)
-            )}
-          </p>
-        )}
-      </div>
-      <div className="shrink-0 text-right tabular-nums">
-        <p className="font-medium">{tr.dollars(outcome.receivedUsd)}</p>
-        <p className="text-sm">
-          {known === null ? "—" : <Change percent={known} text={tr.dollarGain(known)} />}
-        </p>
-      </div>
-    </li>
-  );
-}
 
 function Result({ coins, part }: { coins: Coin[]; part: number }) {
   const tr = useTr();
@@ -151,7 +141,7 @@ function Result({ coins, part }: { coins: Coin[]; part: number }) {
       <Panel title={tr("By coin")}>
         <ul>
           {coins.map((item, i) => (
-            <CoinRow key={item.coin.contract} item={item} outcome={outcomes[i]} />
+            <CoinRow key={item.coin.contract} coin={item.coin} outcome={outcomes[i]} />
           ))}
         </ul>
       </Panel>
@@ -234,7 +224,7 @@ function UsSale({ first }: { first: string }) {
   );
 }
 
-function PooledSale({ first, method }: { first: string; method: "uk" | "average" }) {
+function PooledSale({ first, method }: { first: string; method: PoolMethod }) {
   const { data, error } = useApi<{ data: PooledSales }>(`/api/what-if?method=${method}`);
   if (!data) return <Loading error={error} />;
   const sales = data.data;
@@ -243,6 +233,17 @@ function PooledSale({ first, method }: { first: string; method: "uk" | "average"
       {(only, part) => (
         <PooledResult sales={sales} only={only} part={part} isUk={method === "uk"} />
       )}
+    </Choice>
+  );
+}
+
+function LotSale({ first, method }: { first: string; method: LotMethod }) {
+  const { data, error } = useApi<{ data: LotSales }>(`/api/what-if?method=${method}`);
+  if (!data) return <Loading error={error} />;
+  const sales = data.data;
+  return (
+    <Choice coins={sales.coins.map((item) => item.coin)} first={first}>
+      {(only, part) => <LotResult sales={sales} only={only} part={part} method={method} />}
     </Choice>
   );
 }
@@ -262,8 +263,10 @@ export function SellView({ first }: { first: string }) {
       <CountryChoice method={method} onChoose={setMethod} />
       {method === "first" ? (
         <UsSale first={first} />
-      ) : (
+      ) : isPoolMethod(method) ? (
         <PooledSale key={method} first={first} method={method} />
+      ) : (
+        <LotSale key={method} first={first} method={method} />
       )}
       <Panel title={tr("Before you use this")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">

@@ -2,6 +2,7 @@ import writeExcelFile from "write-excel-file/node";
 import { formatAddress, toAmount } from "@/lib/format";
 import { readGains } from "@/lib/gains";
 import { refreshPrices } from "@/lib/portfolio";
+import { countAustralia, countGermany, splitByAge } from "@/lib/lot-rules";
 import { listMoves } from "@/lib/moves";
 import { elsewhere, owedCoin } from "@/lib/networks";
 import { prisma } from "@/lib/prisma";
@@ -12,6 +13,9 @@ import {
   addUpLots,
   AVERAGE_NOTES,
   DOLLAR_NOTE,
+  type LotMethod,
+  METHOD_CURRENCY,
+  METHOD_NOTES,
   nameTaxYear,
   RATE_NOTES,
   splitGains,
@@ -363,6 +367,89 @@ const RULES = {
   "30 days": "Bought within 30 days after",
   pool: "Average of the others",
 };
+
+/** What was sold in a year in Germany or Australia, with how long it was kept. */
+export async function writeLotReport(userId: string, wanted: number | null, method: LotMethod) {
+  const report = await readTaxReport(userId, wanted, method, METHOD_CURRENCY[method]);
+  const { year, lots, currency } = report;
+  const isGerman = method === "germany";
+  const total = addUpLots(lots);
+  const split = splitByAge(lots);
+  const bold = (value: string) => ({ value, fontWeight: "bold" as const });
+  const line = (label: string, amount: number) => [
+    bold(label),
+    ...Array(6).fill(null),
+    number(amount, DOLLARS),
+  ];
+  const sums = () => {
+    if (isGerman) {
+      const { net, free, taxed } = countGermany(split, year);
+      return [line("Kept for a year or less", net), line("Tax-free", free), line("Taxed", taxed)];
+    }
+    const { discount, taxed, later } = countAustralia(split);
+    return [
+      line("Discount", -discount),
+      line("Added to income", taxed),
+      line("Losses left for later years", later),
+    ];
+  };
+  const [short, long] = isGerman
+    ? ["A year or less", "More than a year"]
+    : ["Less than 12 months", "12 months or more"];
+  const file = await writeExcelFile([
+    {
+      sheet: "Sales",
+      stickyRowsCount: 1,
+      columns: widths(28, 14, 10, 26, 18, 20, 20, 20, 22, 22, 22),
+      data: [
+        head(
+          "Sold",
+          "Bought",
+          "Coin",
+          "Name",
+          "Amount",
+          `Received (${currency})`,
+          `Cost (${currency})`,
+          `Gain or loss (${currency})`,
+          "Kept for",
+          "Sold in",
+          "Moved there from"
+        ),
+        ...lots.map((lot) => [
+          date(lot.soldOn, "yyyy-mm-dd"),
+          lot.boughtOn ? date(lot.boughtOn, "yyyy-mm-dd") : text("Unknown"),
+          text(lot.coin.symbol),
+          text(lot.coin.name),
+          number(lot.amount, COINS),
+          number(lot.receivedUsd, DOLLARS),
+          lot.costUsd === null ? text("Unknown") : number(lot.costUsd, DOLLARS),
+          number(lot.gainUsd, DOLLARS),
+          text(lot.isLong === null ? "Unknown" : lot.isLong ? long : short),
+          text(lot.place ?? ""),
+          text(lot.movedFrom ?? ""),
+        ]),
+        [
+          bold("Total"),
+          null,
+          null,
+          null,
+          null,
+          number(total.receivedUsd, DOLLARS),
+          number(total.costUsd, DOLLARS),
+          number(total.gainUsd, DOLLARS),
+        ],
+        ...sums(),
+      ],
+    },
+    ...rewardSheet(report),
+    aboutSheet([
+      `Sales in the ${isGerman ? "German" : "Australian"} tax year ${nameTaxYear(year, method)}.`,
+      rateNote(report) ?? DOLLAR_NOTE,
+      ...METHOD_NOTES[method],
+    ]),
+  ]).toBuffer();
+  return { year, file };
+}
 
 /** What was sold in a UK tax year, matched the way HMRC wants it. */
 export async function writeUkReport(userId: string, wanted: number | null, asked?: string) {

@@ -362,7 +362,7 @@ export async function readTaxReport(
         ? matchAverage(coin, trades)
         : method === "uk"
           ? matchUk(coin, trades)
-          : matchSales(coin, trades, moves.get(coin.contract))
+          : matchSales(coin, trades, moves.get(coin.contract), method)
     ),
     coins.flatMap(({ coin, trades }) => listRewards(coin, trades)),
     year,

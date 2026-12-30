@@ -809,6 +809,30 @@ describe("purchases", () => {
     for (const asked of fake.state.dailyRatesAsked) {
       expect(asked).toMatch(/^\?base=USD&quotes=EUR&from=2009-01-01(&providers=ecb)?$/);
     }
+
+    // Germany leaves the coins from 2023 tax-free, and the others stay under its limit.
+    expect(await read("?year=2025&method=germany&currency=EUR")).toMatchObject({
+      currency: "EUR",
+      buyBacks: [],
+      lots: [
+        { amount: 9, costUsd: 36, receivedUsd: 144, isLong: true },
+        { amount: 6, costUsd: 48, receivedUsd: 96, isLong: false },
+      ],
+    });
+    // In Australia January is still in the tax year that began the July before.
+    expect(await read("?method=australia&currency=AUD")).toMatchObject({
+      years: [2024, 2023, 2017],
+      bank: "Reserve Bank of Australia",
+    });
+    for (const [method, name] of [
+      ["germany", "germany-taxes-2025"],
+      ["australia", "australia-taxes-2024-25"],
+    ]) {
+      const year = name.match(/\d{4}/)![0];
+      const file = await download(request(`/?as=tax&year=${year}&method=${method}`));
+      expect(file.headers.get("content-disposition")).toContain(`folioheron-${name}.xlsx`);
+      expect((await file.arrayBuffer()).byteLength).toBeGreaterThan(1000);
+    }
     const euros = await download(request("/?as=tax&year=2018&currency=EUR"));
     expect(euros.headers.get("content-disposition")).toContain("folioheron-taxes-2018-eur.xlsx");
     // No rates, no wrong amounts.
