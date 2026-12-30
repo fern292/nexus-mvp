@@ -2915,8 +2915,6 @@ export const es: Words = {
   "Show the price of Bitcoin or any of the 1,000 largest coins on your own website or blog. Free, without scripts or cookies, in four languages and more than seventy currencies.":
     "Muestra el precio de Bitcoin o de cualquiera de las 1,000 monedas más grandes en tu sitio web o blog. Gratis, sin scripts ni cookies, en cuatro idiomas y más de setenta divisas.",
   "A price box for your website": "Un recuadro con precios para tu sitio web",
-  "Show the price of a coin on your own website or blog, for free":
-    "Muestra gratis el precio de una moneda en tu sitio web o blog",
   "Price of {0} by Folioheron": "Precio de {0} por Folioheron",
   "Same as the visitor's device": "Como el dispositivo del visitante",
   "How it looks": "Cómo se ve",
@@ -2995,4 +2993,7 @@ export const es: Words = {
   "Get an alert when one of yours slips below $1":
     "Recibe una alerta cuando una de las tuyas baje de $1",
   "Are stablecoins at $1?": "¿Las stablecoins están a $1?",
+  "Show the prices of up to five coins on your own website or blog, for free":
+    "Muestra gratis los precios de hasta cinco monedas en tu sitio web o blog",
+  "Coins in the box, up to {0}": "Monedas en el recuadro, hasta {0}",
 };

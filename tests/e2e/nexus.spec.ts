@@ -2990,6 +2990,26 @@ test("anyone can put a price on their own website, but no other page", async ({
     /^<iframe src="[^"]+\/embed\/kaspa\?currency=USD&amp;lang=es&amp;look=dark" title="Price of Kaspa/
   );
 
+  await page.getByRole("button", { name: "Add a coin" }).click();
+  await page.getByLabel("Find a coin").fill("ethereum");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: /Ethereum/ })
+    .first()
+    .click();
+  await expect(box.getByRole("link", { name: /Kaspa|Ethereum/ })).toHaveCount(2);
+  await expect(box.getByRole("link", { name: /Ethereum/ })).toContainText("$1,600.00");
+  // All of it fits, down to the last line.
+  const fits = await box
+    .locator("html")
+    .evaluate((el) => el.scrollHeight <= el.clientHeight && el.scrollWidth <= el.clientWidth);
+  expect(fits).toBe(true);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "price-box-two", project.name);
+  await expect(page.getByLabel("Code for your website")).toHaveValue(/embed\/kaspa,ethereum\?/);
+  await page.getByRole("button", { name: "Remove Ethereum" }).click();
+  await expect(page.getByLabel("Code for your website")).toHaveValue(code);
+
   // Somebody's website, which tries to show other pages as well.
   const blog = await context.newPage();
   const here = code.replace(/src="[^"]+(\/embed\/[^"]+)"/, `src="${baseURL}$1"`);

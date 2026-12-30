@@ -16,7 +16,7 @@ export function CoinChooser({
   except,
   onPick,
 }: {
-  except?: string;
+  except?: string | string[];
   onPick: (coin: MarketCoin) => void;
 }) {
   const tr = useTr();
@@ -29,7 +29,8 @@ export function CoinChooser({
   });
   const found = useMemo(() => {
     const added = [...byContract.values()].flatMap((p) => p.coin ?? []);
-    const others = [...(market.data?.data ?? []), ...added].filter((c) => c.contract !== except);
+    const left = new Set([except].flat());
+    const others = [...(market.data?.data ?? []), ...added].filter((c) => !left.has(c.contract));
     return searchCoins(others, query).slice(0, MAX_FOUND);
   }, [market.data, byContract, except, query]);
   return (

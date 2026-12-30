@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/embed/[coin]/route";
-import { boxPath, readBox } from "@/lib/price-box";
+import { boxPath, type PriceBox, readBox, readCoins } from "@/lib/price-box";
 import { prisma } from "@/lib/prisma";
 import { setUpTestWorld } from "../support/setup";
 
@@ -57,6 +57,16 @@ describe("the price box", () => {
     expect(res.headers.get("set-cookie")).toBeNull();
   });
 
+  it("shows several coins in the order asked for, each leading to its own page", async () => {
+    const html = await (await open("silent,someones-own,nothing,bitcoin")).text();
+    const links = [...html.matchAll(/href="([^"?]+)/g)].map(([, path]) => path);
+    expect(links).toEqual(["/market/silent", "/market/bitcoin", "/market"]);
+    expect(html).toContain("No price");
+    expect(html).toContain("$2.00");
+    const names = await (await open("evil,bitcoin")).text();
+    expect(names).not.toMatch(/<script|<b>/);
+  });
+
   it("may be shown by any website, and can't do anything there", async () => {
     const res = await open("bitcoin");
     const policy = res.headers.get("content-security-policy")!;
@@ -84,10 +94,17 @@ describe("the price box", () => {
   });
 
   it("reads back what its address asks, and makes do with a wrong one", () => {
-    const box = { coin: "a&b", code: "EUR", language: "pt", look: "device" } as const;
+    const box = {
+      coins: ["a&b", "c"],
+      code: "EUR",
+      language: "pt",
+      look: "device",
+    } satisfies PriceBox;
     const url = new URL(boxPath(box), "https://x.test");
-    expect(url.pathname).toBe("/embed/a%26b");
-    expect({ coin: "a&b", ...readBox(url.searchParams) }).toEqual(box);
+    expect(url.pathname).toBe("/embed/a%26b,c");
+    expect({ coins: readCoins("a%26b,c"), ...readBox(url.searchParams) }).toEqual(box);
+    expect(readCoins("a%2Cb,,a,c,d,e,f")).toEqual(["a", "b", "c", "d", "e"]);
+    expect(readCoins("%")).toEqual(["%"]);
     const wrong = new URLSearchParams({ currency: "XYZ", lang: "toString", look: "<style>" });
     expect(readBox(wrong)).toEqual({ code: "USD", language: "en", look: "light" });
   });
