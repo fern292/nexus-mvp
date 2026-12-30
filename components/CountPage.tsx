@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { sourceOf, VIA } from "@/lib/visit-sources";
 
 /** Whether this page was reached from somewhere else, and not by reloading it or going back. */
 function cameFromElsewhere(): boolean {
@@ -12,7 +13,8 @@ function cameFromElsewhere(): boolean {
 
 /**
  * Tells the server that a page was opened, so that its owner knows which ones are used. Nothing is
- * stored in the browser, and nothing is sent that tells one visitor from another.
+ * stored in the browser, and nothing is sent that tells one visitor from another. Of where they came
+ * from, only the name of a well-known website goes along.
  */
 export function CountPage() {
   const page = usePathname();
@@ -21,10 +23,19 @@ export function CountPage() {
     if (last.current === page) return;
     const isVisit = last.current === null && cameFromElsewhere();
     last.current = page;
+    const { search, hash } = window.location;
+    const source = isVisit ? sourceOf(document.referrer, search) : undefined;
+    const rest = new URLSearchParams(search);
+    if (rest.has(VIA)) {
+      // It has done its work, and shouldn't go along when someone copies the address.
+      rest.delete(VIA);
+      const query = rest.size > 0 ? `?${rest}` : "";
+      window.history.replaceState(null, "", `${page}${query}${hash}`);
+    }
     fetch("/api/visits/count", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ page, isVisit }),
+      body: JSON.stringify({ page, isVisit, source }),
       // Also when they are already on their way to the next page.
       keepalive: true,
     }).catch(() => undefined);

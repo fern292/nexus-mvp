@@ -6,6 +6,7 @@ import { cardClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui"
 import { errorMessage, useApi } from "@/lib/client-api";
 import { formatDay } from "@/lib/format";
 import { paint } from "@/lib/theme";
+import { NO_SOURCE, OTHER_SOURCE } from "@/lib/visit-sources";
 import type { VisitReport } from "@/lib/visits";
 
 const RANGES = [
@@ -19,6 +20,10 @@ const NAMES: Record<string, string> = {
   "/": "Home",
   "/portfolio/a-coin": "Portfolio: a coin's page",
   "/market/another-coin": "Market: a coin someone added",
+};
+const SOURCE_NAMES: Record<string, string> = {
+  [NO_SOURCE]: "Unknown: typed in, a bookmark, or an app that doesn't say",
+  [OTHER_SOURCE]: "Another website",
 };
 const nameOf = (page: string) => NAMES[page] ?? page.slice(1);
 const total = (days: VisitReport["days"], key: "views" | "visits") =>
@@ -75,7 +80,8 @@ function Days({ days }: { days: VisitReport["days"] }) {
   );
 }
 
-function Counts({ head, rows }: { head: string; rows: Array<[string, number, number]> }) {
+function Counts({ head, rows }: { head: string; rows: Array<[string, number, number?]> }) {
+  const hasViews = rows.some(([, , views]) => views !== undefined);
   const number = "py-2.5 pl-4 text-right tabular-nums";
   return (
     <table className="w-full text-[0.9375rem]">
@@ -83,7 +89,7 @@ function Counts({ head, rows }: { head: string; rows: Array<[string, number, num
         <tr>
           <th className="py-2 font-medium">{head}</th>
           <th className={`${number} font-medium`}>Visits</th>
-          <th className={`${number} font-medium`}>Opened</th>
+          {hasViews && <th className={`${number} font-medium`}>Opened</th>}
         </tr>
       </thead>
       <tbody className="divide-y divide-line">
@@ -93,7 +99,7 @@ function Counts({ head, rows }: { head: string; rows: Array<[string, number, num
               {name}
             </th>
             <td className={number}>{say(visits)}</td>
-            <td className={number}>{say(views)}</td>
+            {views !== undefined && <td className={number}>{say(views)}</td>}
           </tr>
         ))}
       </tbody>
@@ -177,6 +183,18 @@ export function VisitorsView() {
               </>
             )}
           </Panel>
+          {report.sources.length > 0 && (
+            <Panel title="Where they come from">
+              <Counts
+                head="Website"
+                rows={report.sources.map((s) => [SOURCE_NAMES[s.source] ?? s.source, s.visits])}
+              />
+              <p className="mt-3 text-[0.9375rem] text-mute">
+                Many apps don&apos;t say that a visit came from them. Links made with the
+                &quot;Share this&quot; button do, so those are counted under where they were posted.
+              </p>
+            </Panel>
+          )}
           {report.pages.length > 0 && (
             <Panel
               title="Pages"

@@ -464,6 +464,15 @@ model PageCount {
   @@id([day, page])
 }
 
+/// How many visits each well-known website brought on each day.
+model SourceCount {
+  day    DateTime @db.Date
+  source String
+  visits Int      @default(0)
+
+  @@id([day, source])
+}
+
 // What the market page shows, fetched once for everyone. See lib/market-data.ts.
 model MarketData {
   key       String    @id

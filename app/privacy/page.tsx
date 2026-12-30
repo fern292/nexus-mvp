@@ -89,7 +89,7 @@ export default async function PrivacyPage() {
               "There are no ads and no trackers. Folioheron doesn't sell or share what you keep in it. The cookies are only for signing in, and for the text size and language you chose."
             ),
             tr(
-              "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was."
+              "Folioheron counts how often each page is opened and how many visits come from well-known websites such as Google, and nothing about who it was. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was."
             ),
             tr(
               "Vercel runs the website, and Neon its database. Like any website host, Vercel sees the internet address of visitors and notes it in its logs for a short time. Folioheron itself only keeps a scrambled code of it for a few minutes, to stop abuse."

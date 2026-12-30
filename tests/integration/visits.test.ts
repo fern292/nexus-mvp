@@ -18,11 +18,11 @@ import { POST } from "@/app/api/visits/count/route";
 setUpTestWorld();
 
 const CHROME = "Mozilla/5.0 (X11; Linux x86_64) Chrome/140.0 Safari/537.36";
-async function open(page: unknown, isVisit: unknown = false, agent = CHROME) {
+async function open(page: unknown, isVisit: unknown = false, agent = CHROME, source?: unknown) {
   const res = await POST(
     new NextRequest("https://nexus.test/api/visits/count", {
       method: "POST",
-      body: JSON.stringify({ page, isVisit }),
+      body: JSON.stringify({ page, isVisit, source }),
       headers: { "user-agent": agent, "x-forwarded-for": "203.0.113.7" },
     })
   );
@@ -79,6 +79,11 @@ it("keeps nothing about who it was", async () => {
     "views",
     "visits",
   ]);
+  expect(Object.keys(Prisma.SourceCountScalarFieldEnum).sort()).toEqual([
+    "day",
+    "source",
+    "visits",
+  ]);
   const [row] = await prisma.pageCount.findMany();
   expect(row.day.toISOString()).toMatch(/T00:00:00\.000Z$/);
   expect(JSON.stringify(row)).not.toMatch(new RegExp(`${id}|203\\.0|Chrome`));
@@ -110,8 +115,33 @@ it("leaves out programs and the owner, who is the only one to see it", async () 
 });
 
 it("forgets what is more than a year old", async () => {
-  await prisma.pageCount.create({ data: { day: new Date("2020-01-01"), page: "/", views: 5 } });
+  const day = new Date("2020-01-01");
+  await prisma.pageCount.create({ data: { day, page: "/", views: 5 } });
+  await prisma.sourceCount.create({ data: { day, source: "Google", visits: 5 } });
   await open("/");
   await deleteOldVisits();
   expect(await counted()).toEqual({ "/": [1, 0] });
+  expect(await prisma.sourceCount.count()).toBe(0);
+});
+
+it("counts where visits come from, by the names it knows itself", async () => {
+  await open("/", true, CHROME, "Google");
+  await open("/market", true, CHROME, "Google");
+  await open("/market", true, CHROME, "Unknown");
+  // The next page of the same visit, a made-up name, and a program.
+  await open("/market", false, CHROME, "Google");
+  for (const source of ["https://someones-own.example", "Buy now", 5, null, {}]) {
+    await open("/", true, CHROME, source);
+  }
+  await open("/", true, "Googlebot/2.1", "Google");
+  const { id } = await createUser();
+  session.user = { id, isDemo: false };
+  vi.stubEnv("OWNER_ADDRESS", WALLET);
+  await open("/", true, CHROME, "Facebook");
+  const { data } = await answer(GET(request("/")));
+  vi.unstubAllEnvs();
+  expect(data.sources).toEqual([
+    { source: "Google", visits: 2 },
+    { source: "Unknown", visits: 1 },
+  ]);
 });

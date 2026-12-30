@@ -2234,8 +2234,8 @@ export const pt: Words = {
   Visitors: "Visitantes",
   "How many come, and what they open.": "Quantos vêm e o que abrem.",
   Show: "Mostrar",
-  "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
-    "O Folioheron conta quantas vezes cada página é aberta, e nada sobre quem a abriu. Nenhum cookie ou número é usado para reconhecer você, e de uma moeda do seu portfólio ele não conta qual era.",
+  "Folioheron counts how often each page is opened and how many visits come from well-known websites such as Google, and nothing about who it was. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
+    "O Folioheron conta quantas vezes cada página é aberta e quantas visitas vêm de sites conhecidos como o Google, e nada sobre quem era. Nenhum cookie ou número é usado para reconhecer você, e de uma moeda do seu portfólio ele não conta qual era.",
   "Crypto in plain words: short guides": "Cripto em palavras simples: guias curtos",
   "What Bitcoin, a stablecoin, a wallet and network fees are, and how to spot a scam. Each explained in about two minutes.":
     "O que são Bitcoin, uma stablecoin, uma carteira e as taxas de rede, e como reconhecer um golpe. Cada coisa explicada em cerca de dois minutos.",

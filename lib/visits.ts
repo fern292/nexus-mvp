@@ -2,6 +2,7 @@ import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { SOURCES } from "@/lib/visit-sources";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const KEEP_DAYS = 400;
@@ -66,14 +67,23 @@ export async function countedPage(path: unknown): Promise<string | null> {
 
 const today = () => new Date(new Date().toISOString().slice(0, 10));
 
-/** One more for a page today. `isVisit` when someone came to it from somewhere else. */
-export async function countPage(page: string, isVisit: boolean) {
+/**
+ * One more for a page today. `isVisit` when someone came to it from somewhere else, and then `source`
+ * says where. The two are kept apart, so it isn't known which site led to which page.
+ */
+export async function countPage(page: string, isVisit: boolean, source?: unknown) {
   const day = today();
   const visits = isVisit ? 1 : 0;
   await prisma.pageCount.upsert({
     where: { day_page: { day, page } },
     create: { day, page, views: 1, visits },
     update: { views: { increment: 1 }, visits: { increment: visits } },
+  });
+  if (!isVisit || typeof source !== "string" || !SOURCES.has(source)) return;
+  await prisma.sourceCount.upsert({
+    where: { day_source: { day, source } },
+    create: { day, source, visits: 1 },
+    update: { visits: { increment: 1 } },
   });
 }
 
@@ -82,12 +92,18 @@ export interface VisitReport {
   days: Array<{ day: string; views: number; visits: number }>;
   /** The most opened first. */
   pages: Array<{ page: string; views: number; visits: number }>;
+  /** The one that brought the most visits first. */
+  sources: Array<{ source: string; visits: number }>;
 }
 
 export async function readVisits(count: number): Promise<VisitReport> {
   const last = today().getTime();
   const first = last - (count - 1) * DAY_MS;
-  const rows = await prisma.pageCount.findMany({ where: { day: { gte: new Date(first) } } });
+  const where = { day: { gte: new Date(first) } };
+  const [rows, sources] = await Promise.all([
+    prisma.pageCount.findMany({ where }),
+    prisma.sourceCount.groupBy({ by: ["source"], where, _sum: { visits: true } }),
+  ]);
   const addUp = (own: typeof rows) => ({
     views: own.reduce((sum, r) => sum + r.views, 0),
     visits: own.reduce((sum, r) => sum + r.visits, 0),
@@ -101,10 +117,14 @@ export async function readVisits(count: number): Promise<VisitReport> {
     pages: [...Map.groupBy(rows, (r) => r.page)]
       .map(([page, own]) => ({ page, ...addUp(own) }))
       .sort((a, b) => b.views - a.views || a.page.localeCompare(b.page)),
+    sources: sources
+      .map(({ source, _sum }) => ({ source, visits: _sum.visits ?? 0 }))
+      .sort((a, b) => b.visits - a.visits || a.source.localeCompare(b.source)),
   };
 }
 
-export const deleteOldVisits = () =>
-  prisma.pageCount.deleteMany({
-    where: { day: { lt: new Date(today().getTime() - KEEP_DAYS * DAY_MS) } },
-  });
+export async function deleteOldVisits() {
+  const where = { day: { lt: new Date(today().getTime() - KEEP_DAYS * DAY_MS) } };
+  await prisma.pageCount.deleteMany({ where });
+  await prisma.sourceCount.deleteMany({ where });
+}

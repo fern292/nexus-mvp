@@ -1532,7 +1532,9 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   });
   const owner = await context.newPage();
   await installWallet(owner, { key: OWNER_KEY });
-  await owner.goto("/");
+  // As from a link that was shared. Where it was posted is counted, and then left out of the address.
+  await owner.goto("/?via=whatsapp");
+  await expect(owner).toHaveURL(/\/$/);
   await owner.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
   await owner.getByRole("button", { name: /MetaMask/ }).click();
   await expect(owner.getByRole("button", { name: "Sign out" })).toBeVisible();
@@ -1555,6 +1557,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await owner.getByRole("link", { name: "Show", exact: true }).click();
   // This test came to the front page itself, before it signed in.
   await expect(owner.getByRole("row", { name: /^Home/ })).toBeVisible();
+  await expect(owner.getByRole("row", { name: /^WhatsApp/ })).toBeVisible();
   await owner.getByText("Show as a table").click();
   await expectNoSidewaysScroll(owner);
   await shot(owner, "visitors", project.name);
