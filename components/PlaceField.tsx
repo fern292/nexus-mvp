@@ -4,7 +4,7 @@ import { useTr } from "@/components/Language";
 import { useId } from "react";
 import { inputClass } from "@/components/ui";
 
-const EXCHANGES = ["Coinbase", "Binance", "Kraken", "Crypto.com"];
+const EXCHANGES = ["Coinbase", "Binance", "Kraken", "Crypto.com", "Gemini", "OKX", "Bybit"];
 
 /** The wallet or exchange that coins were bought or sold in, with the ones they likely mean. */
 export function PlaceField({

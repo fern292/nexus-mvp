@@ -580,7 +580,6 @@ export const fr: Words = {
     "Impossible de lire {0} pour l'instant, donc ce qui s'y est passé n'est pas dans cette liste. Réessayez plus tard.",
   "This wallet has done a lot, so Folioheron only looked back to {0}.":
     "Ce portefeuille a fait beaucoup de choses, Folioheron n'est donc remonté que jusqu'au {0}.",
-  "Choose a CSV file from:": "Choisissez un fichier CSV de :",
   "your transaction history, under Statements or Documents.":
     "votre historique de transactions, dans Statements ou Documents.",
   "Trade History, under Spot Order. Convert history works too. For rewards, also choose the Transaction History.":
@@ -1166,12 +1165,8 @@ export const fr: Words = {
     "échanges avec de l'argent emprunté, que Folioheron ne peut pas calculer",
   "neither a purchase nor a sale": "ni un achat ni une vente",
   "lines that couldn't be read": "lignes qui n'ont pas pu être lues",
-  "That's a zip or an Excel file. Unpack it, or open it and save it as CSV, and choose that.":
-    "C'est un fichier zip ou Excel. Décompressez-le, ou ouvrez-le et enregistrez-le en CSV, puis choisissez celui-là.",
   "That's Binance's list of every movement. It has no rewards, deposits or withdrawals of coins in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead.":
     "C'est la liste de tous les mouvements de Binance. Elle ne contient ni récompenses, ni dépôts, ni retraits de cryptos, et ne dit pas ce que les échanges ont coûté. Dans Orders, ouvrez Trade History et exportez cela à la place.",
-  "Folioheron doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total.":
-    "Folioheron ne connaît pas ce type de fichier. Choisissez les transactions de Coinbase, l'historique des échanges de Binance, les ledgers de Kraken, les transactions de l'application Crypto.com, ou un tableau avec les colonnes Date, Type, Coin, Amount et Total.",
   "{0} shows what your wallets hold. Choose a portfolio you keep by hand.":
     "{0} montre ce que contiennent vos portefeuilles. Choisissez un portfolio que vous tenez à la main.",
   "There is no {0} left in that portfolio to take out":
@@ -2425,4 +2420,20 @@ export const fr: Words = {
   "Say whether it shows the gain": "Indiquez s'il montre le gain",
   "If you share a portfolio by private link: that link. Whoever has it sees which coins are in the portfolio and their share in percent, and how much it gained if you allow that. Never amounts, wallets or who you are. Turning the link off deletes it.":
     "Si vous partagez un portfolio par lien privé : ce lien. Toute personne qui l'a voit quelles cryptos sont dans le portfolio et leur part en pourcentage, et le gain si vous l'autorisez. Jamais les montants, les portefeuilles ni qui vous êtes. Désactiver le lien le supprime.",
+  "Choose a CSV or Excel file from:": "Choisissez un fichier CSV ou Excel de :",
+  "Gemini:": "Gemini :",
+  "OKX:": "OKX :",
+  "Bybit:": "Bybit :",
+  "the Exchange Transaction History, on the website under Settings, Statements and History. Choose it just as you downloaded it.":
+    "l'historique des transactions (Exchange Transaction History), sur le site web, sous Settings, Statements and History. Choisissez-le tel que vous l'avez téléchargé.",
+  "the Trading history, on the website under Assets, Order center. For deposits and rewards, also the Funding history.":
+    "l'historique de trading (Trading history), sur le site web, sous Assets, Order center. Pour les dépôts et les récompenses, aussi l'historique des fonds (Funding history).",
+  "the Transaction Log of your Unified Trading Account, on the website under Account, Data Export. For deposits and rewards, also that of your Funding Account.":
+    "le journal des transactions (Transaction Log) de votre Unified Trading Account, sur le site web, sous Account, Data Export. Pour les dépôts et les récompenses, aussi celui de votre Funding Account.",
+  "Folioheron doesn't know this kind of file. The list above says which one to download from your exchange. A table with the columns Date, Type, Coin, Amount and Total works too.":
+    "Folioheron ne connaît pas ce type de fichier. La liste ci-dessus indique lequel télécharger depuis votre plateforme. Un tableau avec les colonnes Date, Type, Coin, Amount et Total convient aussi.",
+  "That's a zip file. Unpack it, and choose the file that was in it.":
+    "C'est un fichier zip. Décompressez-le, puis choisissez le fichier qu'il contient.",
+  "The dates in this file can be read in two ways. Choose the Excel file just as you downloaded it from Gemini.":
+    "Les dates de ce fichier peuvent se lire de deux façons. Choisissez le fichier Excel tel que vous l'avez téléchargé depuis Gemini.",
 };

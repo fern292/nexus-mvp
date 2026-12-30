@@ -16,7 +16,7 @@ import {
 } from "@/lib/client-api";
 import type { Tr } from "@/lib/language";
 import { usePortfolio } from "@/lib/use-portfolio";
-import { FileProblem, readTradeFile, type TradeFile } from "@/lib/trade-files";
+import { FileProblem, openTradeFile, type TradeFile } from "@/lib/trade-files";
 
 const MAX_BYTES = 10_000_000;
 const count = (tr: Tr, n: number, one: string, many = `${one}s`) =>
@@ -158,7 +158,7 @@ function ImportForm({
         return { file, answer };
       }
       if (chosen.size > MAX_BYTES) throw new FileProblem("That file is too large");
-      const file = readTradeFile(await chosen.text());
+      const file = await openTradeFile(chosen);
       if (file.trades.length + file.moves.length === 0) {
         throw new FileProblem("There are no purchases, sales or rewards of coins in that file");
       }
@@ -291,7 +291,7 @@ function ImportForm({
       )}
       {!found && !wallet && (
         <div className="space-y-3 text-soft">
-          <p>{tr("Choose a CSV file from:")}</p>
+          <p>{tr("Choose a CSV or Excel file from:")}</p>
           <ul className="list-disc space-y-2 pl-5">
             <li>
               <b className="font-semibold text-ink">{tr("Coinbase:")}</b>{" "}
@@ -313,6 +313,24 @@ function ImportForm({
               <b className="font-semibold text-ink">{tr("Crypto.com app:")}</b>{" "}
               {tr(
                 "the transactions of your crypto wallet, with the export button in your transaction history."
+              )}
+            </li>
+            <li>
+              <b className="font-semibold text-ink">{tr("Gemini:")}</b>{" "}
+              {tr(
+                "the Exchange Transaction History, on the website under Settings, Statements and History. Choose it just as you downloaded it."
+              )}
+            </li>
+            <li>
+              <b className="font-semibold text-ink">{tr("OKX:")}</b>{" "}
+              {tr(
+                "the Trading history, on the website under Assets, Order center. For deposits and rewards, also the Funding history."
+              )}
+            </li>
+            <li>
+              <b className="font-semibold text-ink">{tr("Bybit:")}</b>{" "}
+              {tr(
+                "the Transaction Log of your Unified Trading Account, on the website under Account, Data Export. For deposits and rewards, also that of your Funding Account."
               )}
             </li>
             <li>
@@ -340,7 +358,7 @@ function ImportForm({
               : tr("Choose a file")}
           <input
             type="file"
-            accept=".csv,.tsv,.txt,text/csv,text/plain"
+            accept=".csv,.tsv,.txt,.xlsx,text/csv,text/plain,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
             disabled={read.isPending || save.isPending}
             onChange={(e) => {
               const file = e.target.files?.[0];

@@ -1,3 +1,4 @@
+import writeExcelFile from "write-excel-file/node";
 import { createHmac } from "node:crypto";
 import { expect, type Locator, type Page } from "@playwright/test";
 import { generatePrivateKey, privateKeyToAccount } from "viem/accounts";
@@ -680,6 +681,23 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
       .setInputFiles({ name, mimeType: "text/csv", buffer: Buffer.from(text) });
   await choose("holiday.csv", "Place,Weather\nRome,Sunny\n");
   await expect(form.getByRole("alert")).toContainText("doesn't know this kind of file");
+
+  // Gemini gives an Excel file, which the browser reads as well.
+  const heads = "Date,Type,Symbol,Specification,Trading Fee Rate (bps),Order ID";
+  const excel = await writeExcelFile([
+    [...heads.split(","), "USD Amount USD", "LINK Amount LINK"].map((value) => ({ value })),
+    [
+      { value: new Date("2025-03-04T00:00:00Z"), type: Date, format: "yyyy-mm-dd" },
+      ...["Buy", "LINKUSD", "Limit", 40, 7, -142, 10].map((value) => ({ value })),
+    ],
+  ]).toBuffer();
+  await form
+    .locator("input[type=file]")
+    .setInputFiles({ name: "gemini.xlsx", mimeType: "", buffer: excel });
+  await expect(form.getByText("Found in Gemini")).toBeVisible();
+  await expect(form.getByRole("listitem").filter({ hasText: "Chainlink" })).toContainText(
+    "1 purchase"
+  );
 
   const file = [
     "Transactions",
@@ -1935,7 +1953,7 @@ test("someone can share a portfolio by private link, and turn it off", async ({
   await expect(friend.getByRole("main")).not.toContainText(/\$|0x/);
   await expect(friend.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
   await expectNoSidewaysScroll(friend);
-  await shot(friend, "shared", project.name);
+  await shot(friend, "shared-portfolio", project.name);
   // What the link ends with is in no address that a server or another website gets to see.
   expect(asked.filter((a) => a.includes(url.split("#")[1]))).toEqual([]);
 

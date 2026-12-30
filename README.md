@@ -47,7 +47,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   coin's price chart marks both. In a portfolio kept by hand a purchase adds to
   what you have and a sale takes from it. A wallet's amount comes from Ethereum, so there Folioheron points
   out when the two don't match. Purchases and sales can also be brought in from the files Coinbase,
-  Binance, Kraken and the Crypto.com app let you download, or from a simple table. Your browser reads
+  Binance, Kraken, the Crypto.com app, Gemini, OKX and Bybit let you download, as CSV or Excel, or from a simple table. Your browser reads
   the file, and only the trades, deposits and withdrawals in it are sent to Folioheron. If you say where
   coins were sent or came from, those are written down as moves. Rewards and staking come along, counted at
   what they were worth that day. A switch on a Solana wallet writes down what its staked SOL earns

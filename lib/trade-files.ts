@@ -53,8 +53,10 @@ export const DOLLARS = [
   "USD1",
   "PYUSD",
 ];
+/** Dollar coins that aren't looked for at the end of a pair: STGUSD is STG in dollars, not ST in GUSD. */
+const MORE_DOLLARS = ["GUSD", "RLUSD", "USDG"];
 const OTHER_MONEY =
-  "AED ARS AUD BRL CAD CHF COP CZK EUR EURI AEUR GBP IDR IDRT JPY KZT MXN NGN PLN RON RUB THB TRY UAH ZAR".split(
+  "AED ARS AUD BRL CAD CHF COP CZK EUR EURI AEUR GBP HKD IDR IDRT JPY KZT MXN NGN PLN RON RUB SGD THB TRY UAH ZAR".split(
     " "
   );
 const COIN_QUOTES = ["BTC", "ETH", "BNB", "SOL", "XRP", "TRX", "DOGE", "DOT"];
@@ -63,7 +65,7 @@ const QUOTES = [...DOLLARS, ...OTHER_MONEY, ...COIN_QUOTES].sort((a, b) => b.len
 /** What exchanges have called a coin that goes by another name today. */
 const RENAMED: Record<string, string> = { ETH2: "ETH", CGLD: "CELO" };
 
-const isDollar = (symbol: string) => DOLLARS.includes(symbol);
+const isDollar = (symbol: string) => DOLLARS.includes(symbol) || MORE_DOLLARS.includes(symbol);
 const isMoney = (symbol: string) => isDollar(symbol) || OTHER_MONEY.includes(symbol);
 
 const REASONS = {
@@ -139,10 +141,17 @@ interface Notes {
   move: (move: FoundMove) => void;
   leave: (reason: Reason) => void;
 }
+/** What a format may need to know besides the lines themselves. */
+interface About {
+  decimalComma: boolean;
+  heads: string[];
+  /** The text above the table, such as the account and the time zone. */
+  above: string;
+}
 interface Format {
   source: string;
   fits: (has: (...names: string[]) => boolean) => boolean;
-  read: (rows: Cells[], notes: Notes, decimalComma: boolean) => void;
+  read: (rows: Cells[], notes: Notes, about: About) => void;
 }
 
 const clean = (symbol: string | undefined) => {
@@ -363,9 +372,9 @@ const binanceStatement: Format = {
   },
 };
 
-/** A number with its sign. Nothing counts as zero. */
+/** A number with its sign, which spreadsheets can write as ($5.00). Nothing counts as zero. */
 const signed = (text: string | undefined) =>
-  (size(text) ?? 0) * ((text ?? "").trim().startsWith("-") ? -1 : 1);
+  (size(text) ?? 0) * (/^[-(]/.test((text ?? "").trim()) ? -1 : 1);
 
 /** Kraken's own names for some coins, next to X or Z in front of the oldest ones. */
 const KRAKEN_NAMES: Record<string, string> = {
@@ -559,6 +568,254 @@ const cryptoCom: Format = {
   },
 };
 
+/** What went in and out of an account in one trade, from lines that each say it of one coin. */
+class Legs {
+  private trades = new Map<string, { day: string | null; sums: Map<string, number> }>();
+
+  add(key: string, day: string | null, symbol: string, amount: number) {
+    const trade = this.trades.get(key) ?? { day, sums: new Map<string, number>() };
+    trade.sums.set(symbol, tidy((trade.sums.get(symbol) ?? 0) + amount));
+    this.trades.set(key, trade);
+  }
+
+  writeTo(notes: Notes) {
+    for (const { day, sums } of this.trades.values()) {
+      const side = (sign: 1 | -1): Side[] =>
+        [...sums]
+          .filter(([symbol, amount]) => symbol && amount * sign > 0)
+          .map(([symbol, amount]) => ({ symbol, amount: Math.abs(amount) }));
+      const [sold, bought] = [side(-1), side(1)];
+      // With more than two coins there is no telling which one was paid with how much.
+      if (!day || sold.length !== 1 || bought.length !== 1) notes.leave("unreadable");
+      else if (isMoney(sold[0].symbol) && isMoney(bought[0].symbol)) notes.leave("dollar");
+      else addSwap(notes, day, sold[0], bought[0], null);
+    }
+  }
+}
+
+/**
+ * Gemini's transaction history, an Excel file. It has columns for each coin, such as
+ * "BTC Amount BTC" and "Fee (USD) USD".
+ */
+const gemini: Format = {
+  source: "Gemini",
+  fits: (has) => has("symbol") && has("specification") && has("trading fee rate (bps)"),
+  read(rows, notes, { heads }) {
+    const columns = heads.flatMap((head) => {
+      const [, coin, again] = /^(\S+) amount (\S+)$/.exec(head) ?? [];
+      return coin && coin === again ? [{ head, coin, fee: `fee (${coin}) ${coin}` }] : [];
+    });
+    /** The number in "(0.5 ETH)". Without the coin, as an E in its name can be part of a number. */
+    const count = (text: string | undefined) => signed((text ?? "").trim().split(/\s+/)[0]);
+    const legs = new Legs();
+    for (const [line, cell] of rows.entries()) {
+      const date = (cell("date") ?? "").trim();
+      // The last line has the balances, without a date.
+      if (!date) continue;
+      if (/^\d{1,2}[/.]\d{1,2}[/.]\d{2,4}/.test(date)) {
+        throw new FileProblem(
+          "The dates in this file can be read in two ways. Choose the Excel file just as you downloaded it from Gemini."
+        );
+      }
+      const day = dayOf(date);
+      const type = (cell("type") ?? "").trim().toLowerCase();
+      const symbol = (cell("symbol") ?? "").trim().toUpperCase();
+      const text = (cell("specification") ?? "").toLowerCase();
+      if (symbol.endsWith("PERP")) notes.leave("margin");
+      else if (type === "buy" || type === "sell") {
+        const key = (cell("order id") ?? "").trim() || `line ${line}`;
+        for (const { head, coin, fee } of columns) {
+          const amount = count(cell(head));
+          const paid = Math.abs(count(cell(fee)));
+          if (amount || paid) legs.add(key, day, clean(coin), amount - paid);
+        }
+      } else if (type === "credit" || type === "debit") {
+        const coin = symbol.toLowerCase();
+        const amount = Math.abs(count(cell(`${coin} amount ${coin}`)));
+        const isIn = type === "credit";
+        if (isIn && /reward|interest/.test(text)) {
+          addReward(notes, day, clean(symbol), amount, null);
+        } else if (/earn|staking/.test(text)) notes.leave("moved");
+        else addMove(notes, day, clean(symbol), amount, isIn);
+      } else notes.leave("other");
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** The day of a time, for files that aren't in UTC and say so above the table, as "UTC+8". */
+function zonedDay({ above }: About) {
+  const hours = Number(/UTC\s*([+-]\d{1,2})/.exec(above)?.[1] ?? 0);
+  return (text: string | undefined) => {
+    const [, day, time] = /(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2}:\d{2})/.exec(text ?? "") ?? [];
+    const at = hours && day ? Date.parse(`${day}T${time}Z`) : NaN;
+    return Number.isNaN(at) ? dayOf(text) : dayOf(new Date(at - hours * 3_600_000).toISOString());
+  };
+}
+
+/** OKX's trading history. Each order has lines for what came in and what went out, fee included. */
+const okxTrades: Format = {
+  source: "OKX",
+  fits: (has) => has("order id") && has("trade type") && has("balance change"),
+  read(rows, notes, about) {
+    const day = zonedDay(about);
+    const legs = new Legs();
+    for (const cell of rows) {
+      const type = (cell("trade type") ?? "").trim().toLowerCase();
+      const change = signed(cell("balance change"));
+      const order = (cell("order id") ?? "").trim();
+      if (type === "spot") {
+        const symbol = clean(cell("balance unit", "unit"));
+        if (change && order) legs.add(order, day(cell("time")), symbol, change);
+        else if (change) notes.leave("unreadable");
+      } else if (/margin|swap|future|perpetual|option|expiry/.test(type)) notes.leave("margin");
+      else notes.leave(/transfer/.test(type) ? "moved" : "other");
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** What OKX gave until a few years ago: one line for each trade, with "-0.6 USDT" as the fee. */
+const okxOldTrades: Format = {
+  source: "OKX",
+  fits: (has) => has("trade time") && has("pairs") && has("total") && has("fee"),
+  read(rows, notes, about) {
+    const day = zonedDay(about);
+    const legs = new Legs();
+    for (const [line, cell] of rows.entries()) {
+      const [base, quote] = (cell("pairs") ?? "").trim().split(/[-_/]/);
+      const amount = signed(cell("amount"));
+      const total = size((cell("total") ?? "").trim().split(/\s+/)[0]);
+      const [fee, feeCoin] = (cell("fee") ?? "").trim().split(/\s+/);
+      if (!base || !quote || !amount || !total) {
+        notes.leave("unreadable");
+        continue;
+      }
+      const key = (cell("order id", "trade id") ?? "").trim() || `line ${line}`;
+      const at = day(cell("trade time"));
+      legs.add(key, at, clean(base), amount);
+      legs.add(key, at, clean(quote), amount > 0 ? -total : total);
+      if (feeCoin && size(fee)) legs.add(key, at, clean(feeCoin), -size(fee)!);
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** OKX's list of what went in and out of the account that isn't for trading. */
+const okxFunding: Format = {
+  source: "OKX",
+  fits: (has) => has("before balance") && has("after balance") && has("symbol"),
+  read(rows, notes, about) {
+    const day = zonedDay(about);
+    const legs = new Legs();
+    for (const cell of rows) {
+      const type = (cell("type") ?? "").trim().toLowerCase();
+      const symbol = clean(cell("symbol"));
+      const change = signed(cell("amount"));
+      const time = cell("time");
+      if (/^(deposit|withdrawal)$/.test(type)) {
+        addMove(notes, day(time), symbol, Math.abs(change), type === "deposit");
+      } else if (/subscri|redem|redeem|transfer|^(from|to|stake|unstake)\b/.test(type)) {
+        notes.leave("moved");
+      } else if (/yield|distribution|reward|airdrop|rebate|interest|bonus/.test(type)) {
+        if (change > 0) addReward(notes, day(time), symbol, change, null);
+        else notes.leave("other");
+      } else if (/convert/.test(type)) legs.add((time ?? "").trim(), day(time), symbol, change);
+      else notes.leave("other");
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** Which spot trade of Bybit a line is part of. The same in both of its files, so none counts twice. */
+const bybitKey = (cell: Cells, pair: string, time: string) =>
+  [cell(pair), cell("direction"), cell(time)].map((c) => (c ?? "").trim().toUpperCase()).join("|");
+
+/** What changed in Bybit's trading account. "Change" is what is left after the fee. */
+const bybitTrading: Format = {
+  source: "Bybit",
+  fits: (has) => has("currency") && has("contract") && has("change") && has("wallet balance"),
+  read(rows, notes) {
+    const legs = new Legs();
+    for (const cell of rows) {
+      const type = (cell("type") ?? "").trim().toUpperCase();
+      const action = (cell("action") ?? "").trim().toUpperCase();
+      const symbol = clean(cell("currency"));
+      const change = signed(cell("change"));
+      const day = dayOf(cell("time(utc)"));
+      const isPlain = action === "--" || action === "";
+      if (type === "TRADE" && isPlain) {
+        // A fee in a third coin has a line without a quantity, and is too small to look up.
+        if (size(cell("quantity"))) {
+          legs.add(bybitKey(cell, "contract", "time(utc)"), day, symbol, change);
+        }
+      } else if (type === "--" && isPlain) {
+        legs.add(`convert ${cell("time(utc)")}`, day, symbol, change);
+      } else if (/TRANSFER/.test(type)) notes.leave("moved");
+      else if (/TRADE|SETTLEMENT|DELIVERY|LIQUIDATION|INTEREST/.test(type)) notes.leave("margin");
+      else if (/AIRDROP|BONUS|REWARD/.test(type) && change > 0) {
+        addReward(notes, day, symbol, change, null);
+      } else notes.leave("other");
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** Bybit's spot trades. The fee is always in the coin that came in. */
+const bybitSpot: Format = {
+  source: "Bybit",
+  fits: (has) => has("spot pairs") && has("filled value") && has("filled quantity"),
+  read(rows, notes) {
+    const legs = new Legs();
+    for (const cell of rows) {
+      const pair = splitPair(cell("spot pairs") ?? "");
+      const isBuy = (cell("direction") ?? "").trim().toUpperCase() === "BUY";
+      const amount = size(cell("filled quantity"));
+      const total = size(cell("filled value"));
+      const fee = size(cell("fees")) ?? 0;
+      const time = cell("timestamp (utc+0)", "timestamp (utc)");
+      if (!pair || !amount || !total) {
+        notes.leave("unreadable");
+        continue;
+      }
+      const key = bybitKey(cell, "spot pairs", "timestamp (utc+0)");
+      legs.add(key, dayOf(time), clean(pair[0]), isBuy ? amount - fee : -amount);
+      legs.add(key, dayOf(time), clean(pair[1]), isBuy ? -total : total - fee);
+    }
+    legs.writeTo(notes);
+  },
+};
+
+/** What went in and out of Bybit's funding account. */
+const bybitFunding: Format = {
+  source: "Bybit",
+  fits: (has) => has("date & time(utc)") && has("coin") && has("qty") && has("type"),
+  read(rows, notes) {
+    const legs = new Legs();
+    for (const cell of rows) {
+      const type = (cell("type") ?? "").trim().toLowerCase();
+      const text = `${type} ${(cell("description") ?? "").toLowerCase()}`;
+      const time = cell("date & time(utc)");
+      const day = dayOf(time);
+      const symbol = clean(cell("coin"));
+      const change = signed(cell("qty"));
+      if (/transfer/.test(type)) notes.leave("moved");
+      else if (/buy crypto|one-click buy/.test(text) && change > 0 && !isMoney(symbol)) {
+        // It doesn't say what was paid, so that day's price has to do.
+        if (day) notes.add({ kind: "BUY", day, symbol, amount: change, usd: null });
+        else notes.leave("unreadable");
+      } else if (/^(deposit|withdraw(al)?)$/.test(type)) {
+        addMove(notes, day, symbol, Math.abs(change), type === "deposit");
+      } else if (/convert/.test(text)) legs.add((time ?? "").trim(), day, symbol, change);
+      else if (/subscri|redem|redeem|stake\b/.test(text)) notes.leave("moved");
+      else if (/airdrop|reward|interest|yield|bonus|rebate/.test(text) && change > 0) {
+        addReward(notes, day, symbol, change, null);
+      } else notes.leave(isMoney(symbol) ? "moved" : "other");
+    }
+    legs.writeTo(notes);
+  },
+};
+
 /** What Folioheron writes, and simple enough to make by hand in any spreadsheet. */
 const plain: Format = {
   source: "your file",
@@ -567,7 +824,7 @@ const plain: Format = {
     has("type", "side", "kind") &&
     has("coin", "symbol", "asset") &&
     has("amount", "quantity"),
-  read(rows, notes, decimalComma) {
+  read(rows, notes, { decimalComma }) {
     for (const cell of rows) {
       const type = cell("type", "side", "kind") ?? "";
       const isSale = /\b(sell|sold|sale)\b/i.test(type);
@@ -609,22 +866,18 @@ const FORMATS = [
   krakenLedger,
   krakenTrades,
   cryptoCom,
+  gemini,
+  okxTrades,
+  okxOldTrades,
+  okxFunding,
+  bybitTrading,
+  bybitSpot,
+  bybitFunding,
   plain,
 ];
 
-/** Read a file, whatever it turns out to be. Throws a FileProblem when it is of no use. */
-export function readTradeFile(text: string): TradeFile {
-  if (text.startsWith("PK")) {
-    throw new FileProblem(
-      "That's a zip or an Excel file. Unpack it, or open it and save it as CSV, and choose that."
-    );
-  }
-  const body = text.replace(/^\uFEFF/, "");
-  const top = body.slice(0, 5000);
-  const often = (char: string) => top.split(char).length;
-  const separator = [",", ";", "\t"].reduce((a, b) => (often(b) > often(a) ? b : a));
-  const table = parseTable(body, separator);
-
+/** Read a table, or null when it isn't one Folioheron knows. */
+export function readTradeTable(table: string[][], decimalComma = false): TradeFile | null {
   // Coinbase starts with a few lines about the account.
   for (const [at, row] of table.slice(0, 20).entries()) {
     const heads = row.map((c) => c.trim().toLowerCase());
@@ -646,7 +899,8 @@ export function readTradeFile(text: string): TradeFile {
     const add = (trade: FoundTrade) =>
       trade.amount > 0 ? trades.push(trade) : leave("unreadable");
     const move = (found: FoundMove) => void moves.push(found);
-    format.read(lines, { add, move, leave }, separator === ";");
+    const above = table.slice(0, at).flat().join(" ");
+    format.read(lines, { add, move, leave }, { decimalComma, heads, above });
     if (format === binanceStatement && trades.length === 0 && moves.length === 0) {
       throw new FileProblem(
         "That's Binance's list of every movement. It has no rewards, deposits or withdrawals of coins in it, and doesn't say what trades cost. Under Orders, open Trade History and export that instead."
@@ -660,7 +914,37 @@ export function readTradeFile(text: string): TradeFile {
       left: [...counts].map(([reason, count]) => ({ reason: REASONS[reason], count })),
     };
   }
-  throw new FileProblem(
-    "Folioheron doesn't know this kind of file. Choose the transactions from Coinbase, the trade history from Binance, the ledgers from Kraken, the transactions from the Crypto.com app, or a table with the columns Date, Type, Coin, Amount and Total."
-  );
+  return null;
+}
+
+const UNKNOWN =
+  "Folioheron doesn't know this kind of file. The list above says which one to download from your exchange. A table with the columns Date, Type, Coin, Amount and Total works too.";
+
+/** Read the text of a file, whatever it turns out to be. Throws a FileProblem when it is of no use. */
+export function readTradeFile(text: string): TradeFile {
+  const body = text.replace(/^\uFEFF/, "");
+  const top = body.slice(0, 5000);
+  const often = (char: string) => top.split(char).length;
+  const separator = [",", ";", "\t"].reduce((a, b) => (often(b) > often(a) ? b : a));
+  const found = readTradeTable(parseTable(body, separator), separator === ";");
+  if (!found) throw new FileProblem(UNKNOWN);
+  return found;
+}
+
+/** Read a file someone chose, which can also be an Excel file. */
+export async function openTradeFile(file: Blob): Promise<TradeFile> {
+  if ((await file.slice(0, 2).text()) !== "PK") return readTradeFile(await file.text());
+  // Only fetched when it is needed.
+  const { default: readExcel } = await import("read-excel-file/universal-single-thread");
+  const sheets = await readExcel(file).catch(() => {
+    throw new FileProblem("That's a zip file. Unpack it, and choose the file that was in it.");
+  });
+  for (const { data } of sheets) {
+    const table = data.map((row) =>
+      row.map((cell) => (cell instanceof Date ? cell.toISOString() : String(cell ?? "")))
+    );
+    const found = readTradeTable(table);
+    if (found) return found;
+  }
+  throw new FileProblem(UNKNOWN);
 }
