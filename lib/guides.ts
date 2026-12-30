@@ -12,6 +12,9 @@ export const GUIDES = [
   "what-is-market-cap",
   "what-are-network-fees",
   "how-to-spot-a-crypto-scam",
+  "how-crypto-taxes-work",
+  "what-is-staking",
+  "how-to-read-a-price-chart",
 ] as const;
 export type GuideId = (typeof GUIDES)[number];
 

@@ -170,7 +170,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings. The owner writes it on a page of their own, which shows how many people asked for it and
   never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set, alerts by email included), and only once `NEWS_ADDRESS`
   has a postal address to put below it. Every email has a link that stops them, without signing in.
-- **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees and scams in
+- **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
   plain words, open to everyone. The texts are in `lib/guides/`, one file for each language.
 - **Search engines:** the front page, Market Watch, every coin on the list, famous wallets, guides, Help and
   Privacy can be found on Google and its like, listed in `/sitemap.xml`. Their content is already in

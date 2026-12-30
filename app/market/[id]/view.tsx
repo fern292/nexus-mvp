@@ -134,6 +134,9 @@ function PriceChart({
         >
           {tr("Compare with another coin")}
         </Link>
+        <Link href="/guides/how-to-read-a-price-chart" className={linkClass}>
+          {tr("How to read a price chart")}
+        </Link>
       </div>
       {data && hasLater && (
         <div className="px-5 pt-3 text-sm sm:px-6">

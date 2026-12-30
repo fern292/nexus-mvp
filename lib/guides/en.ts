@@ -148,4 +148,89 @@ export const en: GuideTexts = {
       ],
     ],
   },
+  "how-crypto-taxes-work": {
+    title: "How do crypto taxes work?",
+    short:
+      "In most countries you owe tax when you sell a coin for more than it cost you. Just holding it usually isn't taxed.",
+    parts: [
+      [
+        "What usually counts",
+        "Selling a coin for money. In many countries, trading one coin for another or paying with it counts too, even though no money reached your bank.",
+        "Moving coins between two wallets of your own usually doesn't count. The network fee you pay for it can.",
+      ],
+      [
+        "How a gain is worked out",
+        "It is what you got, less what those coins cost you, fees included. Say you bought for $400 and sold for $1,000: your gain is $600. If you sold for less than you paid, that is a loss, and in many countries it lowers the tax on your gains.",
+      ],
+      [
+        "When you bought more than once",
+        "Then there has to be a rule for which coins you sold. In the United States that is often the ones you bought first, and coins kept for more than a year are usually taxed less. Other places, such as the United Kingdom, work with an average cost.",
+      ],
+      [
+        "Coins you got for free",
+        "Rewards from staking, and some gifts of new coins, often count as income on the day you get them, at what they are worth that day.",
+      ],
+      [
+        "Keep a record from the start",
+        "Write down the day, the amount and the price of everything you buy and sell. Folioheron can keep that list, work out your gains by year and give you a file for whoever does your taxes.",
+        "Rules differ by country and change often. Ask your tax office or an adviser what counts for you.",
+      ],
+    ],
+  },
+  "what-is-staking": {
+    title: "What is staking?",
+    short:
+      "Staking means locking up coins to help run their network. In return you get new coins, a bit like interest, but it isn't without risk.",
+    parts: [
+      [
+        "How it works",
+        "Networks such as Ethereum and Solana need people who check each transaction. Whoever wants to do that puts up coins as security. Those who do it well earn new coins, and those who cheat can lose some of theirs.",
+        "You don't have to run a computer yourself. You can let someone else do the checking with your coins behind them, and they keep a small part of what you earn.",
+      ],
+      [
+        "What it brings",
+        "A few percent a year on most large networks. The rate changes all the time, and you are paid in the coin itself. If its price falls by a third, a few percent more coins won't make up for that.",
+      ],
+      [
+        "What can go wrong",
+        "Often you can't get your coins back at once. It can take days, or even weeks, and the price can fall while you wait.",
+        "If you stake through a company or an app, you also trust that it won't fail or be hacked.",
+      ],
+      [
+        "A promise to be wary of",
+        "Nobody can guarantee a high return. A site that offers 1% a day for staking is almost certainly a scam.",
+      ],
+      [
+        "Seeing it in Folioheron",
+        "Folioheron counts staked SOL in a wallet you follow, and can write down what it earns each month. Rewards may be taxed, so that record is worth having.",
+      ],
+    ],
+  },
+  "how-to-read-a-price-chart": {
+    title: "How to read a price chart",
+    short:
+      "A price chart shows what a coin cost over time: the past on the left, now on the right. The higher the line, the higher the price.",
+    parts: [
+      [
+        "Start with the time",
+        "First look at how much time the chart shows. The same coin can be down today, up this month and down this year. Switch between a day, a month and a year before you decide what you see.",
+      ],
+      [
+        "Look at the numbers on the side",
+        "A chart is often stretched to fill the space. A line that shoots from bottom to top may be a rise of 1%, or of 100%. Only the numbers tell you which.",
+      ],
+      [
+        "Percentages can fool you",
+        "After a fall of 50%, a coin has to rise by 100% to be back where it was. $100 becomes $50, and $50 has to double.",
+      ],
+      [
+        "What it can't tell you",
+        "A chart shows what happened, and not what comes next. People see patterns in lines that were drawn by chance, and nobody can reliably say from a chart where the price goes.",
+      ],
+      [
+        "Better than watching all day",
+        "Set an alert in Folioheron for the price that matters to you. Then you hear about it when it gets there, and can leave the chart alone.",
+      ],
+    ],
+  },
 };

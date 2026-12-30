@@ -148,4 +148,89 @@ export const fr: GuideTexts = {
       ],
     ],
   },
+  "how-crypto-taxes-work": {
+    title: "Comment fonctionnent les impôts sur les cryptos ?",
+    short:
+      "Dans la plupart des pays, vous payez un impôt quand vous vendez une crypto plus cher qu'elle ne vous a coûté. La garder n'est en général pas imposé.",
+    parts: [
+      [
+        "Ce qui compte en général",
+        "Vendre une crypto contre de l'argent. Dans beaucoup de pays, l'échanger contre une autre ou payer avec compte aussi, même si aucun argent n'est arrivé sur votre compte en banque.",
+        "Déplacer des cryptos entre deux portefeuilles à vous ne compte en général pas. Les frais de réseau payés pour cela peuvent compter.",
+      ],
+      [
+        "Comment se calcule un gain",
+        "C'est ce que vous avez reçu, moins ce que ces cryptos vous ont coûté, frais compris. Si vous avez acheté pour $400 et vendu pour $1,000, votre gain est de $600. Si vous avez vendu moins cher que vous n'aviez payé, c'est une perte, et dans beaucoup de pays elle réduit l'impôt sur vos gains.",
+      ],
+      [
+        "Quand vous avez acheté plusieurs fois",
+        "Il faut alors une règle pour savoir lesquelles vous avez vendues. Aux États-Unis, ce sont souvent les premières achetées, et celles gardées plus d'un an sont en général moins imposées. D'autres pays, comme le Royaume-Uni, utilisent un coût moyen.",
+      ],
+      [
+        "Les cryptos reçues gratuitement",
+        "Les récompenses de staking, et certains cadeaux de nouvelles cryptos, comptent souvent comme un revenu le jour où vous les recevez, à leur valeur de ce jour-là.",
+      ],
+      [
+        "Gardez une trace dès le début",
+        "Notez le jour, la quantité et le prix de tout ce que vous achetez et vendez. Folioheron peut tenir cette liste, calculer vos gains par année et vous donner un fichier pour la personne qui s'occupe de vos impôts.",
+        "Les règles varient selon les pays et changent souvent. Demandez au service des impôts ou à un conseiller ce qui vaut pour vous.",
+      ],
+    ],
+  },
+  "what-is-staking": {
+    title: "Qu'est-ce que le staking ?",
+    short:
+      "Faire du staking, c'est bloquer des cryptos pour aider leur réseau à fonctionner. En échange, vous en recevez de nouvelles, un peu comme des intérêts, mais non sans risque.",
+    parts: [
+      [
+        "Comment ça marche",
+        "Des réseaux comme Ethereum et Solana ont besoin de gens qui vérifient chaque transaction. Pour cela, il faut déposer des cryptos en garantie. Ceux qui le font bien en gagnent de nouvelles, et ceux qui trichent peuvent perdre une partie des leurs.",
+        "Vous n'avez pas à faire tourner un ordinateur vous-même. Quelqu'un d'autre peut faire les vérifications en s'appuyant sur vos cryptos, et il garde une petite part de ce que vous gagnez.",
+      ],
+      [
+        "Ce que ça rapporte",
+        "Quelques pour cent par an sur la plupart des grands réseaux. Le taux change tout le temps, et vous êtes payé dans la crypto elle-même. Si son prix baisse d'un tiers, quelques unités de plus ne compensent pas.",
+      ],
+      [
+        "Ce qui peut mal tourner",
+        "Souvent, vous ne pouvez pas récupérer vos cryptos tout de suite. Cela peut prendre des jours, voire des semaines, et le prix peut baisser pendant ce temps.",
+        "Si vous passez par une entreprise ou une application, vous comptez aussi sur elle pour ne pas faire faillite ni être piratée.",
+      ],
+      [
+        "Une promesse dont il faut se méfier",
+        "Personne ne peut garantir un rendement élevé. Un site qui propose 1 % par jour pour du staking est presque certainement une arnaque.",
+      ],
+      [
+        "Le voir dans Folioheron",
+        "Folioheron compte les SOL en staking d'un portefeuille que vous suivez, et peut noter ce qu'ils rapportent chaque mois. Les récompenses peuvent être imposées, cette trace est donc utile.",
+      ],
+    ],
+  },
+  "how-to-read-a-price-chart": {
+    title: "Comment lire un graphique de prix",
+    short:
+      "Un graphique de prix montre ce qu'une crypto a coûté au fil du temps : le passé à gauche, maintenant à droite. Plus la ligne est haute, plus le prix est élevé.",
+    parts: [
+      [
+        "Commencez par la durée",
+        "Regardez d'abord quelle durée le graphique montre. La même crypto peut baisser aujourd'hui, monter ce mois-ci et baisser sur l'année. Passez d'un jour à un mois puis à un an avant de décider ce que vous voyez.",
+      ],
+      [
+        "Regardez les chiffres sur le côté",
+        "Un graphique est souvent étiré pour remplir l'espace. Une ligne qui file de bas en haut peut être une hausse de 1 %, ou de 100 %. Seuls les chiffres le disent.",
+      ],
+      [
+        "Les pourcentages sont trompeurs",
+        "Après une baisse de 50 %, une crypto doit monter de 100 % pour revenir où elle était. $100 deviennent $50, et $50 doivent doubler.",
+      ],
+      [
+        "Ce qu'il ne peut pas vous dire",
+        "Un graphique montre ce qui s'est passé, pas ce qui vient ensuite. On voit des motifs dans des lignes dessinées par le hasard, et personne ne peut dire de façon fiable, à partir d'un graphique, où va le prix.",
+      ],
+      [
+        "Mieux que de le regarder toute la journée",
+        "Créez une alerte dans Folioheron pour le prix qui compte pour vous. Vous serez prévenu quand il sera atteint, et vous pourrez laisser le graphique tranquille.",
+      ],
+    ],
+  },
 };

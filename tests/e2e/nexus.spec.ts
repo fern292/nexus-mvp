@@ -2553,8 +2553,12 @@ test("anyone can read the short guides", async ({ page }, { project }) => {
   await expectNoSidewaysScroll(page);
   await shot(page, "guide", project.name);
   const more = page.getByRole("navigation", { name: "More guides" }).getByRole("link");
-  await expect(more).toHaveCount(5);
-  await more.last().click();
+  await expect(more).toHaveCount(8);
+  await page.goto("/market/bitcoin");
+  await page.getByRole("link", { name: "How to read a price chart" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to read a price chart");
+  await expectNoSidewaysScroll(page);
+  await more.filter({ hasText: "How to spot a crypto scam" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to spot a crypto scam");
   expect((await page.goto("/guides/nothing-here"))?.status()).toBe(404);
 });

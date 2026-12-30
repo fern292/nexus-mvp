@@ -2363,4 +2363,7 @@ export const fr: Words = {
   "What famous wallets moved": "Ce que les portefeuilles célèbres ont déplacé",
   "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
     "Les hausses et les baisses sont choisies parmi les 1 000 plus grandes cryptos, avec au moins {0} échangés en un jour. Les variations portent sur les dernières 24 heures.",
+  "How do crypto taxes work?": "Comment fonctionnent les impôts sur les cryptos ?",
+  "What is staking?": "Qu'est-ce que le staking ?",
+  "How to read a price chart": "Comment lire un graphique de prix",
 };

@@ -164,7 +164,16 @@ export function PortfolioView() {
             </button>
           )}
           {sharing && <SharePicture summary={summary} onClose={() => setSharing(false)} />}
-          {uses && <p className="w-full text-[0.9375rem] text-mute">{uses}</p>}
+          {uses && (
+            <p className="w-full text-[0.9375rem] text-mute">
+              {uses}{" "}
+              {summary.stakedUsd > 0 && (
+                <Link href="/guides/what-is-staking" className={linkClass}>
+                  {tr("What is staking?")}
+                </Link>
+              )}
+            </p>
+          )}
         </div>
       ) : summaryError ? (
         <Notice tone="error">{tr.any(summaryError.message)}</Notice>

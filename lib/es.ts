@@ -2322,4 +2322,7 @@ export const es: Words = {
   "What famous wallets moved": "Qué movieron las billeteras famosas",
   "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
     "Las que más suben y bajan se eligen entre las 1000 monedas más grandes, con al menos {0} negociados en un día. Los cambios son de las últimas 24 horas.",
+  "How do crypto taxes work?": "¿Cómo funcionan los impuestos de las criptomonedas?",
+  "What is staking?": "¿Qué es el staking?",
+  "How to read a price chart": "Cómo leer un gráfico de precios",
 };

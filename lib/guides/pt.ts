@@ -148,4 +148,89 @@ export const pt: GuideTexts = {
       ],
     ],
   },
+  "how-crypto-taxes-work": {
+    title: "Como funcionam os impostos sobre cripto?",
+    short:
+      "Na maioria dos países, você paga imposto quando vende uma moeda por mais do que ela custou. Só ter a moeda normalmente não é tributado.",
+    parts: [
+      [
+        "O que costuma contar",
+        "Vender uma moeda por dinheiro. Em muitos países, trocar uma moeda por outra ou pagar com ela também conta, mesmo que nenhum dinheiro tenha chegado ao seu banco.",
+        "Mover moedas entre duas carteiras suas normalmente não conta. A taxa de rede que você paga por isso pode contar.",
+      ],
+      [
+        "Como se calcula um ganho",
+        "É o que você recebeu menos o que essas moedas custaram, com as taxas. Se você comprou por $400 e vendeu por $1,000, seu ganho é de $600. Se vendeu por menos do que pagou, é uma perda, e em muitos países ela reduz o imposto sobre seus ganhos.",
+      ],
+      [
+        "Quando você comprou mais de uma vez",
+        "Aí é preciso uma regra para saber quais moedas você vendeu. Nos Estados Unidos, costumam ser as que você comprou primeiro, e as guardadas por mais de um ano normalmente pagam menos. Outros lugares, como o Reino Unido, usam um custo médio.",
+      ],
+      [
+        "Moedas que você ganhou de graça",
+        "Recompensas de staking, e alguns presentes de moedas novas, muitas vezes contam como renda no dia em que você as recebe, pelo valor daquele dia.",
+      ],
+      [
+        "Guarde um registro desde o começo",
+        "Anote o dia, a quantidade e o preço de tudo o que você compra e vende. O Folioheron pode guardar essa lista, calcular seus ganhos por ano e dar um arquivo para quem cuida dos seus impostos.",
+        "As regras são diferentes em cada país e mudam com frequência. Pergunte à Receita do seu país ou a um consultor o que vale para você.",
+      ],
+    ],
+  },
+  "what-is-staking": {
+    title: "O que é staking?",
+    short:
+      "Fazer staking é bloquear moedas para ajudar a rede delas a funcionar. Em troca você recebe moedas novas, parecido com juros, mas não é livre de riscos.",
+    parts: [
+      [
+        "Como funciona",
+        "Redes como Ethereum e Solana precisam de pessoas que confiram cada transação. Quem quer fazer isso deixa moedas como garantia. Quem faz bem ganha moedas novas, e quem trapaceia pode perder parte das suas.",
+        "Você não precisa cuidar de um computador. Pode deixar outra pessoa fazer a conferência com o apoio das suas moedas, e ela fica com uma pequena parte do que você ganha.",
+      ],
+      [
+        "Quanto rende",
+        "Alguns por cento ao ano na maioria das redes grandes. A taxa muda o tempo todo, e o pagamento é feito na própria moeda. Se o preço dela cair um terço, algumas moedas a mais não compensam isso.",
+      ],
+      [
+        "O que pode dar errado",
+        "Muitas vezes você não consegue suas moedas de volta na hora. Pode levar dias, ou até semanas, e o preço pode cair enquanto você espera.",
+        "Se você faz staking por uma empresa ou um app, também confia que ela não vai quebrar nem ser hackeada.",
+      ],
+      [
+        "Uma promessa para desconfiar",
+        "Ninguém pode garantir um retorno alto. Um site que oferece 1% ao dia por staking é quase certamente um golpe.",
+      ],
+      [
+        "Como ver no Folioheron",
+        "O Folioheron conta o SOL em staking de uma carteira que você segue, e pode anotar o que ele rende por mês. As recompensas podem ser tributadas, então vale a pena ter esse registro.",
+      ],
+    ],
+  },
+  "how-to-read-a-price-chart": {
+    title: "Como ler um gráfico de preços",
+    short:
+      "Um gráfico de preços mostra quanto uma moeda custou ao longo do tempo: o passado à esquerda, o agora à direita. Quanto mais alta a linha, mais alto o preço.",
+    parts: [
+      [
+        "Comece pelo tempo",
+        "Primeiro veja quanto tempo o gráfico mostra. A mesma moeda pode estar em queda hoje, em alta no mês e em queda no ano. Alterne entre um dia, um mês e um ano antes de decidir o que está vendo.",
+      ],
+      [
+        "Olhe os números ao lado",
+        "Um gráfico costuma ser esticado para ocupar o espaço. Uma linha que dispara de baixo até em cima pode ser uma alta de 1% ou de 100%. Só os números dizem qual.",
+      ],
+      [
+        "Porcentagens enganam",
+        "Depois de uma queda de 50%, uma moeda precisa subir 100% para voltar aonde estava. $100 viram $50, e $50 precisam dobrar.",
+      ],
+      [
+        "O que ele não pode dizer",
+        "Um gráfico mostra o que aconteceu, não o que vem depois. As pessoas veem padrões em linhas desenhadas pelo acaso, e ninguém consegue dizer com segurança, a partir de um gráfico, para onde vai o preço.",
+      ],
+      [
+        "Melhor do que olhar o dia todo",
+        "Crie um alerta no Folioheron para o preço que importa para você. Assim você fica sabendo quando ele chegar lá, e pode deixar o gráfico em paz.",
+      ],
+    ],
+  },
 };

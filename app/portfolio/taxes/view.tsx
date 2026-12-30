@@ -195,7 +195,10 @@ function Rewards({
   return (
     <Panel title={tr("Rewards and staking")}>
       <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
-        {tr(note, tr.dollars(income, currency), yearName)}
+        {tr(note, tr.dollars(income, currency), yearName)}{" "}
+        <Link href="/guides/what-is-staking" className={linkClass}>
+          {tr("What is staking?")}
+        </Link>
       </p>
       <ul>
         {rewards.map(({ coin, amount, usd, times }) => (
@@ -484,6 +487,9 @@ export function TaxView() {
                 )
         }
       >
+        <Link href="/guides/how-crypto-taxes-work" className={linkClass}>
+          {tr("How do crypto taxes work?")}
+        </Link>
         {report && report.years.length > 0 && (
           <a
             href={`/api/export?as=tax&year=${report.year}&method=${method}&currency=${report.currency}`}
