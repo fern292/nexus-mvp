@@ -2298,4 +2298,28 @@ export const es: Words = {
   "Together they have more than fits in one account. Delete what you don't need first.":
     "Juntas tienen más de lo que cabe en una cuenta. Elimina primero lo que no necesites.",
   Portfolios: "Portafolios",
+  "Crypto today: biggest winners and losers": "Cripto hoy: las que más suben y más bajan",
+  "What happened in crypto in the last 24 hours: the coins that rose and fell the most, the size of the market, and the largest moves by famous wallets.":
+    "Qué pasó en el mundo cripto en las últimas 24 horas: las monedas que más subieron y bajaron, el tamaño del mercado y los mayores movimientos de billeteras famosas.",
+  "A coin that rose a lot can fall just as fast. This is no advice to buy or sell.":
+    "Una moneda que subió mucho puede caer igual de rápido. Esto no es un consejo para comprar ni vender.",
+  "All coins together are worth {0}, {1} less than a day ago.":
+    "Todas las monedas juntas valen {0}, un {1} menos que hace un día.",
+  "All coins together are worth {0}, {1} more than a day ago.":
+    "Todas las monedas juntas valen {0}, un {1} más que hace un día.",
+  "All coins together are worth {0}, about the same as a day ago.":
+    "Todas las monedas juntas valen {0}, casi lo mismo que hace un día.",
+  "Biggest losers": "Las que más bajan hoy",
+  "Biggest winners": "Las que más suben hoy",
+  "Bitcoin hardly moved, at {0}.": "Bitcoin apenas se movió y está en {0}.",
+  "Bitcoin went down {0}, to {1}.": "Bitcoin bajó un {0}, hasta {1}.",
+  "Bitcoin went up {0}, to {1}.": "Bitcoin subió un {0}, hasta {1}.",
+  "Crypto today": "Cripto hoy",
+  "No move of $1 million or more in the last day.":
+    "Ningún movimiento de 1 millón de dólares o más en el último día.",
+  "The largest coins": "Las monedas más grandes",
+  "The last 24 hours": "Las últimas 24 horas",
+  "What famous wallets moved": "Qué movieron las billeteras famosas",
+  "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
+    "Las que más suben y bajan se eligen entre las 1000 monedas más grandes, con al menos {0} negociados en un día. Los cambios son de las últimas 24 horas.",
 };

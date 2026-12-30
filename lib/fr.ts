@@ -2339,4 +2339,28 @@ export const fr: Words = {
   "Together they have more than fits in one account. Delete what you don't need first.":
     "Ensemble, ils contiennent plus que ce qu'un compte peut garder. Supprimez d'abord ce qui ne vous sert pas.",
   Portfolios: "Portfolios",
+  "Crypto today: biggest winners and losers": "Crypto aujourd'hui : plus fortes hausses et baisses",
+  "What happened in crypto in the last 24 hours: the coins that rose and fell the most, the size of the market, and the largest moves by famous wallets.":
+    "Ce qui s'est passé dans les cryptos ces dernières 24 heures : celles qui ont le plus monté et baissé, la taille du marché et les plus gros mouvements de portefeuilles célèbres.",
+  "A coin that rose a lot can fall just as fast. This is no advice to buy or sell.":
+    "Une crypto qui a beaucoup monté peut retomber tout aussi vite. Ceci n'est pas un conseil d'achat ou de vente.",
+  "All coins together are worth {0}, {1} less than a day ago.":
+    "Toutes les cryptos réunies valent {0}, soit {1} de moins qu'il y a un jour.",
+  "All coins together are worth {0}, {1} more than a day ago.":
+    "Toutes les cryptos réunies valent {0}, soit {1} de plus qu'il y a un jour.",
+  "All coins together are worth {0}, about the same as a day ago.":
+    "Toutes les cryptos réunies valent {0}, à peu près comme il y a un jour.",
+  "Biggest losers": "Les plus fortes baisses du jour",
+  "Biggest winners": "Les plus fortes hausses du jour",
+  "Bitcoin hardly moved, at {0}.": "Le Bitcoin a à peine bougé, à {0}.",
+  "Bitcoin went down {0}, to {1}.": "Le Bitcoin a baissé de {0}, à {1}.",
+  "Bitcoin went up {0}, to {1}.": "Le Bitcoin a monté de {0}, à {1}.",
+  "Crypto today": "Crypto aujourd'hui",
+  "No move of $1 million or more in the last day.":
+    "Aucun mouvement d'un million de dollars ou plus depuis un jour.",
+  "The largest coins": "Les plus grandes cryptos",
+  "The last 24 hours": "Les dernières 24 heures",
+  "What famous wallets moved": "Ce que les portefeuilles célèbres ont déplacé",
+  "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
+    "Les hausses et les baisses sont choisies parmi les 1 000 plus grandes cryptos, avec au moins {0} échangés en un jour. Les variations portent sur les dernières 24 heures.",
 };

@@ -10,6 +10,7 @@ export const dynamic = "force-dynamic";
 const PAGES = [
   "",
   "/market",
+  "/market/today",
   "/market/compare",
   "/market/famous-wallets",
   "/market/big-moves",

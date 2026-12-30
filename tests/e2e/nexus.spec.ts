@@ -334,6 +334,7 @@ test("search engines can read the pages open to all, and are kept off the rest",
     "/market/famous-wallets",
     "/market/famous-wallets/tether",
     "/market/big-moves",
+    "/market/today",
   ]) {
     await page.goto(path);
     await expect(page.getByRole("button", { name: "Sign in" }).first()).toBeVisible();
@@ -2511,6 +2512,24 @@ test("anyone can see the latest big moves of famous wallets", async ({ page }, {
   await expect(moves).toHaveCount(1);
   await moves.getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Binance");
+});
+
+test("anyone can see what crypto did today", async ({ page }, { project }) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "Crypto today" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Crypto today");
+  await expect(page.getByText(/^All coins together are worth /)).toBeVisible();
+  for (const name of ["Biggest winners", "Biggest losers", "The largest coins"]) {
+    await expect(page.getByRole("list", { name }).getByRole("listitem").first()).toBeVisible();
+  }
+  const moves = page.getByRole("list", { name: "What famous wallets moved" });
+  // The largest first, whenever in the day it was.
+  await expect(moves.getByRole("listitem").first()).toContainText("$");
+  await expect(page.getByRole("button", { name: "Share this" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "today", project.name);
+  await page.getByRole("list", { name: "The largest coins" }).getByRole("link").first().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Bitcoin");
 });
 
 test("anyone can read the short guides", async ({ page }, { project }) => {

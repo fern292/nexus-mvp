@@ -2302,4 +2302,28 @@ export const pt: Words = {
   "Together they have more than fits in one account. Delete what you don't need first.":
     "Juntas, elas têm mais do que cabe em uma conta. Exclua primeiro o que não precisa.",
   Portfolios: "Portfólios",
+  "Crypto today: biggest winners and losers": "Cripto hoje: maiores altas e quedas",
+  "What happened in crypto in the last 24 hours: the coins that rose and fell the most, the size of the market, and the largest moves by famous wallets.":
+    "O que aconteceu no mundo cripto nas últimas 24 horas: as moedas que mais subiram e caíram, o tamanho do mercado e as maiores movimentações de carteiras famosas.",
+  "A coin that rose a lot can fall just as fast. This is no advice to buy or sell.":
+    "Uma moeda que subiu muito pode cair com a mesma rapidez. Isto não é um conselho para comprar ou vender.",
+  "All coins together are worth {0}, {1} less than a day ago.":
+    "Todas as moedas juntas valem {0}, {1} menos que há um dia.",
+  "All coins together are worth {0}, {1} more than a day ago.":
+    "Todas as moedas juntas valem {0}, {1} mais que há um dia.",
+  "All coins together are worth {0}, about the same as a day ago.":
+    "Todas as moedas juntas valem {0}, quase o mesmo que há um dia.",
+  "Biggest losers": "As que mais caem hoje",
+  "Biggest winners": "As que mais sobem hoje",
+  "Bitcoin hardly moved, at {0}.": "O Bitcoin quase não se mexeu e está em {0}.",
+  "Bitcoin went down {0}, to {1}.": "O Bitcoin caiu {0}, para {1}.",
+  "Bitcoin went up {0}, to {1}.": "O Bitcoin subiu {0}, para {1}.",
+  "Crypto today": "Cripto hoje",
+  "No move of $1 million or more in the last day.":
+    "Nenhuma movimentação de US$ 1 milhão ou mais no último dia.",
+  "The largest coins": "As maiores moedas",
+  "The last 24 hours": "As últimas 24 horas",
+  "What famous wallets moved": "O que as carteiras famosas movimentaram",
+  "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
+    "As que mais sobem e caem são escolhidas entre as 1.000 maiores moedas, com pelo menos {0} negociados em um dia. As variações são das últimas 24 horas.",
 };

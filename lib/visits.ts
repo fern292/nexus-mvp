@@ -18,6 +18,7 @@ const PAGES = new Set([
   "/market/big-moves",
   "/market/compare",
   "/market/famous-wallets",
+  "/market/today",
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",

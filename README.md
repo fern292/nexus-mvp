@@ -103,6 +103,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   One page has all notes, and every reminder that is still to come.
 - **Looking around without an account:** Market Watch, the coin pages, comparing two coins and
   the famous wallets are open to everyone. Starring a coin, an alert or a portfolio asks to sign in first.
+- **Crypto today:** `/market/today` sums up the last 24 hours for anyone: how large the market is, the ten
+  coins that rose and fell the most, the largest coins, and the largest moves by famous wallets.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

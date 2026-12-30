@@ -44,6 +44,7 @@ const PAGES = [
     "market/famous-wallets",
     "market/famous-wallets/tether",
     "market/big-moves",
+    "market/today",
     "alerts",
     "wallets",
     "settings",
