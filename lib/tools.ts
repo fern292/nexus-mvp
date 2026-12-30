@@ -4,6 +4,7 @@ import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { CONVERTER } from "@/lib/convert";
+import { CRASHES } from "@/lib/crash-list";
 import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { HAD_BOUGHT } from "@/lib/had-bought";
@@ -190,6 +191,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CHECKUP,
         name: "Portfolio checkup",
         about: "What stands out about your coins, in plain words.",
+      },
+      {
+        href: CRASHES,
+        name: "What if a crash came?",
+        about: "What the crashes of the past would do to the coins you have now.",
       },
       {
         href: "/portfolio/compare",

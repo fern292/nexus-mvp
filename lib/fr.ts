@@ -3524,4 +3524,33 @@ export const fr: Words = {
     "Les images et objets de collection de vos portefeuilles.",
   "A message when a price, a fee or your total gets where you want it.":
     "Un message quand un prix, des frais ou votre total atteint ce que vous voulez.",
+  "What if a crash came?": "Et si un krach arrivait ?",
+  "What the crashes of the past would do to the coins you have now.":
+    "Ce que les krachs du passé feraient aux cryptos que vous avez aujourd'hui.",
+  "{0} months": "{0} mois",
+  "{0} of what you have had no price yet back then. It is counted as if it fell like Ethereum, though newer and smaller coins often fall further.":
+    "{0} de ce que vous avez n'avait pas encore de prix à l'époque. C'est compté comme si cela avait baissé comme Ethereum, mais les cryptos plus récentes et plus petites baissent souvent davantage.",
+  "{0} to {1}.": "Du {0} au {1}.",
+  "Bitcoin slid for over a year after its record.":
+    "Le Bitcoin a baissé pendant plus d'un an après son record.",
+  "Bitcoin took to get back": "Le Bitcoin a mis pour revenir",
+  "Counted like Ethereum": "Comptée comme Ethereum",
+  "Each coin gets the change its own price had between Bitcoin's highest and lowest day of that crash.":
+    "Chaque crypto reçoit la variation de son propre prix entre le jour le plus haut et le plus bas du Bitcoin lors de ce krach.",
+  "No crash is like the last one. This shows what has happened before, not what will happen. Only put in what you can afford to lose.":
+    "Aucun krach ne ressemble au précédent. Ceci montre ce qui s'est déjà passé, pas ce qui arrivera. Ne mettez que ce que vous pouvez vous permettre de perdre.",
+  "Not back yet": "Pas encore revenu",
+  "Rates rose, and Terra, Celsius and the exchange FTX collapsed one after another.":
+    "Les taux ont monté, et Terra, Celsius et la plateforme FTX se sont effondrés l'un après l'autre.",
+  "The crash of 2018": "Le krach de 2018",
+  "The crash of 2022": "Le krach de 2022",
+  "The fall since October 2025": "La baisse depuis octobre 2025",
+  "The first big craze ended, and most small coins never came back.":
+    "Le premier grand engouement a pris fin, et la plupart des petites cryptos ne sont jamais revenues.",
+  "The pandemic hit every market at once, within weeks.":
+    "La pandémie a frappé tous les marchés à la fois, en quelques semaines.",
+  "The shock of March 2020": "Le choc de mars 2020",
+  "To get back, it has to rise": "Pour revenir, il faut une hausse de",
+  "You have {0} now.": "Vous avez {0} aujourd'hui.",
+  "You would have left": "Il vous resterait",
 };

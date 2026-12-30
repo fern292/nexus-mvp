@@ -31,6 +31,7 @@ const PAGES = [
   ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees", "portfolio/losses"],
   [
     "portfolio/checkup",
+    "portfolio/crash",
     "portfolio/family-sheet",
     "portfolio/sell",
     "portfolio/compare",

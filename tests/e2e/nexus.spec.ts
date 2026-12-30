@@ -2128,6 +2128,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/year",
     "portfolio/checkup",
     "portfolio/family-sheet",
+    "portfolio/crash",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
@@ -3063,6 +3064,37 @@ test("someone prints a sheet for their family", async ({ page }, { project }) =>
   await expect(page.getByRole("navigation").first()).toBeHidden();
   await shot(page, "family-sheet-printed", project.name);
   expect(sent.filter((s) => /green box|sausage/i.test(s))).toEqual([]);
+});
+
+test("someone sees what past crashes would do to their coins", async ({ page }, { project }) => {
+  // The pretend price service knows one price for all old days, so the falls are put in here.
+  await page.route("**/api/crashes", async (route) => {
+    const response = await route.fetch();
+    const { data } = await response.json();
+    for (const crash of data.crashes) {
+      crash.coins.forEach((c: { change: number; isGuess: boolean }, i: number) => {
+        c.change = -75;
+        c.isGuess = i === 0;
+      });
+    }
+    await route.fulfill({ response, json: { data } });
+  });
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "What if a crash came?" }).click();
+  const crash = page.getByRole("region", { name: "The crash of 2022" });
+  await expect(crash.getByText("-75.00%").first()).toBeVisible();
+  await expect(crash.getByText("300.00%")).toBeVisible();
+  await expect(crash.getByText("28 months")).toBeVisible();
+  await expect(crash.getByText(/had no price yet back then/)).toBeVisible();
+  await crash.getByText("Coin by coin").click();
+  await expect(crash.getByText("Counted like Ethereum")).toBeVisible();
+  await expect(
+    page.getByRole("region", { name: "The fall since October 2025" }).getByText("Not back yet")
+  ).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "crash", project.name);
 });
 
 test("anyone finds a tool among all of them", async ({ page }, { project }) => {

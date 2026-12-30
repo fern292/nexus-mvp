@@ -1,5 +1,6 @@
 import { AS_LARGE_AS } from "@/lib/as-large-as";
 import { CONVERTER } from "@/lib/convert";
+import { CRASHES } from "@/lib/crash-list";
 import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
 import { BUYING_REGULARLY } from "@/lib/buying-regularly";
@@ -58,6 +59,7 @@ const PAGES = new Set([
   CHECK_ADDRESS,
   "/portfolio",
   CHECKUP,
+  CRASHES,
   "/portfolio/compare",
   "/portfolio/fees",
   "/portfolio/history",

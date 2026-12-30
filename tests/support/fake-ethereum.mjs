@@ -203,7 +203,7 @@ export function createFakeEthereum() {
     unreachable: /** @type {Set<string>} */ (new Set()),
     /** @type {{ eth: bigint, tokens: Record<string, bigint> } | null} what every other address holds */
     everyoneElse: null,
-    /** @type {Record<string, { usd: number, change24h: number, symbol?: string, confidence?: number, days?: number, past?: number }>} by contract; days of price history */
+    /** @type {Record<string, { usd: number, change24h: number, symbol?: string, confidence?: number, days?: number, past?: number, daily?: (ago: number) => number | undefined }>} by contract; days of price history */
     prices: {},
     /**
      * Accounts with code, by lower-case address. `accepts` is the contract's own signature check;
@@ -700,12 +700,14 @@ export function createFakeEthereum() {
     const timestamp = Math.floor(Date.now() / 1000);
     if (pathname.startsWith("/prices/historical/")) {
       // Half of today's price on any day more than two days ago.
-      const isOld = Number(pathname.split("/")[3]) < timestamp - 2 * 24 * 60 * 60;
+      const asked = Number(pathname.split("/")[3]);
+      const isOld = asked < timestamp - 2 * 24 * 60 * 60;
+      const ago = Math.floor(timestamp / 86_400) - Math.floor(asked / 86_400);
       return send(200, {
         coins: Object.fromEntries(
           known.map((coin) => {
-            const { usd, past } = lookup(coin);
-            return [coin, { price: isOld ? (past ?? usd * 0.5) : usd }];
+            const { usd, past, daily } = lookup(coin);
+            return [coin, { price: daily?.(ago) ?? (isOld ? (past ?? usd * 0.5) : usd) }];
           })
         ),
       });

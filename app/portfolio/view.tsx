@@ -2,6 +2,7 @@
 
 import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { CHECKUP } from "@/lib/checkup-notes";
+import { CRASHES } from "@/lib/crash-list";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import dynamic from "next/dynamic";
@@ -219,6 +220,9 @@ export function PortfolioView() {
           <div className="flex flex-wrap gap-x-5">
             <Link href={CHECKUP} className={`${linkClass} -my-2 py-2`}>
               {tr("Portfolio checkup")}
+            </Link>
+            <Link href={CRASHES} className={`${linkClass} -my-2 py-2`}>
+              {tr("What if a crash came?")}
             </Link>
             <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
               {tr("Target mix")}

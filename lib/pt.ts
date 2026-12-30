@@ -3477,4 +3477,33 @@ export const pt: Words = {
     "As imagens e os colecionáveis das suas carteiras.",
   "A message when a price, a fee or your total gets where you want it.":
     "Uma mensagem quando um preço, uma taxa ou o seu total chega aonde você quer.",
+  "What if a crash came?": "E se viesse uma queda forte?",
+  "What the crashes of the past would do to the coins you have now.":
+    "O que as quedas do passado fariam com as moedas que você tem agora.",
+  "{0} months": "{0} meses",
+  "{0} of what you have had no price yet back then. It is counted as if it fell like Ethereum, though newer and smaller coins often fall further.":
+    "{0} do que você tem ainda não tinha preço naquela época. É contado como se tivesse caído igual ao Ethereum, embora moedas mais novas e menores costumem cair mais.",
+  "{0} to {1}.": "De {0} a {1}.",
+  "Bitcoin slid for over a year after its record.":
+    "O Bitcoin caiu por mais de um ano depois do seu recorde.",
+  "Bitcoin took to get back": "O Bitcoin levou para se recuperar",
+  "Counted like Ethereum": "Contada como Ethereum",
+  "Each coin gets the change its own price had between Bitcoin's highest and lowest day of that crash.":
+    "Cada moeda recebe a variação que o seu próprio preço teve entre o dia mais alto e o mais baixo do Bitcoin naquela queda.",
+  "No crash is like the last one. This shows what has happened before, not what will happen. Only put in what you can afford to lose.":
+    "Nenhuma queda é igual à anterior. Isto mostra o que já aconteceu, não o que vai acontecer. Coloque só o que você pode perder.",
+  "Not back yet": "Ainda não se recuperou",
+  "Rates rose, and Terra, Celsius and the exchange FTX collapsed one after another.":
+    "Os juros subiram, e a Terra, a Celsius e a corretora FTX quebraram uma após a outra.",
+  "The crash of 2018": "A queda de 2018",
+  "The crash of 2022": "A queda de 2022",
+  "The fall since October 2025": "A queda desde outubro de 2025",
+  "The first big craze ended, and most small coins never came back.":
+    "A primeira grande febre acabou, e a maioria das moedas pequenas nunca se recuperou.",
+  "The pandemic hit every market at once, within weeks.":
+    "A pandemia atingiu todos os mercados ao mesmo tempo, em poucas semanas.",
+  "The shock of March 2020": "O choque de março de 2020",
+  "To get back, it has to rise": "Para se recuperar, precisa subir",
+  "You have {0} now.": "Você tem {0} agora.",
+  "You would have left": "Sobraria para você",
 };
