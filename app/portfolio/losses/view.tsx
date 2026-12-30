@@ -1,210 +1,215 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
-import { Icon, TokenMark } from "@/components/icons";
+import { CountryChoice } from "@/components/CountryChoice";
+import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
-import { cardClass, Change, linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
-import { type TaxReport, useApi } from "@/lib/client-api";
+import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
+import { type PooledSales, type TaxReport, useApi } from "@/lib/client-api";
 import type { NamedCoin } from "@/lib/coin-names";
-import { partWithMostLoss, spreadLoss } from "@/lib/losses";
-import { addUpLots } from "@/lib/tax-report";
-import { sellPart, type Outcome, type Sellable } from "@/lib/what-if";
+import { mostLoss, partWithMostLoss, spreadLoss, spreadPooledLoss } from "@/lib/losses";
+import { addUpLots, nameTaxYear, type TaxMethod, taxYearOf } from "@/lib/tax-report";
+import { useTaxMethod } from "@/lib/use-tax-method";
+import { type PoolMethod, sellPart, type Sellable } from "@/lib/what-if";
+import { LossSheet } from "./sheet";
 
 type Coin = Sellable<NamedCoin>;
 
-const NOTES = [
-  "A sale has to happen by December 31 to count for this year.",
-  "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss.",
-  "Think before you buy the same coin back. US law still let such a loss count in December 2026. A bill in Congress would stop that when you buy the coin within 30 days before or after the sale, and it would reach back to sales after September 14, 2026. Waiting 31 days avoids the question.",
-  "Losses first count against gains of the same year, then against up to $3,000 of other income, or $1,500 if you're married and file separately. What is left counts in later years.",
-  "Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently.",
-  "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
-];
+const today = () => new Date().toISOString().slice(0, 10);
 
-function CoinRow({
-  item,
-  outcome,
-  isChosen,
-  onToggle,
-}: {
-  item: Coin;
-  outcome: Outcome;
-  isChosen: boolean;
-  onToggle: () => void;
-}) {
+const PAGES: Record<TaxMethod, { subtitle: string; notes: string[] }> = {
+  first: {
+    subtitle:
+      "Selling a coin at a loss can lower your US taxes for the year. Here is what you could sell. Nothing is sold.",
+    notes: [
+      "A sale has to happen by December 31 to count for this year.",
+      "The coins you bought first count as sold first. So for each coin, this is how much you'd sell, starting with the oldest, for the largest loss.",
+      "Think before you buy the same coin back. US law still let such a loss count in December 2026. A bill in Congress would stop that when you buy the coin within 30 days before or after the sale, and it would reach back to sales after September 14, 2026. Waiting 31 days avoids the question.",
+      "Losses first count against gains of the same year, then against up to $3,000 of other income, or $1,500 if you're married and file separately. What is left counts in later years.",
+      "Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  uk: {
+    subtitle:
+      "Selling a coin at a loss can lower your UK Capital Gains Tax. Here is what you could sell. Nothing is sold.",
+    notes: [
+      "The UK tax year ends on April 5. A sale has to happen by then to count for this one.",
+      "All losses of a tax year come off the gains of that same year first, also off the first £3,000, which would have been tax-free anyway. So a loss helps most in a year with larger gains.",
+      "Losses left over from earlier years only come off gains above £3,000, so nothing of those is wasted.",
+      "A loss only counts once you tell HMRC about it, within 4 years after the end of the tax year. It never comes off your salary.",
+      "Don't buy the same coin back within 30 days. The sale would then be matched with that purchase, and most of the loss would be gone.",
+      "Purchases count at the Bank of England's rate of their day, and today's price at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+  average: {
+    subtitle:
+      "Selling a coin at a loss can lower your taxes on gains in Canada. Here is what you could sell. Nothing is sold.",
+    notes: [
+      "A sale has to happen by December 31 to count for this year.",
+      "Half of a loss comes off half of your gains. It never comes off your salary or other income.",
+      "What is left can come off gains of the three years before, or of any later year.",
+      "Don't buy the same coin within 30 days before or after the sale if you still have it 30 days after. The loss then doesn't count now, and is added to what the coins you kept cost.",
+      "Purchases count at the Bank of Canada's rate of their day, and today's price at its latest rate.",
+      "Only sales written down in Folioheron count here, not stocks or anything else you sold. This is a record to help you, not tax advice.",
+    ],
+  },
+};
+
+function UnknownCost() {
   const tr = useTr();
-  const { coin, held } = item;
-  const { amount, shortUsd, longUsd, receivedUsd } = outcome;
-  const symbol = coin.symbol || coin.name;
-  const gain = (shortUsd ?? 0) + (longUsd ?? 0);
-  const terms = [
-    shortUsd !== null && tr("Short-term {0}", tr.dollarGain(shortUsd)),
-    longUsd !== null && tr("Long-term {0}", tr.dollarGain(longUsd)),
-  ].filter(Boolean);
   return (
-    <li className="flex items-start gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
-      <label className="-m-2 cursor-pointer p-2">
-        <input
-          type="checkbox"
-          aria-label={tr("Count {0}", coin.name)}
-          checked={isChosen}
-          onChange={onToggle}
-          className="mt-1.5 h-5 w-5 accent-accent"
-        />
-      </label>
-      <TokenMark contract={coin.contract} />
-      <div className="min-w-0 flex-1">
-        <Link
-          href={`/portfolio/${encodeURIComponent(coin.contract)}`}
-          className="block rounded font-semibold hover:underline"
-        >
-          {tr.amount(amount)} {symbol}
-        </Link>
-        <p className="text-sm text-mute">
-          {amount < held * 0.999999
-            ? tr("Of the {0} {1} you have", tr.amount(held), symbol)
-            : tr("All you have")}
-        </p>
-        <p className="text-sm text-mute">{terms.join(" · ")}</p>
-      </div>
-      <div className="shrink-0 text-right tabular-nums">
-        <p className="font-medium">
-          <Change percent={gain} text={tr.dollarGain(gain)} />
-        </p>
-        <p className="text-sm text-mute">{tr("You'd get {0}", tr.dollars(receivedUsd))}</p>
-      </div>
-    </li>
+    <Notice tone="info">
+      {tr(
+        "Some of your coins or sales have no purchase written down. Nobody knows what those made or lost, so they aren't counted here."
+      )}
+    </Notice>
   );
 }
 
-function Losses({ all, report, year }: { all: Coin[]; report: TaxReport; year: number }) {
+function Loading({ error }: { error: Error | null }) {
   const tr = useTr();
-  const [leftOut, setLeftOut] = useState<string[]>([]);
-  const today = new Date().toISOString().slice(0, 10);
+  if (error) return <Notice tone="error">{tr.any(error.message)}</Notice>;
+  return <Skeleton className="h-96" />;
+}
+
+function UsLosses() {
+  const tr = useTr();
+  const year = new Date().getUTCFullYear();
+  const coins = useApi<{ data: Coin[] }>("/api/what-if");
+  const taxes = useApi<{ data: TaxReport }>(`/api/tax-report?year=${year}`);
+  if (!coins.data || !taxes.data) {
+    return <Loading error={(!coins.data && coins.error) || taxes.error} />;
+  }
+  const all = coins.data.data;
+  const report = taxes.data.data;
   // Without sales this year the report is about an earlier one.
   const sales = report.year === year ? report.lots : [];
   const gainSoFar = addUpLots(sales).gainUsd;
-  const rows = all
-    .map((item) => ({ item, part: partWithMostLoss(item) }))
-    .filter(({ part }) => part > 0)
-    .map(({ item, part }) => {
-      const outcome = sellPart(item, part, today);
-      return { item, outcome, loss: -((outcome.shortUsd ?? 0) + (outcome.longUsd ?? 0)) };
-    })
-    .sort((a, b) => b.loss - a.loss);
-  const chosen = rows.filter(({ item }) => !leftOut.includes(item.coin.contract));
-  const loss = chosen.reduce((sum, row) => sum + row.loss, 0);
-  const { againstGains, againstIncome, later } = spreadLoss(loss, gainSoFar);
-  const cards = [
-    [
-      tr("Against this year's gains"),
-      againstGains,
-      gainSoFar > 0
-        ? tr("Your sales in {0} made {1} so far", year, tr.dollars(gainSoFar))
-        : tr("Your sales in {0} made no gain so far", year),
-    ],
-    [
-      tr("Against other income"),
-      againstIncome,
-      tr("Such as your salary. Up to $3,000 a year, with losses you already took."),
-    ],
-    [tr("Left for later years"), later, tr("It counts the same way in the next years")],
-  ] as const;
-  const withoutCost = sales.some((lot) => lot.gainUsd === null);
-  const unknown = all.some((item) => sellPart(item, 1, today).unknownUsd > 0);
+  const rows = all.flatMap((item) => {
+    const part = partWithMostLoss(item);
+    if (part <= 0) return [];
+    const { amount, receivedUsd, shortUsd, longUsd } = sellPart(item, part, today());
+    const terms = [
+      shortUsd !== null && tr("Short-term {0}", tr.dollarGain(shortUsd)),
+      longUsd !== null && tr("Long-term {0}", tr.dollarGain(longUsd)),
+    ].filter(Boolean);
+    const loss = -((shortUsd ?? 0) + (longUsd ?? 0));
+    const { coin, held } = item;
+    return [{ coin, held, amount, received: receivedUsd, loss, note: terms.join(" · ") }];
+  });
+  const isUnknown =
+    sales.some((lot) => lot.gainUsd === null) ||
+    all.some((item) => sellPart(item, 1, today()).unknownUsd > 0);
   return (
     <>
-      {(withoutCost || unknown) && (
-        <Notice tone="info">
-          {tr(
-            "Some of your coins or sales have no purchase written down. Nobody knows what those made or lost, so they aren't counted here."
-          )}
-        </Notice>
-      )}
-      {rows.length === 0 ? (
-        <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
-          {tr("None of your coins would sell at a loss today, so there is nothing to use.")}
-        </p>
-      ) : (
-        <>
-          <div className={`${cardClass} p-5`}>
-            <p className="font-medium text-soft">{tr("Loss you could take today")}</p>
-            <p className="text-3xl font-medium tabular-nums">{tr.dollars(loss)}</p>
-            <dl className="mt-4 grid gap-4 border-t border-line pt-4 sm:grid-cols-3">
-              {cards.map(([label, usd, note]) => (
-                <div key={label}>
-                  <dt className="font-medium text-soft">{label}</dt>
-                  <dd>
-                    <span className="block text-xl font-medium tabular-nums">
-                      {tr.dollars(usd)}
-                    </span>
-                    <span className="mt-1 block text-sm text-mute">{note}</span>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-          <Panel title={tr("What you'd sell")}>
-            <p className="mb-2 max-w-prose text-[0.9375rem] text-mute">
-              {tr("Untick a coin you'd rather keep.")}
-            </p>
-            <ul>
-              {rows.map(({ item, outcome }) => {
-                const { contract } = item.coin;
-                return (
-                  <CoinRow
-                    key={contract}
-                    item={item}
-                    outcome={outcome}
-                    isChosen={!leftOut.includes(contract)}
-                    onToggle={() =>
-                      setLeftOut((old) =>
-                        old.includes(contract)
-                          ? old.filter((c) => c !== contract)
-                          : [...old, contract]
-                      )
-                    }
-                  />
-                );
-              })}
-            </ul>
-          </Panel>
-        </>
-      )}
+      {isUnknown && <UnknownCost />}
+      <LossSheet
+        rows={rows}
+        currency="USD"
+        uses={(loss) => {
+          const { againstGains, againstIncome, later } = spreadLoss(loss, gainSoFar);
+          return [
+            {
+              label: tr("Against this year's gains"),
+              amount: againstGains,
+              note:
+                gainSoFar > 0
+                  ? tr("Your sales in {0} made {1} so far", year, tr.dollars(gainSoFar))
+                  : tr("Your sales in {0} made no gain so far", year),
+            },
+            {
+              label: tr("Against other income"),
+              amount: againstIncome,
+              note: tr("Such as your salary. Up to $3,000 a year, with losses you already took."),
+            },
+            {
+              label: tr("Left for later years"),
+              amount: later,
+              note: tr("It counts the same way in the next years"),
+            },
+          ];
+        }}
+      />
     </>
   );
 }
 
-/** Coins that are worth less than they cost, and what selling them would do for US taxes. */
+function PooledLosses({ method }: { method: PoolMethod }) {
+  const tr = useTr();
+  const { data, error } = useApi<{ data: PooledSales }>(`/api/what-if?method=${method}`);
+  if (!data) return <Loading error={error} />;
+  const { coins, currency, yearGain } = data.data;
+  const isUk = method === "uk";
+  const year = nameTaxYear(taxYearOf(today(), method), method);
+  const rows = coins.flatMap(({ coin, outcomes, isRecent }) => {
+    const best = mostLoss(outcomes);
+    if (!best) return [];
+    const held = Math.max(...outcomes.map((o) => o.amount));
+    // Someone who has none of it left can't be told to have bought it back.
+    const isDoubtful = !isUk && isRecent && best.amount < held;
+    const note = isDoubtful
+      ? tr("You bought some within the last 30 days, so this loss may not count right away.")
+      : undefined;
+    return [{ coin, held, amount: best.amount, received: best.received, loss: -best.gain, note }];
+  });
+  const soFar =
+    yearGain > 0
+      ? tr("Your sales in {0} made {1} so far", year, tr.dollars(yearGain, currency))
+      : tr("Your sales in {0} made no gain so far", year);
+  return (
+    <>
+      {coins.some(({ outcomes }) => outcomes.some((o) => o.unknown > 0)) && <UnknownCost />}
+      <LossSheet
+        rows={rows}
+        currency={currency}
+        uses={(loss) => {
+          const { againstGains, counts, later } = spreadPooledLoss(loss, yearGain, method);
+          return [
+            { label: tr("Against this year's gains"), amount: againstGains, note: soFar },
+            isUk
+              ? {
+                  label: tr("Of that, above the tax-free part"),
+                  amount: counts,
+                  note: tr("The first £3,000 of gains is tax-free, so only this lowers your tax."),
+                }
+              : {
+                  label: tr("Less income to pay tax on"),
+                  amount: counts,
+                  note: tr("Only half of a gain counts as income, and so half of the loss."),
+                },
+            {
+              label: isUk ? tr("Left for later years") : tr("Left for other years"),
+              amount: later,
+              note: isUk
+                ? tr("It comes off gains above £3,000 in the next years")
+                : tr("It comes off gains of the three years before, or any later year"),
+            },
+          ];
+        }}
+      />
+    </>
+  );
+}
+
+/** Coins that are worth less than they cost, and what selling them would do for someone's taxes. */
 export function LossesView() {
   const tr = useTr();
-  const year = new Date().getUTCFullYear();
-  const coins = useApi<{ data: Coin[] }>("/api/what-if");
-  const report = useApi<{ data: TaxReport }>(`/api/tax-report?year=${year}`);
-  const error = (!coins.data && coins.error) || (!report.data && report.error);
+  const [method, setMethod] = useTaxMethod();
+  const { subtitle, notes } = PAGES[method];
   return (
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
         <Icon name="down" className="h-4 w-4 rotate-90" />
         {tr("Portfolio")}
       </Link>
-      <PageHeader
-        title={tr("Losses you could use")}
-        subtitle={tr(
-          "Selling a coin at a loss can lower your US taxes for the year. Here is what you could sell. Nothing is sold."
-        )}
-      />
-      {error ? (
-        <Notice tone="error">{tr.any(error.message)}</Notice>
-      ) : coins.data && report.data ? (
-        <Losses all={coins.data.data} report={report.data.data} year={year} />
-      ) : (
-        <Skeleton className="h-96" />
-      )}
+      <PageHeader title={tr("Losses you could use")} subtitle={tr(subtitle)} />
+      <CountryChoice method={method} onChoose={setMethod} />
+      {method === "first" ? <UsLosses /> : <PooledLosses key={method} method={method} />}
       <Panel title={tr("Before you use this")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
-          {NOTES.map((note) => (
+          {notes.map((note) => (
             <li key={note}>{tr(note)}</li>
           ))}
         </ul>

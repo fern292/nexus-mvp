@@ -74,7 +74,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Canadian dollars, and says how the sale adds to the UK's tax-free amount or to half of a gain in Canada. Nothing is sold.
 - **Losses you could use:** how much of each coin to sell today for the largest loss, and how far that
   would go in the United States: against this year's gains, against up to $3,000 of other income, and
-  what is left for later years. Coins can be left out one by one.
+  what is left for later years. For the United Kingdom and Canada it follows their rules, in pounds and
+  Canadian dollars. Coins can be left out one by one.
 - **Buying back:** writing down a purchase within 30 days of a sale at a loss, or the other way round,
   says what that can mean for taxes, and the tax report lists those sales.
 - **Target mix:** the share you want each coin to have, next to the share it has, with what to buy or

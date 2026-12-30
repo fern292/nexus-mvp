@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { type ReactNode, useState } from "react";
+import { CountryChoice } from "@/components/CountryChoice";
 import { Icon, TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { Select } from "@/components/PortfolioPicker";
@@ -24,11 +25,8 @@ import { PooledResult } from "./pooled";
 
 type Coin = Sellable<NamedCoin>;
 
-/** The countries whose rules Folioheron knows, by the way their cost is counted. */
-const COUNTRIES: Array<{ method: TaxMethod; label: string; subtitle: string; notes: string[] }> = [
-  {
-    method: "first",
-    label: "United States",
+const PAGES: Record<TaxMethod, { subtitle: string; notes: string[] }> = {
+  first: {
     subtitle: "What you'd gain or lose, and how US taxes would count it. Nothing is sold.",
     notes: [
       "The coins you bought first count as sold first, wherever they are. Since 2025 the IRS looks at each wallet or account on its own, so selling in one place can come out differently. The tax report does that with sales you write down.",
@@ -37,9 +35,7 @@ const COUNTRIES: Array<{ method: TaxMethod; label: string; subtitle: string; not
       "Folioheron doesn't work out the tax itself, as that depends on your income and your state. This is a record to help you, not tax advice.",
     ],
   },
-  {
-    method: "uk",
-    label: "United Kingdom",
+  uk: {
     subtitle: "What you'd gain or lose, worked out the way HMRC wants it. Nothing is sold.",
     notes: [
       "What you'd sell is matched with what you bought today, and then with all your other coins of that kind at their average cost.",
@@ -50,9 +46,7 @@ const COUNTRIES: Array<{ method: TaxMethod; label: string; subtitle: string; not
       "Folioheron doesn't work out the tax itself, as that depends on your income. This is a record to help you, not tax advice.",
     ],
   },
-  {
-    method: "average",
-    label: "Canada",
+  average: {
     subtitle: "What you'd gain or lose, worked out the way Canada wants it. Nothing is sold.",
     notes: [
       "Each coin you'd sell counts as costing the average of all you have of it, wherever it is and however long you kept it.",
@@ -64,7 +58,7 @@ const COUNTRIES: Array<{ method: TaxMethod; label: string; subtitle: string; not
       "Folioheron doesn't work out the tax itself, as that depends on your income and your province. This is a record to help you, not tax advice.",
     ],
   },
-];
+};
 
 function CoinRow({ item, outcome }: { item: Coin; outcome: Outcome }) {
   const tr = useTr();
@@ -257,7 +251,7 @@ function PooledSale({ first, method }: { first: string; method: "uk" | "average"
 export function SellView({ first }: { first: string }) {
   const tr = useTr();
   const [method, setMethod] = useTaxMethod();
-  const { subtitle, notes } = COUNTRIES.find((c) => c.method === method)!;
+  const { subtitle, notes } = PAGES[method];
   return (
     <div className="space-y-6">
       <Link href="/portfolio" className={`${linkClass} inline-flex items-center gap-1`}>
@@ -265,18 +259,7 @@ export function SellView({ first }: { first: string }) {
         {tr("Portfolio")}
       </Link>
       <PageHeader title={tr("What if I sold today?")} subtitle={tr(subtitle)} />
-      <div role="group" aria-label={tr("Whose taxes")} className="flex flex-wrap gap-2">
-        {COUNTRIES.map((country) => (
-          <button
-            key={country.method}
-            onClick={() => setMethod(country.method)}
-            aria-pressed={country.method === method}
-            className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
-          >
-            {tr(country.label)}
-          </button>
-        ))}
-      </div>
+      <CountryChoice method={method} onChoose={setMethod} />
       {method === "first" ? (
         <UsSale first={first} />
       ) : (

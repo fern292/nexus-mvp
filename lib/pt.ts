@@ -2486,4 +2486,35 @@ export const pt: Words = {
   "The price around noon, universal time, at that day's rate of this central bank: {0}.":
     "O preço por volta do meio-dia, horário universal, à taxa daquele dia deste banco central: {0}.",
   "The price around noon, universal time.": "O preço por volta do meio-dia, horário universal.",
+  "Selling a coin at a loss can lower your UK Capital Gains Tax. Here is what you could sell. Nothing is sold.":
+    "Vender uma moeda com prejuízo pode reduzir seu imposto sobre ganhos de capital no Reino Unido. Isto é o que você poderia vender. Nada é vendido.",
+  "Selling a coin at a loss can lower your taxes on gains in Canada. Here is what you could sell. Nothing is sold.":
+    "Vender uma moeda com prejuízo pode reduzir seus impostos sobre ganhos no Canadá. Isto é o que você poderia vender. Nada é vendido.",
+  "The UK tax year ends on April 5. A sale has to happen by then to count for this one.":
+    "O ano fiscal do Reino Unido termina em 5 de abril. Uma venda precisa acontecer até lá para contar neste.",
+  "All losses of a tax year come off the gains of that same year first, also off the first £3,000, which would have been tax-free anyway. So a loss helps most in a year with larger gains.":
+    "Todos os prejuízos de um ano fiscal são descontados primeiro dos ganhos desse mesmo ano, também das primeiras £3.000, que seriam isentas de qualquer forma. Por isso um prejuízo ajuda mais em um ano com ganhos maiores.",
+  "Losses left over from earlier years only come off gains above £3,000, so nothing of those is wasted.":
+    "Os prejuízos que sobraram de anos anteriores só são descontados dos ganhos acima de £3.000, então nada deles é desperdiçado.",
+  "A loss only counts once you tell HMRC about it, within 4 years after the end of the tax year. It never comes off your salary.":
+    "Um prejuízo só conta depois que você o informa ao HMRC, em até 4 anos após o fim do ano fiscal. Ele nunca é descontado do seu salário.",
+  "Don't buy the same coin back within 30 days. The sale would then be matched with that purchase, and most of the loss would be gone.":
+    "Não compre a mesma moeda de volta em até 30 dias. A venda seria então associada a essa compra, e a maior parte do prejuízo deixaria de contar.",
+  "Half of a loss comes off half of your gains. It never comes off your salary or other income.":
+    "Metade de um prejuízo é descontada da metade dos seus ganhos. Ela nunca é descontada do seu salário ou de outra renda.",
+  "What is left can come off gains of the three years before, or of any later year.":
+    "O que sobra pode ser descontado dos ganhos dos três anos anteriores ou de qualquer ano seguinte.",
+  "Don't buy the same coin within 30 days before or after the sale if you still have it 30 days after. The loss then doesn't count now, and is added to what the coins you kept cost.":
+    "Não compre a mesma moeda nos 30 dias antes ou depois da venda se ainda a tiver 30 dias depois. O prejuízo então não conta agora e é somado ao custo das moedas que você manteve.",
+  "Of that, above the tax-free part": "Disso, acima da parte isenta",
+  "The first £3,000 of gains is tax-free, so only this lowers your tax.":
+    "As primeiras £3.000 de ganhos são isentas, então só isto reduz seu imposto.",
+  "Less income to pay tax on": "Menos renda para pagar imposto",
+  "Only half of a gain counts as income, and so half of the loss.":
+    "Só metade de um ganho conta como renda e, por isso, metade do prejuízo.",
+  "Left for other years": "Sobra para outros anos",
+  "It comes off gains above £3,000 in the next years":
+    "É descontado dos ganhos acima de £3.000 nos próximos anos",
+  "It comes off gains of the three years before, or any later year":
+    "É descontado dos ganhos dos três anos anteriores ou de qualquer ano seguinte",
 };

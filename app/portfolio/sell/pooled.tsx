@@ -5,10 +5,8 @@ import { TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { cardClass, Change, Notice, Panel } from "@/components/ui";
 import type { PooledSales } from "@/lib/client-api";
+import { UK_FREE } from "@/lib/losses";
 import { addUpPooled, PARTS } from "@/lib/what-if";
-
-/** What someone in the UK can gain in a tax year before paying any tax, in pounds. */
-const UK_FREE = 3_000;
 
 type Item = PooledSales["coins"][number];
 

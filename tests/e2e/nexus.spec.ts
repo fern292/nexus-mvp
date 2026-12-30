@@ -2377,6 +2377,36 @@ test("says which losses someone could use", async ({ page }, { project }) => {
   // Leaving every coin out leaves no loss.
   await rows.getByRole("checkbox").uncheck();
   await expect(total).toHaveText("$0.00");
+
+  // On average they cost more than they're worth only after a purchase that was far worse still.
+  await page.evaluate(() =>
+    fetch("/api/purchases", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        contract: "native",
+        boughtOn: "2020-03-02",
+        amount: 1,
+        paidUsd: 900_000,
+      }),
+    })
+  );
+  await page.reload();
+  await page.getByRole("button", { name: "United Kingdom" }).click();
+  await expect(total).toHaveText(/^£[\d,]+\.\d\d$/);
+  await expect(rows.first()).toContainText("ETH");
+  await expect(page.getByText("Of that, above the tax-free part")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "losses-uk", project.name);
+  await page.getByRole("button", { name: "Canada" }).click();
+  await expect(total).toHaveText(/^CA\$[\d,]+\.\d\d$/);
+  await expect(page.getByText("Less income to pay tax on")).toBeVisible();
+  // It is remembered, also on the page about selling.
+  await page.goto("/portfolio/sell");
+  await expect(page.getByRole("button", { name: "Canada" })).toHaveAttribute(
+    "aria-pressed",
+    "true"
+  );
 });
 
 test("says what selling today would do", async ({ page }, { project }) => {

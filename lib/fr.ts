@@ -2523,4 +2523,35 @@ export const fr: Words = {
   "The price around noon, universal time, at that day's rate of this central bank: {0}.":
     "Le prix vers midi, temps universel, au taux de ce jour de cette banque centrale : {0}.",
   "The price around noon, universal time.": "Le prix vers midi, temps universel.",
+  "Selling a coin at a loss can lower your UK Capital Gains Tax. Here is what you could sell. Nothing is sold.":
+    "Vendre une crypto à perte peut réduire votre impôt sur les plus-values au Royaume-Uni. Voici ce que vous pourriez vendre. Rien n'est vendu.",
+  "Selling a coin at a loss can lower your taxes on gains in Canada. Here is what you could sell. Nothing is sold.":
+    "Vendre une crypto à perte peut réduire vos impôts sur les gains au Canada. Voici ce que vous pourriez vendre. Rien n'est vendu.",
+  "The UK tax year ends on April 5. A sale has to happen by then to count for this one.":
+    "L'année fiscale du Royaume-Uni se termine le 5 avril. Une vente doit avoir lieu d'ici là pour compter dans celle-ci.",
+  "All losses of a tax year come off the gains of that same year first, also off the first £3,000, which would have been tax-free anyway. So a loss helps most in a year with larger gains.":
+    "Toutes les pertes d'une année fiscale se déduisent d'abord des gains de cette même année, y compris des premières £3 000, qui auraient de toute façon été exonérées. Une perte aide donc surtout une année où les gains sont plus élevés.",
+  "Losses left over from earlier years only come off gains above £3,000, so nothing of those is wasted.":
+    "Les pertes restant des années précédentes ne se déduisent que des gains au-dessus de £3 000, donc rien n'en est perdu.",
+  "A loss only counts once you tell HMRC about it, within 4 years after the end of the tax year. It never comes off your salary.":
+    "Une perte ne compte qu'une fois déclarée à HMRC, dans les 4 ans qui suivent la fin de l'année fiscale. Elle ne se déduit jamais de votre salaire.",
+  "Don't buy the same coin back within 30 days. The sale would then be matched with that purchase, and most of the loss would be gone.":
+    "Ne rachetez pas la même crypto dans les 30 jours. La vente serait alors associée à cet achat, et l'essentiel de la perte disparaîtrait.",
+  "Half of a loss comes off half of your gains. It never comes off your salary or other income.":
+    "La moitié d'une perte se déduit de la moitié de vos gains. Elle ne se déduit jamais de votre salaire ni d'autres revenus.",
+  "What is left can come off gains of the three years before, or of any later year.":
+    "Ce qui reste peut se déduire des gains des trois années précédentes, ou de n'importe quelle année suivante.",
+  "Don't buy the same coin within 30 days before or after the sale if you still have it 30 days after. The loss then doesn't count now, and is added to what the coins you kept cost.":
+    "N'achetez pas la même crypto dans les 30 jours avant ou après la vente si vous l'avez encore 30 jours après. La perte ne compte alors pas maintenant, et s'ajoute au coût des cryptos que vous avez gardées.",
+  "Of that, above the tax-free part": "Dont au-dessus de la part exonérée",
+  "The first £3,000 of gains is tax-free, so only this lowers your tax.":
+    "Les premières £3 000 de gains sont exonérées, donc seul ce montant réduit votre impôt.",
+  "Less income to pay tax on": "Moins de revenu imposable",
+  "Only half of a gain counts as income, and so half of the loss.":
+    "Seule la moitié d'un gain compte comme revenu, et donc la moitié de la perte.",
+  "Left for other years": "Reste pour d'autres années",
+  "It comes off gains above £3,000 in the next years":
+    "Se déduit des gains au-dessus de £3 000 les années suivantes",
+  "It comes off gains of the three years before, or any later year":
+    "Se déduit des gains des trois années précédentes, ou de n'importe quelle année suivante",
 };
