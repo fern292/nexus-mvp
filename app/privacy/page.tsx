@@ -1,7 +1,8 @@
 import { getTr, publicPage } from "@/lib/language-server";
 import Link from "next/link";
 import { PlainList, PlainSection } from "@/components/PlainSection";
-import { linkClass, PageHeader } from "@/components/ui";
+import { linkClass } from "@/components/styles";
+import { PageHeader } from "@/components/ui";
 
 export const generateMetadata = publicPage({
   path: "/privacy",

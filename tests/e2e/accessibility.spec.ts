@@ -48,6 +48,8 @@ const PAGES = [
     "wallets",
     "settings",
     "help",
+    "guides",
+    "guides/what-is-a-stablecoin",
     "privacy",
     "nowhere",
   ],

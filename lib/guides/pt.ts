@@ -1,0 +1,151 @@
+import type { GuideTexts } from "@/lib/guides";
+
+export const pt: GuideTexts = {
+  "what-is-bitcoin": {
+    title: "O que é Bitcoin?",
+    short:
+      "Bitcoin é dinheiro digital que nenhum banco ou governo controla. Qualquer pessoa pode enviá-lo a qualquer outra, em qualquer lugar, pela internet.",
+    parts: [
+      [
+        "Como funciona",
+        "Milhares de computadores no mundo todo guardam a mesma lista de quem enviou quanto para qual endereço. Mais ou menos a cada dez minutos, uma nova página entra nessa lista. Como todos têm uma cópia, ninguém consegue mudá-la às escondidas.",
+        "O Bitcoin começou em 2009. Seu inventor usou o nome Satoshi Nakamoto, e ninguém sabe ao certo quem é.",
+      ],
+      [
+        "Por que tem um preço",
+        "Nunca haverá mais de 21 milhões de bitcoins. O preço é simplesmente o que compradores e vendedores combinam naquele momento, então pode subir ou cair muito, às vezes em um só dia.",
+      ],
+      [
+        "É preciso comprar um inteiro?",
+        "Não. Um bitcoin pode ser dividido em 100 milhões de partes, chamadas satoshis. Você pode ter o equivalente a poucos dólares.",
+      ],
+      [
+        "Bom saber",
+        "Um pagamento não pode ser desfeito depois de confirmado. Confira o endereço antes de enviar, e só coloque dinheiro que você pode perder.",
+      ],
+    ],
+  },
+  "what-is-a-stablecoin": {
+    title: "O que é uma stablecoin?",
+    short:
+      "Uma stablecoin, ou moeda estável, é uma criptomoeda feita para valer sempre o mesmo, geralmente um dólar. As maiores são USDT e USDC.",
+    parts: [
+      [
+        "Para que são usadas",
+        "A maioria das moedas sobe e desce o dia todo. Uma stablecoin permite ter dólares em uma carteira de cripto, enviá-los a outro país em minutos ou esperar entre a compra e a venda de outras moedas.",
+      ],
+      [
+        "Como ficam em um dólar",
+        "A empresa por trás da maioria delas diz que guarda um dólar, ou algo tão seguro quanto, para cada moeda. Grandes clientes podem entregar uma moeda e receber um dólar, e isso mantém o preço no lugar.",
+        "Outras usam moedas diferentes como garantia, ou só um conjunto de regras. As que dependem só de regras são as mais arriscadas.",
+      ],
+      [
+        "Elas podem perder o valor?",
+        "Sim. Em maio de 2022, uma moeda chamada TerraUSD caiu de um dólar para cerca de dez centavos em uma semana. Em março de 2023, a USDC ficou abaixo de 90 centavos por pouco tempo, porque parte do dinheiro dela estava em um banco que quebrou. Ela se recuperou em alguns dias.",
+        "Uma stablecoin não é uma conta bancária. Normalmente ela não paga juros por si só, e nenhum governo promete devolver seu dinheiro.",
+      ],
+      [
+        "Como ficar de olho em uma",
+        "Crie um alerta no Folioheron para quando o preço cair abaixo de $0.99. Se acontecer, você recebe uma mensagem.",
+      ],
+    ],
+  },
+  "what-is-a-crypto-wallet": {
+    title: "O que é uma carteira de cripto?",
+    short:
+      "Uma carteira de cripto é um app ou um pequeno aparelho que guarda a chave das suas moedas. As moedas em si ficam na rede, não dentro da carteira.",
+    parts: [
+      [
+        "Endereço e chave",
+        "Uma carteira tem um endereço, que é como um número de conta. Você pode passá-lo a quem quiser enviar moedas para você.",
+        "Ela também tem uma chave secreta, geralmente escrita em 12 ou 24 palavras. Essas palavras se chamam frase de recuperação. Quem tiver a frase pode levar tudo, então nunca a compartilhe.",
+      ],
+      [
+        "Que tipos existem",
+        "Um app como a MetaMask é gratuito e rápido para começar. Uma carteira física é um pequeno aparelho que mantém a chave fora da internet, o que é mais seguro para valores maiores.",
+        "Moedas que você deixa em uma corretora como Coinbase ou Binance são outra coisa: a corretora tem a chave, e você confia que ela entregue suas moedas quando você pedir.",
+      ],
+      [
+        "Se você perder o celular",
+        "Com a frase de recuperação, você pode abrir a mesma carteira em outro aparelho. Sem ela, ninguém pode ajudar, nem quem fez a carteira. Escreva as palavras em papel e guarde em um lugar seguro.",
+      ],
+      [
+        "O que os outros podem ver",
+        "Qualquer pessoa que conheça seu endereço pode ver o que há nele. É assim que o Folioheron consegue mostrar suas moedas sem nunca poder movê-las.",
+      ],
+    ],
+  },
+  "what-is-market-cap": {
+    title: "O que é valor de mercado?",
+    short:
+      "Valor de mercado é quanto valem juntas todas as moedas de um mesmo tipo: o preço de uma, vezes quantas existem.",
+    parts: [
+      [
+        "Um exemplo",
+        "Se uma moeda custa $2 e existem 10 milhões delas, o valor de mercado é de $20 milhões.",
+      ],
+      [
+        "Por que só o preço diz pouco",
+        "Uma moeda de um décimo de centavo não é barata quando existem centenas de bilhões delas. Para chegar a um dólar, todas juntas teriam que valer centenas de bilhões de dólares. O valor de mercado mostra isso de relance.",
+      ],
+      [
+        "Grandes e pequenas",
+        "Moedas com valor de mercado grande costumam oscilar menos. Uma pequena pode dobrar em um dia, e perder quase tudo com a mesma rapidez.",
+      ],
+      [
+        "O que ele não diz",
+        "Não é o dinheiro que foi colocado, e nem todos conseguiriam vender por aquele preço. Veja também o volume, que é quanto foi negociado em um dia. Com pouco volume, pode ser difícil vender.",
+      ],
+    ],
+  },
+  "what-are-network-fees": {
+    title: "O que são taxas de rede?",
+    short:
+      "Uma taxa de rede é o que você paga aos computadores que mantêm uma rede para processar sua transação. Muitas vezes é chamada de gas.",
+    parts: [
+      [
+        "Quem recebe",
+        "Não é a sua carteira, nem o Folioheron. A taxa vai para quem mantém a rede funcionando, e em algumas redes uma parte é destruída.",
+      ],
+      [
+        "Por que ela muda",
+        "Só há espaço para um certo número de transações por vez. Quando muita gente quer enviar algo, as pessoas oferecem mais para passar na frente, e as taxas sobem. Na maioria das redes, a taxa não depende de quanto você envia.",
+      ],
+      [
+        "Como pagar menos",
+        "Espere um momento mais tranquilo, como o fim de semana. Ou use uma rede mais barata, como Base, Arbitrum ou Solana, onde uma transação costuma custar alguns centavos ou menos.",
+        "Confira sempre se a pessoa ou a corretora para quem você envia aceita essa mesma rede. Moedas enviadas pela rede errada podem se perder.",
+      ],
+      [
+        "Tenha um pouco da moeda certa",
+        "Cada rede cobra a taxa na própria moeda: ETH na Ethereum e na Base, SOL na Solana. Sem nada dela, você também não consegue enviar suas outras moedas.",
+      ],
+    ],
+  },
+  "how-to-spot-a-crypto-scam": {
+    title: "Como reconhecer um golpe com cripto",
+    short:
+      "A maioria dos golpes com cripto usa os mesmos truques. Se alguém apressar você, prometer lucro certo ou pedir sua frase de recuperação, pare.",
+    parts: [
+      [
+        "Ninguém de verdade pede isto",
+        "Sua frase de recuperação ou sua chave secreta. Nenhuma empresa, carteira ou ajudante precisa dela, e o Folioheron nunca vai pedir.",
+      ],
+      [
+        "Truques comuns",
+        "Alguém famoso parece prometer devolver o dobro do que você enviar. O vídeo ou a conta é falso.",
+        "Uma nova amizade ou um amor pela internet mostra como ganha com cripto, em um site que você não conhece. Os lucros na tela não são reais, e você não consegue tirar seu dinheiro.",
+        "Moedas que você nunca comprou aparecem na sua carteira, com o endereço de um site para receber um prêmio. Não mexa nelas.",
+        "Alguém liga dizendo que sua conta está em perigo e que você precisa mover suas moedas para uma carteira segura. Desligue.",
+      ],
+      [
+        "Antes de comprar uma moeda desconhecida",
+        "Procure pelo endereço do contrato e não pelo nome, porque qualquer um pode copiar um nome. Na página de uma moeda, o Folioheron avisa quando encontra sinais de alerta, como uma moeda que pode ser comprada mas não vendida.",
+      ],
+      [
+        "Se aconteceu com você",
+        "Mova o que sobrou para uma carteira nova, com uma frase de recuperação nova. Denuncie à polícia e à sua corretora. Não pague a ninguém que diga que consegue recuperar suas moedas: esse costuma ser o próximo golpe.",
+      ],
+    ],
+  },
+};

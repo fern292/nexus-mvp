@@ -2274,4 +2274,17 @@ export const fr: Words = {
   Show: "Afficher",
   "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
     "Folioheron compte combien de fois chaque page est ouverte, et rien sur la personne qui l'a ouverte. Aucun cookie ni numéro ne sert à vous reconnaître, et pour une crypto de votre portfolio, il ne compte pas laquelle c'était.",
+  "Crypto in plain words: short guides": "La crypto en mots simples : petits guides",
+  "What Bitcoin, a stablecoin, a wallet and network fees are, and how to spot a scam. Each explained in about two minutes.":
+    "Ce que sont Bitcoin, un stablecoin, un portefeuille et les frais de réseau, et comment repérer une arnaque. Chacun expliqué en deux minutes environ.",
+  "Short guides": "Petits guides",
+  "Crypto in plain words, about two minutes each":
+    "La crypto en mots simples, environ deux minutes chacun",
+  "All guides": "Tous les guides",
+  "This explains how things work. It isn't advice on what to buy.":
+    "Ceci explique comment les choses fonctionnent. Ce n'est pas un conseil sur quoi acheter.",
+  "More guides": "D'autres guides",
+  "Want to know more? Read the <0>short guides</0>.":
+    "Envie d'en savoir plus ? Lisez les <0>petits guides</0>.",
+  "Explained in plain words": "Expliqué en mots simples",
 };

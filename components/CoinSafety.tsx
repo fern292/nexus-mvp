@@ -1,7 +1,8 @@
 import { useQuery } from "@tanstack/react-query";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
-import { linkClass, Panel } from "@/components/ui";
+import { linkClass } from "@/components/styles";
+import { Panel } from "@/components/ui";
 import { api, type SafetyAnswer, type Sign } from "@/lib/client-api";
 
 function useSignText() {

@@ -1,5 +1,5 @@
 import { Icon, type IconName } from "@/components/icons";
-import { cardClass } from "@/components/ui";
+import { cardClass } from "@/components/styles";
 
 /** One part of a page that explains something in plain words and a larger size. */
 export function PlainSection({

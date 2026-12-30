@@ -1,4 +1,5 @@
 import { famousOwner } from "@/lib/famous-list";
+import { GUIDES } from "@/lib/guides";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 
@@ -11,6 +12,7 @@ const PAGES = new Set([
   "/",
   "/alerts",
   "/dashboard",
+  "/guides",
   "/help",
   "/market",
   "/market/big-moves",
@@ -31,6 +33,7 @@ const PAGES = new Set([
   "/privacy",
   "/settings",
   "/wallets",
+  ...GUIDES.map((id) => `/guides/${id}`),
 ]);
 
 /** Programs that look around by themselves, as far as they say so. */

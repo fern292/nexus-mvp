@@ -1,6 +1,6 @@
 import { getTr } from "@/lib/language-server";
 import Link from "next/link";
-import { cardClass, primaryButton } from "@/components/ui";
+import { cardClass, primaryButton } from "@/components/styles";
 
 export default async function NotFound() {
   const tr = await getTr();

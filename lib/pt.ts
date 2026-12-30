@@ -2239,4 +2239,17 @@ export const pt: Words = {
   Show: "Mostrar",
   "Folioheron counts how often each page is opened, and nothing about who opened it. No cookie or number is used to recognize you, and for a coin in your portfolio it doesn't count which one it was.":
     "O Folioheron conta quantas vezes cada página é aberta, e nada sobre quem a abriu. Nenhum cookie ou número é usado para reconhecer você, e de uma moeda do seu portfólio ele não conta qual era.",
+  "Crypto in plain words: short guides": "Cripto em palavras simples: guias curtos",
+  "What Bitcoin, a stablecoin, a wallet and network fees are, and how to spot a scam. Each explained in about two minutes.":
+    "O que são Bitcoin, uma stablecoin, uma carteira e as taxas de rede, e como reconhecer um golpe. Cada coisa explicada em cerca de dois minutos.",
+  "Short guides": "Guias curtos",
+  "Crypto in plain words, about two minutes each":
+    "Cripto em palavras simples, cerca de dois minutos cada um",
+  "All guides": "Todos os guias",
+  "This explains how things work. It isn't advice on what to buy.":
+    "Isto explica como as coisas funcionam. Não é um conselho sobre o que comprar.",
+  "More guides": "Mais guias",
+  "Want to know more? Read the <0>short guides</0>.":
+    "Quer saber mais? Leia os <0>guias curtos</0>.",
+  "Explained in plain words": "Explicado em palavras simples",
 };

@@ -2440,3 +2440,27 @@ test("anyone can see the latest big moves of famous wallets", async ({ page }, {
   await moves.getByRole("link").click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Binance");
 });
+
+test("anyone can read the short guides", async ({ page }, { project }) => {
+  await page.goto("/help");
+  await page.getByRole("link", { name: "short guides" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Short guides");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "guides", project.name);
+  await page.getByRole("link", { name: "What is a stablecoin?" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What is a stablecoin?");
+  await expect(page.getByRole("article")).toContainText("usually one US dollar");
+  // Its looks come from a file that the server can read too.
+  await expect(page.getByRole("article")).toHaveClass(/bg-panel/);
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+    "content",
+    /made to always be worth the same/
+  );
+  await expectNoSidewaysScroll(page);
+  await shot(page, "guide", project.name);
+  const more = page.getByRole("navigation", { name: "More guides" }).getByRole("link");
+  await expect(more).toHaveCount(5);
+  await more.last().click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to spot a crypto scam");
+  expect((await page.goto("/guides/nothing-here"))?.status()).toBe(404);
+});

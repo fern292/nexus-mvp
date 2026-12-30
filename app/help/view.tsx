@@ -162,6 +162,13 @@ export function HelpView() {
             </div>
           ))}
         </dl>
+        <p className="mt-5">
+          {tr.rich("Want to know more? Read the <0>short guides</0>.", (s) => (
+            <Link href="/guides" className={linkClass}>
+              {s}
+            </Link>
+          ))}
+        </p>
       </PlainSection>
       {hasEmail && (
         <PlainSection id="no-wallet" icon="hand" title={tr("Start without a wallet")}>

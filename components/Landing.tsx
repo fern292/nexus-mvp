@@ -150,6 +150,10 @@ export function Landing() {
             {tr("Start here, in plain words")}
           </Link>
           <span aria-hidden> · </span>
+          <Link href="/guides" className={linkClass}>
+            {tr("Short guides")}
+          </Link>
+          <span aria-hidden> · </span>
           <Link href="/privacy" className={linkClass}>
             {tr("Privacy")}
           </Link>
