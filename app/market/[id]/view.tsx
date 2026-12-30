@@ -35,6 +35,7 @@ import {
   type MarketCoin,
   type SafetyAnswer,
 } from "@/lib/client-api";
+import { regularQuestion } from "@/lib/buying-regularly";
 import { pairPath } from "@/lib/convert";
 import { coinQuestion } from "@/lib/had-bought";
 import { every } from "@/lib/in-use";
@@ -124,10 +125,7 @@ function PriceChart({
         </div>
       )}
       <div className="flex flex-wrap gap-x-6 gap-y-2 px-5 pt-3 text-sm sm:px-6">
-        <Link
-          href={`/portfolio/plan?coin=${encodeURIComponent(coin.contract)}`}
-          className={linkClass}
-        >
+        <Link href={regularQuestion(coin.id ?? coin.contract)} className={linkClass}>
           {tr("What if you had bought it regularly?")}
         </Link>
         <Link href={coinQuestion(coin.id ?? coin.contract)} className={linkClass}>

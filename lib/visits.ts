@@ -1,6 +1,7 @@
 import { CONVERTER } from "@/lib/convert";
 import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
+import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
@@ -24,6 +25,7 @@ const PAGES = new Set([
   "/market/famous-wallets",
   "/market/today",
   HAD_BOUGHT,
+  BUYING_REGULARLY,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",

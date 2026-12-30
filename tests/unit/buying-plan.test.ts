@@ -34,19 +34,19 @@ it("adds up what regular buying made", () => {
   const prices: Record<string, number> = { "2026-01-02": 10, "2026-01-03": 5 };
   const days = ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"];
   // The coin had no price on the first day. Today's is the one of now.
-  expect(followPlan(days, 100, (d) => prices[d], { day: "2026-01-04", usd: 20 })).toEqual({
+  expect(followPlan(days, 100, (d) => prices[d], { day: "2026-01-04", price: 20 })).toEqual({
     since: "2026-01-02",
     times: 3,
-    paidUsd: 300,
-    worthUsd: 700,
-    onceUsd: 600,
+    paid: 300,
+    worth: 700,
+    once: 600,
     points: [
-      { at: "2026-01-02", paidUsd: 100, worthUsd: 100 },
-      { at: "2026-01-03", paidUsd: 200, worthUsd: 150 },
-      { at: "2026-01-04", paidUsd: 300, worthUsd: 700 },
+      { at: "2026-01-02", paid: 100, worth: 100 },
+      { at: "2026-01-03", paid: 200, worth: 150 },
+      { at: "2026-01-04", paid: 300, worth: 700 },
     ],
   });
   expect(
-    followPlan(["2026-01-01"], 100, () => undefined, { day: "2026-01-04", usd: 1 })
+    followPlan(["2026-01-01"], 100, () => undefined, { day: "2026-01-04", price: 1 })
   ).toBeNull();
 });

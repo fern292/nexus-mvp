@@ -4,10 +4,8 @@ import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { PlanChart } from "@/components/charts";
-import { CoinChooser } from "@/components/CoinChooser";
-import { CurrencySelect } from "@/components/CurrencyChoice";
-import { Dialog } from "@/components/Dialog";
-import { Icon, TokenMark } from "@/components/icons";
+import { askLabel, CoinField, MoneyFields } from "@/components/AskFields";
+import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import { ShareLink } from "@/components/ShareLink";
 import {
@@ -20,6 +18,7 @@ import {
   quietButton,
   Skeleton,
 } from "@/components/ui";
+import { regularQuestion } from "@/lib/buying-regularly";
 import { api, errorMessage } from "@/lib/client-api";
 import { formatAmount, formatGain, formatPercent, formatUsd } from "@/lib/format";
 import {
@@ -39,7 +38,6 @@ import { readNumber } from "@/lib/typed-number";
 import { coinPath } from "@/lib/use-market";
 import { sinceKey } from "./since-key";
 
-const labelClass = "mb-2 block text-[0.9375rem] font-medium text-soft";
 const YEARS_AGO = [1, 3, 5, 10];
 
 function Outcome({
@@ -100,7 +98,7 @@ function Outcome({
       {points.length > 2 && (
         <PlanChart
           currency={as}
-          points={points.map((p) => ({ at: p.at, paidUsd: amount, worthUsd: p.worth }))}
+          points={points.map((p) => ({ at: p.at, paid: amount, worth: p.worth }))}
         />
       )}
       <p className="text-sm text-mute">
@@ -119,7 +117,6 @@ export function HadBoughtView({ start, today }: { start: Bought; today: string }
   const [asked, setAsked] = useState(start);
   const [text, setText] = useState(String(start.amount));
   const [day, setDay] = useState(start.day);
-  const [isPicking, setPicking] = useState(false);
   const path = sinceKey(asked);
   const { data, error, isPlaceholderData } = useQuery({
     queryKey: [path],
@@ -200,52 +197,16 @@ export function HadBoughtView({ start, today }: { start: Bought; today: string }
         aria-label={tr("The purchase")}
         className={`${cardClass} grid gap-4 p-5 sm:grid-cols-2 sm:p-6 xl:grid-cols-4`}
       >
+        <CoinField coin={coin} onPick={(coin) => ask({ coin })} />
+        <MoneyFields
+          label={tr("Amount in {0}", asked.code)}
+          code={asked.code}
+          text={text}
+          onType={setText}
+          onAsk={ask}
+        />
         <div>
-          <span id={`${id}-coin`} className={labelClass}>
-            {tr("Coin")}
-          </span>
-          <button
-            onClick={() => setPicking(true)}
-            aria-describedby={`${id}-coin`}
-            className={`${inputClass} flex items-center gap-2 text-left`}
-          >
-            {coin && <TokenMark contract={coin.contract} coinId={coin.id} className="h-6 w-6" />}
-            <span className="min-w-0 flex-1 truncate">{coin?.name ?? "…"}</span>
-            <span className="text-accent">{tr("Change")}</span>
-          </button>
-        </div>
-        <div>
-          <label htmlFor={`${id}-amount`} className={labelClass}>
-            {tr("Amount in {0}", asked.code)}
-          </label>
-          <input
-            id={`${id}-amount`}
-            inputMode="decimal"
-            autoComplete="off"
-            maxLength={30}
-            value={text}
-            aria-invalid={isWrongAmount}
-            onChange={(e) => {
-              setText(e.target.value);
-              const amount = readNumber(e.target.value);
-              if (isAmount(amount)) ask({ amount });
-            }}
-            className={inputClass}
-          />
-        </div>
-        <div>
-          <span className={labelClass} aria-hidden>
-            {tr("Currency")}
-          </span>
-          <CurrencySelect
-            label={tr("Currency")}
-            value={asked.code}
-            onChoose={(code) => ask({ code })}
-            className="w-full"
-          />
-        </div>
-        <div>
-          <label htmlFor={`${id}-day`} className={labelClass}>
+          <label htmlFor={`${id}-day`} className={askLabel}>
             {tr("Bought on")}
           </label>
           <input
@@ -279,23 +240,15 @@ export function HadBoughtView({ start, today }: { start: Bought; today: string }
             {tr("More about {0}", coin.name)}
           </Link>
         )}
+        <Link href={regularQuestion(asked.coin)} className={linkClass}>
+          {tr("What if you had bought it regularly?")}
+        </Link>
         {others.map((c) => (
           <Link key={c.id} href={coinQuestion(c.id)} prefetch={false} className={linkClass}>
             {tr("What if it was {0}?", c.name)}
           </Link>
         ))}
       </nav>
-      {isPicking && (
-        <Dialog title={tr("Choose a coin")} onClose={() => setPicking(false)}>
-          <CoinChooser
-            except={coin?.contract}
-            onPick={(picked) => {
-              setPicking(false);
-              ask({ coin: picked.id ?? picked.contract });
-            }}
-          />
-        </Dialog>
-      )}
     </div>
   );
 }

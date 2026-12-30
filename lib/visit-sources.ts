@@ -1,8 +1,9 @@
+import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CONVERTER } from "@/lib/convert";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 
 /** Tools whose address changes with every coin someone picks, on what is still one page. */
-const TOOLS = [CONVERTER, HAD_BOUGHT];
+const TOOLS = [CONVERTER, HAD_BOUGHT, BUYING_REGULARLY];
 
 /** What a page is counted as in the browser: such a tool as one page, everything else as it is. */
 export const pageOf = (path: string) => TOOLS.find((tool) => path.startsWith(`${tool}/`)) ?? path;

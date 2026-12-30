@@ -1,4 +1,5 @@
 import { ApiError } from "@/lib/api-error";
+import { buyingDays, type Every, followPlan, type PlanResult } from "@/lib/buying-plan";
 import { DOLLARS } from "@/lib/currency";
 import { getDailyRates } from "@/lib/daily-rates";
 import { listRates } from "@/lib/exchange-rates";
@@ -32,6 +33,12 @@ export async function readDayPrice(key: string, day: string, code: string): Prom
   return { usd, perUsd: rates?.on(day) ?? null, bank: rates?.bank ?? null };
 }
 
+const readPastPrices = (coin: ListedCoin, days: string[]) =>
+  getDailyPrices(priceKey(coin), days).catch((err) => {
+    logError("[prices] Past prices failed:", err);
+    throw new ApiError(502, "Past prices can't be read just now. Try again in a minute.");
+  });
+
 export interface SinceAnswer {
   coin: Pick<ListedCoin, "id" | "contract" | "name" | "symbol">;
   since: Since | null;
@@ -51,10 +58,7 @@ export async function readSince(coin: ListedCoin, day: string, code: string): Pr
   const isDollars = code === DOLLARS.code;
   const [prices, daily, rates] = await Promise.all([
     // Any day will do to get all of those around it, and one of each stretch is in here.
-    getDailyPrices(priceKey(coin), [...daysBetween(day, today), today]).catch((err) => {
-      logError("[prices] Past prices failed:", err);
-      throw new ApiError(502, "Past prices can't be read just now. Try again in a minute.");
-    }),
+    readPastPrices(coin, [...daysBetween(day, today), today]),
     getDailyRates(code),
     listRates(),
   ]);
@@ -79,4 +83,36 @@ export async function readSince(coin: ListedCoin, day: string, code: string): Pr
   if (!then) return nothing("rate");
   const between = daysBetween(first, today).flatMap((on) => quote(on) ?? []);
   return { ...nothing("price"), since: { then, now, between }, missing: null };
+}
+
+export interface RegularAnswer extends Pick<SinceAnswer, "coin" | "missing"> {
+  /** For one of the currency each time, all in that currency. */
+  result: PlanResult | null;
+}
+
+/** What buying a coin again and again would have made, at the exchange rate of each day. */
+export async function readRegular(
+  { id, contract, name, symbol, ...coin }: ListedCoin,
+  { every, years, code }: { every: Every; years: number; code: string }
+): Promise<RegularAnswer> {
+  const about = { coin: { id, contract, name, symbol }, result: null };
+  const now = new Date();
+  const today = now.toISOString().slice(0, 10);
+  const days = buyingDays(years, every, now);
+  const isDollars = code === DOLLARS.code;
+  const [prices, daily, rates] = await Promise.all([
+    readPastPrices({ id, contract, name, symbol, ...coin }, days),
+    getDailyRates(code),
+    listRates(),
+  ]);
+  if (!coin.price || !days.some((day) => prices.has(day))) return { ...about, missing: "price" };
+  const perUsdNow = isDollars ? 1 : rates[code];
+  if (!perUsdNow || (!isDollars && !daily)) return { ...about, missing: "rate" };
+  const priceOn = (day: string) => {
+    const usd = prices.get(day);
+    const perUsd = isDollars ? 1 : daily?.on(day);
+    return usd && perUsd ? usd * perUsd : undefined;
+  };
+  const result = followPlan(days, 1, priceOn, { day: today, price: coin.price * perUsdNow });
+  return { ...about, result, missing: result ? null : "rate" };
 }

@@ -2826,4 +2826,24 @@ export const es: Words = {
     "Si vendes antes, Australia cuenta toda la ganancia y no la mitad.",
   "If you sell before then, Portugal usually taxes a gain at 28%.":
     "Si vendes antes, Portugal suele gravar una ganancia al 28%.",
+  "What if I had bought crypto every month?": "¿Y si hubiera comprado criptomonedas cada mes?",
+  "What if I had bought {0} every week?": "¿Y si hubiera comprado {0} cada semana?",
+  "What if I had bought {0} every two weeks?": "¿Y si hubiera comprado {0} cada dos semanas?",
+  "What if I had bought {0} every month?": "¿Y si hubiera comprado {0} cada mes?",
+  "What if you had bought {0} of {1} every week?":
+    "¿Y si hubieras comprado {0} de {1} cada semana?",
+  "What if you had bought {0} of {1} every two weeks?":
+    "¿Y si hubieras comprado {0} de {1} cada dos semanas?",
+  "What if you had bought {0} of {1} every month?": "¿Y si hubieras comprado {0} de {1} cada mes?",
+  "See what buying a coin for the same amount every week or month would have made, and whether buying all at once did better. With real prices, for 1,000 coins and more than seventy currencies.":
+    "Mira qué habría resultado de comprar una moneda por la misma cantidad cada semana o cada mes, y si comprar todo de una vez fue mejor. Con precios reales, para 1.000 monedas y más de setenta divisas.",
+  "See what buying {0} for the same amount every week or month would have made, and whether buying all at once did better.":
+    "Mira qué habría resultado de comprar {0} por la misma cantidad cada semana o cada mes, y si comprar todo de una vez fue mejor.",
+  "See what buying for the same amount, again and again, would have made":
+    "Mira qué habría resultado de comprar por la misma cantidad, una y otra vez",
+  "There are no exchange rates for those days in this currency. Try US dollars.":
+    "No hay tipos de cambio de esos días en esta divisa. Prueba con dólares estadounidenses.",
+  "Each time, in {0}": "Cada vez, en {0}",
+  "More to look at": "Más para ver",
+  "Get a reminder to buy": "Recibir un recordatorio para comprar",
 };

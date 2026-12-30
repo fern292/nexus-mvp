@@ -54,14 +54,17 @@ export const questionPath = ({ coin, amount, code, day }: Bought) =>
 
 type Query = Record<string, string | string[] | undefined>;
 
-/** What such an address asks. Whatever is missing or wrong in it is left out. */
-export function readQuestion(query: Query, today: string): Partial<Omit<Bought, "coin">> {
-  const { amount, currency, day } = query;
+/** The amount and currency in such an address. Whatever is missing or wrong in it is left out. */
+export function readMoney({ amount, currency }: Query): { amount?: number; code?: string } {
   const number = typeof amount === "string" && /^[\d.]+$/.test(amount) ? Number(amount) : NaN;
   const code = CURRENCIES.find((c) => c === currency);
+  return { ...(isAmount(number) && { amount: number }), ...(code && { code }) };
+}
+
+export function readQuestion(query: Query, today: string): Partial<Omit<Bought, "coin">> {
+  const { day } = query;
   return {
-    ...(isAmount(number) && { amount: number }),
-    ...(code && { code }),
+    ...readMoney(query),
     ...(typeof day === "string" && isPastDay(day, today) && { day }),
   };
 }

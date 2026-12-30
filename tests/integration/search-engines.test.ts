@@ -39,6 +39,8 @@ describe("search engines", () => {
     expect(urls.filter((u) => u.startsWith("/market/what-if/"))).toEqual([
       "/market/what-if/bitcoin",
     ]);
+    expect(urls).toContain("/market/buying-regularly");
+    expect(urls).toContain("/market/buying-regularly/bitcoin");
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);
     expect(new Set(urls).size).toBe(urls.length);
     expect(robots().sitemap).toMatch(/\/sitemap\.xml$/);

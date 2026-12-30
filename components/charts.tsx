@@ -229,7 +229,7 @@ export function PlanChart({
   points,
   currency,
 }: {
-  points: Array<{ at: string; paidUsd: number; worthUsd: number }>;
+  points: Array<{ at: string; paid: number; worth: number }>;
   /** Instead of the one that all of Folioheron is shown in. */
   currency?: Currency;
 }) {
@@ -238,8 +238,8 @@ export function PlanChart({
   const say = (amount: number) => formatUsd(amount, { code, perUsd: 1 });
   const data = points.map((p) => ({
     at: Date.parse(p.at),
-    paid: p.paidUsd * perUsd,
-    worth: p.worthUsd * perUsd,
+    paid: p.paid * perUsd,
+    worth: p.worth * perUsd,
   }));
   const month = (at: number) =>
     new Date(at).toLocaleDateString(tr.locale, {

@@ -44,47 +44,49 @@ export function buyingDays(years: number, every: Every, now = new Date()): strin
   }
 }
 
+/** All in the currency that the prices were in. */
 export interface PlanResult {
   /** The first day with a price. */
   since: string;
   times: number;
-  paidUsd: number;
-  worthUsd: number;
-  /** What the same dollars would be worth now, all spent on the first day. */
-  onceUsd: number;
-  points: Array<{ at: string; paidUsd: number; worthUsd: number }>;
+  paid: number;
+  worth: number;
+  /** What the same money would be worth now, all spent on the first day. */
+  once: number;
+  points: Array<{ at: string; paid: number; worth: number }>;
 }
 
-/** What buying for `usd` on each of these days would have made. Null when no price is known. */
+/** What buying for an amount on each of these days would have made. Null when no price is known. */
 export function followPlan(
   days: string[],
-  usd: number,
+  each: number,
   priceOn: (day: string) => number | undefined,
-  now: { day: string; usd: number }
+  now: { day: string; price: number }
 ): PlanResult | null {
   let amount = 0;
-  let paidUsd = 0;
+  let times = 0;
   const points: PlanResult["points"] = [];
   let first: { day: string; price: number } | undefined;
   for (const day of days) {
     // A coin that is younger than the plan is bought from the day it had a price.
-    const price = priceOn(day) ?? (day === now.day ? now.usd : undefined);
+    const price = priceOn(day) ?? (day === now.day ? now.price : undefined);
     if (price === undefined) continue;
     first ??= { day, price };
-    amount += usd / price;
-    paidUsd += usd;
-    points.push({ at: day, paidUsd, worthUsd: amount * price });
+    amount += each / price;
+    times++;
+    points.push({ at: day, paid: times * each, worth: amount * price });
   }
   if (!first) return null;
-  const worthUsd = amount * now.usd;
+  const paid = times * each;
+  const worth = amount * now.price;
   if (points.at(-1)!.at === now.day) points.pop();
-  points.push({ at: now.day, paidUsd, worthUsd });
+  points.push({ at: now.day, paid, worth });
   return {
     since: first.day,
-    times: paidUsd / usd,
-    paidUsd,
-    worthUsd,
-    onceUsd: (paidUsd / first.price) * now.usd,
+    times,
+    paid,
+    worth,
+    once: (paid / first.price) * now.price,
     points,
   };
 }

@@ -1,8 +1,5 @@
-import { cookies } from "next/headers";
 import { OpenToAll } from "@/components/SignIn";
-import { moneyAmounts } from "@/lib/convert";
-import { CURRENCY_COOKIE, readCurrency } from "@/lib/currency";
-import { listRates } from "@/lib/exchange-rates";
+import { completeMoney } from "@/lib/asked-money";
 import { firstLook } from "@/lib/first-look";
 import { type Bought, questionPath, readQuestion, yearsBefore } from "@/lib/had-bought";
 import { storedCoin } from "@/lib/market";
@@ -17,13 +14,7 @@ const YEARS = 5;
 /** The question in an address, with something sensible for whatever it leaves out. */
 async function complete(coin: string, query: Query, today: string): Promise<Bought> {
   const asked = readQuestion(query, today);
-  const code = asked.code ?? readCurrency((await cookies()).get(CURRENCY_COOKIE)?.value);
-  let { amount } = asked;
-  if (!amount) {
-    const perUsd = (await listRates().catch(() => null))?.[code] ?? 1;
-    amount = moneyAmounts({ code, perUsd })[3];
-  }
-  return { coin, code, amount, day: asked.day ?? yearsBefore(today, YEARS) };
+  return { coin, ...(await completeMoney(asked)), day: asked.day ?? yearsBefore(today, YEARS) };
 }
 
 /** "What if I had bought?", with its first answer already in what the server sends. */

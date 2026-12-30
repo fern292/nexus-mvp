@@ -2830,4 +2830,25 @@ export const pt: Words = {
     "Se você vender antes, a Austrália conta todo o ganho e não a metade.",
   "If you sell before then, Portugal usually taxes a gain at 28%.":
     "Se você vender antes, Portugal normalmente tributa um ganho a 28%.",
+  "What if I had bought crypto every month?": "E se eu tivesse comprado criptomoedas todo mês?",
+  "What if I had bought {0} every week?": "E se eu tivesse comprado {0} toda semana?",
+  "What if I had bought {0} every two weeks?": "E se eu tivesse comprado {0} a cada duas semanas?",
+  "What if I had bought {0} every month?": "E se eu tivesse comprado {0} todo mês?",
+  "What if you had bought {0} of {1} every week?":
+    "E se você tivesse comprado {0} de {1} toda semana?",
+  "What if you had bought {0} of {1} every two weeks?":
+    "E se você tivesse comprado {0} de {1} a cada duas semanas?",
+  "What if you had bought {0} of {1} every month?":
+    "E se você tivesse comprado {0} de {1} todo mês?",
+  "See what buying a coin for the same amount every week or month would have made, and whether buying all at once did better. With real prices, for 1,000 coins and more than seventy currencies.":
+    "Veja no que teria dado comprar uma moeda pelo mesmo valor toda semana ou todo mês, e se comprar tudo de uma vez foi melhor. Com preços reais, para 1.000 criptomoedas e mais de setenta moedas de países.",
+  "See what buying {0} for the same amount every week or month would have made, and whether buying all at once did better.":
+    "Veja no que teria dado comprar {0} pelo mesmo valor toda semana ou todo mês, e se comprar tudo de uma vez foi melhor.",
+  "See what buying for the same amount, again and again, would have made":
+    "Veja no que teria dado comprar pelo mesmo valor, várias vezes seguidas",
+  "There are no exchange rates for those days in this currency. Try US dollars.":
+    "Não há taxas de câmbio desses dias nesta moeda. Tente dólares americanos.",
+  "Each time, in {0}": "A cada vez, em {0}",
+  "More to look at": "Mais para ver",
+  "Get a reminder to buy": "Receber um lembrete para comprar",
 };

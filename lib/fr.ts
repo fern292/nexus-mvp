@@ -2866,4 +2866,26 @@ export const fr: Words = {
     "Si vous vendez avant, l'Australie compte tout le gain et non la moitié.",
   "If you sell before then, Portugal usually taxes a gain at 28%.":
     "Si vous vendez avant, le Portugal impose en général un gain à 28 %.",
+  "What if I had bought crypto every month?": "Et si j'avais acheté des cryptos chaque mois ?",
+  "What if I had bought {0} every week?": "Et si j'avais acheté {0} chaque semaine ?",
+  "What if I had bought {0} every two weeks?":
+    "Et si j'avais acheté {0} toutes les deux semaines ?",
+  "What if I had bought {0} every month?": "Et si j'avais acheté {0} chaque mois ?",
+  "What if you had bought {0} of {1} every week?":
+    "Et si vous aviez acheté pour {0} de {1} chaque semaine ?",
+  "What if you had bought {0} of {1} every two weeks?":
+    "Et si vous aviez acheté pour {0} de {1} toutes les deux semaines ?",
+  "What if you had bought {0} of {1} every month?":
+    "Et si vous aviez acheté pour {0} de {1} chaque mois ?",
+  "See what buying a coin for the same amount every week or month would have made, and whether buying all at once did better. With real prices, for 1,000 coins and more than seventy currencies.":
+    "Voyez ce qu'aurait donné l'achat d'une crypto pour le même montant chaque semaine ou chaque mois, et si tout acheter d'un coup était mieux. Avec de vrais prix, pour 1 000 cryptos et plus de soixante-dix devises.",
+  "See what buying {0} for the same amount every week or month would have made, and whether buying all at once did better.":
+    "Voyez ce qu'aurait donné l'achat de {0} pour le même montant chaque semaine ou chaque mois, et si tout acheter d'un coup était mieux.",
+  "See what buying for the same amount, again and again, would have made":
+    "Voyez ce qu'aurait donné un achat du même montant, encore et encore",
+  "There are no exchange rates for those days in this currency. Try US dollars.":
+    "Il n'y a pas de taux de change pour ces jours dans cette devise. Essayez en dollars américains.",
+  "Each time, in {0}": "À chaque fois, en {0}",
+  "More to look at": "À voir aussi",
+  "Get a reminder to buy": "Recevoir un rappel d'achat",
 };

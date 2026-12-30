@@ -122,6 +122,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   With `?day=2024-03-03` it uses the price of that day around noon, and the exchange rate of that day from the central bank where there is one, which is handy for taxes.
 - **What if I had bought?** `/market/what-if` says what an amount of any coin, bought on a day in the past, would be worth now, in
   any of those currencies at the exchange rate of each day, with a chart. Open to everyone, and each question has an address that can be shared.
+- **Buying regularly:** `/market/buying-regularly` says what buying a coin for the same amount every week, every two weeks or every
+  month would have made, for up to ten years and in any of those currencies, and whether buying all at once did better. Open to everyone
+  with an address to share. Someone signed in can get reminders of such a plan from `/portfolio/plan`.
 - **Famous wallets:** what well-known owners hold, such as El Salvador, Tether and some exchanges, and
   their moves of $1 million or more. The list is `lib/famous-list.ts`, and only has wallets whose owner said
   that they are theirs, with a link to where. Folioheron looks at them with the alerts, about every 15 minutes, and a big

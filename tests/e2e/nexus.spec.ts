@@ -1895,6 +1895,7 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await openDemo(page);
   await page.goto("/market/bitcoin");
   await page.getByRole("link", { name: "What if you had bought it regularly?" }).click();
+  await page.getByRole("link", { name: "Get a reminder to buy" }).click();
   await expect(page.getByRole("heading", { name: "Buying regularly", level: 1 })).toBeVisible();
   const plan = page.getByLabel("The plan");
   await expect(plan.getByText("Bitcoin")).toBeVisible();
@@ -2827,6 +2828,42 @@ test("anyone can see what a coin bought long ago would be worth", async ({ page 
   await page.getByRole("link", { name: "More about Kaspa" }).click();
   await page.getByRole("link", { name: "What if you had bought it years ago?" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("What if I had bought Kaspa?");
+});
+
+test("anyone can see what buying a coin every month would have made", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/market");
+  await page.getByRole("link", { name: "Buying regularly" }).click();
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("What if I had bought Bitcoin every month?");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("61 times");
+  await expect(answer).toContainText("$6,100.00");
+  await page.getByLabel("Each time, in USD").fill("nothing");
+  await expect(page.getByText("Type a number, such as 100.")).toBeVisible();
+  await page.getByLabel("Each time, in USD").fill("50");
+  await page.getByLabel("For how long").selectOption("10");
+  await expect(answer).toContainText("121 times");
+  await expect(answer).toContainText("$6,050.00");
+  await page.getByLabel("How often").selectOption("week");
+  await expect(title).toHaveText("What if I had bought Bitcoin every week?");
+  await page.getByRole("button", { name: /Change/ }).click();
+  await page.getByLabel("Find a coin").fill("kaspa");
+  await page.getByRole("button", { name: /Kaspa/ }).click();
+  await expect(title).toHaveText("What if I had bought Kaspa every week?");
+  await expect(answer.locator("svg.recharts-surface")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "buying-regularly", project.name);
+  // The address asks the same again.
+  await expect(page).toHaveURL(/kaspa\?amount=50&currency=USD&every=week&years=10$/);
+  await page.reload();
+  await expect(answer).toContainText("from buying Kaspa regularly since");
+  await expect(page).toHaveTitle(/^What if you had bought \$50\.00 of Kaspa every week\?/);
+  await page.getByLabel("Currency", { exact: true }).selectOption("EUR");
+  await expect(answer).toContainText("€");
+  await page.getByRole("link", { name: "What if you had bought it years ago?" }).click();
+  await expect(title).toHaveText("What if I had bought Kaspa?");
 });
 
 test("anyone can read the short guides", async ({ page }, { project }) => {

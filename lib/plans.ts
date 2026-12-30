@@ -70,7 +70,7 @@ export async function tryPlan(
     result: price
       ? followPlan(days, usd, (day) => prices.get(day), {
           day: now.toISOString().slice(0, 10),
-          usd: price,
+          price,
         })
       : null,
   };

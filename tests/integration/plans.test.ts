@@ -32,8 +32,8 @@ it("says what buying regularly would have made", async () => {
   const { data } = await ask(query);
   // Everything but the last days cost half as much here.
   expect(data.name).toBe("Chainlink");
-  expect(data.result).toMatchObject({ times: 13, paidUsd: 1300, onceUsd: 2600 });
-  expect(data.result.worthUsd).toBeCloseTo(12 * 200 + 100);
+  expect(data.result).toMatchObject({ times: 13, paid: 1300, once: 2600 });
+  expect(data.result.worth).toBeCloseTo(12 * 200 + 100);
   for (const bad of [{ usd: "0" }, { every: "day" }, { years: "50" }, { contract: "x y" }]) {
     await ask({ ...query, ...bad }, 400);
   }

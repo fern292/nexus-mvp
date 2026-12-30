@@ -4,14 +4,13 @@ import { useTr } from "@/components/Language";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useId, useState } from "react";
-import { PlanChart } from "@/components/charts";
 import { Dialog } from "@/components/Dialog";
 import { Icon, TokenMark } from "@/components/icons";
+import { PlanOutcome } from "@/components/PlanOutcome";
 import { Select } from "@/components/PortfolioPicker";
 import { TokenPicker } from "@/components/TokenSearch";
 import {
   cardClass,
-  Change,
   inputClass,
   linkClass,
   Notice,
@@ -23,7 +22,7 @@ import {
 } from "@/components/ui";
 import { EVERY, type Every, type PlanResult, YEARS } from "@/lib/buying-plan";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatGain, formatPercent, tomorrow } from "@/lib/format";
+import { tomorrow } from "@/lib/format";
 
 const KEY = "/api/plans";
 
@@ -38,50 +37,6 @@ interface Plan {
 type Plans = { data: Plan[] };
 
 const labelClass = "mb-2 block text-[0.9375rem] font-medium text-soft";
-
-function Outcome({ result, name }: { result: PlanResult; name: string }) {
-  const tr = useTr();
-  const { since, times, paidUsd, worthUsd, onceUsd, points } = result;
-  const gain = worthUsd - paidUsd;
-  const facts = [
-    [tr("You would have paid"), tr.price(paidUsd), tr("{0} times", times)],
-    [tr("Worth now"), tr.price(worthUsd), formatPercent((worthUsd / paidUsd - 1) * 100)],
-    [
-      tr("All at once on the first day"),
-      tr.price(onceUsd),
-      formatPercent((onceUsd / paidUsd - 1) * 100),
-    ],
-  ];
-  return (
-    <section className={`${cardClass} space-y-5 p-5`}>
-      <div>
-        <h2 className="text-2xl font-semibold">
-          <Change percent={gain} text={formatGain(gain, tr.currency)} />
-        </h2>
-        <p className="text-[0.9375rem] text-mute">
-          {tr("from buying {0} regularly since {1}", name, tr.day(since))}
-        </p>
-      </div>
-      <dl className="grid gap-4 sm:grid-cols-3">
-        {facts.map(([label, value, note]) => (
-          <div key={label}>
-            <dt className="text-[0.9375rem] text-mute">{label}</dt>
-            <dd className="text-xl font-medium tabular-nums">
-              {value}
-              <span className="block text-sm font-normal text-mute">{note}</span>
-            </dd>
-          </div>
-        ))}
-      </dl>
-      {points.length > 2 && <PlanChart points={points} />}
-      <p className="text-sm text-mute">
-        {tr(
-          "This is what happened in the past, without fees and taxes. It says nothing about what comes next."
-        )}
-      </p>
-    </section>
-  );
-}
 
 function Reminders({ plan }: { plan: { contract: string; usd: string; every: Every } }) {
   const tr = useTr();
@@ -292,7 +247,7 @@ export function PlanView({ start }: { start: string }) {
       ) : !data || isPlaceholderData ? (
         <Skeleton className="h-96" />
       ) : data.data.result ? (
-        <Outcome result={data.data.result} name={name} />
+        <PlanOutcome result={data.data.result} name={name} currency={tr.currency} />
       ) : (
         <p className={`${cardClass} p-6 text-[0.9375rem] text-mute`}>
           {tr("Nobody recorded prices for this coin in that time.")}

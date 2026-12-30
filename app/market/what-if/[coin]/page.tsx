@@ -4,6 +4,7 @@ import { formatDay, formatUsd } from "@/lib/format";
 import { coinQuestion, questionPath, readQuestion } from "@/lib/had-bought";
 import { describePage, getTr } from "@/lib/language-server";
 import { marketCoins } from "@/lib/market-data";
+import { readCoinName } from "@/lib/page-coin";
 import { HadBoughtPage, type Query, utcToday } from "../what-if-page";
 
 interface Props {
@@ -11,15 +12,7 @@ interface Props {
   searchParams: Promise<Query>;
 }
 
-/** The page gets it as the browser wrote it, with a colon as %3A. */
-async function readCoin({ params }: Props): Promise<string | null> {
-  try {
-    const coin = decodeURIComponent((await params).coin);
-    return coin.length <= 100 ? coin : null;
-  } catch {
-    return null;
-  }
-}
+const readCoin = async ({ params }: Props) => readCoinName((await params).coin);
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
   const key = await readCoin(props);

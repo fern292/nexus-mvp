@@ -1,4 +1,5 @@
 import type { MetadataRoute } from "next";
+import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { appUrl } from "@/lib/config";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
@@ -16,6 +17,7 @@ const PAGES = [
   "/market/compare",
   CONVERTER,
   HAD_BOUGHT,
+  BUYING_REGULARLY,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
@@ -40,6 +42,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...FAMOUS.map(({ id }) => `/market/famous-wallets/${id}`),
     ...listed.map(({ id }) => `/market/${encodeURIComponent(id)}`),
     ...largest.map(({ id }) => coinQuestion(id)),
+    ...largest.map(({ id }) => regularQuestion(id)),
     ...largest.flatMap(({ id }) => COMMON_CURRENCIES.map((code) => pairPath(id, code))),
   ].map((path) => ({ url: `${appUrl()}${path}` }));
 }
