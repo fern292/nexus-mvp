@@ -3262,9 +3262,52 @@ export const es: Words = {
   "Sending a stablecoin on Ethereum costs about three times as much, and using an app more. You hear about it twice a day at most.":
     "Enviar una stablecoin en Ethereum cuesta unas tres veces más, y usar una aplicación, todavía más. Te avisamos dos veces al día como máximo.",
   "Fee in {0}": "Comisión en {0}",
-  "Fired, ready again once sending costs more":
-    "Activada, lista de nuevo cuando enviar cueste más",
+  "Fired, ready again once sending costs more": "Activada, lista de nuevo cuando enviar cueste más",
   "Get an alert when sending gets cheap": "Recibe una alerta cuando enviar sea barato",
   "Pick a network": "Elige una red",
   "Enter an amount": "Escribe una cantidad",
+  "A sheet for your family": "Una hoja para tu familia",
+  "What you have and where, on paper, for whoever may need it one day":
+    "Lo que tienes y dónde, en papel, para quien lo necesite algún día",
+  "And {0} more worth next to nothing": "Y {0} más que no valen casi nada",
+  "And 1 more worth next to nothing": "Y 1 más que no vale casi nada",
+  "Anything else": "Algo más",
+  "As of {0}": "Al {0}",
+  "Before you sell, ask someone you trust and know in person, and find out about taxes.":
+    "Antes de vender, pregunta a alguien de confianza que conozcas en persona e infórmate sobre los impuestos.",
+  "Ethereum and networks like it": "Ethereum y redes similares",
+  "How to get to {0}": "Cómo llegar a {0}",
+  "How to get to it": "Cómo llegar a esto",
+  "Keep it like a will. It shows what you have. Leave a field empty for lines to write on by hand.":
+    "Guárdala como un testamento: muestra lo que tienes. Deja un campo vacío para tener líneas donde escribir a mano.",
+  "My crypto, and where it is": "Mis criptomonedas y dónde están",
+  Print: "Imprimir",
+  "Public address on {0}": "Dirección pública en {0}",
+  "Read this first": "Lee esto primero",
+  "Show how much there is": "Mostrar cuánto hay",
+  "Someone you trust who knows about this, and how to reach them":
+    "Alguien de confianza que sepa de esto y cómo contactarle",
+  "That looks like a private key or a recovery phrase, so it was removed. Only write where it is kept.":
+    "Eso parece una clave privada o una frase de recuperación, así que se borró. Escribe solo dónde se guarda.",
+  "The account is on Coinbase, under my usual email":
+    "La cuenta está en Coinbase, con mi correo de siempre",
+  "The device is in the desk, and the envelope with the phrase in the safe":
+    "El aparato está en el escritorio y el sobre con la frase, en la caja fuerte",
+  "There is no hurry. The coins stay where they are, though their value goes up and down.":
+    "No hay prisa. Las monedas se quedan donde están, aunque su valor sube y baja.",
+  "There is nothing to write down yet. Add a wallet or a coin first.":
+    "Todavía no hay nada que anotar. Agrega primero una billetera o una moneda.",
+  "The sheet": "La hoja",
+  "This sheet can't move any coins. For a wallet you need its device, or its recovery phrase. For an exchange, write to it through its own website. Most have a way for families.":
+    "Esta hoja no puede mover monedas. Para una billetera necesitas su aparato o su frase de recuperación. Para una plataforma, escríbele desde su propio sitio web. La mayoría tiene un proceso para familias.",
+  "Together {0}": "En total {0}",
+  "What only you know": "Lo que solo tú sabes",
+  "What you would like to happen with it": "Qué te gustaría que se hiciera con ello",
+  "Who can help": "Quién puede ayudar",
+  "Whoever has a wallet's recovery phrase can take everything in it. Never type it on a website, photograph it or tell it to anyone who calls or writes, whoever they say they are.":
+    "Quien tenga la frase de recuperación de una billetera puede llevarse todo. Nunca la escribas en un sitio web, no le tomes fotos ni se la digas a nadie que llame o escriba, diga ser quien diga ser.",
+  "Write where things are kept, never the recovery phrase, a private key or a password. What you type stays on this page: it isn't saved or sent, and is gone when you leave.":
+    "Escribe dónde se guardan las cosas, nunca la frase de recuperación, una clave privada o una contraseña. Lo que escribes se queda en esta página: no se guarda ni se envía, y desaparece cuando sales.",
+  "Written down by hand, for example an exchange": "Anotado a mano, por ejemplo una plataforma",
+  "Wallet on {0}": "Billetera en {0}",
 };

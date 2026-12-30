@@ -2127,6 +2127,7 @@ test("someone can cover their amounts", async ({ page }, { project }) => {
     "portfolio/losses",
     "portfolio/year",
     "portfolio/checkup",
+    "portfolio/family-sheet",
   ];
   for (const path of [...pages, "portfolio/targets", "portfolio/compare", "wallets", "alerts"]) {
     await page.goto(`/${path}`);
@@ -3008,6 +3009,41 @@ test("anyone sees how far coins are from their record", async ({ page }, { proje
   await expect(rows.nth(1)).toContainText("At its record");
   await expectNoSidewaysScroll(page);
   await shot(page, "records", project.name);
+});
+
+test("someone prints a sheet for their family", async ({ page }, { project }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "A sheet for your family" }).click();
+  const sheet = page.getByRole("article", { name: "The sheet" });
+  await expect(sheet.getByText("Ethereum ETH").first()).toBeVisible();
+  const field = page.getByLabel(/^How to get to/).first();
+  await field.fill("The device is in the green box");
+  await expect(sheet.getByText("The device is in the green box")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "family-sheet", project.name);
+
+  // A recovery phrase is refused, wherever in the text it is.
+  const helper = page.getByLabel(/^Who can help/);
+  await helper.fill(`Words: ${"legal winner thank year wave sausage ".repeat(2)}`);
+  await expect(page.getByText(/so it was removed/)).toBeVisible();
+  await expect(helper).toHaveValue("");
+
+  await expect(sheet.getByText(/^As of .* · Together \$/)).toBeVisible();
+  await page.getByRole("switch", { name: "Show how much there is" }).click();
+  await expect(sheet.getByText(/\$/)).toHaveCount(0);
+
+  // Only the sheet gets on paper.
+  await page.emulateMedia({ media: "print" });
+  await expect(sheet).toBeVisible();
+  await expect(field).toBeHidden();
+  await expect(page.getByRole("heading", { level: 1 })).toBeHidden();
+  await expect(page.getByRole("navigation").first()).toBeHidden();
+  await shot(page, "family-sheet-printed", project.name);
+  expect(sent.filter((s) => /green box|sausage/i.test(s))).toEqual([]);
 });
 
 test("anyone sees when the next Bitcoin halving is", async ({ page }, { project }) => {

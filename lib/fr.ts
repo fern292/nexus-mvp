@@ -3314,4 +3314,48 @@ export const fr: Words = {
   "Get an alert when sending gets cheap": "Recevez une alerte quand l'envoi devient bon marché",
   "Pick a network": "Choisissez un réseau",
   "Enter an amount": "Saisissez un montant",
+  "A sheet for your family": "Une fiche pour vos proches",
+  "What you have and where, on paper, for whoever may need it one day":
+    "Ce que vous avez et où, sur papier, pour qui en aura besoin un jour",
+  "And {0} more worth next to nothing": "Et {0} de plus qui ne valent presque rien",
+  "And 1 more worth next to nothing": "Et 1 de plus qui ne vaut presque rien",
+  "Anything else": "Autre chose",
+  "As of {0}": "Au {0}",
+  "Before you sell, ask someone you trust and know in person, and find out about taxes.":
+    "Avant de vendre, demandez à quelqu'un de confiance que vous connaissez en personne, et renseignez-vous sur les impôts.",
+  "Ethereum and networks like it": "Ethereum et les réseaux similaires",
+  "How to get to {0}": "Comment accéder à {0}",
+  "How to get to it": "Comment y accéder",
+  "Keep it like a will. It shows what you have. Leave a field empty for lines to write on by hand.":
+    "Gardez-la comme un testament : elle montre ce que vous avez. Laissez un champ vide pour avoir des lignes à remplir à la main.",
+  "My crypto, and where it is": "Mes cryptos, et où elles sont",
+  Print: "Imprimer",
+  "Public address on {0}": "Adresse publique sur {0}",
+  "Read this first": "À lire d'abord",
+  "Show how much there is": "Afficher les montants",
+  "Someone you trust who knows about this, and how to reach them":
+    "Une personne de confiance qui s'y connaît, et comment la joindre",
+  "That looks like a private key or a recovery phrase, so it was removed. Only write where it is kept.":
+    "Cela ressemble à une clé privée ou à une phrase de récupération, le texte a donc été effacé. Écrivez seulement où elle est rangée.",
+  "The account is on Coinbase, under my usual email":
+    "Le compte est sur Coinbase, avec mon e-mail habituel",
+  "The device is in the desk, and the envelope with the phrase in the safe":
+    "L'appareil est dans le bureau, et l'enveloppe avec la phrase dans le coffre",
+  "There is no hurry. The coins stay where they are, though their value goes up and down.":
+    "Rien ne presse. Les cryptos restent où elles sont, même si leur valeur monte et descend.",
+  "There is nothing to write down yet. Add a wallet or a coin first.":
+    "Il n'y a encore rien à noter. Ajoutez d'abord un portefeuille ou une crypto.",
+  "The sheet": "La fiche",
+  "This sheet can't move any coins. For a wallet you need its device, or its recovery phrase. For an exchange, write to it through its own website. Most have a way for families.":
+    "Cette fiche ne peut déplacer aucune crypto. Pour un portefeuille, il faut son appareil ou sa phrase de récupération. Pour une plateforme, écrivez-lui via son propre site. La plupart ont une procédure pour les familles.",
+  "Together {0}": "Au total {0}",
+  "What only you know": "Ce que vous seul savez",
+  "What you would like to happen with it": "Ce que vous aimeriez qu'on en fasse",
+  "Who can help": "Qui peut aider",
+  "Whoever has a wallet's recovery phrase can take everything in it. Never type it on a website, photograph it or tell it to anyone who calls or writes, whoever they say they are.":
+    "Quiconque a la phrase de récupération d'un portefeuille peut tout prendre. Ne la tapez jamais sur un site, ne la photographiez pas et ne la dites à personne qui appelle ou écrit, qui que ce soit.",
+  "Write where things are kept, never the recovery phrase, a private key or a password. What you type stays on this page: it isn't saved or sent, and is gone when you leave.":
+    "Écrivez où les choses sont rangées, jamais la phrase de récupération, une clé privée ou un mot de passe. Ce que vous tapez reste sur cette page : rien n'est enregistré ni envoyé, et tout disparaît quand vous partez.",
+  "Written down by hand, for example an exchange": "Noté à la main, par exemple une plateforme",
+  "Wallet on {0}": "Portefeuille sur {0}",
 };

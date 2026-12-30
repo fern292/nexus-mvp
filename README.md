@@ -94,6 +94,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Checkup:** what stands out about all coins together, in plain words: how much is in one coin, which coins rise and fall
   together, the worst day of the last 90 for what someone has now, how much is in stablecoins or outside the thousand largest coins,
   signs of a scam, and coins far from the target mix. The limits are in `lib/checkup-notes.ts`. It says what it sees and never what to do.
+- **A sheet for the family:** `/portfolio/family-sheet` writes down what someone has and where, to print and keep with their papers, with advice
+  for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
+  anything that looks like a key or a recovery phrase is refused.
 - **A goal:** what all coins together should be worth, with a day to get there if someone wants one.
   The dashboard shows how far along it is and what is missing each month at today's prices. One
   notification says when it is reached, within a day at the latest for whoever isn't looking.

@@ -33,3 +33,25 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Of a page with a sheet to print, only the sheet gets on paper. See app/portfolio/family-sheet. */
+@media print {
+  body:has([data-sheet]) *:not(:has([data-sheet]), [data-sheet], [data-sheet] *) {
+    display: none !important;
+  }
+  html:has([data-sheet]),
+  *:has([data-sheet]) {
+    display: block !important;
+    min-height: 0 !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    background: none !important;
+    color-scheme: light !important;
+  }
+  [data-sheet] {
+    border-radius: 0 !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+}

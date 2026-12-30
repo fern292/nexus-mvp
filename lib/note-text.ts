@@ -22,10 +22,14 @@ function hasPhrase(text: string): boolean {
   return false;
 }
 
+/** Whether a private key or a recovery phrase is anywhere in a text. */
+export const hasSecret = (text: string) =>
+  hasPhrase(text) || text.split(/[^\w]+/).some(looksSecret);
+
 /** Why a note can't be kept, or null when it can. */
 export function noteProblem(text: string): string | null {
   if (text.length > MAX_NOTE_LENGTH) return "A note can have up to 1000 characters";
-  if (hasPhrase(text) || text.split(/[^\w]+/).some(looksSecret)) {
+  if (hasSecret(text)) {
     return "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.";
   }
   if (/[^\s@]+@[^\s@]+\.\p{L}{2,}/u.test(text)) {

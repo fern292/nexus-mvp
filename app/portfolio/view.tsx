@@ -1,5 +1,6 @@
 "use client";
 
+import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
@@ -241,6 +242,9 @@ export function PortfolioView() {
             </Link>
             <Link href="/portfolio/year" className={`${linkClass} -my-2 py-2`}>
               {tr("Year in review")}
+            </Link>
+            <Link href={FAMILY_SHEET} className={`${linkClass} -my-2 py-2`}>
+              {tr("A sheet for your family")}
             </Link>
             <Link href="/portfolio/notes" className={`${linkClass} -my-2 py-2`}>
               {tr("Notes and reminders")}

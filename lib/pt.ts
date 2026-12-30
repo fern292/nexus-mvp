@@ -3270,4 +3270,48 @@ export const pt: Words = {
   "Get an alert when sending gets cheap": "Receba um alerta quando enviar ficar barato",
   "Pick a network": "Escolha uma rede",
   "Enter an amount": "Digite um valor",
+  "A sheet for your family": "Uma folha para sua família",
+  "What you have and where, on paper, for whoever may need it one day":
+    "O que você tem e onde, no papel, para quem precisar um dia",
+  "And {0} more worth next to nothing": "E mais {0} que não valem quase nada",
+  "And 1 more worth next to nothing": "E mais 1 que não vale quase nada",
+  "Anything else": "Algo mais",
+  "As of {0}": "Em {0}",
+  "Before you sell, ask someone you trust and know in person, and find out about taxes.":
+    "Antes de vender, pergunte a alguém de confiança que você conheça pessoalmente e informe-se sobre os impostos.",
+  "Ethereum and networks like it": "Ethereum e redes parecidas",
+  "How to get to {0}": "Como chegar a {0}",
+  "How to get to it": "Como chegar a isto",
+  "Keep it like a will. It shows what you have. Leave a field empty for lines to write on by hand.":
+    "Guarde-a como um testamento: ela mostra o que você tem. Deixe um campo vazio para ter linhas onde escrever à mão.",
+  "My crypto, and where it is": "Minhas criptomoedas e onde estão",
+  Print: "Imprimir",
+  "Public address on {0}": "Endereço público em {0}",
+  "Read this first": "Leia isto primeiro",
+  "Show how much there is": "Mostrar quanto há",
+  "Someone you trust who knows about this, and how to reach them":
+    "Alguém de confiança que entenda disso e como falar com essa pessoa",
+  "That looks like a private key or a recovery phrase, so it was removed. Only write where it is kept.":
+    "Isso parece uma chave privada ou uma frase de recuperação, então foi apagado. Escreva só onde ela está guardada.",
+  "The account is on Coinbase, under my usual email":
+    "A conta está na Coinbase, com meu e-mail de sempre",
+  "The device is in the desk, and the envelope with the phrase in the safe":
+    "O aparelho está na escrivaninha e o envelope com a frase, no cofre",
+  "There is no hurry. The coins stay where they are, though their value goes up and down.":
+    "Não há pressa. As moedas ficam onde estão, embora o valor suba e desça.",
+  "There is nothing to write down yet. Add a wallet or a coin first.":
+    "Ainda não há nada para anotar. Adicione primeiro uma carteira ou uma moeda.",
+  "The sheet": "A folha",
+  "This sheet can't move any coins. For a wallet you need its device, or its recovery phrase. For an exchange, write to it through its own website. Most have a way for families.":
+    "Esta folha não pode mover moedas. Para uma carteira, você precisa do aparelho dela ou da frase de recuperação. Para uma corretora, escreva pelo próprio site dela. A maioria tem um processo para famílias.",
+  "Together {0}": "No total {0}",
+  "What only you know": "O que só você sabe",
+  "What you would like to happen with it": "O que você gostaria que fosse feito com isso",
+  "Who can help": "Quem pode ajudar",
+  "Whoever has a wallet's recovery phrase can take everything in it. Never type it on a website, photograph it or tell it to anyone who calls or writes, whoever they say they are.":
+    "Quem tem a frase de recuperação de uma carteira pode levar tudo. Nunca a digite em um site, não a fotografe nem a conte a ninguém que ligue ou escreva, seja quem disser que é.",
+  "Write where things are kept, never the recovery phrase, a private key or a password. What you type stays on this page: it isn't saved or sent, and is gone when you leave.":
+    "Escreva onde as coisas estão guardadas, nunca a frase de recuperação, uma chave privada ou uma senha. O que você digita fica nesta página: não é salvo nem enviado, e some quando você sai.",
+  "Written down by hand, for example an exchange": "Anotado à mão, por exemplo uma corretora",
+  "Wallet on {0}": "Carteira em {0}",
 };
