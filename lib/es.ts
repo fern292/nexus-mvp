@@ -3215,4 +3215,40 @@ export const es: Words = {
     "Otros también tienen un número así y lo forman con otras cosas. Por eso el suyo puede ser distinto.",
   "CoinGecko's, which Market Watch shows as fear and greed, is at {0} now.":
     "El de CoinGecko, que la página del mercado muestra como miedo y codicia, está ahora en {0}.",
+  "When is the next Bitcoin halving?": "¿Cuándo es el próximo halving de Bitcoin?",
+  "A countdown to the day when half as many new bitcoins are made, why that matters, and what the price did after each of the earlier halvings.":
+    "Una cuenta regresiva hasta el día en que se crea la mitad de bitcoins nuevos, por qué importa y qué hizo el precio después de cada halving anterior.",
+  "From then on, half as many new bitcoins are made":
+    "Desde ese día se crea la mitad de bitcoins nuevos",
+  "New bitcoins in each block now": "Bitcoins nuevos en cada bloque hoy",
+  "After it": "Después",
+  "Blocks to go": "Bloques que faltan",
+  "Bitcoins that exist already": "Bitcoins que ya existen",
+  "{0} of all there will ever be": "{0} de todos los que habrá",
+  "Any hour now": "En cualquier momento",
+  "In about 1 day": "En 1 día, más o menos",
+  "In about {0} days": "En unos {0} días",
+  "Around {0}": "Hacia {0}",
+  "{0} of the way from the last halving": "{0} del camino desde el último halving",
+  "It comes with block {0}, and the newest is {1}. Since the last halving a block took {2} minutes on average, so the day can still move.":
+    "Llega con el bloque {0}, y el más nuevo es el {1}. Desde el último halving cada bloque tardó {2} minutos en promedio, así que el día aún puede cambiar.",
+  "What the price did after earlier ones": "Qué hizo el precio después de los anteriores",
+  Halving: "Halving",
+  "Price that day": "Precio ese día",
+  "A year later": "Un año después",
+  "Two years later": "Dos años después",
+  "Down to {0} a block": "Bajó a {0} por bloque",
+  "Prices around noon, universal time. The first halving was before prices were kept here.":
+    "Precios de alrededor del mediodía, hora universal. Del primer halving no tenemos el precio.",
+  "Computers around the world add a block of transactions about every ten minutes. Whoever finds it gets new bitcoins.":
+    "Computadoras de todo el mundo agregan un bloque de transacciones cada diez minutos, más o menos. Quien lo encuentra recibe bitcoins nuevos.",
+  "Every 210,000 blocks, which is about four years, that reward is cut in half. There will never be more than 21 million bitcoins.":
+    "Cada 210,000 bloques, unos cuatro años, esa recompensa se reduce a la mitad. Nunca habrá más de 21 millones de bitcoins.",
+  "The bitcoins you have aren't cut in half. Only fewer new ones are added.":
+    "Los bitcoins que tienes no se reducen a la mitad. Solo se agregan menos nuevos.",
+  "Four times are too few to learn a rule from. Everyone knows the date, so the price may already count on it.":
+    "Cuatro veces son muy pocas para sacar una regla. Todos conocen la fecha, así que el precio quizá ya la tenga en cuenta.",
+  "Bitcoin's network can't be read just now. Try again in a minute.":
+    "No se puede leer la red de Bitcoin en este momento. Inténtalo de nuevo en un minuto.",
+  "What is Bitcoin?": "¿Qué es Bitcoin?",
 };

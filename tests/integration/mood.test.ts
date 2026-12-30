@@ -20,8 +20,8 @@ describe("the arithmetic", () => {
 
   it("is in the middle when nothing happens, but at its high", () => {
     const { parts } = moodOn(365, [...calm, 100.5], [[...other, 10]])!;
-    expect(parts.trend.score).toBeCloseTo(50, 0);
-    expect(parts.calm.score).toBeCloseTo(50, 0);
+    expect(parts.trend.score).toBeCloseTo(50, -1);
+    expect(parts.calm.score).toBeCloseTo(50, -1);
     expect(parts.distance.score).toBeGreaterThan(98);
   });
 

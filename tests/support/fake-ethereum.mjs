@@ -74,6 +74,10 @@ const LARGEST = [
   ),
 ].sort((a, b) => b.quote.market_cap - a.quote.market_cap);
 const SMALL = [
+  // As large as the largest, but the service leaves wrapped coins out of its list.
+  coin("wrapped-bitcoin", "wbtc", "Wrapped Bitcoin", 49300, 6e9, [0, 1, 2], {
+    ethereum: "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+  }),
   coin("mask-network", "mask", "Mask Network", 2, 1e6, [1, 2, 3], { ethereum: MASK }),
   coin("usd-coin", "usdc", "USDC", 1, 3e6, [0, 0, 0], {
     ethereum: "0xa0b86991c6218b36c1d19d4a2e9eb0ce3606eb48",
@@ -468,6 +472,10 @@ export function createFakeEthereum() {
     if (req.url === "/bitcoin/v1/fees/recommended") {
       if (state.unreachable.has("bitcoin")) return send(503, {});
       return send(200, { fastestFee: 6, halfHourFee: 4, hourFee: 2 });
+    }
+    if (req.url === "/bitcoin/blocks") {
+      if (state.unreachable.has("bitcoin")) return send(503, {});
+      return send(200, [{ height: 982350, timestamp: Math.floor(Date.now() / 1000) - 300 }]);
     }
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});

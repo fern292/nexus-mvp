@@ -217,3 +217,25 @@ export async function readBitcoinRate(): Promise<number> {
   if (typeof rate !== "number" || !(rate > 0)) throw new Error("Bitcoin named no fee");
   return rate;
 }
+
+/** The newest block. Either service knows it, so the second is asked when the first doesn't answer. */
+export async function readTip(): Promise<{ height: number; at: number }> {
+  let error: unknown;
+  for (const url of services()) {
+    try {
+      const res = await fetch(`${url}/blocks`, {
+        cache: "no-store",
+        signal: AbortSignal.timeout(6_000),
+      });
+      if (!res.ok) throw new Error(`The Bitcoin service answered HTTP ${res.status}`);
+      const [block] = (await res.json()) as Array<{ height?: number; timestamp?: number }>;
+      if (!Number.isSafeInteger(block?.height) || !Number.isSafeInteger(block?.timestamp)) {
+        throw new Error("The Bitcoin service named no block");
+      }
+      return { height: block.height!, at: block.timestamp! * 1000 };
+    } catch (err) {
+      error = err;
+    }
+  }
+  throw error;
+}

@@ -4,6 +4,7 @@ import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
 import { bumpyPath, HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { HALVING } from "@/lib/halving";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -35,6 +36,7 @@ const PAGES = [
   STABLECOINS,
   RECORDS,
   MOOD,
+  HALVING,
   HOW_BUMPY,
   CHECK_ADDRESS,
   "/market/famous-wallets",

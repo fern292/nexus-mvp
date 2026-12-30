@@ -55,6 +55,7 @@ describe("search engines", () => {
     expect(urls).toContain("/market/check-address");
     expect(urls).toContain("/market/how-bumpy");
     expect(urls).toContain("/market/mood");
+    expect(urls).toContain("/market/halving");
     expect(urls).toContain("/market/how-bumpy/bitcoin");
     expect(urls.filter((u) => u.startsWith("/market/as-large-as"))).toEqual([
       "/market/as-large-as",

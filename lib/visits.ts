@@ -10,6 +10,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { HALVING } from "@/lib/halving";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -45,6 +46,7 @@ const PAGES = new Set([
   STABLECOINS,
   RECORDS,
   MOOD,
+  HALVING,
   HOW_BUMPY,
   CHECK_ADDRESS,
   "/portfolio",

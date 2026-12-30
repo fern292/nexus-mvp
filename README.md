@@ -144,6 +144,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Market mood:** `/market/mood` is one number from 0 for fear to 100 for greed, with how it was over the last year. Four things count a quarter
   each: Bitcoin against its average of 90 days, how many of the 20 largest coins cost more than a month ago, how calm Bitcoin's month was, and
   how far it is below its high of a year. The page explains each. `lib/mood.ts` has the arithmetic, and it is worked out once an hour while someone looks.
+- **Bitcoin halving:** `/market/halving` counts down to the block from which half as many new bitcoins are made. The day is worked out from how fast
+  blocks came since the last halving, so it moves a little. Below are the prices on the day of each earlier one, and one and two years later.
+  `lib/halving.ts` has the arithmetic, and the newest block is read every ten minutes while someone looks.
 - **How bumpy is a coin?** `/market/how-bumpy` has the best and worst day of any coin in the last year, its deepest fall, and how much
   it moves on a usual day next to Bitcoin. It goes by one price a day. `/market/how-bumpy/solana` is about Solana.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of

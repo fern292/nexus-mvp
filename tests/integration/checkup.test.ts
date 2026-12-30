@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { GET } from "@/app/api/checkup/route";
 import { type Checkup, groupAlike, worstDay } from "@/lib/checkup-notes";
 import { alike, dailyMoves, daysBefore } from "@/lib/price-moves";
+import { getMarket } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { answer } from "../support/http";
 import { createUser, fake, LINK, setUpTestWorld, tokens, UNI } from "../support/setup";
@@ -112,6 +113,30 @@ describe("someone's coins", () => {
     expect(data.worst?.percent).toBeCloseTo((0.8 / 1 - 1) * 80, 0);
     expect(data.drifted.map((c) => c.contract)).toEqual([UNI]);
     expect(data.knownShare).toBeCloseTo(100, 9);
+  });
+
+  it("calls a coin small by what all of it is worth, not by the list it is missing from", async () => {
+    const [WBTC, MASK] = [
+      "0x2260fac5e5542a773aa44fbcfedf7c193bc2c599",
+      "0x69af81e73a73b40adf4f3d4223cd9b1ece623074",
+    ];
+    fake.state.prices = {
+      [LINK]: { usd: 10, change24h: 0 },
+      [WBTC]: { usd: 100, change24h: 0 },
+      [MASK]: { usd: 2, change24h: 0 },
+    };
+    await getMarket();
+    await hold([
+      [LINK, "LINK", 5],
+      [WBTC, "WBTC", 1],
+      [MASK, "MASK", 25],
+    ]);
+    const { data } = await read();
+    expect(data.small).toMatchObject({ coins: [{ contract: MASK }], share: 25 });
+    // Without the values nothing is said, rather than something wrong.
+    await prisma.marketData.delete({ where: { key: "caps" } });
+    fake.state.marketDown = true;
+    expect((await read()).data.small).toBeNull();
   });
 
   it("has nothing to say without coins, and says so when past prices are away", async () => {

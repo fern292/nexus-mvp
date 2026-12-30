@@ -5,6 +5,7 @@ import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { HALVING } from "@/lib/halving";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
@@ -22,6 +23,7 @@ const NOW: Record<string, { href: string; label: string }> = {
     href: CHECK_ADDRESS,
     label: "Check an address before you send",
   },
+  "what-is-bitcoin": { href: HALVING, label: "When is the next Bitcoin halving?" },
   "what-is-a-stablecoin": { href: STABLECOINS, label: "Are stablecoins at $1?" },
 };
 const TAXES = "how-crypto-taxes-work";

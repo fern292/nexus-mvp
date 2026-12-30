@@ -2998,6 +2998,20 @@ test("anyone sees how far coins are from their record", async ({ page }, { proje
   await shot(page, "records", project.name);
 });
 
+test("anyone sees when the next Bitcoin halving is", async ({ page }, { project }) => {
+  await page.goto("/market/halving");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer.getByText(/^In about [\d,]+ days$/)).toBeVisible({ timeout: 20_000 });
+  await expect(answer.getByText("1.5625", { exact: true })).toBeVisible();
+  await expect(answer.getByText("67,650", { exact: true })).toBeVisible();
+  const rows = page.getByRole("table").getByRole("row");
+  await expect(rows).toHaveCount(5);
+  await expect(rows.nth(1)).toContainText("Apr 20, 2024");
+  await expect(rows.nth(4)).toContainText("Nov 28, 2012");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "halving", project.name);
+});
+
 test("anyone sees the mood of the market", async ({ page }, { project }) => {
   await page.goto("/market/mood");
   // Every price doubled two days ago, which is as greedy as it gets, apart from the swings.

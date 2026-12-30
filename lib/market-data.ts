@@ -365,7 +365,7 @@ async function fetchMarket(known: MarketCoin[]): Promise<MarketCoin[]> {
   return [...(await withKeys(top, known, true)), ...others];
 }
 
-const fetchQuotes = (ids: string[], withTrends = false) =>
+export const fetchQuotes = (ids: string[], withTrends = false) =>
   getJson<Quote[]>(
     `/coins/markets?${COLUMNS}&per_page=${PER_PAGE}&sparkline=${withTrends}&ids=${ids.map(encodeURIComponent).join(",")}`
   );

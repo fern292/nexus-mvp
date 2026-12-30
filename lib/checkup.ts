@@ -3,6 +3,7 @@ import { type Checkup, CHECKUP_DAYS, groupAlike, type Moving, worstDay } from "@
 import { findDangers } from "@/lib/coin-safety";
 import { inParallel } from "@/lib/in-parallel";
 import { logError } from "@/lib/log";
+import { readCaps } from "@/lib/market-caps";
 import { marketCoins } from "@/lib/market-data";
 import { dailyMoves, daysBefore } from "@/lib/price-moves";
 import { getDailyPrices } from "@/lib/prices";
@@ -54,8 +55,13 @@ export async function readCheckup(userId: string): Promise<Checkup> {
   const stable = moving.filter((c) => c.isStable);
   const knownShare = shareOf(moving);
 
-  const listed = new Set(market.filter((c) => c.isTop).map((c) => c.contract));
-  const small = held.filter((c) => !listed.has(c.coin.contract));
+  const top = market.filter((c) => c.isTop);
+  const listed = new Set(top.map((c) => c.contract));
+  const smallestCap = Math.min(...top.flatMap((c) => c.marketCap ?? []));
+  const unlisted = held.filter((c) => !listed.has(c.coin.contract));
+  const caps =
+    top.length >= WHOLE_LIST ? await readCaps(unlisted.map((c) => c.coin.contract)) : null;
+  const small = unlisted.filter((c) => (caps?.get(c.coin.contract) ?? 0) < smallestCap);
   const isDangerous = new Set(dangers);
   return {
     totalUsd: mix.totalUsd,
@@ -70,8 +76,7 @@ export async function readCheckup(userId: string): Promise<Checkup> {
     groups: groupAlike(moving.filter((c) => !c.isStable)),
     worst: knownShare >= MIN_KNOWN ? worstDay(moving, days.slice(1)) : null,
     stableShare: shareOf(stable),
-    small:
-      listed.size >= WHOLE_LIST ? { coins: small.map((c) => c.coin), share: shareOf(small) } : null,
+    small: caps ? { coins: small.map((c) => c.coin), share: shareOf(small) } : null,
     dangers: held.filter((c) => isDangerous.has(c.coin.contract)).map((c) => c.coin),
     drifted: mix.coins
       .filter((c) => c.target !== null && hasDrifted(c.share, c.target))

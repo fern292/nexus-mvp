@@ -21,6 +21,7 @@ const TIME_MS = 25_000;
 const COPY = 0.99;
 /** Days to tell those two by. */
 const RECENT = 180;
+const ENOUGH = 0.8;
 
 type Kept = Omit<Mood, "fetchedAt" | "coinGecko">;
 
@@ -41,7 +42,9 @@ async function readLargest(days: string[], recent: string[]) {
   });
   return market.flatMap((coin) => {
     const prices = found.get(coin.contract);
-    if (!prices || staysAtOne(recent.flatMap((day) => prices.get(day) ?? []))) return [];
+    const known = recent.flatMap((day) => prices?.get(day) ?? []);
+    // One that is new, or whose past nobody knows, says nothing about the mood.
+    if (!prices || known.length < RECENT * ENOUGH || staysAtOne(known)) return [];
     return [{ price: coin.price, prices, moves: dailyMoves(recent, prices) }];
   });
 }
@@ -95,9 +98,8 @@ export async function readMood(): Promise<Mood> {
   if (stored && Date.now() - stored.fetchedAt < FRESH_MS) return stored;
   if (await claim(KEY)) {
     try {
-      const mood = await workOut();
-      await save(KEY, mood);
-      return { ...mood, coinGecko: await readOther(), fetchedAt: Date.now() };
+      await save(KEY, await workOut());
+      return (await storedMood())!;
     } catch (err) {
       logError("[mood] Failed:", err);
     }

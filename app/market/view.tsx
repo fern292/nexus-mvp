@@ -35,6 +35,7 @@ import {
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { HALVING } from "@/lib/halving";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -132,6 +133,7 @@ function ImportCoin({
 /** Pages about the whole market. */
 const MORE = [
   [MOOD, "Is the market fearful or greedy?"],
+  [HALVING, "When is the next Bitcoin halving?"],
   [RECORDS, "How far from their record?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
   [CHECK_ADDRESS, "Check an address before you send"],
