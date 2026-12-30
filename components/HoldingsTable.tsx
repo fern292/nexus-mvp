@@ -162,6 +162,10 @@ export function HoldingsTable({
   const [open, setOpen] = useState<string[]>([]);
   const trends = useTrends();
   const dangers = useDangers();
+  const { portfolioId } = usePortfolio();
+  // Right after choosing another portfolio, the coins of the one before are still here.
+  const canEdit = ({ places }: HeldCoin) =>
+    editable && places.every(({ portfolio }) => portfolio?.id === portfolioId);
   const isOpen = ({ contract, places }: HeldCoin) => places.length > 1 && open.includes(contract);
   const right = "px-3 py-3 text-right font-mono text-sm tabular-nums";
   const head = "px-3 pb-2 text-right font-medium";
@@ -304,14 +308,16 @@ export function HoldingsTable({
               </td>
               {editable && (
                 <td className="py-3 pl-2 text-right">
-                  <button
-                    onClick={() => setEditing(editing === asset.id ? null : asset.id)}
-                    aria-expanded={editing === asset.id}
-                    aria-label={tr("Edit {0}", asset.name || asset.symbol)}
-                    className={`${linkClass} -my-2 py-2`}
-                  >
-                    {tr("Edit")}
-                  </button>
+                  {canEdit(asset) && (
+                    <button
+                      onClick={() => setEditing(editing === asset.id ? null : asset.id)}
+                      aria-expanded={editing === asset.id}
+                      aria-label={tr("Edit {0}", asset.name || asset.symbol)}
+                      className={`${linkClass} -my-2 py-2`}
+                    >
+                      {tr("Edit")}
+                    </button>
+                  )}
                 </td>
               )}
             </tr>
@@ -329,7 +335,7 @@ export function HoldingsTable({
                 </td>
               </tr>
             )}
-            {editable && editing === asset.id && (
+            {canEdit(asset) && editing === asset.id && (
               <tr>
                 <td colSpan={8} className="pb-4">
                   <EditAmount asset={asset} onClose={() => setEditing(null)} />

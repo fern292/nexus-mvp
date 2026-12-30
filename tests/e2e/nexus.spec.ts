@@ -2464,3 +2464,30 @@ test("anyone can read the short guides", async ({ page }, { project }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to spot a crypto scam");
   expect((await page.goto("/guides/nothing-here"))?.status()).toBe(404);
 });
+
+test("coins of the portfolio before can't be changed while the next one loads", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await choosePortfolio(page, "My wallets");
+  const enjin = page.getByRole("row", { name: /Enjin Coin/ });
+  await expect(enjin).toBeVisible();
+  // Only in the other one, so the page is done with showing all of them.
+  await expect(page.getByRole("row", { name: /Solana/ })).toHaveCount(0);
+  let load = () => {};
+  const wait = new Promise<void>((resolve) => (load = resolve));
+  await page.route(/\/api\/assets\?/, async (route) => {
+    await wait;
+    await route.continue();
+  });
+  await choosePortfolio(page, "Long term");
+  await expect(page.getByText("Long term, with amounts you typed in")).toBeVisible();
+  await expect(enjin).toBeVisible();
+  const edit = page.getByRole("button", { name: /^Edit / });
+  await expect(edit).toHaveCount(0);
+  load();
+  await expect(enjin).toHaveCount(0);
+  await expect(edit.first()).toBeVisible();
+});
