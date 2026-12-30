@@ -1,5 +1,5 @@
 import { ApiError } from "@/lib/api";
-import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
+import { KEPT_CATEGORIES } from "@/lib/market-categories";
 import { claim, getJson, save } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
@@ -31,7 +31,7 @@ async function readStored(id: string) {
 
 /** The ids of a category's coins, at most a day old while the service answers. */
 export async function readCategory(id: string): Promise<string[]> {
-  if (!categoryLabel(id)) throw new ApiError(404, "There is no such category");
+  if (!KEPT_CATEGORIES.includes(id)) throw new ApiError(404, "There is no such category");
   const stored = await readStored(id);
   if (stored?.isFresh) return stored.ids;
   if (await claim(keyOf(id))) {
@@ -58,15 +58,15 @@ export async function readCategory(id: string): Promise<string[]> {
  */
 export async function refreshOneCategory(): Promise<boolean> {
   const rows = await prisma.marketData.findMany({
-    where: { key: { in: CATEGORIES.map((c) => keyOf(c.id)) }, fetchedAt: { not: null } },
+    where: { key: { in: KEPT_CATEGORIES.map(keyOf) }, fetchedAt: { not: null } },
     select: { key: true, fetchedAt: true },
   });
   const ages = new Map(rows.map((r) => [r.key, r.fetchedAt!.getTime()]));
   const age = (id: string) => ages.get(keyOf(id)) ?? 0;
   // A little early, or it would grow old between two runs.
-  const old = CATEGORIES.map((c) => c.id)
-    .filter((id) => age(id) < Date.now() - FRESH_MS * 0.8)
-    .sort((a, b) => age(a) - age(b))[0];
+  const old = KEPT_CATEGORIES.filter((id) => age(id) < Date.now() - FRESH_MS * 0.8).sort(
+    (a, b) => age(a) - age(b)
+  )[0];
   if (!old || !(await claim(keyOf(old)))) return false;
   await fetchCategory(old, false);
   return true;

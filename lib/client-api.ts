@@ -44,7 +44,8 @@ export function useApi<T>(path: string, enabled = true) {
 }
 
 /** What the market service says about a coin, which is slow at times and the same for everyone. */
-const MARKET_FACTS = /^\/api\/market($|\/categories|\/fees|\/trends|\/coins\/[^/]+\/)/;
+const MARKET_FACTS =
+  /^\/api\/market($|\/categories|\/fees|\/stablecoins|\/trends|\/coins\/[^/]+\/)/;
 
 /** Load again whatever depends on what someone has, bought or sold. */
 export const refreshHoldings = (

@@ -14,4 +14,8 @@ export const CATEGORIES = [
   { id: "non-fungible-tokens-nft", label: "NFTs" },
 ] as const;
 
+/** Those meant to be worth a dollar. Kept like the others, for a page of their own. */
+export const DOLLAR_COINS = "usd-stablecoin";
+export const KEPT_CATEGORIES: string[] = [...CATEGORIES.map((c) => c.id), DOLLAR_COINS];
+
 export const categoryLabel = (id: string) => CATEGORIES.find((c) => c.id === id)?.label;

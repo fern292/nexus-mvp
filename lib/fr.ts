@@ -3009,4 +3009,32 @@ export const fr: Words = {
     "Sur Solana, envoyer un jeton à quelqu'un qui ne l'a jamais eu coûte environ 0.002 SOL de plus, pour lui faire de la place.",
   "What are network fees?": "Que sont les frais de réseau ?",
   "What you paid in fees so far": "Ce que vous avez payé en frais jusqu'ici",
+  "Stablecoin check: which ones are at $1 right now?":
+    "Vérification des stablecoins : lesquels sont à $1 en ce moment ?",
+  "Whether USDT, USDC, DAI and the other dollar stablecoins are worth a dollar right now, which ones have drifted away, and how low each went this week.":
+    "Si USDT, USDC, DAI et les autres stablecoins en dollars valent un dollar en ce moment, lesquels s'en sont éloignés et jusqu'où chacun est descendu cette semaine.",
+  "At $1": "À $1",
+  "Slightly off": "Légèrement à côté",
+  "Away from $1": "Loin de $1",
+  "Lowest in 7 days": "Plus bas sur 7 jours",
+  "Stablecoin check": "Vérification des stablecoins",
+  "Are the coins that should be worth a dollar worth a dollar?":
+    "Les cryptos censées valoir un dollar valent-elles un dollar ?",
+  "All {0} are at $1 right now.": "Les {0} sont tous à $1 en ce moment.",
+  "{0} of {1} are at $1 right now.": "{0} sur {1} sont à $1 en ce moment.",
+  "Prices from CoinGecko, {0}.": "Prix de CoinGecko, {0}.",
+  "Up to half a cent more or less counts as $1, as trading alone does that.":
+    "Jusqu'à un demi-cent de plus ou de moins compte comme $1, car les échanges suffisent à causer cela.",
+  "Not at $1": "Pas à $1",
+  "At $1, the largest first": "À $1, les plus grands d'abord",
+  "Being at $1 today doesn't make a stablecoin safe. What counts is what stands behind it, and whether you can always change it back.":
+    "Être à $1 aujourd'hui ne rend pas un stablecoin sûr. Ce qui compte, c'est ce qui le garantit, et si vous pouvez toujours le rééchanger.",
+  "Small ones drift more easily, because few people trade them. Some that fell far never came back.":
+    "Les petits s'écartent plus facilement, car peu de gens les échangent. Certains, tombés très bas, ne sont jamais remontés.",
+  "This shows the dollar stablecoins among the 1,000 largest coins. Those for euros or other currencies aren't here.":
+    "Voici les stablecoins en dollars parmi les 1,000 plus grandes cryptos. Ceux en euros ou en d'autres devises n'y sont pas.",
+  "What is a stablecoin?": "Qu'est-ce qu'un stablecoin ?",
+  "Get an alert when one of yours slips below $1":
+    "Recevez une alerte quand l'un des vôtres passe sous $1",
+  "Are stablecoins at $1?": "Les stablecoins sont-ils à $1 ?",
 };

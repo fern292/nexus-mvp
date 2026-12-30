@@ -84,7 +84,12 @@ const SMALL = [
   }),
 ];
 
-const CATEGORY = { "layer-1": ["bitcoin", "ethereum", "kaspa"], "meme-token": ["bonk"] };
+const CATEGORY = {
+  "layer-1": ["bitcoin", "ethereum", "kaspa"],
+  "meme-token": ["bonk"],
+  // At $1, $1.01 and $1.03, and one that isn't among the largest.
+  "usd-stablecoin": ["filler-1", "filler-2", "filler-4", "usd-coin"],
+};
 
 function market(url) {
   const quote = ({ id, symbol, name, quote }) => ({

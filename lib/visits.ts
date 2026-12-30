@@ -8,6 +8,7 @@ import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { WORD_LIST } from "@/lib/word-list";
 import { NETWORK_FEES } from "@/lib/fee-list";
+import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { pageOf, SOURCES } from "@/lib/visit-sources";
@@ -36,6 +37,7 @@ const PAGES = new Set([
   AS_LARGE_AS,
   PRICE_BOX,
   NETWORK_FEES,
+  STABLECOINS,
   "/portfolio",
   "/portfolio/compare",
   "/portfolio/fees",

@@ -34,6 +34,7 @@ import {
 } from "@/lib/client-api";
 import { WORD_LIST } from "@/lib/word-list";
 import { NETWORK_FEES } from "@/lib/fee-list";
+import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
@@ -611,6 +612,9 @@ export function MarketView() {
               </Link>{" "}
               <Link href={NETWORK_FEES} className={linkClass}>
                 {tr("What does it cost to send right now?")}
+              </Link>{" "}
+              <Link href={STABLECOINS} className={linkClass}>
+                {tr("Are stablecoins at $1?")}
               </Link>{" "}
               <Link href={PRICE_BOX} className={linkClass}>
                 {tr("Show a price on your own website")}

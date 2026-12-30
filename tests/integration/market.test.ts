@@ -34,7 +34,7 @@ import { GET as readTaxes } from "@/app/api/tax-report/route";
 import { GET as search } from "@/app/api/tokens/route";
 import { refreshOneCategory } from "@/lib/category-coins";
 import { createDemoUser } from "@/lib/demo-user";
-import { CATEGORIES } from "@/lib/market-categories";
+import { KEPT_CATEGORIES } from "@/lib/market-categories";
 import { forgetMarket } from "@/lib/market-data";
 import { readTradeFile } from "@/lib/trade-files";
 
@@ -981,8 +981,8 @@ describe("categories", () => {
 
   it("has one more ready after each scheduled check, until none is old", async () => {
     await prisma.marketData.createMany({
-      data: CATEGORIES.filter((c) => !["layer-1", "meme-token"].includes(c.id)).map((c) => ({
-        key: `category:${c.id}`,
+      data: KEPT_CATEGORIES.filter((id) => !["layer-1", "meme-token"].includes(id)).map((id) => ({
+        key: `category:${id}`,
         data: ["bitcoin"],
         fetchedAt: new Date(),
         startedAt: new Date(),

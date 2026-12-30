@@ -5,12 +5,20 @@ import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
 import { NETWORK_FEES } from "@/lib/fee-list";
+import { STABLECOINS } from "@/lib/stable-list";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
 import { TAX_GUIDES, taxOfficeOf } from "@/lib/guides/tax-guides";
 import { WORD_LIST } from "@/lib/word-list";
 import { describePage, getLanguage, getTr } from "@/lib/language-server";
 
-const FEES = "what-are-network-fees";
+/** Pages that show how it is right now. */
+const NOW: Record<string, { href: string; label: string }> = {
+  "what-are-network-fees": {
+    href: NETWORK_FEES,
+    label: "What does it cost to send right now?",
+  },
+  "what-is-a-stablecoin": { href: STABLECOINS, label: "Are stablecoins at $1?" },
+};
 const TAXES = "how-crypto-taxes-work";
 const TAX_RULES_CHECKED = "2026-12-30";
 
@@ -69,10 +77,10 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </section>
         ))}
-        {id === FEES && (
+        {id in NOW && (
           <p>
-            <Link href={NETWORK_FEES} className={linkClass}>
-              {tr("What does it cost to send right now?")}
+            <Link href={NOW[id].href} className={linkClass}>
+              {tr(NOW[id].label)}
             </Link>
           </p>
         )}

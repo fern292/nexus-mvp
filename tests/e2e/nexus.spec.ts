@@ -2948,6 +2948,23 @@ test("anyone sees what sending costs right now", async ({ page }, { project }) =
   await shot(page, "fees-now", project.name);
 });
 
+test("anyone sees whether stablecoins are at $1", async ({ page }, { project }) => {
+  await page.goto("/guides/what-is-a-stablecoin");
+  await page.getByRole("link", { name: "Are stablecoins at $1?" }).click();
+  await expect(page).toHaveURL(/\/market\/stablecoins$/);
+  await expect(page.getByText("1 of 3 are at $1 right now.")).toBeVisible();
+  // The furthest away comes first.
+  const off = page.getByRole("table", { name: "Not at $1" }).getByRole("row");
+  await expect(off.nth(1)).toContainText("$1.0300");
+  await expect(off.nth(1)).toContainText("Away from $1");
+  await expect(off.nth(2)).toContainText("Slightly off");
+  await expect(page.getByRole("table", { name: "At $1, the largest first" })).toContainText(
+    "Filler 1"
+  );
+  await expectNoSidewaysScroll(page);
+  await shot(page, "stablecoins", project.name);
+});
+
 test("anyone can put a price on their own website, but no other page", async ({
   page,
   context,
