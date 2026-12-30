@@ -114,6 +114,24 @@ it("counts all of a coin, also what was added a moment ago and has no price yet"
   expect(await told()).toEqual([`15 ETH will be long-term in 6 days. ${MORE}`]);
 });
 
+it("goes by the country that was chosen", async () => {
+  await prisma.alert.deleteMany();
+  for (const wait of ["germany", "portugal", "nowhere"]) {
+    const body = { type: "LONG_TERM", wait };
+    const { data } = await answer(createAlert(request("/", body)), 201);
+    expect(data).toMatchObject({ wait: wait === "nowhere" ? "first" : wait });
+    expect(data.condition).toBeUndefined();
+  }
+  // Portugal counts 365 days, and the others the day after a year.
+  await buy("native", 5, 8);
+  await checkLongTerm();
+  const messages = (await told()).sort();
+  expect(messages).toHaveLength(3);
+  expect(messages[0]).toBe(`5 ETH will be long-term in 8 days. ${MORE}`);
+  expect(messages[1]).toMatch(/^5 ETH will be tax-free in [67] days\. .* Portugal usually/);
+  expect(messages[2]).toMatch(/^5 ETH will be tax-free in 8 days\. .* Germany can tax/);
+});
+
 it("finds the words for it, also in another language", () => {
   const coins = Array.from({ length: 7 }, (_, i) => ({ symbol: `C${i}`, amount: 1, days: i + 1 }));
   expect(describeSoon(coins).message).toContain("1 C4 and 2 more.");
@@ -123,6 +141,14 @@ it("finds the words for it, also in another language", () => {
   expect(translateSentence(es, message)).toBe(
     "1 C0 pasará a largo plazo mañana. Si vendes antes, EE. UU. suele cobrar más impuestos por una ganancia."
   );
+  for (const method of ["germany", "australia", "portugal"] as const) {
+    for (const some of [coins.slice(0, 1), coins.slice(1, 2), coins]) {
+      const said = describeSoon(some, method);
+      expect(translateSentence(es, said.title)).toMatch(/pronto/);
+      expect(translateSentence(es, said.message)).toMatch(/Si vendes antes/);
+      expect(translateSentence(es, said.message)).not.toMatch(/ will | within /);
+    }
+  }
   const many = describeSoon(coins.slice(0, 2));
   expect(translateSentence(es, many.title)).toBe("2 monedas pasarán pronto a largo plazo");
   expect(translateSentence(es, many.message)).toMatch(

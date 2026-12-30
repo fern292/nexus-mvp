@@ -48,6 +48,19 @@ export const hasNoLevel = (type: AlertType) =>
   type === "STABLE_SLIP" ||
   isAboutYear(type);
 
+/** The countries that ask less for coins kept for long, by the way their taxes are counted. */
+export const WAITS = {
+  first: "United States",
+  germany: "Germany",
+  australia: "Australia",
+  portugal: "Portugal",
+} as const;
+export type WaitMethod = keyof typeof WAITS;
+
+/** Whose rules an alert about that goes by. Those from before there was a choice are American. */
+export const readWait = (value: unknown): WaitMethod =>
+  (Object.keys(WAITS) as WaitMethod[]).find((method) => method === value) ?? "first";
+
 export interface Alert {
   id: string;
   type: AlertType;
@@ -62,6 +75,8 @@ export interface Alert {
   name: string | null;
   symbol: string | null;
   priceUsd: number | null;
+  /** For LONG_TERM, whose taxes it is about. Null for the others. */
+  wait: WaitMethod | null;
   /** What one cost someone on average. Only for an alert about that, and null without a purchase. */
   paidUsd: number | null;
   /** How much of its currency a dollar is. Null when nobody knows just now. */
@@ -117,13 +132,13 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
   {
     value: "LONG_TERM",
     label: "Almost long-term",
-    description: "Two weeks before you have kept coins for over a year, for US taxes",
+    description: "Two weeks before you have kept coins long enough to pay less tax in your country",
   },
 ];
 
 /** What an alert watches for, in words. */
 export function describe(
-  alert: Pick<Alert, "type" | "threshold" | "currency" | "name" | "symbol">
+  alert: Pick<Alert, "type" | "threshold" | "currency" | "name" | "symbol" | "wait">
 ): string {
   const level = formatUsd(Number(alert.threshold), {
     code: alert.currency ?? DOLLARS.code,
@@ -158,6 +173,11 @@ export function describe(
     case "COINS_LEFT":
       return "Coins leave a synced wallet";
     case "LONG_TERM":
-      return "Coins you bought are almost long-term";
+      return {
+        first: "Coins you bought are almost long-term",
+        germany: "Coins you bought are almost tax-free in Germany",
+        australia: "Coins you bought almost get the discount in Australia",
+        portugal: "Coins you bought are almost tax-free in Portugal",
+      }[alert.wait ?? "first"];
   }
 }

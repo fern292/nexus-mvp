@@ -4,7 +4,7 @@ import { rewardsFromNow } from "@/lib/auto-rewards";
 import { hasSwaps, swapsFromNow } from "@/lib/auto-swaps";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
 import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
-import { isAboutToken } from "@/lib/alert-text";
+import { isAboutToken, readWait, type WaitMethod } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { CURRENCIES } from "@/lib/currency";
 import { type Every, nextTime } from "@/lib/buying-plan";
@@ -83,6 +83,8 @@ interface Backup {
     threshold: string | null;
     /** Files from before there was a choice don't have it. */
     currency: string | null;
+    /** For LONG_TERM, whose taxes it is about. Older files don't say. */
+    wait?: WaitMethod;
     isActive: boolean;
     armed: boolean;
   }>;
@@ -218,13 +220,16 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       to,
     })),
     alerts: alerts.map(
-      ({ type, contract, name, symbol, threshold, currency, isActive, armed }) => ({
+      ({ type, contract, name, symbol, threshold, currency, condition, isActive, armed }) => ({
         type,
         contract,
         name,
         symbol,
         threshold: threshold?.toFixed() ?? null,
         currency,
+        ...(type === "LONG_TERM" && {
+          wait: readWait((condition as { wait?: unknown } | null)?.wait),
+        }),
         isActive,
         armed,
       })
@@ -415,6 +420,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         symbol: maybe(a.symbol, (v) => text(v, 60)),
         threshold: parseThreshold(a.threshold, type),
         currency: parseCurrency(a.currency, type),
+        ...(type === "LONG_TERM" && { wait: readWait(a.wait) }),
         isActive: a.isActive === true,
         armed: a.armed === true,
       };
@@ -587,7 +593,12 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
       })),
     });
     await tx.alert.createMany({
-      data: backup.alerts.map((alert, i) => ({ ...alert, userId, createdAt: inOrder(i) })),
+      data: backup.alerts.map(({ wait, ...alert }, i) => ({
+        ...alert,
+        ...(wait && { condition: { wait } }),
+        userId,
+        createdAt: inOrder(i),
+      })),
     });
     await tx.marketPick.createMany({
       data: backup.picks.map((pick, i) => ({ ...pick, userId, createdAt: inOrder(i) })),

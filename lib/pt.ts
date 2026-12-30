@@ -1749,8 +1749,6 @@ export const pt: Words = {
   "Say on or off": "Diga ligado ou desligado",
   Neutral: "Neutro",
   "Almost long-term": "Quase longo prazo",
-  "Two weeks before you have kept coins for over a year, for US taxes":
-    "Duas semanas antes de você completar mais de um ano com moedas, para os impostos dos EUA",
   "Coins you bought are almost long-term": "Moedas que você comprou estão quase no longo prazo",
   "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice.":
     "Isto segue as compras que você anotou, e as que você comprou primeiro contam como vendidas primeiro. Menos de $10 não o dispara. É um registro para ajudar você, não orientação fiscal.",
@@ -2800,4 +2798,36 @@ export const pt: Words = {
   France: "França",
   Portugal: "Portugal",
   Brazil: "Brasil",
+  "Two weeks before you have kept coins long enough to pay less tax in your country":
+    "Duas semanas antes de você ter mantido moedas por tempo suficiente para pagar menos imposto no seu país",
+  "Coins you bought are almost tax-free in Germany":
+    "Moedas que você comprou estão quase isentas de imposto na Alemanha",
+  "Coins you bought almost get the discount in Australia":
+    "Moedas que você comprou estão quase com o desconto na Austrália",
+  "Coins you bought are almost tax-free in Portugal":
+    "Moedas que você comprou estão quase isentas de imposto em Portugal",
+  "The US usually taxes a gain less on coins you kept for more than a year.":
+    "Os EUA costumam tributar menos o ganho de moedas que você manteve por mais de um ano.",
+  "In Germany, coins you kept for more than a year are tax-free.":
+    "Na Alemanha, as moedas que você manteve por mais de um ano são isentas de imposto.",
+  "In Australia, half of the gain doesn't count on coins you kept for at least 12 months.":
+    "Na Austrália, metade do ganho não conta em moedas que você manteve por pelo menos 12 meses.",
+  "In Portugal, coins you kept for 365 days or more are tax-free.":
+    "Em Portugal, as moedas que você manteve por 365 dias ou mais são isentas de imposto.",
+  "{0} will soon be tax-free": "{0} em breve estará isento de imposto",
+  "{0} coins will soon be tax-free": "{0} moedas em breve estarão isentas de imposto",
+  "{0} will be tax-free tomorrow.": "{0} estará isento de imposto amanhã.",
+  "{0} will be tax-free in {1} days.": "{0} estará isento de imposto em {1} dias.",
+  "Tax-free within {0} days: {1}.": "Isentas de imposto em até {0} dias: {1}.",
+  "{0} will soon get the discount": "{0} em breve terá o desconto",
+  "{0} coins will soon get the discount": "{0} moedas em breve terão o desconto",
+  "{0} will get the discount tomorrow.": "{0} terá o desconto amanhã.",
+  "{0} will get the discount in {1} days.": "{0} terá o desconto em {1} dias.",
+  "Discount within {0} days: {1}.": "Com desconto em até {0} dias: {1}.",
+  "If you sell before then, Germany can tax a gain like your salary.":
+    "Se você vender antes, a Alemanha pode tributar um ganho como o seu salário.",
+  "If you sell before then, Australia counts all of a gain and not half.":
+    "Se você vender antes, a Austrália conta todo o ganho e não a metade.",
+  "If you sell before then, Portugal usually taxes a gain at 28%.":
+    "Se você vender antes, Portugal normalmente tributa um ganho a 28%.",
 };

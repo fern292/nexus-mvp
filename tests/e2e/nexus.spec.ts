@@ -2289,8 +2289,12 @@ test("warns when coins leave the wallet", async ({ page }, { project }) => {
   await page.getByRole("button", { name: /^Almost long-term/ }).click();
   await expect(page.getByText(/not tax advice/)).toBeVisible();
   await expect(page.getByText("Price in dollars")).toHaveCount(0);
+  await expect(page.getByText(/The US usually taxes a gain less/)).toBeVisible();
+  await page.getByRole("combobox", { name: "Whose taxes" }).selectOption({ label: "Portugal" });
+  await expect(page.getByText(/365 days or more are tax-free/)).toBeVisible();
+  await shot(page, "new-alert-long-term", project.name);
   await page.getByRole("button", { name: "Create alert" }).click();
-  await expect(page.getByText("Coins you bought are almost long-term")).toBeVisible();
+  await expect(page.getByText("Coins you bought are almost tax-free in Portugal")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "alert-long-term", project.name);
 });

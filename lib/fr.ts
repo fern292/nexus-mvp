@@ -1777,8 +1777,6 @@ export const fr: Words = {
   "Say on or off": "Dites activé ou désactivé",
   Neutral: "Neutre",
   "Almost long-term": "Bientôt à long terme",
-  "Two weeks before you have kept coins for over a year, for US taxes":
-    "Deux semaines avant que vous ayez gardé des cryptos plus d'un an, pour les impôts américains",
   "Coins you bought are almost long-term":
     "Des cryptos que vous avez achetées seront bientôt à long terme",
   "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice.":
@@ -2836,4 +2834,36 @@ export const fr: Words = {
   France: "France",
   Portugal: "Portugal",
   Brazil: "Brésil",
+  "Two weeks before you have kept coins long enough to pay less tax in your country":
+    "Deux semaines avant d'avoir gardé des cryptos assez longtemps pour payer moins d'impôts dans votre pays",
+  "Coins you bought are almost tax-free in Germany":
+    "Des cryptos achetées seront bientôt non imposées en Allemagne",
+  "Coins you bought almost get the discount in Australia":
+    "Des cryptos achetées auront bientôt l'abattement en Australie",
+  "Coins you bought are almost tax-free in Portugal":
+    "Des cryptos achetées seront bientôt non imposées au Portugal",
+  "The US usually taxes a gain less on coins you kept for more than a year.":
+    "Les États-Unis imposent en général moins le gain sur des cryptos gardées plus d'un an.",
+  "In Germany, coins you kept for more than a year are tax-free.":
+    "En Allemagne, les cryptos gardées plus d'un an ne sont pas imposées.",
+  "In Australia, half of the gain doesn't count on coins you kept for at least 12 months.":
+    "En Australie, la moitié du gain ne compte pas sur des cryptos gardées au moins 12 mois.",
+  "In Portugal, coins you kept for 365 days or more are tax-free.":
+    "Au Portugal, les cryptos gardées 365 jours ou plus ne sont pas imposées.",
+  "{0} will soon be tax-free": "{0} sera bientôt non imposé",
+  "{0} coins will soon be tax-free": "{0} cryptos seront bientôt non imposées",
+  "{0} will be tax-free tomorrow.": "{0} sera non imposé demain.",
+  "{0} will be tax-free in {1} days.": "{0} sera non imposé dans {1} jours.",
+  "Tax-free within {0} days: {1}.": "Non imposés d'ici {0} jours : {1}.",
+  "{0} will soon get the discount": "{0} aura bientôt l'abattement",
+  "{0} coins will soon get the discount": "{0} cryptos auront bientôt l'abattement",
+  "{0} will get the discount tomorrow.": "{0} aura l'abattement demain.",
+  "{0} will get the discount in {1} days.": "{0} aura l'abattement dans {1} jours.",
+  "Discount within {0} days: {1}.": "Abattement d'ici {0} jours : {1}.",
+  "If you sell before then, Germany can tax a gain like your salary.":
+    "Si vous vendez avant, l'Allemagne peut imposer un gain comme votre salaire.",
+  "If you sell before then, Australia counts all of a gain and not half.":
+    "Si vous vendez avant, l'Australie compte tout le gain et non la moitié.",
+  "If you sell before then, Portugal usually taxes a gain at 28%.":
+    "Si vous vendez avant, le Portugal impose en général un gain à 28 %.",
 };

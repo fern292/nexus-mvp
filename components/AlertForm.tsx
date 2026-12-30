@@ -12,10 +12,15 @@ import {
   isAboutToken,
   isPercent,
   isRise,
+  readWait,
   TYPES,
+  WAITS,
+  type WaitMethod,
   type Alert,
   type AlertType,
 } from "@/lib/alert-text";
+import { Select } from "@/components/PortfolioPicker";
+import { useTaxMethod } from "@/lib/use-tax-method";
 import { api, errorMessage, useApi, type FoundToken } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
 
@@ -26,6 +31,14 @@ interface HeldToken {
   symbol: string | null;
   priceUsd: number | null;
 }
+
+const WAIT_NOTES: Record<WaitMethod, string> = {
+  first: "The US usually taxes a gain less on coins you kept for more than a year.",
+  germany: "In Germany, coins you kept for more than a year are tax-free.",
+  australia:
+    "In Australia, half of the gain doesn't count on coins you kept for at least 12 months.",
+  portugal: "In Portugal, coins you kept for 365 days or more are tax-free.",
+};
 
 /** Make an alert. For one token when it is given, and otherwise for any the visitor picks. */
 export function AlertForm({
@@ -43,6 +56,10 @@ export function AlertForm({
   const [type, setType] = useState<AlertType>("PRICE_ABOVE");
   const [token, setToken] = useState<FoundToken | null>(coin ?? null);
   const [threshold, setThreshold] = useState("");
+  // Whoever chose a country for the tax report probably wants the same one here.
+  const [method] = useTaxMethod();
+  const [chosen, setChosen] = useState<WaitMethod | null>(null);
+  const wait = chosen ?? readWait(method);
 
   const create = useMutation({
     mutationFn: () =>
@@ -51,6 +68,7 @@ export function AlertForm({
         contract: isAboutToken(type) ? token?.contract : undefined,
         threshold,
         currency: tr.currency.code,
+        ...(type === "LONG_TERM" && { wait }),
       }),
     onSuccess: async ({ data }) => {
       await queryClient.invalidateQueries({ queryKey: ["/api/alerts"] });
@@ -103,11 +121,29 @@ export function AlertForm({
         </p>
       )}
       {type === "LONG_TERM" && (
-        <p className="text-sm text-mute">
-          {tr(
-            "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice."
-          )}
-        </p>
+        <div className="space-y-2">
+          <label htmlFor="alert-wait" className="block text-[0.9375rem] font-medium text-soft">
+            {tr("Whose taxes")}
+          </label>
+          <Select
+            id="alert-wait"
+            value={wait}
+            onChange={(e) => setChosen(readWait(e.target.value))}
+            className="w-full sm:w-64"
+          >
+            {Object.entries(WAITS).map(([key, name]) => (
+              <option key={key} value={key}>
+                {tr(name)}
+              </option>
+            ))}
+          </Select>
+          <p className="text-sm text-mute">{tr(WAIT_NOTES[wait])}</p>
+          <p className="text-sm text-mute">
+            {tr(
+              "This goes by the purchases you wrote down, the ones you bought first counting as sold first. Less than $10 doesn't set it off. It's a record to help you, not tax advice."
+            )}
+          </p>
+        </div>
       )}
       {type === "STABLE_SLIP" && (
         <p className="text-sm text-mute">

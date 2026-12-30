@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
-import { isAboutCost, isAboutToken } from "@/lib/alert-text";
+import { type AlertType, isAboutCost, isAboutToken, readWait } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { readAverageCosts } from "@/lib/average-cost";
 import { findCurrency } from "@/lib/exchange-rates";
@@ -20,7 +20,18 @@ const select = {
   isActive: true,
   armed: true,
   triggeredAt: true,
+  condition: true,
 } as const;
+
+/** What an alert keeps to itself, less whose taxes it is about. */
+const toAlert = <T extends { type: AlertType; condition: unknown }>({
+  condition,
+  ...alert
+}: T) => ({
+  ...alert,
+  wait:
+    alert.type === "LONG_TERM" ? readWait((condition as { wait?: unknown } | null)?.wait) : null,
+});
 
 /** GET /api/alerts: list the current user's alerts, with what their tokens cost now. */
 export const GET = withUser(async (user) => {
@@ -42,7 +53,7 @@ export const GET = withUser(async (user) => {
   return NextResponse.json({
     data: await Promise.all(
       alerts.map(async (a) => ({
-        ...a,
+        ...toAlert(a),
         priceUsd: prices.get(a.contract ?? "")?.usd ?? null,
         paidUsd: isAboutCost(a.type)
           ? averageCost({ userId: user.id, contract: a.contract })
@@ -54,8 +65,8 @@ export const GET = withUser(async (user) => {
 });
 
 /**
- * POST /api/alerts: create an alert. Body: { type, contract?, threshold?, currency? }, with the
- * contract as GET /api/tokens gives it. The token doesn't have to be in a portfolio.
+ * POST /api/alerts: create an alert. Body: { type, contract?, threshold?, currency?, wait? }, with the
+ * contract as GET /api/tokens gives it, and for LONG_TERM one of WAITS. The token doesn't have to be in a portfolio.
  */
 export const POST = withUser(async (user, request: NextRequest) => {
   const body = await readJson(request);
@@ -76,8 +87,15 @@ export const POST = withUser(async (user, request: NextRequest) => {
   }
 
   const alert = await prisma.alert.create({
-    data: { userId: user.id, type, ...token, threshold, currency },
+    data: {
+      userId: user.id,
+      type,
+      ...token,
+      threshold,
+      currency,
+      ...(type === "LONG_TERM" && { condition: { wait: readWait(body.wait) } }),
+    },
     select,
   });
-  return NextResponse.json({ data: alert }, { status: 201 });
+  return NextResponse.json({ data: toAlert(alert) }, { status: 201 });
 });
