@@ -11,6 +11,8 @@ export interface SupplyCoin extends Pick<ListedCoin, "contract" | "symbol" | "na
   /** How many there will be. Without a fixed limit, those that exist, also the locked ones. */
   end: number;
   hasLimit: boolean;
+  /** Whether most of the rest exists already and is only locked, and not still to be made. */
+  isLocked: boolean;
 }
 
 export interface SupplyList {

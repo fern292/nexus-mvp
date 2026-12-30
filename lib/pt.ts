@@ -3383,8 +3383,7 @@ export const pt: Words = {
   "New coins are often sold by whoever gets them. If no more people want to buy, that pushes the price down.":
     "Quem recebe moedas novas muitas vezes as vende. Se não houver mais gente querendo comprar, isso empurra o preço para baixo.",
   "no fixed limit": "sem limite fixo",
-  "Projects report these numbers themselves, and some destroy coins again or never release them all.":
-    "Os próprios projetos informam esses números, e alguns voltam a destruir moedas ou nunca liberam todas.",
+  "Projects report these numbers themselves.": "Os próprios projetos informam esses números.",
   "Stablecoins are left out, as they are made and destroyed all the time.":
     "As stablecoins ficam de fora, pois são criadas e destruídas o tempo todo.",
   "Still to come": "Por vir",
@@ -3395,4 +3394,8 @@ export const pt: Words = {
   "Without a fixed limit, only coins that exist but can't be sold yet are counted. New ones can be added to those forever.":
     "Sem um limite fixo, só contam as moedas que existem mas ainda não podem ser vendidas. Sempre podem surgir novas.",
   "Worth at today's price": "Valor ao preço de hoje",
+  "locked for now": "bloqueadas por enquanto",
+  "not made yet": "ainda não criadas",
+  "Locked coins exist already, and are released bit by bit. Those not made yet are the most that could still come, and some never will: BNB, for one, destroys coins for good.":
+    "As moedas bloqueadas já existem e são liberadas aos poucos. As ainda não criadas são o máximo que poderia vir, e algumas nunca virão: a BNB, por exemplo, destrói moedas para sempre.",
 };

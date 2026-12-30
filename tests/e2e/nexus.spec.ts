@@ -3018,8 +3018,10 @@ test("anyone sees which coins have many more to come", async ({ page }, { projec
   await expect(rows.nth(1)).toContainText("Filler 1");
   await expect(rows.nth(1)).toContainText("no fixed limit");
   await expect(rows.nth(1)).toContainText("50.0%");
+  await expect(rows.nth(1)).toContainText("locked for now");
   await expect(rows.nth(2)).toContainText("Chainlink");
   await expect(rows.nth(2)).toContainText("30.0%");
+  await expect(rows.nth(2)).toContainText("not made yet");
   await expect(page.getByText("2 of these 100 coins have more than a quarter")).toBeVisible();
   await page.getByLabel("Order").selectOption("largest");
   await expect(rows.nth(1)).toContainText("Bitcoin");

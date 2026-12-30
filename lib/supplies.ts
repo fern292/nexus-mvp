@@ -8,7 +8,9 @@ type Market = NonNullable<Awaited<ReturnType<typeof storedMarket>>>;
 
 /** Which number a coin is on its way to. Some services count a few more now than there are. */
 export function endOf(now: number, { total, max }: MarketSupplies[string]) {
-  return { end: Math.max(now, max ?? total ?? now), hasLimit: max !== null };
+  const end = Math.max(now, max ?? total ?? now);
+  const locked = Math.min(total ?? now, end) - now;
+  return { end, hasLimit: max !== null, isLocked: locked > 0 && locked >= (end - now) / 2 };
 }
 
 async function pick({ data, fetchedAt }: Market, stable: string[]): Promise<SupplyList> {

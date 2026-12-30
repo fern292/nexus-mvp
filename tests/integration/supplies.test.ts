@@ -15,10 +15,23 @@ const read = async () => (await answer(GET(request("/")))) as unknown as SupplyL
 it("works out what is still to come", () => {
   expect(toCome({ now: 75, end: 100 })).toBe(25);
   expect(worthToCome({ now: 75, end: 100, price: 2 })).toBe(50);
-  expect(endOf(75, { total: 80, max: 100 })).toEqual({ end: 100, hasLimit: true });
-  expect(endOf(75, { total: 80, max: null })).toEqual({ end: 80, hasLimit: false });
+  expect(endOf(75, { total: 80, max: 100 })).toEqual({
+    end: 100,
+    hasLimit: true,
+    isLocked: false,
+  });
+  expect(endOf(75, { total: 95, max: 100 }).isLocked).toBe(true);
+  expect(endOf(75, { total: 80, max: null })).toEqual({
+    end: 80,
+    hasLimit: false,
+    isLocked: true,
+  });
   // Never less than there are now, or that would be a negative number to come.
-  expect(endOf(75, { total: 74.9, max: null })).toEqual({ end: 75, hasLimit: false });
+  expect(endOf(75, { total: 74.9, max: null })).toEqual({
+    end: 75,
+    hasLimit: false,
+    isLocked: false,
+  });
 });
 
 it("has the largest coins, without stablecoins", async () => {

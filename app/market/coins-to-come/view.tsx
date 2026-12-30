@@ -68,6 +68,11 @@ function Row({ coin }: { coin: SupplyCoin }) {
         >
           <span style={{ width: `${left}%` }} className="block h-full bg-accent" />
         </span>
+        {!isDone && (
+          <span className="mt-1 block text-sm text-mute">
+            {coin.isLocked ? tr("locked for now") : tr("not made yet")}
+          </span>
+        )}
       </td>
       <td className={`${cell} hidden font-mono tabular-nums sm:table-cell`}>
         {isDone ? "—" : tr.usdShort(worthToCome(coin))}
@@ -170,6 +175,11 @@ export function ToComeView() {
           </li>
           <li>
             {tr(
+              "Locked coins exist already, and are released bit by bit. Those not made yet are the most that could still come, and some never will: BNB, for one, destroys coins for good."
+            )}
+          </li>
+          <li>
+            {tr(
               "Coins to come often belong to the team and early investors, who paid far less than today's price."
             )}
           </li>
@@ -178,11 +188,7 @@ export function ToComeView() {
               "Without a fixed limit, only coins that exist but can't be sold yet are counted. New ones can be added to those forever."
             )}
           </li>
-          <li>
-            {tr(
-              "Projects report these numbers themselves, and some destroy coins again or never release them all."
-            )}
-          </li>
+          <li>{tr("Projects report these numbers themselves.")}</li>
         </ul>
         <p className="mt-4 flex flex-wrap gap-x-5 gap-y-2">
           <Link href="/market/records" className={linkClass}>
