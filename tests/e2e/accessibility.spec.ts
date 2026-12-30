@@ -61,6 +61,7 @@ const PAGES = [
   ["market/check-address", "market/how-bumpy/ethereum", "market/mood", "market/halving", "shared"],
   [
     "market/profit",
+    "market/staking",
     "market/price-box?coin=bitcoin",
     "market/as-large-as/bitcoin/ethereum",
     "guides/crypto-taxes-in-spain",

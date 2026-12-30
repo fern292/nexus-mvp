@@ -147,6 +147,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Market mood:** `/market/mood` is one number from 0 for fear to 100 for greed, with how it was over the last year. Four things count a quarter
   each: Bitcoin against its average of 90 days, how many of the 20 largest coins cost more than a month ago, how calm Bitcoin's month was, and
   how far it is below its high of a year. The page explains each. `lib/mood.ts` has the arithmetic, and it is worked out once an hour while someone looks.
+- **Staking calculator:** `/market/staking` says what a coin could earn in a year, and what is left of that when its price falls. The rates come from
+  DefiLlama once a day (`lib/read-staking.ts`): the 30-day average of large staking services, and the middle one where a coin has several. Someone can
+  also type their own rate, and nothing they type is sent anywhere.
 - **Bitcoin halving:** `/market/halving` counts down to the block from which half as many new bitcoins are made. The day is worked out from how fast
   blocks came since the last halving, so it moves a little. Below are the prices on the day of each earlier one, and one and two years later.
   `lib/halving.ts` has the arithmetic, and the newest block is read every ten minutes while someone looks.

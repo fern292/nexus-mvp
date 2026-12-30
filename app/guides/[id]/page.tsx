@@ -6,6 +6,7 @@ import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
+import { STAKING } from "@/lib/staking";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
@@ -24,6 +25,7 @@ const NOW: Record<string, { href: string; label: string }> = {
     label: "Check an address before you send",
   },
   "what-is-bitcoin": { href: HALVING, label: "When is the next Bitcoin halving?" },
+  "what-is-staking": { href: STAKING, label: "Staking calculator" },
   "what-is-a-stablecoin": { href: STABLECOINS, label: "Are stablecoins at $1?" },
 };
 const TAXES = "how-crypto-taxes-work";

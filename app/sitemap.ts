@@ -11,6 +11,7 @@ import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
+import { STAKING } from "@/lib/staking";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
@@ -30,6 +31,7 @@ const PAGES = [
   HAD_BOUGHT,
   BUYING_REGULARLY,
   PROFIT,
+  STAKING,
   AS_LARGE_AS,
   PRICE_BOX,
   NETWORK_FEES,

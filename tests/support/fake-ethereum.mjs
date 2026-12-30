@@ -663,6 +663,26 @@ export function createFakeEthereum() {
       const observations = Object.entries(closes).map(([date, value]) => ({ date, value }));
       return state.pricesDown ? send(503, {}) : send(200, { observations });
     }
+    if (pathname === "/pools") {
+      const pool = (project, symbol, apyMean30d, tvlUsd = 1e9) => ({
+        project,
+        symbol,
+        apyMean30d,
+        tvlUsd,
+      });
+      const data = [
+        // The same token in a lending market, and on a second network.
+        pool("aave-v3", "STETH", 0.01, 9e9),
+        pool("lido", "STETH", 9, 1e6),
+        pool("lido", "stETH", 2.8),
+        pool("binance-staked-eth", "WBETH", 2.3),
+        pool("rocket-pool", "RETH", 2.2),
+        pool("jito-liquid-staking", "JITOSOL", 5),
+        pool("marinade-liquid-staking", "MSOL", 6),
+        pool("justlend-strx", "STRX", null),
+      ];
+      return state.pricesDown ? send(503, {}) : send(200, { data });
+    }
     if (pathname === "/token-list") return send(200, { tokens: TOKEN_LIST });
     if (state.pricesDown) return send(503, {});
     const coins = decodeURIComponent(pathname.split("/").pop()).split(",");

@@ -3310,4 +3310,39 @@ export const es: Words = {
     "Escribe dónde se guardan las cosas, nunca la frase de recuperación, una clave privada o una contraseña. Lo que escribes se queda en esta página: no se guarda ni se envía, y desaparece cuando sales.",
   "Written down by hand, for example an exchange": "Anotado a mano, por ejemplo una plataforma",
   "Wallet on {0}": "Billetera en {0}",
+  "Staking calculator": "Calculadora de staking",
+  "See what staking Ethereum, Solana and other coins could earn in a year, at the rates of today, and what is left of it when the price falls.":
+    "Mira cuánto podría darte en un año el staking de Ethereum, Solana y otras monedas, con las tasas de hoy, y qué queda si el precio baja.",
+  "A month, on average": "Al mes, en promedio",
+  "Together after a year": "En total después de un año",
+  "A price drop that eats it all": "Bajada del precio que se lo come todo",
+  "About {0} in a year": "Unos {0} en un año",
+  "If the price and the rate stay as they are. You are paid in the coin, not in money.":
+    "Si el precio y la tasa siguen como están. Te pagan en la moneda, no en dinero.",
+  "Large networks pay a few percent a year. A site that promises much more is often a scam.":
+    "Las redes grandes pagan un pequeño porcentaje al año. Un sitio que promete mucho más suele ser una estafa.",
+  "If the price changes in that year": "Si el precio cambia en ese año",
+  "The price": "El precio",
+  "You would have": "Tendrías",
+  "Stays the same": "Sigue igual",
+  "What staking earns now": "Lo que da el staking ahora",
+  "In a year, going by the last 30 days, after what these services keep. Where there are several, it is the one in the middle.":
+    "En un año, según los últimos 30 días y después de lo que se quedan estos servicios. Donde hay varios, es el del medio.",
+  "Rates by DefiLlama, read on {0}. This is no advice to use any of these services.":
+    "Tasas de DefiLlama, leídas el {0}. Esto no es una recomendación de usar ninguno de estos servicios.",
+  "See what a coin could earn in a year, and what a price drop does to that":
+    "Mira cuánto podría darte una moneda en un año y qué le hace una bajada del precio",
+  "What you stake": "Lo que pones en staking",
+  "Another coin": "Otra moneda",
+  "It earns, in % a year": "Da, en % al año",
+  "You stake, in {0}": "Pones en staking, en {0}",
+  "Type an amount, and what the coin earns in a year, such as 3.":
+    "Escribe una cantidad y lo que da la moneda en un año, por ejemplo 3.",
+  "Before you stake": "Antes de hacer staking",
+  "You often can't get staked coins back at once. It can take days or weeks, and the price can fall while you wait.":
+    "Muchas veces no puedes recuperar enseguida las monedas en staking. Puede tardar días o semanas, y el precio puede bajar mientras esperas.",
+  "Whoever stakes for you can fail or be hacked, and rewards may be taxed. No honest service asks for your recovery phrase.":
+    "Quien hace staking por ti puede quebrar o ser hackeado, y las recompensas pueden pagar impuestos. Ningún servicio honesto te pide tu frase de recuperación.",
+  "Today's staking rates can't be read just now. You can type one yourself.":
+    "Ahora mismo no se pueden leer las tasas de staking de hoy. Puedes escribir una tú.",
 };

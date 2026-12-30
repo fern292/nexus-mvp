@@ -124,6 +124,7 @@ const app = spawn("npx", ["next", "start", "-p", port], {
     SOLANA_RPC_URL: `${upstream}/solana`,
     BITCOIN_API_URL: `${upstream}/bitcoin`,
     PRICE_API_URL: upstream,
+    STAKING_API_URL: upstream,
     MARKET_API_URL: upstream,
     RATES_API_URL: upstream,
     SAFETY_API_URL: upstream,

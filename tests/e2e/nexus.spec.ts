@@ -3046,6 +3046,26 @@ test("someone prints a sheet for their family", async ({ page }, { project }) =>
   expect(sent.filter((s) => /green box|sausage/i.test(s))).toEqual([]);
 });
 
+test("someone works out what staking could earn", async ({ page }, { project }) => {
+  await page.goto("/market/staking?amount=1000&currency=USD");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(page.getByLabel("It earns, in % a year")).toHaveValue("2.3", { timeout: 20_000 });
+  await expect(answer.getByRole("heading", { name: "About $23.00 in a year" })).toBeVisible();
+  await page.getByLabel("Coin", { exact: true }).selectOption("Solana");
+  await expect(page.getByLabel("It earns, in % a year")).toHaveValue("5.5");
+  const half = page.getByRole("row", { name: /^-50%/ });
+  await expect(half).toContainText("$527.50");
+  await expect(half).toContainText("-$472.50");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "staking", project.name);
+
+  // Their own rate stays, and one that is too good gets a warning.
+  await page.getByLabel("It earns, in % a year").fill("300");
+  await expect(answer.getByText(/is often a scam/)).toBeVisible();
+  await page.getByLabel("It earns, in % a year").fill("");
+  await expect(page.getByText(/^Type an amount, and what the coin earns/)).toBeVisible();
+});
+
 test("anyone sees when the next Bitcoin halving is", async ({ page }, { project }) => {
   await page.goto("/market/halving");
   const answer = page.getByRole("region", { name: "The answer" });

@@ -34,6 +34,7 @@ export function setUpTestWorld() {
     process.env.ALCHEMY_API_URL = base;
     process.env.PRICE_API_URL = base;
     process.env.INDEX_API_URL = base;
+    process.env.STAKING_API_URL = base;
     process.env.FRED_API_KEY = "index-key";
     process.env.MARKET_API_URL = base;
     process.env.RATES_API_URL = base;
