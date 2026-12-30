@@ -17,6 +17,7 @@ vi.mock("next/headers", () => ({ headers: async () => new Headers() }));
 import { GET as list } from "@/app/api/famous/route";
 import { GET as one } from "@/app/api/famous/[id]/route";
 import { DELETE as unfollow, PUT as follow } from "@/app/api/famous/[id]/follow/route";
+import { GET as latest } from "@/app/api/famous/moves/route";
 import { GET as follows } from "@/app/api/famous/follows/route";
 import { GET as backup, POST as restore } from "@/app/api/backup/route";
 
@@ -113,6 +114,28 @@ it("tells followers when a lot leaves or comes in", async () => {
   expect((await told())[1]).toBe("200 BTC, worth $10,000,000.00, came into its wallets.");
   await look();
   expect(await moves()).toBe(3);
+});
+
+it("lists the latest moves of all of them together, for anyone", async () => {
+  await look();
+  fake.state.bitcoin[TETHER] = coins(700);
+  await look();
+  fake.state.wallets[COLD].eth = tokens(11_000);
+  await look();
+  await prisma.famousMove.create({
+    data: { famousId: "no-longer-listed", contract: BTC, amount: 900, valueUsd: 45_000_000 },
+  });
+  session.user = null;
+  const from = async (usd: string, status = 200) =>
+    (await answer(latest(request(`/?from=${usd}`)), status)).data;
+  expect((await answer(latest(get))).data).toMatchObject([
+    { famousId: "bitfinex", symbol: "ETH", amount: 1_000, valueUsd: 2_000_000 },
+    { famousId: "tether", symbol: "BTC", amount: -300, valueUsd: -15_000_000 },
+  ]);
+  expect(await from("10000000")).toMatchObject([{ famousId: "tether" }]);
+  expect(await from("100000000")).toEqual([]);
+  await from("5", 400);
+  await from("much", 400);
 });
 
 it("makes nothing of prices, small moves, and moves between an owner's own wallets", async () => {

@@ -2404,3 +2404,20 @@ test("a coin and a famous wallet can be shared", async ({ page, context, baseURL
     );
   }
 });
+
+test("anyone can see the latest big moves of famous wallets", async ({ page }, { project }) => {
+  await page.goto("/market/famous-wallets");
+  await page.getByRole("link", { name: "Latest big moves" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Latest big moves");
+  const moves = page.getByRole("list", { name: "Latest big moves" }).getByRole("listitem");
+  await expect(moves).toHaveCount(3);
+  await expect(moves.first()).toContainText("Tether");
+  await expect(moves.first()).toContainText("200 BTC came in ($10,020,000.00)");
+  await expect(moves.first()).toContainText(/\dm ago/);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "big-moves", project.name);
+  await page.getByRole("button", { name: "From $100 million" }).click();
+  await expect(moves).toHaveCount(1);
+  await moves.getByRole("link").click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Binance");
+});

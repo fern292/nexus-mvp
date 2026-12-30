@@ -6,7 +6,15 @@ import { marketCoins } from "@/lib/market-data";
 
 export const dynamic = "force-dynamic";
 
-const PAGES = ["", "/market", "/market/compare", "/market/famous-wallets", "/help", "/privacy"];
+const PAGES = [
+  "",
+  "/market",
+  "/market/compare",
+  "/market/famous-wallets",
+  "/market/big-moves",
+  "/help",
+  "/privacy",
+];
 
 /** Every page that is open to all, for search engines. */
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {

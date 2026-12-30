@@ -11,6 +11,8 @@ import {
   type FamousOwner,
   type FamousSummary,
   FOLLOW_FROM,
+  type LatestMove,
+  MAX_LATEST,
 } from "@/lib/famous-list";
 import { formatAmount, formatUsd, toAmount } from "@/lib/format";
 import { inParallel } from "@/lib/in-parallel";
@@ -284,6 +286,22 @@ export async function listFamous(): Promise<FamousSummary[]> {
       };
     })
     .sort((a, b) => b.totalUsd - a.totalUsd);
+}
+
+/** The latest moves of all of them together, from so many dollars up. */
+export async function listMoves(from: number | string = BIG_USD): Promise<LatestMove[]> {
+  const least = Number(from);
+  if (!isFollowFrom(least)) throw new ApiError(400, "Choose how big a move has to be");
+  const moves = await prisma.famousMove.findMany({
+    where: {
+      // One that was taken off the list has no page anymore.
+      famousId: { in: FAMOUS.map((o) => o.id) },
+      OR: [{ valueUsd: { gte: least } }, { valueUsd: { lte: -least } }],
+    },
+    orderBy: [{ createdAt: "desc" }, { id: "desc" }],
+    take: MAX_LATEST,
+  });
+  return moves.map((m) => ({ id: m.id, famousId: m.famousId, ...toMove(m) }));
 }
 
 export async function readFamousOwner(id: string): Promise<FamousDetails> {

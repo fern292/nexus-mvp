@@ -2256,4 +2256,17 @@ export const fr: Words = {
   "Whoever opens it sees this page, and nothing about you or your coins.":
     "La personne qui l'ouvre voit cette page, et rien sur vous ni sur vos cryptos.",
   Email: "E-mail",
+  "Latest big moves": "Derniers gros mouvements",
+  "When famous wallets moved $1 million or more, the newest first":
+    "Quand des portefeuilles célèbres ont déplacé 1 million de dollars ou plus, le plus récent en premier",
+  "The latest big crypto moves by famous wallets":
+    "Les derniers gros mouvements de cryptos des portefeuilles célèbres",
+  "Every time Binance, Tether, El Salvador or another famous wallet moved $1 million or more, the newest first.":
+    "Chaque fois que Binance, Tether, le Salvador ou un autre portefeuille célèbre a déplacé 1 million de dollars ou plus, le plus récent en premier.",
+  "No move this big seen yet. Folioheron looks about every 15 minutes.":
+    "Aucun mouvement de cette taille pour l'instant. Folioheron regarde environ toutes les 15 minutes.",
+  "These are the latest {0}. Older ones are on the page of each wallet.":
+    "Voici les {0} derniers. Les plus anciens sont sur la page de chaque portefeuille.",
+  "Open a wallet to be told about its next big move.":
+    "Ouvrez un portefeuille pour être averti de son prochain gros mouvement.",
 };

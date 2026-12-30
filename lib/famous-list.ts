@@ -154,6 +154,14 @@ export interface FamousMove {
   createdAt: string;
 }
 
+/** One on the page with the moves of all of them together. */
+export interface LatestMove extends FamousMove {
+  id: string;
+  famousId: string;
+}
+export const MAX_LATEST = 100;
+export const movesPath = (from: number) => `/api/famous/moves?from=${from}`;
+
 export interface FamousCoin {
   contract: string;
   symbol: string;

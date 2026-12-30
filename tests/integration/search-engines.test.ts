@@ -23,6 +23,7 @@ describe("search engines", () => {
     const urls = (await sitemap()).map(({ url }) => new URL(url).pathname);
     expect(urls).toContain("/");
     expect(urls).toContain("/market/famous-wallets/tether");
+    expect(urls).toContain("/market/big-moves");
     expect(urls).toContain("/market/bitcoin");
     expect(urls).toContain("/market/a%26b");
     expect(urls.join()).not.toMatch(/someones-own|portfolio|alerts|settings/);

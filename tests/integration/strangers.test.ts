@@ -26,6 +26,7 @@ const OPEN = [
   "app/api/auth/email/route.ts",
   "app/api/auth/nonce/route.ts",
   "app/api/famous/[id]/route.ts",
+  "app/api/famous/moves/route.ts",
   "app/api/famous/route.ts",
   "app/api/market/categories/[id]/route.ts",
   "app/api/newsletter/unsubscribe/route.ts",

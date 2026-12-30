@@ -4,7 +4,14 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { Icon, TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
-import { cardClass, linkClass, Notice, PageHeader, Skeleton } from "@/components/ui";
+import {
+  cardClass,
+  linkClass,
+  Notice,
+  PageHeader,
+  secondaryButton,
+  Skeleton,
+} from "@/components/ui";
 import { errorMessage, useApi } from "@/lib/client-api";
 import { FAMOUS, type FamousSummary } from "@/lib/famous-list";
 import { MoveText } from "@/components/MoveText";
@@ -23,6 +30,9 @@ export function FamousView() {
       >
         <Link href="/market" className={linkClass}>
           {tr("Market Watch")}
+        </Link>
+        <Link href="/market/big-moves" className={secondaryButton}>
+          {tr("Latest big moves")}
         </Link>
       </PageHeader>
       {error && !data && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}

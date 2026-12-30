@@ -3,6 +3,7 @@ import { spawn } from "node:child_process";
 import { createHmac } from "node:crypto";
 import { createServer } from "node:http";
 import { privateKeyToAccount } from "viem/accounts";
+import pg from "pg";
 import { createFakeEthereum } from "../support/fake-ethereum.mjs";
 
 import { OWNER_KEY } from "./owner.mjs";
@@ -68,6 +69,17 @@ fake.state.safety = {
   },
 };
 const upstream = await fake.listen();
+
+// What famous wallets moved before the tests began.
+const database = new pg.Client({ connectionString: process.env.DATABASE_URL });
+await database.connect();
+await database.query(`
+  INSERT INTO "FamousMove" ("id", "famousId", "contract", "amount", "valueUsd", "createdAt") VALUES
+    ('test-1', 'tether', 'coingecko:bitcoin', 200, 10020000, now() at time zone 'utc' - interval '50 minutes'),
+    ('test-2', 'binance', 'native', -1500, -2400000, now() at time zone 'utc' - interval '3 hours'),
+    ('test-3', 'binance', '${ENS}', -2500000.25, -308625030.86, now() at time zone 'utc' - interval '2 days')
+  ON CONFLICT ("id") DO NOTHING`);
+await database.end();
 
 const port = process.env.PORT || "3100";
 fake.state.webhookUrl = `http://localhost:${port}/api/webhooks/alchemy`;
