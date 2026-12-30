@@ -2894,6 +2894,25 @@ test("anyone can read the short guides", async ({ page }, { project }) => {
   expect((await page.goto("/guides/nothing-here"))?.status()).toBe(404);
 });
 
+test("anyone can read how a country taxes crypto", async ({ page }, { project }) => {
+  await page.goto("/guides");
+  await page.getByRole("link", { name: "How is crypto taxed in Portugal?" }).click();
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("How is crypto taxed in Portugal?");
+  await expect(page.getByRole("article")).toContainText("taxed at 28%");
+  await expect(page.getByRole("link", { name: "Check with the tax office" })).toHaveAttribute(
+    "href",
+    "https://www.portaldasfinancas.gov.pt"
+  );
+  const others = page.getByRole("navigation", { name: "Crypto taxes by country" });
+  await expect(others.getByRole("link")).toHaveCount(8);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "guide-taxes", project.name);
+  await page.getByRole("navigation", { name: "More guides" }).getByRole("link").click();
+  await expect(title).toHaveText("How do crypto taxes work?");
+  await expect(others.getByRole("link")).toHaveCount(9);
+});
+
 test("coins of the portfolio before can't be changed while the next one loads", async ({
   page,
 }) => {

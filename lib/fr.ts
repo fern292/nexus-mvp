@@ -2352,7 +2352,6 @@ export const fr: Words = {
   "What famous wallets moved": "Ce que les portefeuilles célèbres ont déplacé",
   "Winners and losers are among the 1,000 largest coins, with at least {0} traded in a day. Changes are over the last 24 hours.":
     "Les hausses et les baisses sont choisies parmi les 1 000 plus grandes cryptos, avec au moins {0} échangés en un jour. Les variations portent sur les dernières 24 heures.",
-  "How do crypto taxes work?": "Comment fonctionnent les impôts sur les cryptos ?",
   "What is staking?": "Qu'est-ce que le staking ?",
   "How to read a price chart": "Comment lire un graphique de prix",
   Converter: "Convertisseur",
@@ -2888,4 +2887,10 @@ export const fr: Words = {
   "Each time, in {0}": "À chaque fois, en {0}",
   "More to look at": "À voir aussi",
   "Get a reminder to buy": "Recevoir un rappel d'achat",
+  "Crypto taxes by country": "Les impôts sur les cryptos par pays",
+  "How do these taxes work?": "Comment fonctionnent ces impôts ?",
+  "Work out your own gains with Folioheron": "Calculez vos propres gains avec Folioheron",
+  "This goes for people who live there and buy coins for themselves, by the rules as we knew them on {0}. It leaves out exceptions and isn't tax advice.":
+    "Cela vaut pour les personnes qui y habitent et achètent des cryptos pour elles-mêmes, selon les règles connues le {0}. Les exceptions n'y sont pas, et ce n'est pas un conseil fiscal.",
+  "Check with the tax office": "Vérifier auprès du service des impôts",
 };

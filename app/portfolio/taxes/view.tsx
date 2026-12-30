@@ -18,6 +18,7 @@ import { type TaxReport, useApi } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
 import { BRAZIL_LIMIT, countBrazil } from "@/lib/brazil";
 import { countFrance, FRENCH_LIMIT } from "@/lib/france";
+import { taxGuideOf } from "@/lib/guides/tax-guides";
 import { countAustralia, countGermany, countIberia, splitByAge } from "@/lib/lot-rules";
 import {
   addUpLots,
@@ -905,8 +906,8 @@ export function TaxView() {
         title={tr(TITLES[method] ?? (isDollars ? "US tax report" : "Tax report"))}
         subtitle={tr(SUBTITLES[method] ?? FIRST_SUBTITLE)}
       >
-        <Link href="/guides/how-crypto-taxes-work" className={linkClass}>
-          {tr("How do crypto taxes work?")}
+        <Link href={`/guides/${taxGuideOf(method)}`} className={linkClass}>
+          {tr("How do these taxes work?")}
         </Link>
         {report && report.years.length > 0 && (
           <a

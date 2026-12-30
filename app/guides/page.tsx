@@ -2,7 +2,8 @@ import Link from "next/link";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
-import { GUIDES, guidesIn } from "@/lib/guides";
+import { GENERAL_GUIDES, type GuideId, guidesIn } from "@/lib/guides";
+import { TAX_GUIDES } from "@/lib/guides/tax-guides";
 import { getLanguage, getTr, publicPage } from "@/lib/language-server";
 
 export const generateMetadata = publicPage({
@@ -15,6 +16,21 @@ export const generateMetadata = publicPage({
 export default async function GuidesPage() {
   const [tr, language] = await Promise.all([getTr(), getLanguage()]);
   const guides = guidesIn(language);
+  const list = (ids: readonly GuideId[], Heading: "h2" | "h3" = "h2") => (
+    <ul className="space-y-4">
+      {ids.map((id) => (
+        <li key={id}>
+          <Link
+            href={`/guides/${id}`}
+            className={`${cardClass} block p-5 ring-1 ring-inset ring-transparent hover:ring-edge sm:p-6`}
+          >
+            <Heading className="text-xl font-medium">{guides[id].title}</Heading>
+            <p className="mt-1.5 text-base text-soft">{guides[id].short}</p>
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
   return (
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader
@@ -23,19 +39,11 @@ export default async function GuidesPage() {
       >
         <ShareLink path="/guides" title={tr("Crypto in plain words: short guides")} />
       </PageHeader>
-      <ul className="space-y-4">
-        {GUIDES.map((id) => (
-          <li key={id}>
-            <Link
-              href={`/guides/${id}`}
-              className={`${cardClass} block p-5 ring-1 ring-inset ring-transparent hover:ring-edge sm:p-6`}
-            >
-              <h2 className="text-xl font-medium">{guides[id].title}</h2>
-              <p className="mt-1.5 text-base text-soft">{guides[id].short}</p>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {list(GENERAL_GUIDES)}
+      <h2 id="taxes" className="pt-4 text-2xl font-semibold">
+        {tr("Crypto taxes by country")}
+      </h2>
+      {list(TAX_GUIDES, "h3")}
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { expect, it } from "vitest";
 import { GUIDES, guidesIn } from "@/lib/guides";
+import { TAX_GUIDES, taxGuideOf, taxOfficeOf } from "@/lib/guides/tax-guides";
 import type { Language } from "@/lib/language";
 
 it.each<Language>(["en", "es", "pt", "fr"])("has every guide in full, in %s", (language) => {
@@ -17,4 +18,11 @@ it.each<Language>(["en", "es", "pt", "fr"])("has every guide in full, in %s", (l
     // Search engines cut off what is longer than about two lines.
     expect(guide.short.length, id).toBeLessThan(200);
   }
+});
+
+it("has a guide for each country of the tax report, with its own tax office", () => {
+  expect(new Set(TAX_GUIDES).size).toBe(9);
+  expect(taxGuideOf("brazil")).toBe("crypto-taxes-in-brazil");
+  for (const id of TAX_GUIDES) expect(taxOfficeOf(id)).toMatch(/^https:/);
+  expect(taxOfficeOf("what-is-staking")).toBeNull();
 });

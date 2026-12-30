@@ -195,7 +195,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set, alerts by email included), and only once `NEWS_ADDRESS`
   has a postal address to put below it. Every email has a link that stops them, without signing in.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
-  plain words, open to everyone. The texts are in `lib/guides/`, one file for each language.
+  plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
+  `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule
+  changes, change it there and in the notes of `lib/tax-report.ts`, and the day it was checked in `app/guides/[id]/page.tsx`.
 - **Search engines:** the front page, Market Watch, every coin on the list, famous wallets, guides, Help and
   Privacy can be found on Google and its like, listed in `/sitemap.xml`. Their content is already in
   what the server sends, so they also show sooner. Pages with someone's own things ask not to be listed.

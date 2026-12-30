@@ -4,8 +4,12 @@ import { notFound } from "next/navigation";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
-import { GUIDES, guidesIn, isGuide } from "@/lib/guides";
+import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
+import { TAX_GUIDES, taxOfficeOf } from "@/lib/guides/tax-guides";
 import { describePage, getLanguage, getTr } from "@/lib/language-server";
+
+const TAXES = "how-crypto-taxes-work";
+const TAX_RULES_CHECKED = "2026-12-30";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -22,6 +26,23 @@ export default async function GuidePage({ params }: Props) {
   const [tr, language] = await Promise.all([getTr(), getLanguage()]);
   const guides = guidesIn(language);
   const { title, short, parts } = guides[id];
+  const office = taxOfficeOf(id);
+  const list = (heading: string, ids: readonly GuideId[]) => (
+    <nav aria-label={heading} className={`${cardClass} p-5 sm:p-8`}>
+      <h2 className="mb-3 text-xl font-medium">{heading}</h2>
+      <ul className="space-y-3">
+        {ids
+          .filter((other) => other !== id)
+          .map((other) => (
+            <li key={other}>
+              <Link href={`/guides/${other}`} className={linkClass}>
+                {guides[other].title}
+              </Link>
+            </li>
+          ))}
+      </ul>
+    </nav>
+  );
   return (
     <div className="mx-auto max-w-3xl space-y-5 text-lg leading-relaxed">
       <PageHeader title={title} subtitle={tr("Explained in plain words")}>
@@ -42,24 +63,31 @@ export default async function GuidePage({ params }: Props) {
             </div>
           </section>
         ))}
-        <p className="text-base text-mute">
-          {tr("This explains how things work. It isn't advice on what to buy.")}
-        </p>
-      </article>
-      <nav aria-labelledby="more-guides" className={`${cardClass} p-5 sm:p-8`}>
-        <h2 id="more-guides" className="mb-3 text-xl font-medium">
-          {tr("More guides")}
-        </h2>
-        <ul className="space-y-3">
-          {GUIDES.filter((other) => other !== id).map((other) => (
-            <li key={other}>
-              <Link href={`/guides/${other}`} className={linkClass}>
-                {guides[other].title}
+        {office ? (
+          <>
+            <p>
+              <Link href="/portfolio/taxes" className={linkClass}>
+                {tr("Work out your own gains with Folioheron")}
               </Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+            </p>
+            <p className="text-base text-mute">
+              {tr(
+                "This goes for people who live there and buy coins for themselves, by the rules as we knew them on {0}. It leaves out exceptions and isn't tax advice.",
+                tr.day(TAX_RULES_CHECKED)
+              )}{" "}
+              <a href={office} target="_blank" rel="noreferrer" className={linkClass}>
+                {tr("Check with the tax office")}
+              </a>
+            </p>
+          </>
+        ) : (
+          <p className="text-base text-mute">
+            {tr("This explains how things work. It isn't advice on what to buy.")}
+          </p>
+        )}
+      </article>
+      {(office || id === TAXES) && list(tr("Crypto taxes by country"), TAX_GUIDES)}
+      {list(tr("More guides"), office ? [TAXES] : GENERAL_GUIDES)}
     </div>
   );
 }
