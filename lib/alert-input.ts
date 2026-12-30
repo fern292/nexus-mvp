@@ -11,6 +11,8 @@ import { CURRENCIES, DOLLARS } from "@/lib/currency";
 
 /** Coins can go up more than they can go down. */
 const MAX_RISE = 1000;
+/** How many alerts an account can have. */
+export const MAX_ALERTS = 50;
 
 export function parseType(value: unknown): AlertType {
   if (!TYPES.some((t) => t.value === value)) throw new ApiError(400, "Pick an alert type");

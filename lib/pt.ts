@@ -2273,4 +2273,33 @@ export const pt: Words = {
   "Add your email address in Settings first": "Adicione primeiro seu e-mail em Configurações",
   "No more emails can go out today. Try again tomorrow.":
     "Hoje não podem sair mais e-mails. Tente amanhã.",
+  "You have two accounts": "Você tem duas contas",
+  "That email address already opens another account. In that one there is:":
+    "Esse e-mail já abre outra conta. Nela há:",
+  "That wallet already opens another account. In that one there is:":
+    "Essa carteira já abre outra conta. Nela há:",
+  "You can join the two. Everything moves to the account you have open now, and the other one is gone. What is in both isn't counted twice.":
+    "Você pode juntar as duas. Tudo passa para a conta que está aberta agora, e a outra deixa de existir. O que está nas duas não é contado duas vezes.",
+  "If you chose something different in each, such as a goal, what you chose here stays. This can't be undone.":
+    "Se você escolheu algo diferente em cada uma, como uma meta, vale o que escolheu aqui. Isso não pode ser desfeito.",
+  "The wallet you sign in to the other account with won't open this one.":
+    "A carteira com que você entra na outra conta não vai abrir esta.",
+  "The email address you sign in to the other account with won't open this one.":
+    "O e-mail com que você entra na outra conta não vai abrir esta.",
+  "Join my accounts": "Juntar minhas contas",
+  "Keep them apart": "Manter separadas",
+  "Done. Your two accounts are one now.": "Pronto. Suas duas contas agora são uma só.",
+  "That took too long, or something changed meanwhile. Start again.":
+    "Demorou demais, ou algo mudou nesse meio-tempo. Comece de novo.",
+  "Both accounts have a long note about the same coin. Make one of them shorter first.":
+    "As duas contas têm uma nota longa sobre a mesma moeda. Encurte uma delas primeiro.",
+  "Together they have more than {0} portfolios. Delete some first.":
+    "Juntas, elas têm mais de {0} portfólios. Exclua alguns primeiro.",
+  "Together they follow more than {0} wallets. Remove some first.":
+    "Juntas, elas seguem mais de {0} carteiras. Remova algumas primeiro.",
+  "Together they have more than {0} alerts. Delete some first.":
+    "Juntas, elas têm mais de {0} alertas. Exclua alguns primeiro.",
+  "Together they have more than fits in one account. Delete what you don't need first.":
+    "Juntas, elas têm mais do que cabe em uma conta. Exclua primeiro o que não precisa.",
+  Portfolios: "Portfólios",
 };

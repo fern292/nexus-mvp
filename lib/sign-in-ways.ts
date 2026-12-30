@@ -1,6 +1,8 @@
 import { ApiError } from "@/lib/api-error";
 import type { CurrentUser } from "@/lib/api";
+import type { JoinOffer } from "@/lib/client-api";
 import { checkCode, readEmail } from "@/lib/email-code";
+import { offerToJoin } from "@/lib/join-accounts";
 import { prisma } from "@/lib/prisma";
 import { verifySignIn } from "@/lib/siwe";
 
@@ -18,8 +20,15 @@ function refuseDemo(user: CurrentUser) {
   if (user.isDemo) throw new ApiError(403, "Not in the demo. It is deleted after a day.");
 }
 
-/** Add a way in to an account, or replace the one of that kind. Two accounts are never joined. */
-export async function addWayIn(user: CurrentUser, proof: Proof): Promise<void> {
+/**
+ * Add a way in to an account, or replace the one of that kind. When it opens another account, that
+ * one can be joined to this one, which the answer says how. Nothing has changed then.
+ */
+export async function addWayIn(
+  user: CurrentUser,
+  proof: Proof,
+  wantsNews = false
+): Promise<JoinOffer | null> {
   refuseDemo(user);
   let data: { email: string } | { signInAddress: string };
   if (proof.kind === "email") {
@@ -35,9 +44,14 @@ export async function addWayIn(user: CurrentUser, proof: Proof): Promise<void> {
   }
   try {
     await prisma.user.update({ where: { id: user.id }, data });
+    return null;
   } catch (err) {
     const isTaken = typeof err === "object" && err && "code" in err && err.code === "P2002";
-    throw isTaken ? new ApiError(409, TAKEN[proof.kind]) : err;
+    if (!isTaken) throw err;
+    const way = "email" in data ? data.email : data.signInAddress;
+    const offer = await offerToJoin(user.id, proof.kind, way, wantsNews);
+    if (!offer) throw new ApiError(409, TAKEN[proof.kind]);
+    return offer;
   }
 }
 

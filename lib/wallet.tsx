@@ -14,7 +14,7 @@ import { signIn, signOut, useSession } from "next-auth/react";
 import { forgetThisDevice } from "@/lib/push-client";
 import { getAddress } from "viem";
 import { createSiweMessage } from "viem/siwe";
-import { api } from "@/lib/client-api";
+import { api, type JoinOffer } from "@/lib/client-api";
 import { initWalletConnect, PairingCancelled, pairPhoneWallet } from "@/lib/walletconnect";
 
 export type ConnectorId = "injected" | "walletConnect";
@@ -45,6 +45,10 @@ interface AuthContextValue {
     proof: { email: string; code: string; news: boolean },
     adds?: boolean
   ) => Promise<boolean>;
+  /** What was added opens another account, which can be joined to this one. */
+  offer: JoinOffer | null;
+  /** Do that. Throws when it can't be done. */
+  joinAccounts: (offer: JoinOffer) => Promise<void>;
   signOut: () => Promise<void>;
 }
 
@@ -151,8 +155,15 @@ export function AuthProvider({
     refresh.current = update;
   }, [update]);
   /** Add what was proven to the open account, then show it in the session. */
+  const [offer, setOffer] = useState<JoinOffer | null>(null);
   const addWayIn = useCallback(async (proof: object) => {
-    await api("/api/account/ways", "PUT", proof);
+    const { offer } = await api<{ offer?: JoinOffer }>("/api/account/ways", "PUT", proof);
+    if (offer) setOffer(offer);
+    else await refresh.current({});
+    return !offer;
+  }, []);
+  const joinAccounts = useCallback(async ({ ticket }: JoinOffer) => {
+    await api("/api/account/join", "POST", { ticket });
     await refresh.current({});
   }, []);
   const cancelPairing = useCallback(() => pairing.current?.abort(), []);
@@ -174,8 +185,8 @@ export function AuthProvider({
                 abort.signal
               );
         setPairingUri(null);
-        if (adds) await addWayIn(await signMessage(signer));
-        else await signInAs(signer, "ethereum", "That signature wasn't accepted.");
+        if (adds) return await addWayIn(await signMessage(signer));
+        await signInAs(signer, "ethereum", "That signature wasn't accepted.");
         return true;
       } catch (err) {
         if (!(err instanceof PairingCancelled)) {
@@ -211,8 +222,7 @@ export function AuthProvider({
     setBusy("email");
     setError(null);
     try {
-      await step();
-      return true;
+      return (await step()) !== false;
     } catch (err) {
       setError({ from: "email", message: readableError(err) });
       return false;
@@ -242,7 +252,10 @@ export function AuthProvider({
     () => ({
       busy,
       error,
-      clearError: () => setError(null),
+      clearError: () => {
+        setError(null);
+        setOffer(null);
+      },
       pairingUri,
       cancelPairing,
       signInWithWallet,
@@ -250,6 +263,8 @@ export function AuthProvider({
       hasEmail,
       askForCode,
       signInWithCode,
+      offer,
+      joinAccounts,
       signOut: async () => {
         await forgetThisDevice();
         await signOut({ redirect: false });
@@ -265,6 +280,8 @@ export function AuthProvider({
       hasEmail,
       askForCode,
       signInWithCode,
+      offer,
+      joinAccounts,
     ]
   );
 

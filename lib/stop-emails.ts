@@ -38,6 +38,9 @@ export async function stopEmails(token: unknown): Promise<EmailKind | null> {
     return a.length === b.length && timingSafeEqual(a, b);
   });
   if (!kind) return null;
-  await prisma.user.updateMany({ where: { id: userId }, data: STOPS[kind] });
+  // The email can be from before the account was joined to another.
+  const joined = await prisma.joinedAccount.findUnique({ where: { oldId: userId } });
+  const id = joined?.userId ?? userId;
+  await prisma.user.updateMany({ where: { id }, data: STOPS[kind] });
   return kind;
 }

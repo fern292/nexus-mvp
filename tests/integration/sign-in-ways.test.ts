@@ -82,11 +82,16 @@ describe("ways to sign in", () => {
     expect(await known()).toEqual({ signInAddress: WALLET, email: null });
   });
 
-  it("doesn't take one that belongs to another account", async () => {
+  it("changes nothing with one that opens another account", async () => {
     const { address, ...proof } = await signed();
     await prisma.user.create({ data: { email: EMAIL } });
     await prisma.user.create({ data: { signInAddress: address } });
-    expect(await put({ email: EMAIL, code: await codeFor(EMAIL) })).toBe(409);
+    // That one can be joined, which is a question of its own. See join-accounts.test.ts.
+    const res = await PUT(
+      request("/api/account/ways", { email: EMAIL, code: await codeFor(EMAIL) })
+    );
+    expect(await res.json()).toMatchObject({ status: "taken", offer: { kind: "email" } });
+    // This account has a wallet already.
     expect(await put(proof)).toBe(409);
     expect(await known()).toEqual({ signInAddress: WALLET, email: null });
   });

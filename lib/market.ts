@@ -19,8 +19,8 @@ import { lookUpToken } from "@/lib/token-search";
 import { COIN_PREFIX } from "@/lib/tokens";
 import { logError } from "@/lib/log";
 
-const MAX_WATCHED = 200;
-const MAX_IMPORTED = 50;
+export const MAX_WATCHED = 200;
+export const MAX_IMPORTED = 50;
 const MAX_IMPORTED_DEMO = 5;
 
 /** A coin as the page lists it. One only Ethereum knows has no id, and gaps where data is. */

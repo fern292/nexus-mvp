@@ -1365,6 +1365,68 @@ test("signs in with a code from an email", async ({ page }, { project }) => {
   await expect(page.getByRole("button", { name: "Sync my wallet" })).toBeVisible();
 });
 
+test("joins the account of an email address to the one of a wallet", async ({ page }, info) => {
+  const { project } = info;
+  const email = `join-${project.name}-${Date.now()}@example.com`;
+  // Only so many codes go out to one visitor, and all of these tests are one.
+  await page.route("**/api/auth/email", (route) =>
+    route.continue({
+      headers: {
+        ...route.request().headers(),
+        "x-forwarded-for": project.name === "phone" ? "203.0.113.71" : "203.0.113.72",
+      },
+    })
+  );
+  const port = process.env.GIFT_PORT || 3199;
+  const typeCode = async (dialog: Locator) => {
+    await dialog.getByLabel("Your email address").fill(email);
+    await dialog.getByRole("button", { name: "Email me a code" }).click();
+    await expect(dialog.getByText(`We sent a code to ${email}`)).toBeVisible();
+    const sent = await page.request.get(
+      `http://127.0.0.1:${port}/emails/${encodeURIComponent(email)}`
+    );
+    await dialog.getByLabel("The 6 digits").fill((await sent.json()).text.slice(0, 6));
+  };
+
+  await installWallet(page);
+  await page.goto("/market");
+  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
+  const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
+  await typeCode(dialog);
+  await dialog.getByRole("button", { name: "Sign in", exact: true }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.getByLabel("Search coins").fill("kaspa");
+  const saved = page.waitForResponse((r) => r.request().method() !== "GET");
+  await page.getByRole("button", { name: "Watch Kaspa" }).click();
+  await saved;
+  await page.getByRole("button", { name: "Sign out" }).click();
+
+  await page.getByRole("button", { name: "Sign in", exact: true }).first().click();
+  await dialog.getByRole("button", { name: /^MetaMask/ }).click();
+  await expect(dialog).toHaveCount(0);
+  await page.goto("/settings");
+  const ways = page.locator("section", { hasText: "How you sign in" });
+  await ways.getByRole("button", { name: "Add an email address" }).click();
+  const adding = page.getByRole("dialog", { name: "Add an email address" });
+  await typeCode(adding);
+  await adding.getByRole("button", { name: "Add it" }).click();
+  const joining = page.getByRole("dialog", { name: "You have two accounts" });
+  await expect(joining).toContainText("That email address already opens another account.");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "join-accounts", project.name);
+  await joining.getByRole("button", { name: "Join my accounts" }).click();
+  await expect(joining.getByText("Done. Your two accounts are one now.")).toBeVisible();
+  await joining.getByRole("button", { name: "Close" }).last().click();
+  await expect(joining).toHaveCount(0);
+  await expect(ways.getByText(email)).toBeVisible();
+  await expect(ways.getByRole("button", { name: "Remove: Wallet" })).toBeVisible();
+
+  // What was watched in the other account is here now.
+  await page.goto("/market");
+  await page.getByLabel("Search coins").fill("kaspa");
+  await expect(page.getByRole("button", { name: /Kaspa/, pressed: true })).toBeVisible();
+});
+
 test("shows where to get a wallet when there is none", async ({ page }, { project }) => {
   await page.goto("/portfolio");
   await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();

@@ -3,7 +3,7 @@ import { isAddress } from "viem";
 import { rewardsFromNow } from "@/lib/auto-rewards";
 import { hasSwaps, swapsFromNow } from "@/lib/auto-swaps";
 import { placeOf, readCoinAddress } from "@/lib/coin-wallets";
-import { parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
+import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutToken } from "@/lib/alert-text";
 import { ApiError, type CurrentUser } from "@/lib/api";
 import { CURRENCIES } from "@/lib/currency";
@@ -27,7 +27,6 @@ import { MAX_TYPED_TOKENS } from "@/lib/typed-amounts";
 import { watchWallets } from "@/lib/wallet-events";
 
 const VERSION = 1;
-const MAX_ALERTS = 50;
 const MAX_PICKS = 250;
 const MAX_TARGETS = 200;
 const MAX_POINTS = 15_000;

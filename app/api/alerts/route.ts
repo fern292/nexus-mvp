@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
+import { MAX_ALERTS, parseCurrency, parseThreshold, parseType } from "@/lib/alert-input";
 import { isAboutCost, isAboutToken } from "@/lib/alert-text";
 import { ApiError, readJson, withUser } from "@/lib/api";
 import { readAverageCosts } from "@/lib/average-cost";
@@ -8,8 +8,6 @@ import { findToken } from "@/lib/find-token";
 import { getPrices, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
-
-const MAX_ALERTS = 50;
 
 const select = {
   id: true,

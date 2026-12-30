@@ -50,6 +50,16 @@ model User {
   notes         Note[]
 
   newsDeliveries NewsDelivery[]
+  joinedAccounts JoinedAccount[]
+}
+
+/// An account that went up in another. Links in emails sent to the old one still work.
+model JoinedAccount {
+  oldId  String @id
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
 
 // A reminder to buy a coin for the same amount again and again. Folioheron itself never buys.

@@ -17,6 +17,7 @@ import {
   type ConnectorId,
   type Signer,
 } from "@/lib/wallet";
+import { JoinAccounts } from "@/components/JoinAccounts";
 import { Dialog } from "@/components/Dialog";
 import { Icon, type IconName } from "@/components/icons";
 import {
@@ -351,17 +352,19 @@ export function SignInModal({
   onClose: () => void;
 }) {
   const tr = useTr();
-  const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet, hasEmail } =
+  const { busy, error, clearError, pairingUri, cancelPairing, signInWithWallet, hasEmail, offer } =
     useAuth();
 
   const [showsDemo, setShowsDemo] = useState(isDemo);
   const title = showsDemo
     ? tr("Try the demo")
-    : adds === "email"
-      ? tr("Add an email address")
-      : adds
-        ? tr("Connect a wallet")
-        : tr("Sign in");
+    : offer
+      ? tr("You have two accounts")
+      : adds === "email"
+        ? tr("Add an email address")
+        : adds
+          ? tr("Connect a wallet")
+          : tr("Sign in");
   const close = () => {
     cancelPairing();
     onClose();
@@ -377,6 +380,8 @@ export function SignInModal({
     <Dialog title={title} onClose={close}>
       {showsDemo ? (
         <DemoWallet onClose={close} />
+      ) : offer ? (
+        <JoinAccounts offer={offer} onClose={close} />
       ) : adds === "email" ? (
         <EmailSignIn adds onDone={onClose} />
       ) : (
@@ -515,13 +520,9 @@ export function OpenToAll({
   known?: DehydratedState;
   children: React.ReactNode;
 }) {
-  const { status } = useSession();
-  if (status !== "loading") {
-    return (
-      <HydrationBoundary state={status === "authenticated" ? undefined : known}>
-        {children}
-      </HydrationBoundary>
-    );
+  const { data: session, status } = useSession();
+  if (session || status !== "loading") {
+    return <HydrationBoundary state={session ? undefined : known}>{children}</HydrationBoundary>;
   }
   return (
     <div className="flex justify-center py-24">
@@ -578,8 +579,9 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
 /** Wrap a page that only makes sense for someone who is signed in. */
 export function RequireSession({ children }: { children: React.ReactNode }) {
   const tr = useTr();
-  const { status } = useSession();
-  if (status === "loading") {
+  const { data: session, status } = useSession();
+  // While it is only being refreshed there is one, and the page keeps what someone was doing.
+  if (status === "loading" && !session) {
     return (
       <div className="flex justify-center py-24">
         <Spinner />

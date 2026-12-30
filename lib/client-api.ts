@@ -270,6 +270,16 @@ export interface Settings {
   problems: { count: number } | null;
 }
 
+/** What there is to know before another account is joined to the one that is open. */
+export interface JoinOffer {
+  ticket: string;
+  /** The way in that turned out to open the other account. */
+  kind: "email" | "wallet";
+  has: { portfolios: number; wallets: number; purchases: number; alerts: number };
+  /** Whether its second way in is lost, because this account has one of that kind. */
+  drops: boolean;
+}
+
 export type Mood = "GOOD" | "OKAY" | "BAD";
 
 /** What someone wrote during the demo. */

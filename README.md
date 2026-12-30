@@ -159,8 +159,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   or leave.
 - **Signing in:** with a wallet, or with a code sent to an email address once `RESEND_API_KEY` and
   `EMAIL_FROM` are set. There are no passwords. A code works once, for ten minutes and five tries.
-  In Settings someone can add the other one, or take one away as long as one is left. Two accounts are
-  never joined.
+  In Settings someone can add the other one, or take one away as long as one is left.
+- **Two accounts of one person:** whoever adds an email address or wallet that opens another account is
+  asked whether to join the two. That takes proof of both: being signed in to one, and the code or
+  signature of the other. Everything moves at once or not at all, what both have isn't counted twice,
+  and the other account is gone afterwards. Joining can't be undone.
 - **Newsletter:** people with an email address can ask for news, in a box that is empty at first or in
   Settings. The owner writes it on a page of their own, which shows how many people asked for it and
   never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set, alerts by email included), and only once `NEWS_ADDRESS`
