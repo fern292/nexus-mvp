@@ -6,6 +6,7 @@ import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
 import { GENERAL_GUIDES, type GuideId, guidesIn, isGuide } from "@/lib/guides";
 import { TAX_GUIDES, taxOfficeOf } from "@/lib/guides/tax-guides";
+import { WORD_LIST } from "@/lib/word-list";
 import { describePage, getLanguage, getTr } from "@/lib/language-server";
 
 const TAXES = "how-crypto-taxes-work";
@@ -48,6 +49,9 @@ export default async function GuidePage({ params }: Props) {
       <PageHeader title={title} subtitle={tr("Explained in plain words")}>
         <Link href="/guides" className={linkClass}>
           {tr("All guides")}
+        </Link>
+        <Link href={WORD_LIST} className={linkClass}>
+          {tr("Crypto words")}
         </Link>
         <ShareLink path={`/guides/${id}`} title={title} />
       </PageHeader>

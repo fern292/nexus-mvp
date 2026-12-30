@@ -4,6 +4,7 @@ import { cardClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
 import { GENERAL_GUIDES, type GuideId, guidesIn } from "@/lib/guides";
 import { TAX_GUIDES } from "@/lib/guides/tax-guides";
+import { WORD_LIST } from "@/lib/word-list";
 import { getLanguage, getTr, publicPage } from "@/lib/language-server";
 
 export const generateMetadata = publicPage({
@@ -39,6 +40,15 @@ export default async function GuidesPage() {
       >
         <ShareLink path="/guides" title={tr("Crypto in plain words: short guides")} />
       </PageHeader>
+      <Link
+        href={WORD_LIST}
+        className={`${cardClass} block p-5 ring-1 ring-inset ring-transparent hover:ring-edge sm:p-6`}
+      >
+        <h2 className="text-xl font-medium">{tr("Crypto words, explained simply")}</h2>
+        <p className="mt-1.5 text-base text-soft">
+          {tr("From airdrop to whale: look up a word you came across.")}
+        </p>
+      </Link>
       {list(GENERAL_GUIDES)}
       <h2 id="taxes" className="pt-4 text-2xl font-semibold">
         {tr("Crypto taxes by country")}

@@ -9,6 +9,7 @@ import { GUIDES } from "@/lib/guides";
 import { coinQuestion, HAD_BOUGHT } from "@/lib/had-bought";
 import { logError } from "@/lib/log";
 import { marketCoins } from "@/lib/market-data";
+import { WORD_LIST } from "@/lib/word-list";
 
 export const dynamic = "force-dynamic";
 
@@ -25,6 +26,7 @@ const PAGES = [
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
+  WORD_LIST,
   "/help",
   "/privacy",
 ];

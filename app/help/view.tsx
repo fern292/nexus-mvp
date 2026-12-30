@@ -11,46 +11,9 @@ import { LookChoice } from "@/components/LookChoice";
 import { TextSize } from "@/components/TextSize";
 import { useTour } from "@/components/Tour";
 import { linkClass, PageHeader, primaryButton } from "@/components/ui";
+import { HELP_WORDS } from "@/lib/help-words";
+import { WORD_LIST } from "@/lib/word-list";
 import { isDemoAvailable, useAuth } from "@/lib/wallet";
-
-const WORDS = [
-  {
-    word: "Coin or token",
-    means:
-      "Digital money, such as Bitcoin or Ethereum. Its price changes all day, like the price of a stock.",
-  },
-  {
-    word: "Wallet",
-    means:
-      "An app that keeps your coins, a bit like a bank account. Only you hold the key to it. MetaMask is a well-known one.",
-  },
-  {
-    word: "Wallet address",
-    means:
-      "The long code that starts with 0x. It's like an account number: others can use it to send you coins or see what you have, but not to take anything.",
-  },
-  {
-    word: "Connect",
-    means: "Letting Folioheron know which wallet is yours, so it can show what's in it.",
-  },
-  {
-    word: "Sign",
-    means:
-      "Pressing a button in your wallet to prove it's yours. Folioheron uses this in place of a password. It's free and moves no money.",
-  },
-  {
-    word: "Portfolio",
-    means: "Your list of coins, with what they're worth together.",
-  },
-  {
-    word: "Sync",
-    means: "Folioheron looks in your wallet again and updates your list.",
-  },
-  {
-    word: "Alert",
-    means: "A message from Folioheron when a coin reaches a price you chose.",
-  },
-];
 
 const ownSteps = (tr: RichTr) => [
   {
@@ -155,7 +118,7 @@ export function HelpView() {
       </PlainSection>
       <PlainSection id="words" icon="talk" title={tr("Words you'll see")}>
         <dl className="space-y-4">
-          {WORDS.map(({ word, means }) => (
+          {HELP_WORDS.map(({ word, means }) => (
             <div key={word}>
               <dt className="font-semibold">{tr(word)}</dt>
               <dd className="text-soft">{tr(means)}</dd>
@@ -167,7 +130,10 @@ export function HelpView() {
             <Link href="/guides" className={linkClass}>
               {s}
             </Link>
-          ))}
+          ))}{" "}
+          <Link href={WORD_LIST} className={linkClass}>
+            {tr("More crypto words")}
+          </Link>
         </p>
       </PlainSection>
       {hasEmail && (

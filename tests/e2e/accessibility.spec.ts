@@ -58,7 +58,7 @@ const PAGES = [
     "settings",
     "help",
   ],
-  ["guides", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
+  ["guides", "guides/crypto-words", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
 ];
 const LOOKS = ["dark", "light"];
 for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {

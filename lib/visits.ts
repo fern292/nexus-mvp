@@ -6,6 +6,7 @@ import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
+import { WORD_LIST } from "@/lib/word-list";
 import { PROFIT } from "@/lib/profit";
 import { pageOf, SOURCES } from "@/lib/visit-sources";
 
@@ -19,6 +20,7 @@ const PAGES = new Set([
   "/alerts",
   "/dashboard",
   "/guides",
+  WORD_LIST,
   "/help",
   "/market",
   "/market/big-moves",

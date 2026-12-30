@@ -2906,4 +2906,14 @@ export const pt: Words = {
   "The two coins": "As duas moedas",
   "The other way round": "Ao contrário",
   "Compare the two": "Comparar as duas",
+  "Crypto words, explained simply": "Palavras de cripto, explicadas de forma simples",
+  "What market cap, blockchain, staking, airdrop, halving and other crypto words mean, each in two or three plain sentences.":
+    "O que significam valor de mercado, blockchain, staking, airdrop, halving e outras palavras de cripto, cada uma em duas ou três frases simples.",
+  "In alphabetical order": "Em ordem alfabética",
+  "Go to a word": "Ir para uma palavra",
+  "More crypto words": "Mais palavras de cripto",
+  "Crypto words": "Palavras de cripto",
+  "From airdrop to whale: look up a word you came across.":
+    "De airdrop a baleia: procure uma palavra que você encontrou.",
+  "What do these words mean?": "O que significam estas palavras?",
 };

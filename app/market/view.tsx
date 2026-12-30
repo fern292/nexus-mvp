@@ -32,6 +32,7 @@ import {
   type MarketPick,
   type MarketTotals,
 } from "@/lib/client-api";
+import { WORD_LIST } from "@/lib/word-list";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
 import { CATEGORIES, categoryLabel } from "@/lib/market-categories";
@@ -602,7 +603,10 @@ export function MarketView() {
                 ),
                 tr.ago(new Date(market.data.fetchedAt)),
                 session?.user.isDemo && tr(". Only your demo wallets are made up")
-              )}
+              )}{" "}
+              <Link href={WORD_LIST} className={linkClass}>
+                {tr("What do these words mean?")}
+              </Link>
             </p>
             {pages > 1 && (
               <div className="flex items-center gap-4">

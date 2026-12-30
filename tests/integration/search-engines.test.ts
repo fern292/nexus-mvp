@@ -36,6 +36,7 @@ describe("search engines", () => {
     expect(urls).toContain("/market/big-moves");
     expect(urls).toContain("/market/today");
     expect(urls).toContain("/guides/what-is-a-stablecoin");
+    expect(urls).toContain("/guides/crypto-words");
     expect(urls.filter((u) => u.startsWith("/guides/crypto-taxes-in-"))).toHaveLength(9);
     expect(urls).toContain("/market/bitcoin");
     expect(urls).toContain("/market/a%26b");

@@ -2929,6 +2929,33 @@ test("anyone can see a coin at the size of Bitcoin", async ({ page }, { project 
   await expect(title).toHaveText("What if Ethereum was as large as Bitcoin?");
 });
 
+test("a word someone doesn't know leads to what it means", async ({ page }, { project }) => {
+  await page.goto("/market/bitcoin");
+  await page.getByRole("link", { name: "Circulating supply" }).click();
+  await expect(page).toHaveURL(/\/guides\/crypto-words#circulating-supply$/);
+  const title = page.getByRole("heading", { level: 1 });
+  await expect(title).toHaveText("Crypto words, explained simply");
+  await expect(page.locator("#circulating-supply")).toBeInViewport();
+  expect(await page.locator(":target").getAttribute("id")).toBe("circulating-supply");
+  await expect(page.locator("#circulating-supply")).toContainText("How many coins of a kind");
+  await shot(page, "word", project.name);
+  // Also a word that Help has, and one with a guide.
+  const all = page.getByRole("navigation", { name: "Go to a word" }).getByRole("link");
+  await expect(all).toHaveCount(32);
+  // Numbers come before letters.
+  await expect(all.first()).toHaveText("24h volume");
+  await expect(all.nth(1)).toHaveText("Airdrop");
+  await page.goto("/help");
+  await expect(page.getByText("Letting Folioheron know which wallet is yours")).toBeVisible();
+  await page.getByRole("link", { name: "More crypto words" }).click();
+  await expect(title).toHaveText("Crypto words, explained simply");
+  await expect(page.locator("#wallet-address")).toContainText("It's like an account number");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "words", project.name);
+  await page.getByRole("link", { name: "What is staking?" }).click();
+  await expect(title).toHaveText("What is staking?");
+});
+
 test("anyone can read the short guides", async ({ page }, { project }) => {
   await page.goto("/help");
   await page.getByRole("link", { name: "short guides" }).click();

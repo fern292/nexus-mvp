@@ -40,6 +40,7 @@ import { regularQuestion } from "@/lib/buying-regularly";
 import { pairPath } from "@/lib/convert";
 import { profitPath } from "@/lib/profit";
 import { coinQuestion } from "@/lib/had-bought";
+import { WordLabel } from "@/components/WordLabel";
 import { every } from "@/lib/in-use";
 import { formatAmount } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
@@ -212,7 +213,7 @@ function KeyNumbers({ coin, details }: { coin: MarketCoin; details?: CoinDetails
         {facts.map(([label, value, change]) => (
           <div key={label} className="flex items-baseline justify-between gap-3">
             <dt className="text-mute">
-              {tr(label)}
+              <WordLabel label={label} />
               {label === "Highest ever" && details?.high && (
                 <span className="block text-sm">{date(details.high.at, tr.locale)}</span>
               )}

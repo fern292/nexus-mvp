@@ -20,6 +20,7 @@ import {
 import { compareCoins, type PricePoint } from "@/lib/compare-coins";
 import { formatAmount } from "@/lib/format";
 import { DAY_MS, type Range, RANGES } from "@/lib/history";
+import { WordLabel } from "@/components/WordLabel";
 import { every } from "@/lib/in-use";
 import { coinPath } from "@/lib/use-market";
 
@@ -108,7 +109,7 @@ function Numbers({ sides }: { sides: Side[] }) {
           {rows.map(([label, show]) => (
             <tr key={label} className="border-t border-line">
               <th scope="row" className="py-3 text-left font-normal text-mute">
-                {tr(label)}
+                <WordLabel label={label} />
               </th>
               {sides.map((side) => (
                 <td

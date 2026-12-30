@@ -200,6 +200,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Settings. The owner writes it on a page of their own, which shows how many people asked for it and
   never who. It goes out in parts, `NEWS_PER_DAY` a day (80 unless set, alerts by email included), and only once `NEWS_ADDRESS`
   has a postal address to put below it. Every email has a link that stops them, without signing in.
+- **Crypto words:** `/guides/crypto-words` explains about thirty words in two or three sentences each. The texts are in `lib/crypto-words/`, one
+  file for each language, and `lib/word-list.ts` says which labels on the coin and comparison pages lead to a word. The words
+  Help explains to someone new are in `lib/help-words.ts`, and those with an `id` are in the list too.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
   `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule
