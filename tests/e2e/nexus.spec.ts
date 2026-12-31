@@ -2065,6 +2065,41 @@ test("someone can say that they paid with coins or gave them away", async ({ pag
   await shot(page, "spent", project.name);
 });
 
+test("someone finds what is missing in their records and puts it right", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/native");
+  // More than the purchases before it add up to.
+  await page.getByRole("button", { name: "Add a sale" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel(/^How much ETH did you sell/).fill("0.5");
+  await form.getByLabel(/^When did you sell it/).fill("2016-03-01");
+  await form.getByLabel(/^What did you .* in total/).fill("5");
+  await form.getByRole("button", { name: "Save sale" }).click();
+  await expect(form).toBeHidden();
+
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "What needs fixing?" }).click();
+  const sold = page.getByRole("listitem").filter({ hasText: "When did you buy the" });
+  await expect(sold).toHaveCount(1);
+  await expect(
+    page.getByRole("heading", { name: "Who has the keys to your coins?" })
+  ).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "fixing", project.name);
+
+  await sold.getByRole("link").click();
+  await expect(form.getByLabel(/^How much ETH did you buy/)).toHaveValue("0.5");
+  await form.getByLabel(/^When did you buy it/).fill("2016-02-01");
+  await form.getByLabel(/^What did you .* in total/).fill("2");
+  await form.getByRole("button", { name: "Save purchase" }).click();
+  await expect(page).toHaveURL(/\/portfolio\/fixing$/);
+  await expect(page.getByText(/need(s)? fixing\./).first()).toBeVisible();
+  await expect(sold).toHaveCount(0);
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2249,6 +2284,7 @@ for (const pages of [
     "portfolio/timing",
     "portfolio/sell-plan",
     "portfolio/loans",
+    "portfolio/fixing",
     "portfolio/inflation",
     "portfolio/targets",
     "portfolio/compare",

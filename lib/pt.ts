@@ -4074,4 +4074,44 @@ export const pt: Words = {
     "As moedas que você marcou como dadas de presente não estão neste relatório, pois um presente não é uma venda. Quem as recebe pode ter de pagar imposto do selo.",
   "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.":
     "Dar moedas de presente também conta como uma venda, pelo valor que tinham naquele dia. Quando a doação é declarada pelo que as moedas custaram a você, pode não haver ganho, então pergunte como declarar.",
+  "What needs fixing?": "O que falta corrigir?",
+  "What is missing in your records, and how to put it right.":
+    "O que falta nos seus registros e como corrigir.",
+  "What is missing in your records, with a button to put each right.":
+    "O que falta nos seus registros, com um botão para corrigir cada coisa.",
+  "What did your {0} cost?": "Quanto custou o seu {0}?",
+  "Nobody wrote down buying {0} of it. Until then your gain or loss leaves it out, and selling it would look like pure gain in a tax report.":
+    "A compra de {0} não está anotada. Até lá, seu ganho ou perda não os conta, e vendê-los pareceria puro ganho em um relatório de impostos.",
+  "Add the purchase": "Adicionar a compra",
+  "When did you buy the {0} you sold?": "Quando você comprou o {0} que vendeu?",
+  "You sold {0} more than you wrote down buying before it. Without that purchase the gain looks too high in a tax report.":
+    "Você vendeu {0} a mais do que anotou ter comprado antes. Sem essa compra, o ganho parece alto demais em um relatório de impostos.",
+  "Where did your {0} go?": "Para onde foi o seu {0}?",
+  "Your purchases and sales leave {0} more than you have. Maybe you sold them, or they are in a place Folioheron doesn't know yet.":
+    "Suas compras e vendas deixam {0} a mais do que você tem. Talvez você os tenha vendido, ou eles estejam em um lugar que o Folioheron ainda não conhece.",
+  "Say what happened": "Dizer o que aconteceu",
+  "Was your {0} really free?": "O seu {0} foi mesmo de graça?",
+  "{0} is written down as bought for nothing. That is right for a gift. If you paid, change the purchase.":
+    "{0} está anotado como comprado por nada. Isso está certo se foi um presente. Se você pagou, altere a compra.",
+  "Look at the purchase": "Ver a compra",
+  "Nothing needs fixing. Your records are complete.":
+    "Não há nada para corrigir. Seus registros estão completos.",
+  "One thing needs fixing.": "Há uma coisa para corrigir.",
+  "{0} things need fixing. What concerns the most money comes first.":
+    "Há {0} coisas para corrigir. Primeiro vem o que envolve mais dinheiro.",
+  "Who has the keys to your coins?": "Quem tem as chaves das suas moedas?",
+  "You haven't said that for one wallet or portfolio. It shows what you would lose if an exchange failed.":
+    "Você ainda não disse isso para uma carteira ou um portfólio. Isso mostra o que você perderia se uma corretora quebrasse.",
+  "You haven't said that for {0} wallets or portfolios. It shows what you would lose if an exchange failed.":
+    "Você ainda não disse isso para {0} carteiras ou portfólios. Isso mostra o que você perderia se uma corretora quebrasse.",
+  "Say where they are": "Dizer onde estão",
+  "There are no coins in your portfolio yet. Add some first.":
+    "Ainda não há moedas no seu portfólio. Adicione algumas primeiro.",
+  "Folioheron compares the coins you have with the purchases and sales you wrote down, in all your portfolios together.":
+    "O Folioheron compara as moedas que você tem com as compras e vendas que anotou, em todos os seus portfólios juntos.",
+  "Left out are amounts worth less than a dollar, coins without a price, and coins with signs of a scam. Those mostly came unasked.":
+    "Ficam de fora valores abaixo de um dólar, moedas sem preço e moedas com sinais de golpe. Quase sempre chegaram sem ninguém pedir.",
+  "Now that is {0}.": "Agora são {0}.",
+  "Not sure when you bought something? The history in your exchange or wallet app says so, and Folioheron suggests that day's price.":
+    "Não sabe quando comprou algo? O histórico da sua corretora ou carteira mostra isso, e o Folioheron sugere o preço daquele dia.",
 };

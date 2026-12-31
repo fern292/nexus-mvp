@@ -3,6 +3,7 @@
 import { Select } from "@/components/PortfolioPicker";
 import { readSpentAs, SPENT_AS, type SpentAs, tradeVerb } from "@/lib/spent";
 import Link from "next/link";
+import { useRouter, useSearchParams } from "next/navigation";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
 import { OwnWords } from "@/components/OwnWords";
@@ -29,6 +30,7 @@ import {
   refreshHoldings,
 } from "@/lib/client-api";
 import { stakedWith } from "@/lib/earning";
+import { FIXING } from "@/lib/gaps";
 import { paidText } from "@/lib/paid-text";
 import { gainPercent, measurePosition, type Purchase } from "@/lib/position";
 import { readNumber } from "@/lib/typed-number";
@@ -127,9 +129,11 @@ function PurchaseForm({
   kind,
   held,
   unexplained,
+  soldBefore,
   purchase,
   suggested,
   places,
+  onSaved,
   onClose,
 }: {
   coin: MarketCoin;
@@ -137,12 +141,15 @@ function PurchaseForm({
   held: CoinPage["held"];
   /** How many of the coins that are there have no purchase yet. */
   unexplained: number;
+  /** How many were sold that nobody wrote down buying. Those are gone, so buying them adds none. */
+  soldBefore: number;
   /** The one to change. Without it, a new one. */
   purchase?: Purchase;
   /** How many coins to start with. */
   suggested: number;
   /** Wallets and exchanges written with other purchases of the coin. */
   places: string[];
+  onSaved?: () => void;
   onClose: () => void;
 }) {
   const tr = useTr();
@@ -168,12 +175,12 @@ function PurchaseForm({
   // may have been moved out.
   const inWallets = (held?.amount ?? 0) - options.reduce((sum, p) => sum + p.amount, 0) > 1e-9;
   const canBeCounted =
-    isSale || inWallets || options.length === 0 || count <= unexplained * (1 + 1e-9);
+    isSale || inWallets || options.length === 0 || count <= (unexplained + soldBefore) * (1 + 1e-9);
   const usual = isSale
     ? suggested > 0
       ? ""
       : (options[0]?.id ?? "")
-    : canBeCounted && (unexplained > 0 || (inWallets && !options[0]?.amount))
+    : canBeCounted && (unexplained + soldBefore > 0 || (inWallets && !options[0]?.amount))
       ? ""
       : (options[0]?.id ?? "");
   const target = choice === null || (choice === "" && !canBeCounted) ? usual : choice;
@@ -182,6 +189,7 @@ function PurchaseForm({
     // The totals of the portfolio count it too.
     await refreshHoldings(queryClient);
     onClose();
+    onSaved?.();
   };
   const body = {
     kind,
@@ -419,7 +427,10 @@ export function PositionPanel({
   purchases,
 }: Pick<CoinPage, "coin" | "held" | "purchases">) {
   const tr = useTr();
-  const [open, setOpen] = useState<Purchase | "BUY" | "SELL" | null>(null);
+  const router = useRouter();
+  // From the list of what needs fixing, which it leads back to.
+  const isFixing = useSearchParams().get("add") === "purchase";
+  const [open, setOpen] = useState<Purchase | "BUY" | "SELL" | null>(isFixing ? "BUY" : null);
   /** How many coins the form for a sale starts with. */
   const [sold, setSold] = useState(0);
   const amount = held?.amount ?? 0;
@@ -717,16 +728,18 @@ export function PositionPanel({
             coin={coin}
             held={held}
             unexplained={position ? position.unexplained : amount}
+            soldBefore={position?.unexplainedSales ?? 0}
             kind={typeof open === "string" ? open : open.kind}
             purchase={typeof open === "string" ? undefined : open}
             suggested={
               open === "SELL"
                 ? sold
                 : position
-                  ? Number(position.unexplained.toPrecision(12))
+                  ? Number((position.unexplained || position.unexplainedSales).toPrecision(12))
                   : Number(amount.toPrecision(15))
             }
             places={purchases.flatMap((p) => p.place ?? [])}
+            onSaved={isFixing ? () => router.push(FIXING) : undefined}
             onClose={() => setOpen(null)}
           />
         </Dialog>

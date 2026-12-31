@@ -36,6 +36,7 @@ const PAGES = [
     "portfolio/losses",
     "portfolio/where-kept",
     "portfolio/spent",
+    "portfolio/fixing",
   ],
   [
     "portfolio/checkup",

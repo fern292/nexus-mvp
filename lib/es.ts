@@ -4074,4 +4074,44 @@ export const es: Words = {
     "Las monedas que marcaste como regaladas no están en este informe, porque un regalo no es una venta. A quien las recibe se le puede aplicar el impuesto del timbre.",
   "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.":
     "Regalar monedas también cuenta como una venta, por lo que valían ese día. Si el regalo se declara por lo que te costaron las monedas, puede que no haya ganancia, así que pregunta cómo declararlo.",
+  "What needs fixing?": "¿Qué falta arreglar?",
+  "What is missing in your records, and how to put it right.":
+    "Lo que falta en tus registros y cómo corregirlo.",
+  "What is missing in your records, with a button to put each right.":
+    "Lo que falta en tus registros, con un botón para corregir cada cosa.",
+  "What did your {0} cost?": "¿Cuánto te costó tu {0}?",
+  "Nobody wrote down buying {0} of it. Until then your gain or loss leaves it out, and selling it would look like pure gain in a tax report.":
+    "No está anotada la compra de {0}. Hasta entonces, tu ganancia o pérdida no los cuenta, y al venderlos parecerían pura ganancia en un informe de impuestos.",
+  "Add the purchase": "Agregar la compra",
+  "When did you buy the {0} you sold?": "¿Cuándo compraste el {0} que vendiste?",
+  "You sold {0} more than you wrote down buying before it. Without that purchase the gain looks too high in a tax report.":
+    "Vendiste {0} más de lo que anotaste haber comprado antes. Sin esa compra, la ganancia parece demasiado alta en un informe de impuestos.",
+  "Where did your {0} go?": "¿Adónde fue tu {0}?",
+  "Your purchases and sales leave {0} more than you have. Maybe you sold them, or they are in a place Folioheron doesn't know yet.":
+    "Tus compras y ventas dejan {0} más de lo que tienes. Quizás los vendiste, o están en un lugar que Folioheron aún no conoce.",
+  "Say what happened": "Decir qué pasó",
+  "Was your {0} really free?": "¿Tu {0} fue gratis de verdad?",
+  "{0} is written down as bought for nothing. That is right for a gift. If you paid, change the purchase.":
+    "{0} está anotado como comprado por nada. Es correcto si fue un regalo. Si pagaste, cambia la compra.",
+  "Look at the purchase": "Ver la compra",
+  "Nothing needs fixing. Your records are complete.":
+    "No hay nada que arreglar. Tus registros están completos.",
+  "One thing needs fixing.": "Hay una cosa que arreglar.",
+  "{0} things need fixing. What concerns the most money comes first.":
+    "Hay {0} cosas que arreglar. Primero va lo que afecta a más dinero.",
+  "Who has the keys to your coins?": "¿Quién tiene las llaves de tus monedas?",
+  "You haven't said that for one wallet or portfolio. It shows what you would lose if an exchange failed.":
+    "No lo has dicho para una billetera o un portafolio. Así se ve qué perderías si una plataforma quebrara.",
+  "You haven't said that for {0} wallets or portfolios. It shows what you would lose if an exchange failed.":
+    "No lo has dicho para {0} billeteras o portafolios. Así se ve qué perderías si una plataforma quebrara.",
+  "Say where they are": "Decir dónde están",
+  "There are no coins in your portfolio yet. Add some first.":
+    "Todavía no hay monedas en tu portafolio. Agrega algunas primero.",
+  "Folioheron compares the coins you have with the purchases and sales you wrote down, in all your portfolios together.":
+    "Folioheron compara las monedas que tienes con las compras y ventas que anotaste, en todos tus portafolios juntos.",
+  "Left out are amounts worth less than a dollar, coins without a price, and coins with signs of a scam. Those mostly came unasked.":
+    "No se cuentan las cantidades que valen menos de un dólar, las monedas sin precio y las que tienen señales de estafa. Casi siempre llegaron sin que nadie las pidiera.",
+  "Now that is {0}.": "Ahora son {0}.",
+  "Not sure when you bought something? The history in your exchange or wallet app says so, and Folioheron suggests that day's price.":
+    "¿No sabes cuándo compraste algo? El historial de tu plataforma o de tu billetera lo dice, y Folioheron sugiere el precio de ese día.",
 };

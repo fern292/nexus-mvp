@@ -5,6 +5,7 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
+import { FIXING } from "@/lib/gaps";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
@@ -226,6 +227,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CHECKUP,
         name: "Portfolio checkup",
         about: "What stands out about your coins, in plain words.",
+      },
+      {
+        href: FIXING,
+        name: "What needs fixing?",
+        about: "What is missing in your records, with a button to put each right.",
       },
       {
         href: WHERE_KEPT,

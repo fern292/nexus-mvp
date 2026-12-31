@@ -4133,4 +4133,43 @@ export const fr: Words = {
     "Les cryptos que vous avez marquées comme données ne sont pas dans ce rapport, car un don n'est pas une vente. La personne qui les reçoit peut devoir un droit de timbre.",
   "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.":
     "Donner des cryptos compte aussi comme une vente, à leur valeur du jour. Si le don est déclaré au prix que les cryptos vous ont coûté, il peut n'y avoir aucun gain, alors demandez comment le déclarer.",
+  "What needs fixing?": "Que faut-il corriger ?",
+  "What is missing in your records, and how to put it right.":
+    "Ce qui manque dans vos notes, et comment le corriger.",
+  "What is missing in your records, with a button to put each right.":
+    "Ce qui manque dans vos notes, avec un bouton pour corriger chaque point.",
+  "What did your {0} cost?": "Combien vous a coûté votre {0} ?",
+  "Nobody wrote down buying {0} of it. Until then your gain or loss leaves it out, and selling it would look like pure gain in a tax report.":
+    "L'achat de {0} n'est pas noté. D'ici là, votre gain ou perte n'en tient pas compte, et leur vente semblerait être un pur gain dans un rapport fiscal.",
+  "Add the purchase": "Ajouter l'achat",
+  "When did you buy the {0} you sold?": "Quand avez-vous acheté le {0} que vous avez vendu ?",
+  "You sold {0} more than you wrote down buying before it. Without that purchase the gain looks too high in a tax report.":
+    "Vous avez vendu {0} de plus que ce que vous aviez noté avoir acheté avant. Sans cet achat, le gain semble trop élevé dans un rapport fiscal.",
+  "Where did your {0} go?": "Où est passé votre {0} ?",
+  "Your purchases and sales leave {0} more than you have. Maybe you sold them, or they are in a place Folioheron doesn't know yet.":
+    "Vos achats et ventes laissent {0} de plus que ce que vous avez. Peut-être les avez-vous vendus, ou sont-ils à un endroit que Folioheron ne connaît pas encore.",
+  "Say what happened": "Dire ce qui s'est passé",
+  "Was your {0} really free?": "Votre {0} était-il vraiment gratuit ?",
+  "{0} is written down as bought for nothing. That is right for a gift. If you paid, change the purchase.":
+    "{0} est noté comme acheté pour rien. C'est juste pour un cadeau. Si vous avez payé, modifiez l'achat.",
+  "Look at the purchase": "Voir l'achat",
+  "Nothing needs fixing. Your records are complete.": "Rien à corriger. Vos notes sont complètes.",
+  "One thing needs fixing.": "Il y a une chose à corriger.",
+  "{0} things need fixing. What concerns the most money comes first.":
+    "Il y a {0} choses à corriger. Ce qui concerne le plus d'argent vient en premier.",
+  "Who has the keys to your coins?": "Qui détient les clés de vos cryptos ?",
+  "You haven't said that for one wallet or portfolio. It shows what you would lose if an exchange failed.":
+    "Vous ne l'avez pas dit pour un portefeuille ou un portfolio. Cela montre ce que vous perdriez si une plateforme faisait faillite.",
+  "You haven't said that for {0} wallets or portfolios. It shows what you would lose if an exchange failed.":
+    "Vous ne l'avez pas dit pour {0} portefeuilles ou portfolios. Cela montre ce que vous perdriez si une plateforme faisait faillite.",
+  "Say where they are": "Dire où elles sont",
+  "There are no coins in your portfolio yet. Add some first.":
+    "Il n'y a pas encore de cryptos dans votre portfolio. Ajoutez-en d'abord.",
+  "Folioheron compares the coins you have with the purchases and sales you wrote down, in all your portfolios together.":
+    "Folioheron compare les cryptos que vous avez avec les achats et ventes que vous avez notés, dans tous vos portfolios réunis.",
+  "Left out are amounts worth less than a dollar, coins without a price, and coins with signs of a scam. Those mostly came unasked.":
+    "Sont laissés de côté les montants de moins d'un dollar, les cryptos sans prix et celles qui présentent des signes d'arnaque. La plupart sont arrivées sans qu'on les demande.",
+  "Now that is {0}.": "Actuellement : {0}.",
+  "Not sure when you bought something? The history in your exchange or wallet app says so, and Folioheron suggests that day's price.":
+    "Vous ne savez plus quand vous avez acheté ? L'historique de votre plateforme ou de votre portefeuille le dit, et Folioheron propose le prix de ce jour-là.",
 };
