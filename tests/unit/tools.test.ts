@@ -49,6 +49,7 @@ describe("looking for one", () => {
     expect(names("equivocada direccion", "es")).toEqual(["Check an address before you send"]);
     expect(names("scam", "es")).toEqual([
       "Is this a crypto scam?",
+      "Someone I met online wants me to invest",
       "I was scammed, what now?",
       "Check an address before you send",
     ]);

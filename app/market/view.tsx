@@ -51,6 +51,11 @@ import { STUCK_PAYMENT } from "@/lib/stuck-payment";
 import { INHERITED } from "@/lib/inherited";
 import { TOO_GOOD } from "@/lib/too-good";
 import { SEND_ABROAD } from "@/lib/send-abroad";
+import { MET_ONLINE } from "@/lib/met-online";
+import { ACCOUNT_LOCKED } from "@/lib/account-locked";
+import { MOVING } from "@/lib/moving";
+import { CHARITY } from "@/lib/charity";
+import { CRYPTO_CARD } from "@/lib/crypto-card";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -212,6 +217,11 @@ const MORE = [
   [INHERITED, "I inherited crypto"],
   [TOO_GOOD, "Is this interest rate too good to be true?"],
   [SEND_ABROAD, "Send money abroad"],
+  [MET_ONLINE, "Someone I met online wants me to invest"],
+  [ACCOUNT_LOCKED, "My exchange locked my account"],
+  [MOVING, "I'm moving to another country"],
+  [CHARITY, "Give crypto to charity"],
+  [CRYPTO_CARD, "Is a crypto card worth it?"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

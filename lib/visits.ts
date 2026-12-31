@@ -37,6 +37,11 @@ import { STUCK_PAYMENT } from "@/lib/stuck-payment";
 import { INHERITED } from "@/lib/inherited";
 import { TOO_GOOD } from "@/lib/too-good";
 import { SEND_ABROAD } from "@/lib/send-abroad";
+import { MET_ONLINE } from "@/lib/met-online";
+import { ACCOUNT_LOCKED } from "@/lib/account-locked";
+import { MOVING } from "@/lib/moving";
+import { CHARITY } from "@/lib/charity";
+import { CRYPTO_CARD } from "@/lib/crypto-card";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -127,6 +132,11 @@ const PAGES = new Set([
   INHERITED,
   TOO_GOOD,
   SEND_ABROAD,
+  MET_ONLINE,
+  ACCOUNT_LOCKED,
+  MOVING,
+  CHARITY,
+  CRYPTO_CARD,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

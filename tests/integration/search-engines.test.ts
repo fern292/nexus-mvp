@@ -70,6 +70,7 @@ describe("search engines", () => {
       ...["could-i-sell", "still-alive", "wallet-asks", "free-coins", "test-my-backup"],
       ...["change-network", "coin-dropped", "crypto-atm", "unstake"],
       ...["lost-device", "too-good", "send-abroad", "stuck-payment", "inherited"],
+      ...["met-online", "account-locked", "moving-abroad", "give-to-charity", "crypto-card"],
     ]) {
       expect(urls).toContain(`/market/${page}`);
     }

@@ -316,6 +316,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **I inherited crypto** `/market/inherited` helps to find it, claim it, move it safely, and prepare for a tax adviser (`lib/inherited.ts`, checked by hand).
 - **Is this interest rate too good to be true?** `/market/too-good` turns a promise into a rate a year, next to what is usual and how three such offers ended (`lib/too-good.ts`, checked by hand).
 - **Send money abroad** `/market/send-abroad` compares what arrives by crypto and by a regular transfer at the real exchange rate (`lib/send-abroad.ts`). What is typed stays in the browser.
+- **Someone I met online wants me to invest** `/market/met-online` shows how this scam goes, and what to do at each step (`lib/met-online.ts`).
+- **My exchange locked my account** `/market/account-locked` says why, what to send, and where to complain (`lib/account-locked.ts`, checked by hand).
+- **I'm moving to another country** `/market/moving-abroad` says which countries tax coins on leaving, and what to sort out first (`lib/moving.ts`, checked by hand).
+- **Give crypto to charity** `/market/give-to-charity` compares giving coins with selling them first, by US rules (`lib/charity.ts`, checked by hand). What is typed stays in the browser.
+- **Is a crypto card worth it?** `/market/crypto-card` compares a year with a crypto card and with a normal one, with fees and taxes (`lib/crypto-card.ts`). What is typed stays in the browser.
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

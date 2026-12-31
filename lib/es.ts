@@ -6321,4 +6321,388 @@ export const es: Words = {
   "What the World Bank says it costs, country by country":
     "Lo que cuesta según el Banco Mundial, país por país",
   Crypto: "Criptomonedas",
+  "Someone I met online wants me to invest": "Alguien que conocí en internet quiere que invierta",
+  "How this scam usually goes, and what to do at each step.":
+    "Cómo suele ir esta estafa, y qué hacer en cada paso.",
+  "My exchange locked my account": "Mi plataforma bloqueó mi cuenta",
+  "Why it happens, what to send, and where to complain.":
+    "Por qué pasa, qué enviar y dónde reclamar.",
+  "I'm moving to another country": "Me mudo a otro país",
+  "What to sort out for your coins, accounts and taxes before you go.":
+    "Qué resolver con tus monedas, cuentas e impuestos antes de irte.",
+  "Give crypto to charity": "Donar criptomonedas",
+  "Coins or money, how to check the charity, and which papers you need.":
+    "Monedas o dinero, cómo comprobar la organización y qué papeles necesitas.",
+  "Is a crypto card worth it?": "¿Vale la pena una tarjeta cripto?",
+  "What it brings or costs in a year, next to your normal card.":
+    "Lo que da o cuesta en un año, junto a tu tarjeta normal.",
+  "We only write to each other, and money hasn't come up":
+    "Solo nos escribimos, y no se ha hablado de dinero",
+  "It can be real, so take your time": "Puede ser real, así que tómate tu tiempo",
+  "Scammers often write kindly for weeks before they say a word about money.":
+    "Los estafadores suelen escribir con cariño durante semanas antes de decir una palabra sobre dinero.",
+  "Look up their pictures with an image search. Stolen ones often show up under other names.":
+    "Busca sus fotos con un buscador de imágenes. Las robadas suelen aparecer con otros nombres.",
+  "Ask for a video call or a meeting. Again and again there is a reason why it can't be? That is a bad sign.":
+    "Pide una videollamada o un encuentro. ¿Una y otra vez hay una razón para que no se pueda? Es mala señal.",
+  "Tell a friend or someone in your family about them. Others see things that you don't.":
+    "Cuéntaselo a un amigo o a alguien de tu familia. Otras personas ven cosas que tú no ves.",
+  "Stop as soon as they mention investing, crypto or a loan.":
+    "Déjalo en cuanto mencione invertir, criptomonedas o un préstamo.",
+  "They told me how they make money with crypto, or offer to show me":
+    "Me contó cómo gana dinero con criptomonedas, o se ofrece a enseñarme",
+  "This is how the scam begins": "Así empieza la estafa",
+  "Someone you never met in person has no reason to make you rich. This is the most costly kind of crypto scam there is.":
+    "Quien nunca has visto en persona no tiene motivo para hacerte rico. Es la estafa con criptomonedas que más dinero cuesta.",
+  "Don't open their link, and don't install their app. The website looks real, but it belongs to them.":
+    "No abras su enlace ni instales su aplicación. El sitio web parece real, pero es suyo.",
+  "Don't buy a small amount to try it out either. That small win is part of the plan.":
+    "Tampoco compres un poco para probar. Esa pequeña ganancia es parte del plan.",
+  "Don't explain yourself. Block them, and tell the app or website where you met.":
+    "No des explicaciones. Bloquea a esa persona y avisa a la aplicación o al sitio donde se conocieron.",
+  "I put money in, and I can see my profit grow": "Puse dinero, y veo cómo crece mi ganancia",
+  "That profit is only a number on their website": "Esa ganancia es solo un número en su sitio web",
+  "The money went to them the moment you sent it. That you could take a little out at first proves nothing.":
+    "El dinero fue a parar a los estafadores en cuanto lo enviaste. Que al principio pudieras sacar un poco no prueba nada.",
+  "Don't put in any more, whatever happens to the number.":
+    "No pongas más, pase lo que pase con el número.",
+  "Don't tell them that you know. Save the messages, addresses and links to the transactions first, and then block them.":
+    "No digas que lo sabes. Guarda primero los mensajes, las direcciones y los enlaces a las transacciones, y después bloquea.",
+  "Tell your bank and the exchange you paid from today. What hasn't gone through yet can sometimes be stopped.":
+    "Avisa hoy a tu banco y a la plataforma desde la que pagaste. Lo que aún no se ha completado a veces se puede detener.",
+  "Report it to the police. In the US, that is the FBI at ic3.gov.":
+    "Denúncialo a la policía. En EE. UU., es el FBI en ic3.gov.",
+  "I want my money out, but have to pay a tax or a fee first":
+    "Quiero sacar mi dinero, pero antes tengo que pagar un impuesto o una comisión",
+  "Don't pay it, as nothing will come out": "No lo pagues, porque no saldrá nada",
+  "After this payment there is always another one. A real exchange takes its fee from what you have there.":
+    "Después de este pago siempre hay otro. Una plataforma real toma su comisión de lo que tienes allí.",
+  "Stop paying today, even if they threaten that you lose everything.":
+    "Deja de pagar hoy, aunque amenacen con que lo pierdes todo.",
+  "Save the messages, addresses and links to the transactions, and then block them.":
+    "Guarda los mensajes, las direcciones y los enlaces a las transacciones, y después bloquea.",
+  "Tell your bank and your exchange, and report it to the police.":
+    "Avisa a tu banco y a tu plataforma, y denúncialo a la policía.",
+  "Expect a second scam. People who offer to get your money back, for a fee, often work with the first ones.":
+    "Cuenta con una segunda estafa. Quienes ofrecen recuperar tu dinero a cambio de un pago suelen trabajar con los primeros.",
+  "They threaten me, or want to show my pictures to others":
+    "Me amenazan, o quieren enseñar mis fotos a otras personas",
+  "Don't pay, and don't stay alone with it": "No pagues, y no te quedes a solas con esto",
+  "Whoever pays is asked for more. The police know this, and you did nothing wrong.":
+    "A quien paga le piden más. La policía lo conoce, y tú no hiciste nada malo.",
+  "Save what they wrote, and then stop answering.":
+    "Guarda lo que escribieron, y después deja de responder.",
+  "Report them to the app or website, and ask it to take the pictures down.":
+    "Denúncialo a la aplicación o al sitio web, y pide que retiren las fotos.",
+  "Go to the police. They see this every day.": "Ve a la policía. Ven esto todos los días.",
+  "Talk to someone you trust today. If it gets too much, call a crisis line in your country.":
+    "Habla hoy con alguien de confianza. Si te supera, llama a una línea de ayuda en crisis de tu país.",
+  "It is happening to someone close to me": "Le está pasando a alguien cercano",
+  "Be on their side": "Ponte de su lado",
+  "They trust that person, and may be ashamed. Whoever is told that they are stupid stops talking.":
+    "Confía en esa persona, y puede que le dé vergüenza. A quien le dicen que es tonto deja de hablar.",
+  "Ask questions instead of proving it. Have you met? Could you take all of the money out today?":
+    "Haz preguntas en lugar de demostrarlo. ¿Se han visto? ¿Podrías sacar hoy todo el dinero?",
+  "Look at this page together, or at a report about someone it happened to.":
+    "Miren juntos esta página, o un reportaje sobre alguien a quien le pasó.",
+  "Suggest a test: taking out the whole amount. The excuse that follows often says it all.":
+    "Propón una prueba: sacar todo el dinero. La excusa que sigue suele decirlo todo.",
+  "Is money going out right now? Call their bank with them. It can often hold a payment back.":
+    "¿Está saliendo dinero ahora mismo? Llamen juntos a su banco. A menudo puede retener un pago.",
+  "A message that seems meant for someone else, or a match on a dating app.":
+    "Un mensaje que parece dirigido a otra persona, o una coincidencia en una aplicación de citas.",
+  "Many kind messages, soon on WhatsApp or Telegram, but never a real meeting.":
+    "Muchos mensajes amables, pronto por WhatsApp o Telegram, pero nunca un encuentro de verdad.",
+  "They mention, almost by chance, how much they earn with crypto.":
+    "Mencionan, casi por casualidad, cuánto ganan con criptomonedas.",
+  "They help you with a first small amount, and let you take the profit out.":
+    "Te ayudan con un primer monto pequeño, y te dejan sacar la ganancia.",
+  "You put in much more. When you want it back, there is a tax, a fee or a problem.":
+    "Pones mucho más. Cuando quieres recuperarlo, hay un impuesto, una comisión o un problema.",
+  "In 2025, people reported $7.2 billion lost to crypto investment scams to the FBI. Many of them began with a friendly message. It happens to clever people, too.":
+    "En 2025, se denunciaron al FBI pérdidas de $7.2 mil millones por estafas de inversión en criptomonedas. Muchas empezaron con un mensaje amable. También les pasa a personas inteligentes.",
+  "It asks me for documents or answers": "Me pide documentos o respuestas",
+  "The usual reason, and it can be solved": "Es la razón habitual, y tiene solución",
+  "Exchanges must know who their customers are and where larger amounts come from. The law asks for it.":
+    "Las plataformas deben saber quiénes son sus clientes y de dónde vienen los montos grandes. Lo exige la ley.",
+  "Open the app or type the address yourself, and answer there. Never go through a link in an email, as it may be fake.":
+    "Abre la aplicación o escribe tú la dirección, y responde allí. Nunca uses un enlace de un correo, porque puede ser falso.",
+  "Send a clear picture of a valid ID, with all four corners. The name and address must match your account.":
+    "Envía una imagen clara de una identificación vigente, con las cuatro esquinas. El nombre y la dirección deben coincidir con tu cuenta.",
+  "Do they ask where the money comes from? A bank statement, a payslip or the receipt of a sale is usually enough.":
+    "¿Preguntan de dónde viene el dinero? Suele bastar un extracto del banco, un recibo de sueldo o el comprobante de una venta.",
+  "Answer truthfully, and write down the day and the number of your case.":
+    "Responde con la verdad, y anota el día y el número de tu caso.",
+  "I can't sign in any more": "Ya no puedo entrar",
+  "It may be protecting you": "Puede que te esté protegiendo",
+  "A new phone, a new password or a login from another place often locks an account for a while.":
+    "Un teléfono nuevo, una contraseña nueva o un acceso desde otro lugar suelen bloquear una cuenta por un tiempo.",
+  "Did you do that yourself? If not, change the password of your email first, as someone else may be in it.":
+    "¿Lo hiciste tú? Si no, cambia primero la contraseña de tu correo, porque otra persona puede estar dentro.",
+  "Use “Forgot password” or “Unlock account” on the exchange's own website, and follow each step.":
+    "Usa “Olvidé mi contraseña” o “Desbloquear cuenta” en el propio sitio de la plataforma, y sigue cada paso.",
+  "Then wait as long as it says. A second try often starts the wait again.":
+    "Después espera lo que indique. Un segundo intento suele reiniciar la espera.",
+  "Never look for a support number with a search engine. Those are often scammers.":
+    "Nunca busques un número de soporte en un buscador. Suelen ser de estafadores.",
+  "I can sign in, but can't send or take anything out":
+    "Puedo entrar, pero no enviar ni retirar nada",
+  "Something is being checked": "Están comprobando algo",
+  "After a new password, a new device or a fresh payment from your bank, many exchanges hold money for some days.":
+    "Tras una contraseña nueva, un dispositivo nuevo o un pago reciente de tu banco, muchas plataformas retienen el dinero unos días.",
+  "Look for a message in the app that says why, and until when.":
+    "Busca en la aplicación un mensaje que diga por qué, y hasta cuándo.",
+  "Did the money just come from your bank? Until it has really arrived, it often can't go out again.":
+    "¿El dinero acaba de llegar de tu banco? Hasta que haya llegado de verdad, muchas veces no puede volver a salir.",
+  "Try whether you can still sell and send the money to your own bank account. Some exchanges allow that.":
+    "Prueba si aún puedes vender y enviar el dinero a tu propia cuenta bancaria. Algunas plataformas lo permiten.",
+  "Did a payment come in from an address you don't know well? Say what it was for, and send the link to it.":
+    "¿Entró un pago desde una dirección que no conoces bien? Di para qué era, y envía el enlace.",
+  "I sent everything, but nothing happens": "Lo envié todo, pero no pasa nada",
+  "Now make it a formal complaint": "Preséntalo ahora como reclamación formal",
+  "A complaint goes to other people than a question to the support, and they usually have to answer in time.":
+    "Una reclamación llega a otras personas que una pregunta al soporte, y normalmente tienen que responder a tiempo.",
+  "Take pictures of your balance, your last payments and every message, with the date.":
+    "Toma capturas de tu saldo, de tus últimos pagos y de cada mensaje, con la fecha.",
+  "Look for “Complaints” on the exchange's website or in its terms, and write there. Put the word complaint in the first line.":
+    "Busca “Reclamaciones” en el sitio de la plataforma o en sus condiciones, y escribe allí. Pon la palabra reclamación en la primera línea.",
+  "Ask three things: what is the reason, what do you still need from me, and by when will it be solved?":
+    "Pregunta tres cosas: ¿cuál es el motivo, qué más necesitan de mí y para cuándo estará resuelto?",
+  "No good answer? Then go to the authority. You find it below.":
+    "¿No hay una buena respuesta? Entonces acude a la autoridad. La encuentras abajo.",
+  "It is closing my account for good": "Va a cerrar mi cuenta para siempre",
+  "It may do so, but the money is still yours": "Puede hacerlo, pero el dinero sigue siendo tuyo",
+  "Exchanges can end a contract and often don't say why. What you own there has to come back to you, unless a court or the law holds it.":
+    "Las plataformas pueden terminar un contrato, y a menudo no dicen por qué. Lo que tienes allí debe volver a ti, salvo que un juez o la ley lo retenga.",
+  "Take everything out before the last day it names. After that, it gets much slower.":
+    "Saca todo antes del último día que indique. Después es mucho más lento.",
+  "Send a small amount to your new address first, and then the rest.":
+    "Envía primero un monto pequeño a tu nueva dirección, y después el resto.",
+  "Download all your purchases and sales now. You need them for your taxes, and can't get them later.":
+    "Descarga ahora todas tus compras y ventas. Las necesitas para tus impuestos, y después no podrás conseguirlas.",
+  "Can't you take it out? Then write a formal complaint, and go to the authority after that.":
+    "¿No puedes sacarlo? Entonces presenta una reclamación formal, y después acude a la autoridad.",
+  "I have to pay something to unlock it": "Tengo que pagar algo para desbloquearla",
+  "That is a scam": "Es una estafa",
+  "No real exchange wants a payment, a tax or a deposit to unlock an account. The exchange itself may be fake.":
+    "Ninguna plataforma real pide un pago, un impuesto o un depósito para desbloquear una cuenta. La propia plataforma puede ser falsa.",
+  "Don't pay, and don't send your recovery phrase or a code.":
+    "No pagues, y no envíes tu frase de recuperación ni un código.",
+  "Did the message come by email, text or phone? Then open the real app yourself. Your account may be fine.":
+    "¿El mensaje llegó por correo, SMS o teléfono? Entonces abre tú la aplicación real. Puede que tu cuenta esté bien.",
+  "Did someone you met online show you this exchange? Then your money is most likely gone, and more would be too.":
+    "¿Te enseñó esta plataforma alguien que conociste en internet? Entonces lo más probable es que tu dinero se haya perdido, y perderías más.",
+  "Save everything, and report it.": "Guárdalo todo, y denúncialo.",
+  "The consumer office CFPB sends your complaint to the company. Most answer within 15 days. The office in your state that oversees banks can help as well.":
+    "La oficina del consumidor CFPB envía tu reclamación a la empresa. La mayoría responde en 15 días. También puede ayudar la oficina de tu estado que supervisa los bancos.",
+  "Complain to the CFPB": "Reclamar ante la CFPB",
+  "European Union": "Unión Europea",
+  "Complaining to a crypto company is free, and it should decide within two months. After that, you can go to the authority of the country it is licensed in.":
+    "Reclamar a una empresa de criptomonedas es gratis, y debería decidir en dos meses. Después puedes acudir a la autoridad del país donde tiene su licencia.",
+  "The EU's rules for complaints": "Las reglas de la UE sobre reclamaciones",
+  Elsewhere: "En otros países",
+  "Look in the terms of the exchange for the authority that oversees it. The one in your country that oversees banks can tell you who is responsible.":
+    "Busca en las condiciones de la plataforma qué autoridad la supervisa. La que supervisa los bancos en tu país puede decirte quién es responsable.",
+  "The United States": "Estados Unidos",
+  "The US still taxes you, wherever you live":
+    "EE. UU. te sigue cobrando impuestos, vivas donde vivas",
+  "Citizens and people with a green card pay US tax on their gains all over the world, even after they moved.":
+    "Los ciudadanos y quienes tienen una green card pagan impuestos de EE. UU. por sus ganancias en todo el mundo, incluso después de mudarse.",
+  "Keep filing a US tax return each year, and report your sales in it.":
+    "Sigue presentando cada año una declaración en EE. UU., e incluye tus ventas.",
+  "Ask how tax you pay in the new country counts in the US, so that you don't pay twice.":
+    "Pregunta cómo cuenta en EE. UU. el impuesto que pagas en el nuevo país, para no pagar dos veces.",
+  "Do you want to give up your passport or green card? Get advice first. It can count as if you had sold everything.":
+    "¿Quieres renunciar a tu pasaporte o green card? Busca asesoría antes. Puede contar como si lo hubieras vendido todo.",
+  "An exchange in your new country may count as a foreign account that you have to report.":
+    "Una plataforma en tu nuevo país puede contar como una cuenta en el extranjero que debes declarar.",
+  "Leaving counts as if you had sold": "Irte cuenta como si hubieras vendido",
+  "Canada treats your coins as sold at their price on the day you leave, even if you keep them. A gain is taxed.":
+    "Canadá trata tus monedas como vendidas al precio del día en que te vas, aunque las conserves. La ganancia paga impuestos.",
+  "Write down what each coin was worth on the day you left, and what you paid for it.":
+    "Anota cuánto valía cada moneda el día en que te fuiste, y cuánto pagaste por ella.",
+  "Work out the tax before you go, as you need money for it, and not coins.":
+    "Calcula el impuesto antes de irte, porque para pagarlo necesitas dinero, no monedas.",
+  "You can ask to pay later, when you really sell. That has to be done by April 30 of the next year.":
+    "Puedes pedir pagarlo más tarde, cuando de verdad vendas. Hay que hacerlo antes del 30 de abril del año siguiente, ese día incluido.",
+  "Did you own more than $25,000 in Canadian dollars in all? Then you also have to hand in a list of it.":
+    "¿Tenías en total más de $25,000 en dólares canadienses? Entonces también debes entregar una lista de lo que tenías.",
+  "Leaving counts as if you had sold, unless you choose otherwise":
+    "Irte cuenta como si hubieras vendido, salvo que elijas otra cosa",
+  "Australia works out your gain at the price of the day on which you stop living there for tax. You can also choose to leave that out.":
+    "Australia calcula tu ganancia al precio del día en que dejas de vivir allí a efectos fiscales. También puedes elegir dejarla fuera.",
+  "Write down what each coin was worth on that day, and what you paid for it.":
+    "Anota cuánto valía cada moneda ese día, y cuánto pagaste por ella.",
+  "If you leave the gain out, Australia taxes the whole gain when you sell later, also what came after you left.":
+    "Si dejas fuera la ganancia, Australia grava toda la ganancia cuando vendas, también la posterior a tu salida.",
+  "Compare both with a tax adviser before you hand in your tax return for that year.":
+    "Compara ambas opciones con un asesor fiscal antes de presentar la declaración de ese año.",
+  "Being away for a while isn't the same as leaving. Find out first whether you still count as living there.":
+    "Estar fuera un tiempo no es lo mismo que irse. Averigua primero si aún cuentas como residente allí.",
+  "It depends on how long you had the coins": "Depende de cuánto tiempo tuviste las monedas",
+  "Leaving counts as a sale at the price of that day. Coins you had for 365 days or more are left out.":
+    "Irte cuenta como una venta al precio de ese día. Las monedas que tuviste 365 días o más quedan fuera.",
+  "Find out for each purchase on which day it was. That decides everything here.":
+    "Averigua de qué día es cada compra. Aquí eso lo decide todo.",
+  "If some coins are almost a year old, a later moving day can save tax.":
+    "Si algunas monedas tienen casi un año, mudarte más tarde puede ahorrar impuestos.",
+  "Keep the proof of those days, as you may be asked for it years later.":
+    "Guarda las pruebas de esos días, porque te las pueden pedir años después.",
+  "Autoridade Tributária": "Autoridade Tributária",
+  "The United Kingdom": "Reino Unido",
+  "Leaving isn't taxed, but coming back soon can be":
+    "Irte no paga impuestos, pero volver pronto puede pagarlos",
+  "Did you live there for at least 4 of the last 7 tax years, and do you come back within 5 years? Then gains from in between can be taxed.":
+    "¿Viviste allí al menos 4 de los últimos 7 años fiscales y vuelves antes de 5 años? Entonces las ganancias de ese tiempo pueden pagar impuestos.",
+  "Find out from which day you no longer count as living there for tax. It isn't always the day you fly.":
+    "Averigua desde qué día ya no cuentas como residente a efectos fiscales. No siempre es el día en que tomas el avión.",
+  "Do you want to sell while you are away? Think first about whether you may come back.":
+    "¿Quieres vender mientras estás fuera? Piensa antes si es posible que vuelvas.",
+  "Tell the tax office that you leave, and keep the proof of your moving day.":
+    "Avisa a la oficina de impuestos de que te vas, y guarda la prueba del día de tu mudanza.",
+  "Ask one question before you go": "Haz una pregunta antes de irte",
+  "Is there a tax on leaving, and does it count for coins? Germany, France and Spain, for example, have one for shares in companies, but not for coins you hold yourself.":
+    "¿Hay un impuesto por irse, y cuenta para las monedas? Alemania, Francia y España, por ejemplo, tienen uno para participaciones en empresas, pero no para monedas que guardas tú mismo.",
+  "Ask a tax adviser or the tax office, and get the answer in writing. Such rules change often.":
+    "Pregunta a un asesor fiscal o a la oficina de impuestos, y pide la respuesta por escrito. Estas reglas cambian a menudo.",
+  "Ask the same in the new country: does it count from the price you once paid, or from the day you arrive?":
+    "Pregunta lo mismo en el nuevo país: ¿cuenta desde el precio que pagaste, o desde el día en que llegas?",
+  "Is the tax lower where you live now? Then it can be better to sell before you move, and the other way around.":
+    "¿El impuesto es más bajo donde vives ahora? Entonces puede convenir vender antes de mudarte, y al revés.",
+  "Find out from which day you count as living in the new country. That day decides who may tax you.":
+    "Averigua desde qué día cuentas como residente en el nuevo país. Ese día decide quién puede cobrarte impuestos.",
+  "Download all purchases and sales from every exchange. After you close an account, you often can't.":
+    "Descarga todas las compras y ventas de cada plataforma. Después de cerrar una cuenta, muchas veces ya no se puede.",
+  "Ask each exchange whether it works in the new country. Some close your account, or stop offering some coins.":
+    "Pregunta a cada plataforma si funciona en el nuevo país. Algunas cierran tu cuenta, o dejan de ofrecer ciertas monedas.",
+  "Take open orders back and empty the cash in your account before you change your country. Some exchanges want that.":
+    "Cancela las órdenes abiertas y vacía el dinero de tu cuenta antes de cambiar de país. Algunas plataformas lo exigen.",
+  "Tell the exchange your new address once you live there. Pretending to be in the old country can get your account locked.":
+    "Da a la plataforma tu nueva dirección en cuanto vivas allí. Fingir que sigues en el país anterior puede hacer que bloqueen tu cuenta.",
+  "Keep your old phone number until every account has the new one. Otherwise the codes go to a number you no longer have.":
+    "Conserva tu número de teléfono anterior hasta que todas las cuentas tengan el nuevo. Si no, los códigos irán a un número que ya no tienes.",
+  "Coins in a wallet of your own move with you. Take your recovery phrase in your hand luggage, and don't send it by mail or email.":
+    "Las monedas de tu propia billetera se mudan contigo. Lleva tu frase de recuperación en el equipaje de mano, y no la envíes por correo ni por email.",
+  "Write down the price of each coin on the day you leave and on the day you arrive.":
+    "Anota el precio de cada moneda el día en que te vas y el día en que llegas.",
+  "More than a year": "Más de un año",
+  "A year or less": "Un año o menos",
+  "Type the address of the charity yourself. Scammers copy whole websites and change only the address for the coins.":
+    "Escribe tú mismo la dirección de la organización. Los estafadores copian sitios enteros y solo cambian la dirección para las monedas.",
+  "Look it up in the list of your country's tax office. In the US, only a gift to one on that list counts for your taxes.":
+    "Búscala en la lista de la oficina de impuestos de tu país. En EE. UU., para tus impuestos solo cuenta un donativo a una de esa lista.",
+  "Did someone ask you by phone, message or in a video of a famous person? Hang up, and go to the charity's own website.":
+    "¿Te lo pidieron por teléfono, por mensaje o en un video de una persona famosa? Cuelga, y ve al sitio de la propia organización.",
+  "Ask which coins it takes, and on which network. What goes to the wrong network is often lost.":
+    "Pregunta qué monedas acepta, y en qué red. Lo que va a la red equivocada suele perderse.",
+  "Send a small amount first. Nobody can undo a gift in crypto.":
+    "Envía primero un monto pequeño. Nadie puede deshacer un donativo en criptomonedas.",
+  "Ask for a receipt with the day, the coin and the number of coins.":
+    "Pide un recibo con el día, la moneda y la cantidad.",
+  "For $250 or more, you need that receipt in writing before you file your taxes.":
+    "A partir de $250, necesitas ese recibo por escrito antes de presentar tus impuestos.",
+  "Above $500, a form called 8283 goes with your tax return.":
+    "Por encima de $500, un formulario llamado 8283 va con tu declaración.",
+  "Above $5,000, you need an appraisal by an expert, even though everyone can look up the price.":
+    "Por encima de $5,000, necesitas la valoración de un experto, aunque cualquiera pueda consultar el precio.",
+  "Without listing your deductions one by one, only gifts of money count since 2026, up to $1,000, or $2,000 for a couple. Coins don't.":
+    "Si no detallas tus deducciones una por una, desde 2026 solo cuentan los donativos en dinero, hasta $1,000, o $2,000 para una pareja. Las monedas no.",
+  "Money or digital dollars, such as USDC": "Dinero o dólares digitales, como USDC",
+  "Coins that go up and down, such as Bitcoin": "Monedas que suben y bajan, como Bitcoin",
+  "Someone I met online wants me to invest in crypto":
+    "Alguien que conocí en internet quiere que invierta en criptomonedas",
+  "Is someone from a dating app or a chat telling you about crypto? See how this scam usually goes, and what to do at each step.":
+    "¿Alguien de una aplicación de citas o de un chat te habla de criptomonedas? Mira cómo suele ir esta estafa, y qué hacer en cada paso.",
+  "How this scam usually goes, and what to do at each step":
+    "Cómo suele ir esta estafa, y qué hacer en cada paso",
+  "How far has it gone?": "¿Hasta dónde ha llegado?",
+  "How it usually goes": "Cómo suele ir",
+  "Crypto exchange locked my account: what now?": "Una plataforma bloqueó mi cuenta: ¿y ahora qué?",
+  "Why an exchange locks or limits an account, what to send, how long to wait, and where to complain when it doesn't answer.":
+    "Por qué una plataforma bloquea o limita una cuenta, qué enviar, cuánto esperar y dónde reclamar cuando no responde.",
+  "Why it happens, what to send, and where to complain":
+    "Por qué pasa, qué enviar y dónde reclamar",
+  "What does the exchange say?": "¿Qué dice la plataforma?",
+  "If it doesn't answer": "Si no responde",
+  "Moving to another country with crypto": "Mudarse a otro país con criptomonedas",
+  "What to sort out before you move: which countries tax your coins when you leave, what happens to your exchange accounts, and what to write down.":
+    "Qué resolver antes de mudarte: qué países cobran impuestos por tus monedas al irte, qué pasa con tus cuentas en plataformas y qué anotar.",
+  "What to sort out for your coins, accounts and taxes before you go":
+    "Qué resolver con tus monedas, cuentas e impuestos antes de irte",
+  "Which country are you leaving?": "¿De qué país te vas?",
+  "This is no tax advice. With larger amounts, ask an adviser who knows both countries.":
+    "Esto no es asesoría fiscal. Con montos grandes, consulta a un asesor que conozca ambos países.",
+  "Before you go, wherever you live": "Antes de irte, vivas donde vivas",
+  "Give crypto to charity: coins or money?": "Donar criptomonedas: ¿monedas o dinero?",
+  "See whether giving the coins themselves leaves more for the charity than selling them first, how to check a charity, and which papers you need.":
+    "Mira si donar las propias monedas deja más para la organización que venderlas antes, cómo comprobar una organización y qué papeles necesitas.",
+  "Give the coins themselves": "Dona las propias monedas",
+  "If you sold them first, {0} would go to tax. The charity pays no tax when it sells them, and you can usually deduct their full value.":
+    "Si las vendieras antes, {0} se irían en impuestos. La organización no paga impuestos al venderlas, y normalmente puedes deducir su valor completo.",
+  "Wait until you had them for more than a year, if you can":
+    "Si puedes, espera a tenerlas más de un año",
+  "Until then, you can only deduct what you once paid for the coins, and not what they are worth now.":
+    "Hasta entonces, solo puedes deducir lo que pagaste por las monedas, y no lo que valen ahora.",
+  "Sell first, and give the money": "Vende primero, y dona el dinero",
+  "These coins are worth less than you paid. If you sell them yourself, you can use the loss for your taxes. If you give them away, it is gone.":
+    "Estas monedas valen menos de lo que pagaste. Si las vendes tú, puedes usar la pérdida en tus impuestos. Si las regalas, se pierde.",
+  "It makes no difference for your taxes": "Para tus impuestos da igual",
+  "Without tax on a sale, do what is easier for you and the charity.":
+    "Sin impuesto por una venta, haz lo que sea más fácil para ti y para la organización.",
+  "The charity gets, if you give the coins": "Recibe la organización, si donas las monedas",
+  "If you sell, pay the tax and give the rest": "Si vendes, pagas el impuesto y donas el resto",
+  "These are the rules in the US. In other countries, giving coins away can count as a sale. Ask before you send.":
+    "Estas son las reglas de EE. UU. En otros países, regalar monedas puede contar como una venta. Pregunta antes de enviarlas.",
+  "Coins or money, how to check the charity, and which papers you need":
+    "Monedas o dinero, cómo comprobar la organización y qué papeles necesitas",
+  "What the coins are worth now, in {0}": "Lo que valen ahora las monedas, en {0}",
+  "What you paid for them, in {0}": "Lo que pagaste por ellas, en {0}",
+  "Your tax on profits, in %": "Tu impuesto sobre las ganancias, en %",
+  "How long have you had them?": "¿Cuánto tiempo hace que las tienes?",
+  "Is it a real charity?": "¿Es una organización de verdad?",
+  "The US list of charities": "La lista de organizaciones de EE. UU.",
+  "Papers for your taxes in the US": "Papeles para tus impuestos en EE. UU.",
+  "What the US tax office says about giving coins":
+    "Lo que dice la oficina de impuestos de EE. UU. sobre donar monedas",
+  "What paying with a crypto card really brings or costs in a year, with its fees and taxes, compared with your normal card.":
+    "Lo que de verdad da o cuesta en un año pagar con una tarjeta cripto, con sus comisiones e impuestos, comparado con tu tarjeta normal.",
+  "The crypto card brings you {0} more a year": "La tarjeta cripto te da {0} más al año",
+  "Only as long as it keeps paying that much back. Many cards lowered it after a while.":
+    "Solo mientras siga devolviendo tanto. Muchas tarjetas lo bajaron con el tiempo.",
+  "Your normal card is better by {0} a year": "Tu tarjeta normal es mejor por {0} al año",
+  "With the numbers you entered, the crypto card isn't worth it.":
+    "Con los números que escribiste, la tarjeta cripto no vale la pena.",
+  "It makes no real difference": "No hay una diferencia real",
+  "Then your normal card is easier, as there is less to keep track of.":
+    "Entonces tu tarjeta normal es más fácil, porque hay menos que controlar.",
+  "Crypto card": "Tarjeta cripto",
+  "Your normal card": "Tu tarjeta normal",
+  "is what it costs you in a year": "es lo que te cuesta en un año",
+  "is what you get in a year": "es lo que recibes en un año",
+  "This includes {0} of tax on the profit of the coins you spend.":
+    "Esto incluye {0} de impuestos sobre la ganancia de las monedas que gastas.",
+  "What it brings or costs in a year, next to your normal card":
+    "Lo que da o cuesta en un año, junto a tu tarjeta normal",
+  "What you spend in a month, in {0}": "Lo que gastas al mes, en {0}",
+  "What the crypto card costs in a month, in {0}": "Lo que cuesta la tarjeta cripto al mes, en {0}",
+  "What it pays back, in %": "Lo que devuelve, en %",
+  "What your normal card pays back, in %": "Lo que devuelve tu tarjeta normal, en %",
+  "What would you pay with?": "¿Con qué pagarías?",
+  "About your coins": "Sobre tus monedas",
+  "What is lost when the card sells coins, in %":
+    "Lo que se pierde cuando la tarjeta vende monedas, en %",
+  "How far your coins are up since you bought them, in %":
+    "Cuánto han subido tus monedas desde que las compraste, en %",
+  "“No fees” is rarely the whole story. Many cards sell your coins below the market price, and don't say by how much.":
+    "“Sin comisiones” rara vez es toda la verdad. Muchas tarjetas venden tus monedas por debajo del precio de mercado, y no dicen por cuánto.",
+  "In the US and many other countries, each payment with coins is a sale. Every coffee then belongs in your tax return.":
+    "En EE. UU. y muchos otros países, cada pago con monedas es una venta. Entonces cada café va en tu declaración de impuestos.",
+  "Look for what else it costs: loading the card, paying abroad, cash from a machine, and months in which you don't use it.":
+    "Mira qué más cuesta: cargar la tarjeta, pagar en el extranjero, sacar efectivo de un cajero y los meses en que no la usas.",
+  "Is the reward paid in the card's own coin? Then it is worth only what that coin is worth when you sell it.":
+    "¿La recompensa se paga en la moneda de la propia tarjeta? Entonces solo vale lo que valga esa moneda cuando la vendas.",
+  "Do you have to lock coins away for a higher reward? If their price falls, that can cost far more than the card ever brings.":
+    "¿Tienes que bloquear monedas para una recompensa mayor? Si su precio cae, puede costar mucho más de lo que la tarjeta dará jamás.",
+  "What is on such a card is usually not protected like money at a bank. Keep only what you will soon spend there.":
+    "Lo que hay en una tarjeta así no suele estar protegido como el dinero en un banco. Ten allí solo lo que vayas a gastar pronto.",
 };

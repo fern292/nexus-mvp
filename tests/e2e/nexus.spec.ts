@@ -4366,3 +4366,47 @@ test("sending money abroad by crypto or the usual way", async ({ page }, { proje
   await page.getByLabel("Their currency").selectOption("EUR");
   await expect(answer).toContainText("€");
 });
+
+test("help with someone met online, a locked account and moving abroad", async ({ page }, {
+  project,
+}) => {
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.goto("/market/met-online");
+  await page.getByLabel("I put money in, and I can see my profit grow").check();
+  await expect(answer).toContainText("That profit is only a number on their website");
+  await expect(answer.getByRole("link", { name: "How FBI explains it" })).toBeVisible();
+  await shot(page, "met-online", project.name);
+  await page.goto("/market/account-locked");
+  await page.getByLabel("I have to pay something to unlock it").check();
+  await expect(answer).toContainText("That is a scam");
+  await expect(page.getByRole("link", { name: "Complain to the CFPB" })).toBeVisible();
+  await shot(page, "account-locked", project.name);
+  await page.goto("/market/moving-abroad");
+  await page.getByLabel("Canada", { exact: true }).check();
+  await expect(answer).toContainText("Leaving counts as if you had sold");
+  await shot(page, "moving-abroad", project.name);
+});
+
+test("giving coins or money to charity", async ({ page }, { project }) => {
+  await page.goto("/market/give-to-charity");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("$120.00 would go to tax");
+  await expect(answer).toContainText("$880.00");
+  await shot(page, "give-to-charity", project.name);
+  await page.getByLabel("A year or less").check();
+  await expect(answer).toContainText("Wait until you had them for more than a year");
+  await page.getByLabel("What you paid for them, in USD").fill("1,500");
+  await expect(answer).toContainText("Sell first, and give the money");
+});
+
+test("a crypto card next to a normal one", async ({ page }, { project }) => {
+  await page.goto("/market/crypto-card");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("The crypto card brings you $60.00 more a year");
+  await page.getByLabel(/^Coins that go up and down/).check();
+  await expect(answer).toContainText("It makes no real difference");
+  await page.getByLabel(/^How far your coins are up/).fill("100");
+  await expect(answer).toContainText("Your normal card is better by $450.00 a year");
+  await expect(answer).toContainText("is what it costs you in a year");
+  await shot(page, "crypto-card", project.name);
+});

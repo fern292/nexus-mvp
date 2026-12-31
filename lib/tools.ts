@@ -17,6 +17,11 @@ import { STUCK_PAYMENT } from "@/lib/stuck-payment";
 import { INHERITED } from "@/lib/inherited";
 import { TOO_GOOD } from "@/lib/too-good";
 import { SEND_ABROAD } from "@/lib/send-abroad";
+import { MET_ONLINE } from "@/lib/met-online";
+import { ACCOUNT_LOCKED } from "@/lib/account-locked";
+import { MOVING } from "@/lib/moving";
+import { CHARITY } from "@/lib/charity";
+import { CRYPTO_CARD } from "@/lib/crypto-card";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -327,6 +332,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SEND_ABROAD,
         name: "Send money abroad",
         about: "What arrives by crypto, and by a regular money transfer.",
+      },
+      {
+        href: MET_ONLINE,
+        name: "Someone I met online wants me to invest",
+        about: "How this scam usually goes, and what to do at each step.",
+      },
+      {
+        href: ACCOUNT_LOCKED,
+        name: "My exchange locked my account",
+        about: "Why it happens, what to send, and where to complain.",
+      },
+      {
+        href: MOVING,
+        name: "I'm moving to another country",
+        about: "What to sort out for your coins, accounts and taxes before you go.",
+      },
+      {
+        href: CHARITY,
+        name: "Give crypto to charity",
+        about: "Coins or money, how to check the charity, and which papers you need.",
+      },
+      {
+        href: CRYPTO_CARD,
+        name: "Is a crypto card worth it?",
+        about: "What it brings or costs in a year, next to your normal card.",
       },
       {
         href: SCAMMED,
