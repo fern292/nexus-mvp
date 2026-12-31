@@ -12,6 +12,7 @@ import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
@@ -82,6 +83,7 @@ const PAGES = new Set([
   INFLATION,
   SPENT,
   FIXING,
+  SET_ASIDE,
   WHERE_KEPT,
   "/portfolio/compare",
   "/portfolio/fees",

@@ -4081,11 +4081,11 @@ export const es: Words = {
     "Lo que falta en tus registros, con un botón para corregir cada cosa.",
   "What did your {0} cost?": "¿Cuánto te costó tu {0}?",
   "Nobody wrote down buying {0} of it. Until then your gain or loss leaves it out, and selling it would look like pure gain in a tax report.":
-    "No está anotada la compra de {0}. Hasta entonces, tu ganancia o pérdida no los cuenta, y al venderlos parecerían pura ganancia en un informe de impuestos.",
+    "No está anotada la compra de {0}. Hasta entonces, tu ganancia o pérdida no los cuenta, y al venderlos parecerían pura ganancia en un informe fiscal.",
   "Add the purchase": "Agregar la compra",
   "When did you buy the {0} you sold?": "¿Cuándo compraste el {0} que vendiste?",
   "You sold {0} more than you wrote down buying before it. Without that purchase the gain looks too high in a tax report.":
-    "Vendiste {0} más de lo que anotaste haber comprado antes. Sin esa compra, la ganancia parece demasiado alta en un informe de impuestos.",
+    "Vendiste {0} más de lo que anotaste haber comprado antes. Sin esa compra, la ganancia parece demasiado alta en un informe fiscal.",
   "Where did your {0} go?": "¿Adónde fue tu {0}?",
   "Your purchases and sales leave {0} more than you have. Maybe you sold them, or they are in a place Folioheron doesn't know yet.":
     "Tus compras y ventas dejan {0} más de lo que tienes. Quizás los vendiste, o están en un lugar que Folioheron aún no conoce.",
@@ -4123,4 +4123,50 @@ export const es: Words = {
   "Your alerts": "Tus alertas",
   "None went off.": "No se activó ninguna.",
   "See all {0}": "Ver las {0}",
+  "Money to set aside for taxes": "Dinero que apartar para impuestos",
+  "An estimate of what this year's sales may cost you.":
+    "Una estimación de lo que pueden costarte las ventas de este año.",
+  "How much should I set aside?": "¿Cuánto debería apartar?",
+  "What your sales and rewards may cost you, so that the money is there.":
+    "Lo que pueden costarte tus ventas y recompensas, para que el dinero esté ahí.",
+  "Your tax rate": "Tu tipo de impuesto",
+  "On your income": "Sobre tus ingresos",
+  "On your gains": "Sobre tus ganancias",
+  "On coins kept for more than a year": "Sobre monedas guardadas más de un año",
+  "Type a number from 0 to 100.": "Escribe un número de 0 a 100.",
+  "These are only a start. Type your own: the rate on the last part of your income, which is on your last tax return. It stays in this browser.":
+    "Esto es solo un punto de partida. Escribe el tuyo: el que se aplica a la última parte de tus ingresos, que está en tu última declaración. Se queda en este navegador.",
+  "Gains that are taxed": "Ganancias que pagan impuestos",
+  "Gains on coins kept for a year or less": "Ganancias de monedas guardadas un año o menos",
+  "Gains on coins kept for more than a year": "Ganancias de monedas guardadas más de un año",
+  "Half of your gains": "La mitad de tus ganancias",
+  "{0} so far": "{0} hasta ahora",
+  "Last tax year, {0}": "Último año fiscal, {0}",
+  "{0} at {1}": "{0} al {1}",
+  "Nothing you wrote down for this year is taxed.":
+    "Nada de lo que anotaste para este año paga impuestos.",
+  "Some sales have no purchase written down, so they aren't in this. <0>Put that right</0>":
+    "Algunas ventas no tienen una compra anotada, así que no están incluidas. <0>Corregirlo</0>",
+  "This is an estimate. Folioheron only knows the sales and rewards you wrote down, not the rest of your income, your deductions or what you paid already.":
+    "Es una estimación. Folioheron solo conoce las ventas y recompensas que anotaste, no el resto de tus ingresos, tus deducciones ni lo que ya pagaste.",
+  "A good habit: after each sale, move this much to a savings account in your own currency. Coins can fall before the tax is due, and the tax doesn't fall with them.":
+    "Una buena costumbre: después de cada venta, pasa esta cantidad a una cuenta de ahorro en tu propia moneda. Las criptomonedas pueden caer antes de que toque pagar, y el impuesto no cae con ellas.",
+  "Most people pay 15% on coins they kept for more than a year. It is 0% with a low income and 20% with a very high one. Your state may want its own part, so add that to both rates.":
+    "La mayoría paga el 15% por las monedas que guardó más de un año. Es el 0% con ingresos bajos y el 20% con ingresos muy altos. Tu estado puede querer su parte, así que súmala a los dos tipos.",
+  "In Canada half of a gain is added to your income. The rate differs by province.":
+    "En Canadá, la mitad de una ganancia se suma a tus ingresos. El tipo cambia según la provincia.",
+  "Gains are taxed at 18%, or at 24% above the basic rate band. The first {0} of all your gains in a year is already left out here.":
+    "Las ganancias pagan el 18%, o el 24% por encima del tramo básico. Aquí ya se descuentan los primeros {0} de todas tus ganancias del año.",
+  "Below the yearly limit for private sales nothing is taxed, and rewards are free below {0}. Both are left out here. Your other income of the same kind counts toward them too.":
+    "Por debajo del límite anual para ventas privadas no se paga nada, y las recompensas están libres por debajo de {0}. Aquí ya se tienen en cuenta ambos. Tus otros ingresos del mismo tipo también cuentan para esos límites.",
+  "The discount for coins you kept for 12 months or more is already taken off. Your rate depends on your income, and 2% for Medicare usually comes on top.":
+    "El descuento por monedas guardadas 12 meses o más ya está aplicado. Tu tipo depende de tus ingresos, y normalmente se suma un 2% para Medicare.",
+  "Spain taxes savings income in steps, from 19% to 30%, which are worked out here. Interest and dividends you get go up the same steps, so with those it can be more.":
+    "España grava las rentas del ahorro por tramos, del 19% al 30%, que aquí ya se calculan. Los intereses y dividendos que recibes suben por los mismos tramos, así que con ellos puede ser más.",
+  "The flat tax on gains is 31.4%. Rewards are usually taxed like your other income, with social charges on top.":
+    "El impuesto único sobre las ganancias es del 31,4%. Las recompensas suelen pagar como tus otros ingresos, más cargas sociales.",
+  "Portugal taxes gains on coins you kept for less than 365 days at 28%.":
+    "Portugal grava al 28% las ganancias de monedas guardadas menos de 365 días.",
+  "Brazil wants the tax by the last working day of the month after the sale, so don't wait for the end of the year. Above R$5 million of gains in a month the rate goes up.":
+    "Brasil quiere el impuesto antes del último día hábil del mes siguiente a la venta, así que no esperes al final del año. Con más de R$5 millones de ganancias en un mes, el tipo sube.",
 };

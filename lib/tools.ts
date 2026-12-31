@@ -6,6 +6,7 @@ import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
@@ -282,6 +283,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: "/portfolio/losses",
         name: "Losses you could use",
         about: "Coins you could sell at a loss to pay less tax.",
+      },
+      {
+        href: SET_ASIDE,
+        name: "Money to set aside for taxes",
+        about: "An estimate of what this year's sales may cost you.",
       },
       {
         href: "/portfolio/taxes",

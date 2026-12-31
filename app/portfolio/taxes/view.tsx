@@ -4,6 +4,7 @@ import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { useState } from "react";
 import { Icon, TokenMark } from "@/components/icons";
+import { MethodChoice } from "@/components/MethodChoice";
 import {
   cardClass,
   Change,
@@ -36,22 +37,11 @@ import {
   SWAP_NOTE,
   type TaxMethod,
 } from "@/lib/tax-report";
+import { SET_ASIDE } from "@/lib/set-aside";
 import { useTaxMethod } from "@/lib/use-tax-method";
 
 const STEP = 50;
 type Lot = TaxReport["lots"][number];
-
-const METHODS: Array<{ value: TaxMethod; label: string }> = [
-  { value: "first", label: "First bought, first sold" },
-  { value: "average", label: "Average cost" },
-  { value: "uk", label: "UK rules" },
-  { value: "germany", label: "German rules" },
-  { value: "australia", label: "Australian rules" },
-  { value: "spain", label: "Spanish rules" },
-  { value: "france", label: "French rules" },
-  { value: "portugal", label: "Portuguese rules" },
-  { value: "brazil", label: "Brazilian rules" },
-];
 
 /** Those that aren't named after a currency. */
 const TITLES: Partial<Record<TaxMethod, string>> = {
@@ -909,6 +899,9 @@ export function TaxView() {
         <Link href={`/guides/${taxGuideOf(method)}`} className={linkClass}>
           {tr("How do these taxes work?")}
         </Link>
+        <Link href={SET_ASIDE} className={linkClass}>
+          {tr("How much should I set aside?")}
+        </Link>
         {report && report.years.length > 0 && (
           <a
             href={`/api/export?as=tax&year=${report.year}&method=${method}&currency=${report.currency}`}
@@ -920,22 +913,14 @@ export function TaxView() {
         )}
       </PageHeader>
       <div>
-        <div role="group" aria-label={tr("How the cost counts")} className="flex flex-wrap gap-2">
-          {METHODS.map(({ value, label }) => (
-            <button
-              key={value}
-              onClick={() => {
-                setMethod(value);
-                setAsked(null);
-                setYear(null);
-              }}
-              aria-pressed={value === method}
-              className={`${secondaryButton} aria-pressed:bg-ink aria-pressed:text-on-accent`}
-            >
-              {tr(label)}
-            </button>
-          ))}
-        </div>
+        <MethodChoice
+          method={method}
+          onChoose={(value) => {
+            setMethod(value);
+            setAsked(null);
+            setYear(null);
+          }}
+        />
         <p className="mt-2 text-sm text-mute">
           {tr(
             "The United States counts the coins you bought first, and Canada the average cost. The other countries here have rules of their own."

@@ -2133,6 +2133,40 @@ test("someone who was away sees what happened since", async ({ page }, { project
   await expect(news).toHaveCount(0);
 });
 
+test("someone sees how much to set aside for taxes", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  const today = new Date().toISOString().slice(0, 10);
+  await page.goto("/portfolio/native");
+  await page.getByRole("button", { name: "Add a sale" }).click();
+  const form = page.getByRole("dialog");
+  await form.getByLabel(/^How much ETH did you sell/).fill("0.1");
+  await form.getByLabel(/^When did you sell it/).fill(today);
+  await form.getByLabel(/^What did you .* in total/).fill("90000");
+  await form.getByRole("button", { name: "Save sale" }).click();
+  await expect(form).toBeHidden();
+
+  await page.goto("/portfolio/taxes");
+  await page.getByRole("link", { name: "How much should I set aside?" }).click();
+  const year = page.getByRole("region", { name: `${today.slice(0, 4)} so far` });
+  const total = year.getByText(/^\$[\d,]+\.\d\d$/).first();
+  await expect(year.getByText(/^Gains on coins kept for/).first()).toBeVisible();
+  const before = await total.innerText();
+  await page.getByLabel("On your income").fill("50");
+  await page.getByLabel("On coins kept for more than a year").fill("40");
+  await expect(total).not.toHaveText(before);
+  const after = await total.innerText();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "set-aside", project.name);
+
+  await page.reload();
+  await expect(page.getByLabel("On your income")).toHaveValue("50");
+  await expect(total).toHaveText(after);
+  await page.getByRole("button", { name: "Spanish rules" }).click();
+  await expect(page.getByLabel("On your income")).toHaveCount(0);
+  await expect(year.getByText(/^€[\d,]+\.\d\d$/).first()).toBeVisible();
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2318,6 +2352,7 @@ for (const pages of [
     "portfolio/sell-plan",
     "portfolio/loans",
     "portfolio/fixing",
+    "portfolio/set-aside",
     "portfolio/inflation",
     "portfolio/targets",
     "portfolio/compare",

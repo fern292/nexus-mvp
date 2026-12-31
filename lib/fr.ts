@@ -4181,4 +4181,50 @@ export const fr: Words = {
   "Your alerts": "Vos alertes",
   "None went off.": "Aucune ne s'est déclenchée.",
   "See all {0}": "Voir les {0}",
+  "Money to set aside for taxes": "Argent à mettre de côté pour les impôts",
+  "An estimate of what this year's sales may cost you.":
+    "Une estimation de ce que les ventes de cette année peuvent vous coûter.",
+  "How much should I set aside?": "Combien mettre de côté ?",
+  "What your sales and rewards may cost you, so that the money is there.":
+    "Ce que vos ventes et récompenses peuvent vous coûter, pour que l'argent soit là.",
+  "Your tax rate": "Votre taux d'imposition",
+  "On your income": "Sur vos revenus",
+  "On your gains": "Sur vos gains",
+  "On coins kept for more than a year": "Sur les cryptos gardées plus d'un an",
+  "Type a number from 0 to 100.": "Saisissez un nombre de 0 à 100.",
+  "These are only a start. Type your own: the rate on the last part of your income, which is on your last tax return. It stays in this browser.":
+    "Ce n'est qu'un point de départ. Saisissez le vôtre : le taux sur la dernière tranche de vos revenus, indiqué sur votre dernier avis d'imposition. Il reste dans ce navigateur.",
+  "Gains that are taxed": "Gains imposés",
+  "Gains on coins kept for a year or less": "Gains sur les cryptos gardées un an ou moins",
+  "Gains on coins kept for more than a year": "Gains sur les cryptos gardées plus d'un an",
+  "Half of your gains": "La moitié de vos gains",
+  "{0} so far": "{0} jusqu'ici",
+  "Last tax year, {0}": "Dernière année fiscale, {0}",
+  "{0} at {1}": "{0} à {1}",
+  "Nothing you wrote down for this year is taxed.":
+    "Rien de ce que vous avez noté pour cette année n'est imposé.",
+  "Some sales have no purchase written down, so they aren't in this. <0>Put that right</0>":
+    "Certaines ventes n'ont pas d'achat noté, elles ne sont donc pas comptées. <0>Corriger cela</0>",
+  "This is an estimate. Folioheron only knows the sales and rewards you wrote down, not the rest of your income, your deductions or what you paid already.":
+    "C'est une estimation. Folioheron ne connaît que les ventes et récompenses que vous avez notées, pas le reste de vos revenus, vos déductions ni ce que vous avez déjà payé.",
+  "A good habit: after each sale, move this much to a savings account in your own currency. Coins can fall before the tax is due, and the tax doesn't fall with them.":
+    "Une bonne habitude : après chaque vente, placez cette somme sur un compte d'épargne dans votre propre monnaie. Les cryptos peuvent baisser avant l'échéance de l'impôt, et l'impôt ne baisse pas avec elles.",
+  "Most people pay 15% on coins they kept for more than a year. It is 0% with a low income and 20% with a very high one. Your state may want its own part, so add that to both rates.":
+    "La plupart des gens paient 15 % sur les cryptos gardées plus d'un an. C'est 0 % avec de faibles revenus et 20 % avec des revenus très élevés. Votre État peut demander sa part, ajoutez-la donc aux deux taux.",
+  "In Canada half of a gain is added to your income. The rate differs by province.":
+    "Au Canada, la moitié d'un gain s'ajoute à vos revenus. Le taux varie selon la province.",
+  "Gains are taxed at 18%, or at 24% above the basic rate band. The first {0} of all your gains in a year is already left out here.":
+    "Les gains sont imposés à 18 %, ou à 24 % au-delà de la tranche de base. Les premiers {0} de tous vos gains de l'année sont déjà déduits ici.",
+  "Below the yearly limit for private sales nothing is taxed, and rewards are free below {0}. Both are left out here. Your other income of the same kind counts toward them too.":
+    "Sous la limite annuelle des ventes privées, rien n'est imposé, et les récompenses sont exonérées en dessous de {0}. Les deux sont déjà pris en compte ici. Vos autres revenus du même type comptent aussi dans ces limites.",
+  "The discount for coins you kept for 12 months or more is already taken off. Your rate depends on your income, and 2% for Medicare usually comes on top.":
+    "La réduction pour les cryptos gardées 12 mois ou plus est déjà appliquée. Votre taux dépend de vos revenus, et 2 % pour Medicare s'ajoutent en général.",
+  "Spain taxes savings income in steps, from 19% to 30%, which are worked out here. Interest and dividends you get go up the same steps, so with those it can be more.":
+    "L'Espagne impose les revenus de l'épargne par tranches, de 19 % à 30 %, calculées ici. Vos intérêts et dividendes montent les mêmes tranches, donc avec eux cela peut être plus.",
+  "The flat tax on gains is 31.4%. Rewards are usually taxed like your other income, with social charges on top.":
+    "Le prélèvement forfaitaire sur les gains est de 31,4 %. Les récompenses sont en général imposées comme vos autres revenus, avec les prélèvements sociaux en plus.",
+  "Portugal taxes gains on coins you kept for less than 365 days at 28%.":
+    "Le Portugal impose à 28 % les gains sur les cryptos gardées moins de 365 jours.",
+  "Brazil wants the tax by the last working day of the month after the sale, so don't wait for the end of the year. Above R$5 million of gains in a month the rate goes up.":
+    "Le Brésil veut l'impôt au plus tard le dernier jour ouvré du mois suivant la vente, n'attendez donc pas la fin de l'année. Au-delà de 5 millions de réaux de gains en un mois, le taux augmente.",
 };
