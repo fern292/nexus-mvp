@@ -43,7 +43,7 @@ const hashCode = (email: string, code: string) =>
 
 function write(tr: Tr, code: string) {
   const lines = [
-    tr("Type this code in Folioheron. It works for {0} minutes.", MINUTES),
+    tr("You asked for this code to sign in to Folioheron. It works for {0} minutes.", MINUTES),
     tr("Never give it to anyone, also not to someone who says they are from Folioheron."),
     tr("If you didn't ask for it, you can ignore this email. Nobody gets in without the code."),
   ];
@@ -53,7 +53,8 @@ function write(tr: Tr, code: string) {
   return {
     subject,
     text: [code, ...lines].join("\n\n"),
-    html: `<div style="max-width:480px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1b2740"><p style="margin:0;font-size:18px;font-weight:bold">Folioheron</p><p style="margin:24px 0 0;font-size:36px;font-weight:bold;letter-spacing:6px">${code}</p>${lines.map(p).join("")}</div>`,
+    // A whole document in a named language, as filters trust loose pieces of HTML less.
+    html: `<!doctype html><html lang="${tr.language}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>${escapeHtml(subject)}</title></head><body style="margin:0"><div style="max-width:480px;margin:0 auto;padding:24px;font-family:Arial,sans-serif;color:#1b2740"><p style="margin:0;font-size:18px;font-weight:bold">Folioheron</p><p style="margin:24px 0 0;font-size:36px;font-weight:bold;letter-spacing:6px">${code}</p>${lines.map(p).join("")}</div></body></html>`,
   };
 }
 

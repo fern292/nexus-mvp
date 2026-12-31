@@ -2015,8 +2015,10 @@ export const fr: Words = {
     "Cette crypto n'est pas dans la liste. Connectez-vous pour l'ajouter par son adresse.",
   "Your email address": "Votre adresse e-mail",
   "Email me a code": "Envoyez-moi un code",
-  "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.":
-    "Nous avons envoyé un code à <0></0>. Cela peut prendre une minute. Regardez aussi dans vos courriers indésirables.",
+  "We sent a code to <0></0>. It can take a minute.":
+    "Nous avons envoyé un code à <0></0>. Cela peut prendre une minute.",
+  "Can't find it? Look in your spam or junk folder, and mark it there as not spam. Then the next one arrives in your inbox.":
+    "Vous ne le trouvez pas ? Regardez dans vos spams ou courriers indésirables et marquez-le comme « non-spam ». Le prochain arrivera alors dans votre boîte de réception.",
   "The 6 digits": "Les 6 chiffres",
   "Another address, or a new code": "Une autre adresse, ou un nouveau code",
   "or with your wallet": "ou avec votre portefeuille",
@@ -2048,8 +2050,8 @@ export const fr: Words = {
     "Cela fait beaucoup de codes. Utilisez le dernier reçu, ou réessayez plus tard.",
   "The email couldn't be sent. Try again in a minute.":
     "L'e-mail n'a pas pu être envoyé. Réessayez dans une minute.",
-  "Type this code in Folioheron. It works for {0} minutes.":
-    "Saisissez ce code dans Folioheron. Il est valable {0} minutes.",
+  "You asked for this code to sign in to Folioheron. It works for {0} minutes.":
+    "Vous avez demandé ce code pour vous connecter à Folioheron. Il fonctionne pendant {0} minutes.",
   "Never give it to anyone, also not to someone who says they are from Folioheron.":
     "Ne le donnez à personne, pas même à quelqu'un qui dit être de Folioheron.",
   "If you didn't ask for it, you can ignore this email. Nobody gets in without the code.":

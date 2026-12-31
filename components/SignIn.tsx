@@ -298,11 +298,13 @@ function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
       className="space-y-3"
     >
       <p className="text-soft">
-        {tr.rich(
-          "We sent a code to <0></0>. It can take a minute. Look in your spam folder too.",
-          () => (
-            <b className="break-all font-semibold text-ink">{email.trim()}</b>
-          )
+        {tr.rich("We sent a code to <0></0>. It can take a minute.", () => (
+          <b className="break-all font-semibold text-ink">{email.trim()}</b>
+        ))}
+      </p>
+      <p className="rounded-xl bg-raised p-3 text-[0.9375rem] text-soft">
+        {tr(
+          "Can't find it? Look in your spam or junk folder, and mark it there as not spam. Then the next one arrives in your inbox."
         )}
       </p>
       <label htmlFor={id} className="block font-medium">
