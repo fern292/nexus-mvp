@@ -134,7 +134,13 @@ interface Backup {
     toldAt: string | null;
   }>;
   /** Nor these. */
-  notes: Array<{ contract: string; text: string; remindAt: string | null }>;
+  notes: Array<{
+    contract: string;
+    text: string;
+    /** Files from before there was one don't have it. */
+    sellWhen: string | null;
+    remindAt: string | null;
+  }>;
   /** Nor whose big moves they hear about. */
   famous: Array<{ id: string; minUsd: number }>;
   /** What it was all worth, once a day. */
@@ -189,7 +195,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     prisma.note.findMany({
       where,
       orderBy: { contract: asc },
-      select: { contract: true, text: true, remindAt: true },
+      select: { contract: true, text: true, sellWhen: true, remindAt: true },
     }),
     prisma.portfolioSnapshot.findMany({
       where,
@@ -556,6 +562,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       list(file.notes ?? [], MAX_NOTES).map((n) => ({
         contract: contractOf(n.contract),
         text: parseNote(n.text),
+        sellWhen: maybe(n.sellWhen, parseNote) || null,
         remindAt: readRemindAt(n.remindAt),
       })),
       (n) => n.contract

@@ -72,6 +72,7 @@ const PAGES = [
     "market/stablecoins",
     "market/records",
     "market/safety-checklist",
+    "guides/learn-crypto",
   ],
   [
     "market/check-address",

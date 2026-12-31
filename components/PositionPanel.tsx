@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
+import { OwnWords } from "@/components/OwnWords";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useId, useState } from "react";
 import { Dialog } from "@/components/Dialog";
@@ -665,6 +666,11 @@ export function PositionPanel({
           }
           onClose={() => setOpen(null)}
         >
+          {open === "SELL" && (
+            <div className="mb-4">
+              <OwnWords contract={coin.contract} />
+            </div>
+          )}
           <PurchaseForm
             coin={coin}
             held={held}

@@ -130,7 +130,9 @@ it("backs up a day to come, and lets one that passed go", async () => {
 it("is in the backup, and goes with the account", async () => {
   await put("Sell above $30");
   const file = JSON.parse(JSON.stringify(await makeBackup(session.user!)));
-  expect(file.notes).toEqual([{ contract: LINK, text: "Sell above $30", remindAt: null }]);
+  expect(file.notes).toEqual([
+    { contract: LINK, text: "Sell above $30", sellWhen: null, remindAt: null },
+  ]);
   await put("Something else");
   await restoreBackup(session.user!, readBackup(file, session.user!));
   expect(await read()).toBe("Sell above $30");
@@ -150,7 +152,31 @@ it("lists every note of one person, by the name of the coin", async () => {
   await prisma.note.create({ data: { userId: other.id, contract: LINK, text: "Not yours" } });
   const { data } = await answer(list());
   expect(data).toEqual([
-    { contract: LINK, name: expect.stringMatching(/link/i), text: "Second", remindAt: null },
-    { contract: "native", name: "Ethereum", text: "First", remindAt: null },
+    {
+      contract: LINK,
+      name: expect.stringMatching(/link/i),
+      text: "Second",
+      sellWhen: null,
+      remindAt: null,
+    },
+    { contract: "native", name: "Ethereum", text: "First", sellWhen: null, remindAt: null },
   ]);
+});
+
+it("keeps what would make someone sell, with or without why they bought it", async () => {
+  await put("I like it", 200, LINK, { sellWhen: " At $30 " });
+  expect(await readAll()).toMatchObject({ note: "I like it", sellWhen: "At $30" });
+  // Left out it stays, and empty it goes.
+  await put("Still do");
+  expect(await readAll()).toMatchObject({ note: "Still do", sellWhen: "At $30" });
+  await put("", 200, LINK, { sellWhen: "At $40" });
+  expect(await readAll()).toMatchObject({ note: "", sellWhen: "At $40" });
+  const file = JSON.parse(JSON.stringify(await makeBackup(session.user!)));
+  await put("Mine", 200, LINK, { sellWhen: "" });
+  expect((await readAll()).sellWhen).toBeNull();
+  await restoreBackup(session.user!, readBackup(file, session.user!));
+  expect(await readAll()).toMatchObject({ note: "", sellWhen: "At $40" });
+  await put("x", 400, LINK, { sellWhen: PHRASE });
+  await put("", 200, LINK, { sellWhen: "" });
+  expect(await prisma.note.count()).toBe(0);
 });

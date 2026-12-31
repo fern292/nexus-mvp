@@ -15,6 +15,7 @@ import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { CALENDAR } from "@/lib/calendar";
+import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
@@ -58,6 +59,7 @@ const PAGES = [
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
+  LEARN,
   WORD_LIST,
   "/help",
   "/privacy",

@@ -10,7 +10,7 @@ export const GET = withVisitor(
     const coin = await findCoin(userId, (await params).id);
     if (!userId) {
       return NextResponse.json({
-        data: { coin, held: null, purchases: [], note: null, remindAt: null },
+        data: { coin, held: null, purchases: [], note: null, sellWhen: null, remindAt: null },
       });
     }
     const [held, purchases, note] = await Promise.all([
@@ -24,6 +24,7 @@ export const GET = withVisitor(
         held,
         purchases,
         note: note?.text ?? null,
+        sellWhen: note?.sellWhen ?? null,
         remindAt: note?.remindAt ?? null,
       },
     });

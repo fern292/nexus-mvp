@@ -6,6 +6,7 @@ import { useId, useState } from "react";
 import { askLabel, NumberField } from "@/components/AskFields";
 import { Icon, TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
+import { OwnWords } from "@/components/OwnWords";
 import { Select } from "@/components/PortfolioPicker";
 import {
   cardClass,
@@ -140,6 +141,9 @@ function CoinSteps({ steps, own }: { steps: SellStep[]; own: HeldCoin | undefine
             </p>
           )}
         </div>
+      </div>
+      <div className="mt-4">
+        <OwnWords contract={contract} />
       </div>
       <ul className="mt-4 divide-y divide-line border-y border-line">
         {steps.map((s) => (

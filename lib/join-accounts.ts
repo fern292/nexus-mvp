@@ -360,11 +360,14 @@ async function joinNotes(tx: Tx, to: string, from: string) {
     [to, from].map((userId) => tx.note.findMany({ where: { userId } }))
   );
   const known = new Map(own.map((n) => [n.contract, n]));
-  for (const { contract, text, remindAt } of others) {
+  for (const { contract, text, sellWhen, remindAt } of others) {
     const same = known.get(contract);
     if (!same) continue;
-    const both = same.text === text ? text : `${same.text}\n\n${text}`;
-    if (both.length > MAX_NOTE_LENGTH) {
+    const join = (a: string | null, b: string | null) =>
+      a && b && a !== b ? `${a}\n\n${b}` : a || b;
+    const both = join(same.text, text) ?? "";
+    const sell = join(same.sellWhen, sellWhen);
+    if (Math.max(both.length, sell?.length ?? 0) > MAX_NOTE_LENGTH) {
       throw new ApiError(
         400,
         "Both accounts have a long note about the same coin. Make one of them shorter first."
@@ -372,7 +375,7 @@ async function joinNotes(tx: Tx, to: string, from: string) {
     }
     await tx.note.update({
       where: { userId_contract: { userId: to, contract } },
-      data: { text: both, remindAt: same.remindAt ?? remindAt },
+      data: { text: both, sellWhen: sell, remindAt: same.remindAt ?? remindAt },
     });
   }
   await tx.note.updateMany({

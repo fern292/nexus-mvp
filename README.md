@@ -127,7 +127,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   Two coins can be compared side by side: how far each moved from the same start, and their size.
 - **Year in review:** what someone bought, sold and earned in a year, what their sales made, month by
   month, which coins stood out, and what their wallets paid in network fees.
-- **Notes:** a few words about a coin on its page, such as why you bought it or when you plan to sell.
+- **Notes:** a few words about a coin on its page: why you bought it, and what would make you sell. Both come back where you are
+  about to sell: when writing down a sale, in the selling plan and on "What if I sold today?".
   With a day to be reminded of it, if you like: the reminder names the coin, not what you wrote.
   Private keys, recovery phrases and email addresses are refused, before they leave the browser.
   One page has all notes, and every reminder that is still to come.
@@ -265,6 +266,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Crypto words:** `/guides/crypto-words` explains about thirty words in two or three sentences each. The texts are in `lib/crypto-words/`, one
   file for each language, and `lib/word-list.ts` says which labels on the coin and comparison pages lead to a word. The words
   Help explains to someone new are in `lib/help-words.ts`, and those with an `id` are in the list too.
+- **Learn crypto in 10 minutes:** `/guides/learn-crypto` has six lessons for complete beginners with a question each (`lib/lessons.ts`). What someone answers stays on the page.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
   `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule

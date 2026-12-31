@@ -21,6 +21,7 @@ import { PROFIT } from "@/lib/profit";
 import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { CALENDAR } from "@/lib/calendar";
+import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
@@ -193,6 +194,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
     title: "Learn and share",
     isOwn: false,
     tools: [
+      {
+        href: LEARN,
+        name: "Learn crypto in 10 minutes",
+        about: "Six short lessons for complete beginners, with one question each",
+      },
       {
         href: "/guides",
         name: "Short guides",

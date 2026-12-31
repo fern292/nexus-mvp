@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { NoteForm } from "@/components/CoinNote";
+import { NoteForm, NoteText } from "@/components/CoinNote";
 import { Icon, TokenMark } from "@/components/icons";
 import { useTr } from "@/components/Language";
 import {
@@ -17,14 +17,8 @@ import {
 import { EVERY, type Every } from "@/lib/buying-plan";
 import { useApi } from "@/lib/client-api";
 import { localDay } from "@/lib/format";
-import { coverAmounts } from "@/lib/hidden";
+import type { CoinNotes as Note } from "@/lib/note-list";
 
-interface Note {
-  contract: string;
-  name: string;
-  text: string;
-  remindAt: string | null;
-}
 interface Plan {
   id: string;
   contract: string;
@@ -87,7 +81,7 @@ function Reminders({ notes, plans }: { notes: Note[]; plans: Plan[] }) {
 function NoteRow({ note }: { note: Note }) {
   const tr = useTr();
   const [isOpen, setIsOpen] = useState(false);
-  const { contract, name, text, remindAt } = note;
+  const { contract, name, text, sellWhen, remindAt } = note;
   return (
     <li className="border-t border-line py-4 first:border-t-0 first:pt-0 last:pb-0">
       <div className="mb-2 flex items-center gap-3">
@@ -112,13 +106,12 @@ function NoteRow({ note }: { note: Note }) {
         <NoteForm
           coin={{ contract, name }}
           note={text}
+          sellWhen={sellWhen}
           remindAt={remindAt}
           onClose={() => setIsOpen(false)}
         />
       ) : (
-        <p className="max-w-prose whitespace-pre-wrap break-words text-[0.9375rem] leading-relaxed text-soft">
-          {tr.isHidden ? coverAmounts(text) : text}
-        </p>
+        <NoteText text={text} sellWhen={sellWhen} />
       )}
     </li>
   );
@@ -133,8 +126,8 @@ export function NotesView() {
   const error = (!notes.data && notes.error) || (!plans.data && plans.error);
   const all = notes.data?.data ?? [];
   const wanted = search.trim().toLowerCase();
-  const matching = all.filter(({ name, text }) =>
-    `${name}\n${text}`.toLowerCase().includes(wanted)
+  const matching = all.filter(({ name, text, sellWhen }) =>
+    `${name}\n${text}\n${sellWhen ?? ""}`.toLowerCase().includes(wanted)
   );
   return (
     <div className="space-y-6">

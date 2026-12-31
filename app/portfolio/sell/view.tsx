@@ -5,6 +5,7 @@ import { type ReactNode, useState } from "react";
 import { CountryChoice } from "@/components/CountryChoice";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
+import { OwnWords } from "@/components/OwnWords";
 import { Select } from "@/components/PortfolioPicker";
 import {
   cardClass,
@@ -251,6 +252,7 @@ function Choice({
           ))}
         </div>
       </div>
+      {only && <OwnWords key={only} contract={only} />}
       {children(only, part)}
     </>
   );

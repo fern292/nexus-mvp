@@ -35,14 +35,14 @@ function parseRemindAt(value: unknown): Date | null | undefined {
 export const readNote = (userId: string, contract: string) =>
   prisma.note.findUnique({
     where: { userId_contract: { userId, contract } },
-    select: { text: true, remindAt: true },
+    select: { text: true, sellWhen: true, remindAt: true },
   });
 
 /** Everything someone wrote about their coins, by the name of the coin. */
 export async function listNotes(userId: string) {
   const notes = await prisma.note.findMany({
     where: { userId },
-    select: { contract: true, text: true, remindAt: true },
+    select: { contract: true, text: true, sellWhen: true, remindAt: true },
   });
   const names = await nameCoins(
     userId,
@@ -53,14 +53,16 @@ export async function listNotes(userId: string) {
     .sort((a, b) => a.name.localeCompare(b.name) || a.contract.localeCompare(b.contract));
 }
 
-/** Keep what someone wrote about a coin. Without any text, the note is deleted. */
+/** Keep what someone wrote about a coin. Without any words, the note is deleted. */
 export async function saveNote(
   userId: string,
   contract: string,
-  input: { text?: unknown; remindAt?: unknown }
+  input: { text?: unknown; sellWhen?: unknown; remindAt?: unknown }
 ) {
   const text = parseNote(input.text);
-  if (!text) {
+  // Left out, it stays as it was.
+  const sellWhen = input.sellWhen === undefined ? undefined : parseNote(input.sellWhen) || null;
+  if (!text && !sellWhen) {
     await prisma.note.deleteMany({ where: { userId, contract } });
     return null;
   }
@@ -70,8 +72,8 @@ export async function saveNote(
     if (others >= MAX_NOTES) throw new ApiError(400, `You can have up to ${MAX_NOTES} notes`);
     await tx.note.upsert({
       where: { userId_contract: { userId, contract } },
-      create: { userId, contract, text, remindAt },
-      update: { text, remindAt },
+      create: { userId, contract, text, sellWhen, remindAt },
+      update: { text, sellWhen, remindAt },
     });
   });
   return text;

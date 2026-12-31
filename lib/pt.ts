@@ -1765,7 +1765,6 @@ export const pt: Words = {
   "Change note": "Mudar nota",
   "Save note": "Salvar nota",
   "Delete note": "Excluir nota",
-  "Why you bought it, or when you plan to sell": "Por que você comprou ou quando pretende vender",
   "It's saved in your Folioheron account. Leave out names, and never write down a password or recovery phrase.":
     "Ela fica salva na sua conta do Folioheron. Não coloque nomes, e nunca escreva uma senha ou frase de recuperação.",
   "That looks like a private key or a recovery phrase, which can spend your coins. Never write it down here.":
@@ -3925,4 +3924,100 @@ export const pt: Words = {
   "Without that, the coins can be lost to your family. Say where things are, not what the phrase is.":
     "Sem isso, sua família pode perder as moedas. Diga onde as coisas estão, não qual é a frase.",
   "Your wallets": "Suas carteiras",
+  "Why you bought it": "Por que você comprou",
+  "What would make you sell": "O que faria você vender",
+  "At $5,000, or if the team stops working on it":
+    "A US$ 5.000, ou se a equipe parar de trabalhar nela",
+  "You see both again before you sell, when prices make it hard to think clearly.":
+    "Você vê as duas coisas de novo antes de vender, quando os preços dificultam pensar com clareza.",
+  "Write down <0>why you bought it and what would make you sell</0>, and you see it here before you sell.":
+    "Anote <0>por que você comprou e o que faria você vender</0>, e você verá isso aqui antes de vender.",
+  "Before you sell": "Antes de vender",
+  "Before you sell, this is what you wrote": "Antes de vender, foi isto que você escreveu",
+  "Learn crypto in 10 minutes": "Aprenda cripto em 10 minutos",
+  "Six short lessons for complete beginners, each with one question: what crypto is, where to keep it, why prices jump, how to buy your first coin, scams and taxes. Free, without an account.":
+    "Seis lições curtas para quem está começando do zero, cada uma com uma pergunta: o que é cripto, onde guardar, por que os preços oscilam, como comprar sua primeira moeda, golpes e impostos. Grátis e sem conta.",
+  "Six short lessons for complete beginners, with one question each":
+    "Seis lições curtas para quem está começando do zero, com uma pergunta cada",
+  "Lesson {0} of {1}": "Lição {0} de {1}",
+  "That's right.": "Isso mesmo.",
+  "Not quite. Try another answer.": "Não é bem isso. Tente outra resposta.",
+  "{0} of {1} questions right": "{0} de {1} perguntas certas",
+  "All six right. Now you know the basics!": "As seis certas. Agora você sabe o básico!",
+  "Want to look around first? The demo has pretend coins at real prices.":
+    "Quer dar uma olhada primeiro? A demonstração tem moedas de mentira com preços reais.",
+  "Look at the demo": "Ver a demonstração",
+  "What is crypto?": "O que é cripto?",
+  "Crypto is money that exists only on computers, without a bank behind it. Thousands of computers all over the world keep the same list of who has what. That list is called a blockchain.":
+    "Cripto é dinheiro que existe só em computadores, sem um banco por trás. Milhares de computadores no mundo todo guardam a mesma lista de quem tem o quê. Essa lista se chama blockchain.",
+  "Bitcoin was the first, in 2009. Today there are thousands of others, called coins or tokens. Most of them are small, and many disappear again.":
+    "O Bitcoin foi o primeiro, em 2009. Hoje há milhares de outras, chamadas moedas ou tokens. A maioria é pequena, e muitas desaparecem de novo.",
+  "Who keeps track of who has which coins?": "Quem controla quem tem quais moedas?",
+  "One large bank": "Um grande banco",
+  "Thousands of computers that all keep the same list":
+    "Milhares de computadores que guardam todos a mesma lista",
+  "The government": "O governo",
+  "Nobody is in charge of the list alone. That is why nobody can secretly change it, and also why nobody can undo a mistake for you.":
+    "Ninguém controla a lista sozinho. Por isso ninguém pode mudá-la em segredo, e também por isso ninguém pode desfazer um erro para você.",
+  "Where do you keep it?": "Onde se guarda?",
+  "The easiest way is an exchange, a company where you buy and sell coins, a bit like a bank. It holds the coins for you. If it fails, you can lose them.":
+    "O mais fácil é uma corretora, uma empresa onde você compra e vende moedas, um pouco como um banco. Ela guarda as moedas para você. Se quebrar, você pode perdê-las.",
+  "The other way is a wallet of your own, an app or a small device. You get a recovery phrase of 12 or 24 words. Whoever has those words has the coins, and whoever loses them loses the coins.":
+    "A outra forma é uma carteira sua, um app ou um pequeno dispositivo. Você recebe uma frase de recuperação de 12 ou 24 palavras. Quem tem essas palavras tem as moedas, e quem as perde, perde as moedas.",
+  "What is a crypto wallet?": "O que é uma carteira cripto?",
+  "Who should you give your recovery phrase to?":
+    "Para quem você deve dar sua frase de recuperação?",
+  "The helpdesk, when they ask for it": "Ao suporte, quando pedir",
+  "A friend who knows about crypto": "A um amigo que entende de cripto",
+  Nobody: "A ninguém",
+  "Whoever has the words can take everything. No real company or helper ever needs them.":
+    "Quem tem as palavras pode levar tudo. Nenhuma empresa ou ajudante de verdade precisa delas.",
+  "Why do prices jump so much?": "Por que os preços oscilam tanto?",
+  "A coin is worth what people pay for it at that moment. When many want to buy, the price goes up. When many want to sell, it falls, sometimes by half within weeks.":
+    "Uma moeda vale o que as pessoas pagam por ela naquele momento. Quando muitos querem comprar, o preço sobe. Quando muitos querem vender, cai, às vezes pela metade em semanas.",
+  "Bitcoin has lost more than three quarters of its value several times. It came back from earlier crashes, but most smaller coins never did, and nobody can promise it for the next one.":
+    "O Bitcoin já perdeu mais de três quartos do valor várias vezes. Ele se recuperou de quedas anteriores, mas a maioria das moedas menores nunca se recuperou, e ninguém pode prometer isso para a próxima.",
+  "How much should you put in?": "Quanto você deve colocar?",
+  "Only what you could lose without getting into trouble":
+    "Só o que você poderia perder sem se complicar",
+  "Everything, before the price goes up": "Tudo, antes que o preço suba",
+  "What you can borrow": "O que você conseguir emprestado",
+  "Nobody knows what a price will do next. Money for the rent or for emergencies doesn't belong in crypto.":
+    "Ninguém sabe o que um preço vai fazer depois. O dinheiro do aluguel ou de emergências não deve estar em cripto.",
+  "How do you buy your first coin?": "Como comprar sua primeira moeda?",
+  "You open an account at a well-known exchange, show who you are and send money from your bank. You don't need a whole bitcoin. A few dollars' worth is fine to start with.":
+    "Você abre uma conta em uma corretora conhecida, comprova quem é e envia dinheiro do seu banco. Não precisa de um bitcoin inteiro. Alguns dólares bastam para começar.",
+  "Look at the fees before you buy. And you don't have to buy everything at once. Many people buy a small amount every month, so that one bad day matters less.":
+    "Veja as taxas antes de comprar. E você não precisa comprar tudo de uma vez. Muita gente compra um pouco todo mês, para que um dia ruim pese menos.",
+  "One bitcoin costs too much for you. What now?": "Um bitcoin custa demais para você. E agora?",
+  "Then you can't have any": "Então você não pode ter nenhum",
+  "You can buy a small part of one": "Você pode comprar uma pequena parte",
+  "Buy another coin, as a low price means it is cheap":
+    "Compre outra moeda, porque um preço baixo significa que está barata",
+  "Every bitcoin can be split into 100 million parts. And the price of one coin doesn't say whether it is cheap: that also depends on how many there are.":
+    "Cada bitcoin pode ser dividido em 100 milhões de partes. E o preço de uma moeda não diz se ela está barata: isso também depende de quantas existem.",
+  "How do you stay safe?": "Como se proteger?",
+  "Scammers love crypto, because a payment can't be undone. They promise profits, pretend to be a helpdesk or a famous person, or chat with you for weeks before they bring up money.":
+    "Golpistas adoram cripto, porque um pagamento não pode ser desfeito. Eles prometem lucros, fingem ser o suporte ou alguém famoso, ou conversam com você por semanas antes de falar em dinheiro.",
+  "Two rules stop almost all of them. Never send coins to get more back. And never let anyone hurry you.":
+    "Duas regras param quase todos. Nunca envie moedas para receber mais de volta. E nunca deixe ninguém apressar você.",
+  "Someone promises to double the coins you send. What is it?":
+    "Alguém promete dobrar as moedas que você enviar. O que é isso?",
+  "A scam, always": "Um golpe, sempre",
+  "Fine, if a famous person says it": "Tudo bem, se alguém famoso disser",
+  "Worth trying with a small amount": "Vale tentar com um valor pequeno",
+  "Nobody gives away money like this. Videos and voices of famous people are often fake.":
+    "Ninguém dá dinheiro assim. Vídeos e vozes de famosos muitas vezes são falsos.",
+  "What about taxes?": "E os impostos?",
+  "In most countries you pay tax on what you gain when you sell. Swapping one coin for another often counts as selling too. Just having coins usually doesn't.":
+    "Na maioria dos países você paga imposto sobre o que ganha ao vender. Trocar uma moeda por outra muitas vezes também conta como venda. Só ter moedas geralmente não.",
+  "So write down from the first day what you bought, when, and what you paid. Finding that out years later is hard.":
+    "Então anote desde o primeiro dia o que comprou, quando e quanto pagou. Descobrir isso anos depois é difícil.",
+  "How do crypto taxes work?": "Como funcionam os impostos sobre cripto?",
+  "What should you write down from the first day?": "O que você deve anotar desde o primeiro dia?",
+  "Nothing, until the tax office asks": "Nada, até a Receita perguntar",
+  "Only what you sold": "Só o que você vendeu",
+  "What you bought, when, and what you paid": "O que você comprou, quando e quanto pagou",
+  "Without what you paid, you can't show what you gained, and you may pay too much. Folioheron can keep this list for you.":
+    "Sem saber quanto pagou, você não consegue mostrar quanto ganhou e pode pagar demais. O Folioheron pode guardar essa lista para você.",
 };

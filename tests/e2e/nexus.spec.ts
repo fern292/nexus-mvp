@@ -2445,6 +2445,31 @@ test("warns when coins leave the wallet", async ({ page }, { project }) => {
   await shot(page, "alert-long-term", project.name);
 });
 
+test("someone sees their own words before they sell", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/native");
+  await page.getByRole("button", { name: "Write a note about Ethereum" }).click();
+  await page.getByRole("textbox", { name: "Your note about Ethereum" }).fill("For my retirement.");
+  await page.getByLabel(/^What would make you sell/).fill("Not before 2040.");
+  await page.getByRole("button", { name: "Save note" }).click();
+  await expect(page.getByRole("region", { name: "Your note" })).toContainText("Not before 2040.");
+  await page.getByRole("button", { name: "Add a sale" }).click();
+  const words = page.getByRole("region", { name: "Before you sell" });
+  await expect(words).toContainText("For my retirement.");
+  await expect(words).toContainText("Not before 2040.");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "own-words", project.name);
+  await page.goto("/portfolio/sell");
+  await page.getByRole("combobox", { name: "Coin", exact: true }).selectOption("native");
+  await expect(words).toContainText("Not before 2040.");
+  await page.getByRole("combobox", { name: "Coin", exact: true }).selectOption({ index: 2 });
+  await expect(words).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "why you bought it and what would make you sell" })
+  ).toBeVisible();
+});
+
 test("keeps a note about a coin", async ({ page }, { project }) => {
   await page.goto("/");
   await page.getByRole("button", { name: "Try the demo" }).first().click();
@@ -3250,6 +3275,34 @@ test("anyone sees which days are coming up", async ({ page }, { project }) => {
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add these to my calendar" }).click();
   expect((await saved).suggestedFilename()).toBe("crypto-calendar.ics");
+});
+
+test("a beginner learns the basics", async ({ page }, { project }) => {
+  await page.goto("/guides");
+  await page
+    .getByRole("main")
+    .getByRole("link", { name: /^Learn crypto in 10 minutes/ })
+    .click();
+  const heading = (name: string) => page.getByRole("heading", { name });
+  await expect(heading("Learn crypto in 10 minutes")).toBeVisible();
+  await expect(heading("0 of 6 questions right")).toBeVisible();
+  await page.getByLabel("One large bank").check();
+  await expect(page.getByText("Not quite. Try another answer.")).toBeVisible();
+  for (const answer of [
+    "Thousands of computers that all keep the same list",
+    "Nobody",
+    "Only what you could lose without getting into trouble",
+    "You can buy a small part of one",
+    "A scam, always",
+  ]) {
+    await page.getByLabel(answer, { exact: true }).check();
+  }
+  await expect(page.getByText("That's right.")).toHaveCount(5);
+  await expect(heading("5 of 6 questions right")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "learn", project.name);
+  await page.getByLabel("What you bought, when, and what you paid").check();
+  await expect(heading("All six right. Now you know the basics!")).toBeVisible();
 });
 
 test("anyone ticks off what keeps their coins safe", async ({ page }, { project }) => {

@@ -20,6 +20,7 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
 import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
+import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
@@ -42,6 +43,7 @@ const PAGES = new Set([
   "/alerts",
   "/dashboard",
   "/guides",
+  LEARN,
   WORD_LIST,
   "/help",
   "/market",

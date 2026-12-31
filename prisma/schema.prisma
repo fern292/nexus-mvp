@@ -613,6 +613,8 @@ model Note {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   contract String
   text     String
+  /// What would make them sell
+  sellWhen String?
   /// Empty again once the reminder went out
   remindAt DateTime?
 

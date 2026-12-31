@@ -225,6 +225,8 @@ export interface CoinPage {
   purchases: Purchase[];
   /** What this person wrote down about it. */
   note: string | null;
+  /** What would make them sell. */
+  sellWhen: string | null;
   /** When to be reminded of the note. */
   remindAt: string | null;
 }
