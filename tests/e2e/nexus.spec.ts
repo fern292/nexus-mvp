@@ -2167,6 +2167,44 @@ test("someone sees how much to set aside for taxes", async ({ page }, { project 
   await expect(year.getByText(/^€[\d,]+\.\d\d$/).first()).toBeVisible();
 });
 
+test("anyone can practice with pretend money", async ({ page }, { project }) => {
+  await page.goto("/market/practice");
+  const total = page.getByRole("region", { name: "Your practice total" });
+  await expect(total.getByText("$10,000.00 left to spend")).toBeVisible();
+  const dialog = page.getByRole("dialog");
+  const buy = async (coin: string, usd: string) => {
+    await page.getByRole("button", { name: "Buy a coin" }).click();
+    await dialog.getByLabel("Find a coin").fill(coin);
+    await dialog.getByRole("button", { name: coin }).first().click();
+    await dialog.getByLabel("How many dollars do you want to spend?").fill(usd);
+  };
+  await buy("Ethereum", "10001");
+  await expect(dialog.getByText(/^That is more than you have/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Buy with pretend money" })).toBeDisabled();
+  await dialog.getByLabel("How many dollars do you want to spend?").fill("4000");
+  await dialog.getByRole("button", { name: "Buy with pretend money" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(total.getByText("$6,000.00 left to spend")).toBeVisible();
+  await expect(total.getByText(/^All of it in Bitcoin would be \$10,000\.00/)).toBeVisible();
+  await buy("Bitcoin", "1000");
+  await dialog.getByRole("button", { name: "Buy with pretend money" }).click();
+  await expect(total.getByText("$5,000.00 left to spend")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "practice", project.name);
+
+  // It is still there after a reload, and can be sold.
+  await page.reload();
+  await page.getByRole("button", { name: "Sell Ethereum" }).click();
+  await dialog.getByRole("button", { name: "All" }).click();
+  await dialog.getByRole("button", { name: "Sell for pretend money" }).click();
+  await expect(total.getByText("$9,000.00 left to spend")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Sell Ethereum" })).toHaveCount(0);
+
+  await page.getByRole("button", { name: "Start over" }).click();
+  await dialog.getByRole("button", { name: "Start over" }).click();
+  await expect(total.getByText("$10,000.00 left to spend")).toBeVisible();
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

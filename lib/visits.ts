@@ -25,6 +25,7 @@ import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
@@ -73,6 +74,7 @@ const PAGES = new Set([
   CHECK_ADDRESS,
   SCAM_CHECK,
   SAFETY,
+  PRACTICE,
   CALENDAR,
   "/portfolio",
   CHECKUP,

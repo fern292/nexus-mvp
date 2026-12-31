@@ -41,6 +41,7 @@ import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
@@ -151,6 +152,7 @@ const MORE = [
   [HOW_BUMPY, "How bumpy is a coin?"],
   [SCAM_CHECK, "Is this a crypto scam?"],
   [SAFETY, "Crypto safety checklist"],
+  [PRACTICE, "Practice with pretend money"],
   [CALENDAR, "Crypto calendar"],
   [CHECK_ADDRESS, "Check an address before you send"],
   [NETWORK_FEES, "What does it cost to send right now?"],

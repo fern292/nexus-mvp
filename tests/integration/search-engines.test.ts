@@ -55,6 +55,7 @@ describe("search engines", () => {
     expect(urls).toContain("/market/check-address");
     expect(urls).toContain("/market/scam-check");
     expect(urls).toContain("/market/safety-checklist");
+    expect(urls).toContain("/market/practice");
     expect(urls).toContain("/guides/learn-crypto");
     expect(urls).toContain("/market/calendar");
     expect(urls).toContain("/market/how-bumpy");

@@ -4169,4 +4169,51 @@ export const es: Words = {
     "Portugal grava al 28% las ganancias de monedas guardadas menos de 365 días.",
   "Brazil wants the tax by the last working day of the month after the sale, so don't wait for the end of the year. Above R$5 million of gains in a month the rate goes up.":
     "Brasil quiere el impuesto antes del último día hábil del mes siguiente a la venta, así que no esperes al final del año. Con más de R$5 millones de ganancias en un mes, el tipo sube.",
+  "Practice with pretend money": "Practica con dinero de mentira",
+  "Buy and sell coins at real prices without risking anything.":
+    "Compra y vende monedas a precios reales sin arriesgar nada.",
+  "Buy and sell crypto with $10,000 of pretend money at real prices, and see whether you beat simply holding Bitcoin. Free, without an account.":
+    "Compra y vende criptomonedas con $10,000 de mentira a precios reales, y mira si te va mejor que solo guardando Bitcoin. Gratis y sin cuenta.",
+  "How many dollars do you want to spend?": "¿Cuántos dólares quieres gastar?",
+  "How many dollars' worth do you want to sell?": "¿Cuántos dólares quieres vender?",
+  "That is more than you have. The most is {0}.": "Es más de lo que tienes. El máximo es {0}.",
+  "That is {0} {1}.": "Son {0} {1}.",
+  "You have {0} for this.": "Tienes {0} para esto.",
+  All: "Todo",
+  "Buy with pretend money": "Comprar con dinero de mentira",
+  "Sell for pretend money": "Vender por dinero de mentira",
+  "Your practice coins": "Tus monedas de práctica",
+  "You have no practice coins now. Buy one to see how it does.":
+    "Ahora no tienes monedas de práctica. Compra una para ver cómo le va.",
+  "at its last known price": "a su último precio conocido",
+  "Sell {0}": "Vender {0}",
+  "Buy {0}": "Comprar {0}",
+  "What you did": "Lo que hiciste",
+  "Real prices, pretend dollars. Nothing here is ever bought, and you can't lose anything.":
+    "Precios reales, dólares de mentira. Aquí nunca se compra nada, y no puedes perder nada.",
+  "Your practice total": "Tu total de práctica",
+  "since you started with {0}, {1}": "desde que empezaste con {0}, {1}",
+  "All of it in Bitcoin would be {0} now.": "Todo en Bitcoin serían ahora {0}.",
+  "Everyone starts with {0} of pretend money. Pick a coin, buy some, and come back in a few days to see what it did.":
+    "Todos empiezan con {0} de mentira. Elige una moneda, compra un poco y vuelve en unos días para ver qué hizo.",
+  "{0} left to spend": "Quedan {0} para gastar",
+  "Buy a coin": "Comprar una moneda",
+  "Start over": "Empezar de nuevo",
+  "Start over?": "¿Empezar de nuevo?",
+  "That is as many trades as fit here. Start over to go on.":
+    "No caben más operaciones aquí. Empieza de nuevo para seguir.",
+  "What is different with real money": "Qué cambia con dinero real",
+  "Exchanges take a fee for each trade, often between 0.1% and 1.5%. Here there is none, so trading a lot looks better than it is.":
+    "Las plataformas cobran una comisión por cada operación, a menudo entre el 0,1% y el 1,5%. Aquí no hay, así que operar mucho parece mejor de lo que es.",
+  "Selling at a gain is taxed in most countries, and with real money a fall feels very different.":
+    "Vender con ganancia paga impuestos en la mayoría de los países, y con dinero real una caída se siente muy distinta.",
+  "Good luck in practice doesn't mean the same will happen with your savings.":
+    "Tener suerte practicando no significa que pase lo mismo con tus ahorros.",
+  "This is only kept in this browser, apart from your real coins. On another device you start fresh.":
+    "Esto solo se guarda en este navegador, aparte de tus monedas reales. En otro dispositivo empiezas de cero.",
+  "Which coin do you want to buy?": "¿Qué moneda quieres comprar?",
+  "There is no price for this coin just now. Try again in a minute.":
+    "No hay precio para esta moneda ahora mismo. Inténtalo de nuevo en un minuto.",
+  "Your practice coins and trades go away, and you get {0} of pretend money again. Your real coins stay as they are.":
+    "Tus monedas y operaciones de práctica se borran, y vuelves a tener {0} de mentira. Tus monedas reales se quedan como están.",
 };

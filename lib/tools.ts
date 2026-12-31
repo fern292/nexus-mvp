@@ -26,6 +26,7 @@ import { STABLECOINS } from "@/lib/stable-list";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { COINS_TO_COME } from "@/lib/supply-list";
@@ -160,6 +161,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
     title: "Look into a coin or an address",
     isOwn: false,
     tools: [
+      {
+        href: PRACTICE,
+        name: "Practice with pretend money",
+        about: "Buy and sell coins at real prices without risking anything.",
+      },
       {
         href: CALENDAR,
         name: "Crypto calendar",

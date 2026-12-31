@@ -4227,4 +4227,52 @@ export const fr: Words = {
     "Le Portugal impose à 28 % les gains sur les cryptos gardées moins de 365 jours.",
   "Brazil wants the tax by the last working day of the month after the sale, so don't wait for the end of the year. Above R$5 million of gains in a month the rate goes up.":
     "Le Brésil veut l'impôt au plus tard le dernier jour ouvré du mois suivant la vente, n'attendez donc pas la fin de l'année. Au-delà de 5 millions de réaux de gains en un mois, le taux augmente.",
+  "Practice with pretend money": "S'entraîner avec de l'argent fictif",
+  "Buy and sell coins at real prices without risking anything.":
+    "Achetez et vendez des cryptos aux vrais prix, sans rien risquer.",
+  "Buy and sell crypto with $10,000 of pretend money at real prices, and see whether you beat simply holding Bitcoin. Free, without an account.":
+    "Achetez et vendez des cryptos avec 10 000 $ fictifs aux vrais prix, et voyez si vous faites mieux qu'en gardant simplement du Bitcoin. Gratuit et sans compte.",
+  "How many dollars do you want to spend?": "Combien de dollars voulez-vous dépenser ?",
+  "How many dollars' worth do you want to sell?": "Pour combien de dollars voulez-vous vendre ?",
+  "That is more than you have. The most is {0}.":
+    "C'est plus que ce que vous avez. Le maximum est {0}.",
+  "That is {0} {1}.": "Cela fait {0} {1}.",
+  "You have {0} for this.": "Vous avez {0} pour cela.",
+  All: "Tout",
+  "Buy with pretend money": "Acheter avec de l'argent fictif",
+  "Sell for pretend money": "Vendre contre de l'argent fictif",
+  "Your practice coins": "Vos cryptos d'entraînement",
+  "You have no practice coins now. Buy one to see how it does.":
+    "Vous n'avez pas de cryptos d'entraînement pour l'instant. Achetez-en une pour voir ce qu'elle fait.",
+  "at its last known price": "à son dernier prix connu",
+  "Sell {0}": "Vendre {0}",
+  "Buy {0}": "Acheter {0}",
+  "What you did": "Ce que vous avez fait",
+  "Real prices, pretend dollars. Nothing here is ever bought, and you can't lose anything.":
+    "De vrais prix, des dollars fictifs. Rien n'est jamais acheté ici, et vous ne pouvez rien perdre.",
+  "Your practice total": "Votre total d'entraînement",
+  "since you started with {0}, {1}": "depuis vos débuts avec {0}, {1}",
+  "All of it in Bitcoin would be {0} now.": "Le tout en Bitcoin vaudrait {0} aujourd'hui.",
+  "Everyone starts with {0} of pretend money. Pick a coin, buy some, and come back in a few days to see what it did.":
+    "Tout le monde commence avec {0} fictifs. Choisissez une crypto, achetez-en un peu et revenez dans quelques jours voir ce qu'elle a fait.",
+  "{0} left to spend": "Il reste {0} à dépenser",
+  "Buy a coin": "Acheter une crypto",
+  "Start over": "Recommencer",
+  "Start over?": "Recommencer ?",
+  "That is as many trades as fit here. Start over to go on.":
+    "Il n'y a plus de place pour d'autres opérations. Recommencez pour continuer.",
+  "What is different with real money": "Ce qui change avec du vrai argent",
+  "Exchanges take a fee for each trade, often between 0.1% and 1.5%. Here there is none, so trading a lot looks better than it is.":
+    "Les plateformes prennent des frais à chaque opération, souvent entre 0,1 % et 1,5 %. Ici il n'y en a pas, donc faire beaucoup d'opérations semble mieux que ça ne l'est.",
+  "Selling at a gain is taxed in most countries, and with real money a fall feels very different.":
+    "Vendre avec un gain est imposé dans la plupart des pays, et avec du vrai argent une chute se vit tout autrement.",
+  "Good luck in practice doesn't mean the same will happen with your savings.":
+    "Avoir de la chance à l'entraînement ne veut pas dire qu'il en sera de même avec vos économies.",
+  "This is only kept in this browser, apart from your real coins. On another device you start fresh.":
+    "Ceci n'est gardé que dans ce navigateur, à part de vos vraies cryptos. Sur un autre appareil, vous repartez de zéro.",
+  "Which coin do you want to buy?": "Quelle crypto voulez-vous acheter ?",
+  "There is no price for this coin just now. Try again in a minute.":
+    "Il n'y a pas de prix pour cette crypto en ce moment. Réessayez dans une minute.",
+  "Your practice coins and trades go away, and you get {0} of pretend money again. Your real coins stay as they are.":
+    "Vos cryptos et opérations d'entraînement disparaissent, et vous retrouvez {0} fictifs. Vos vraies cryptos restent telles quelles.",
 };

@@ -209,7 +209,14 @@ export function SetAsideView() {
           {tr("How do these taxes work?")}
         </Link>
       </PageHeader>
-      <MethodChoice method={method} onChoose={setMethod} />
+      <div>
+        <MethodChoice method={method} onChoose={setMethod} />
+        <p className="mt-2 text-sm text-mute">
+          {tr(
+            "The United States counts the coins you bought first, and Canada the average cost. The other countries here have rules of their own."
+          )}
+        </p>
+      </div>
       <Panel title={tr("Your tax rate")}>
         <div className="space-y-4">
           {(usual.income !== undefined || usual.gains !== undefined) && (

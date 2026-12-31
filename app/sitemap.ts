@@ -17,6 +17,7 @@ import { PROFIT } from "@/lib/profit";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
@@ -55,6 +56,7 @@ const PAGES = [
   CHECK_ADDRESS,
   SCAM_CHECK,
   SAFETY,
+  PRACTICE,
   CALENDAR,
   "/market/famous-wallets",
   "/market/big-moves",

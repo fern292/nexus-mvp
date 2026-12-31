@@ -190,6 +190,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   The days are typed in by hand in `lib/calendar.ts` from the official calendars, and run until the end of 2027.
 - **Is this a scam?** `/market/scam-check` has a list of signs to tick for a message, call or offer (`lib/scam-signs.ts`). One sure sign is enough for
   "stop", and two of the others for "this looks like a scam". What someone ticks never leaves the browser.
+- **Practice with pretend money:** `/market/practice` gives anyone $10,000 of pretend money to buy and sell coins at real prices, next to what
+  Bitcoin alone would have made (`lib/practice.ts`). It is only kept in their browser and never mixes with real coins.
 - **Safety checklist:** `/market/safety-checklist` has thirteen steps against theft and loss (`lib/safety-steps.ts`). What someone ticks is only kept in
   their browser, as a list of who still has gaps is of use to nobody but a thief.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of
