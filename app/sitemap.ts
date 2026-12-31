@@ -7,6 +7,9 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
 import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
+import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
+import { LIVE_OFF } from "@/lib/live-off";
+import { NEW_NAMES } from "@/lib/new-names";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -44,6 +47,7 @@ const PAGES = [
   PROFIT,
   STAKING,
   LOAN,
+  LIVE_OFF,
   AS_LARGE_AS,
   PRICE_BOX,
   NETWORK_FEES,
@@ -51,10 +55,12 @@ const PAGES = [
   RECORDS,
   COINS_TO_COME,
   MOOD,
+  BITCOIN_SHARE,
   HALVING,
   MONTHS,
   HOW_BUMPY,
   CHECK_ADDRESS,
+  NEW_NAMES,
   SCAM_CHECK,
   SAFETY,
   PRACTICE,

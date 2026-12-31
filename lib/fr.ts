@@ -4533,4 +4533,167 @@ export const fr: Words = {
     "Vous savez maintenant par où commencer. Les leçons expliquent tout depuis le début.",
   "Nothing stands out so far, but not everything could be read.":
     "Rien de particulier pour l'instant, mais tout n'a pas pu être lu.",
+  "Is money moving to smaller coins?": "L'argent va-t-il vers les plus petites cryptos ?",
+  "Could I live off my coins?": "Pourrais-je vivre de mes cryptos ?",
+  "Has my coin changed its name?": "Ma crypto a-t-elle changé de nom ?",
+  "What if I buy more?": "Et si j'en achète plus ?",
+  "Download every daily price": "Télécharger le prix de chaque jour",
+  "Bitcoin's share of the crypto market over the last year, also called Bitcoin dominance, and how many large coins did better than Bitcoin. Explained in plain words.":
+    "La part de Bitcoin dans le marché crypto sur un an, aussi appelée dominance de Bitcoin, et combien de grandes cryptos ont fait mieux que lui. Expliqué avec des mots simples.",
+  "Yes, smaller coins are gaining": "Oui, les plus petites cryptos gagnent du terrain",
+  "No, Bitcoin is gaining": "Non, c'est Bitcoin qui gagne du terrain",
+  "Not really, it is about the same": "Pas vraiment, c'est à peu près pareil",
+  "Bitcoin's share went from {0} to {1} in three months. Some call this altcoin season.":
+    "La part de Bitcoin est passée de {0} à {1} en trois mois. Certains parlent de saison des altcoins.",
+  "Bitcoin's share went from {0} to {1} in three months. The others together did worse than Bitcoin.":
+    "La part de Bitcoin est passée de {0} à {1} en trois mois. Les autres ensemble ont fait moins bien que Bitcoin.",
+  "Bitcoin's share went from {0} to {1} in three months, which is hardly a change.":
+    "La part de Bitcoin est passée de {0} à {1} en trois mois, ce qui change à peine.",
+  "In the last month": "Au cours du dernier mois",
+  "In the last three months": "Au cours des trois derniers mois",
+  "In the last year": "Au cours de la dernière année",
+  "Bitcoin's share over the last year": "La part de Bitcoin sur un an",
+  "The scale doesn't start at zero, so small changes look larger.":
+    "L'échelle ne commence pas à zéro, donc les petits changements paraissent plus grands.",
+  "How many did better than Bitcoin?": "Combien ont fait mieux que Bitcoin ?",
+  "{0} of {1} coins": "{0} cryptos sur {1}",
+  "Bitcoin next to the other large coins, also called Bitcoin dominance":
+    "Bitcoin face aux autres grandes cryptos, ce qu'on appelle aussi la dominance de Bitcoin",
+  "Smaller coins usually rise more in good times and fall more in bad ones. Many of those that did well once never came back.":
+    "Les plus petites cryptos montent souvent plus dans les bons moments et baissent plus dans les mauvais. Beaucoup de celles qui ont bien marché une fois ne sont jamais revenues.",
+  "This is an estimate. It goes by coins that are large today and by how many there are now, so coins that failed since are missing. Stablecoins and copies of other coins don't count.":
+    "C'est une estimation. Elle se base sur les cryptos qui sont grandes aujourd'hui et sur leur nombre actuel, donc celles qui ont échoué depuis manquent. Les stablecoins et les copies d'autres cryptos ne comptent pas.",
+  "Of the whole market, with all of those, Bitcoin is {0}.":
+    "Sur l'ensemble du marché, avec toutes celles-là, Bitcoin représente {0}.",
+  "It says what prices did, and not what happens next. It is no sign to buy or sell.":
+    "Cela dit ce que les prix ont fait, pas ce qui va suivre. Ce n'est pas un signal pour acheter ou vendre.",
+  "This can't be worked out just now. Try again in a minute.":
+    "Impossible de calculer cela pour le moment. Réessayez dans une minute.",
+  "Bitcoin's share of the market over the last year, also called dominance.":
+    "La part de Bitcoin dans le marché sur un an, aussi appelée dominance.",
+  "Work out how long your crypto would last if you sold a little every month, also if prices fall, and how much you could take without running out.":
+    "Calculez combien de temps vos cryptos dureraient si vous en vendiez un peu chaque mois, même si les prix baissent, et combien vous pourriez prendre sans tout épuiser.",
+  "How long they would last if you sold a little every month.":
+    "Combien de temps elles dureraient si vous en vendiez un peu chaque mois.",
+  "How long they would last if you sold a little every month":
+    "Combien de temps elles dureraient si vous en vendiez un peu chaque mois",
+  "Prices halve right at the start": "Les prix sont divisés par deux dès le début",
+  "The price stays where it is": "Le prix reste où il est",
+  "The price falls 10% every year": "Le prix baisse de 10% chaque année",
+  "More than {0} years": "Plus de {0} ans",
+  "About {0} years": "Environ {0} ans",
+  "Less than a month": "Moins d'un mois",
+  "Your coins would last": "Vos cryptos dureraient",
+  "To make them last {0} years, take at most {1} a month at first.":
+    "Pour qu'elles durent {0} ans, prenez au plus {1} par mois au début.",
+  "If it goes differently": "Si cela se passe autrement",
+  "Your coins last": "Vos cryptos durent",
+  "Use the total of my portfolio": "Utiliser le total de mon portfolio",
+  "Your plan": "Votre plan",
+  "Your coins are worth": "Vos cryptos valent",
+  "You need each month": "Il vous faut chaque mois",
+  "The price of your coins": "Le prix de vos cryptos",
+  "rises {0}% a year": "monte de {0}% par an",
+  "falls {0}% a year": "baisse de {0}% par an",
+  "stays the same": "reste le même",
+  "Life gets more expensive each year, in %": "La vie devient plus chère chaque année, en %",
+  "Type a number in every field.": "Saisissez un nombre dans chaque champ.",
+  "Nobody knows how prices will move. This is arithmetic and no promise, and crypto has lost more than half of its value several times.":
+    "Personne ne sait comment les prix vont évoluer. C'est un calcul et non une promesse, et les cryptos ont déjà perdu plus de la moitié de leur valeur plusieurs fois.",
+  "A crash in the first years does the most harm, as you have to sell more coins for the same money. Many people keep a year or two of expenses outside of crypto for that.":
+    "Un krach dans les premières années fait le plus de dégâts, car il faut vendre plus de cryptos pour la même somme. C'est pourquoi beaucoup gardent un an ou deux de dépenses en dehors des cryptos.",
+  "Selling can mean paying tax, and exchanges keep a fee. Add both to what you need each month.":
+    "Vendre peut entraîner un impôt, et les plateformes prennent des frais. Ajoutez les deux à ce qu'il vous faut chaque mois.",
+  "MATIC became POL, Toncoin became Gram and Fantom became Sonic. See which coins were renamed or swapped for a new one, and whether you have to do anything.":
+    "MATIC est devenu POL, Toncoin est devenu Gram et Fantom est devenu Sonic. Voyez quelles cryptos ont été renommées ou remplacées, et si vous avez quelque chose à faire.",
+  "Coins that were renamed or swapped, such as MATIC, and what to do.":
+    "Des cryptos renommées ou remplacées, comme MATIC, et quoi faire.",
+  "Nothing to do": "Rien à faire",
+  "Can still be swapped": "Peut encore être échangée",
+  "Not every way works any more": "Tous les moyens ne marchent plus",
+  "Swapping has ended": "L'échange est terminé",
+  "{0} moved": "{0} a changé de réseau",
+  "{0} is now {1}": "{0} est maintenant {1}",
+  "{0} became {1}": "{0} est devenu {1}",
+  "{0} old for {1} new": "{0} anciennes pour {1} nouvelles",
+  "Read more about {0} at {1}": "En savoir plus sur {0} sur {1}",
+  "Read more at {0}": "En savoir plus sur {0}",
+  "Coins that were renamed or swapped for a new one, and what you have to do":
+    "Des cryptos renommées ou remplacées par une nouvelle, et ce que vous avez à faire",
+  "Search by the old or the new name": "Rechercher par l'ancien ou le nouveau nom",
+  "{0} found": "{0} trouvées",
+  "Not on this list. It only has well-known coins, so look on the website of the coin too.":
+    "Absente de cette liste. Elle ne contient que des cryptos connues, alors regardez aussi sur le site de la crypto.",
+  "Stay safe when you swap": "Restez prudent quand vous échangez",
+  "Scammers love these changes. Never follow a link from a message, an ad or a coin that showed up in your wallet. Go to the website of the project yourself.":
+    "Les escrocs adorent ces changements. Ne suivez jamais un lien d'un message, d'une publicité ou d'une crypto apparue dans votre portefeuille. Allez vous-même sur le site du projet.",
+  "Nobody needs your recovery phrase for a swap. If someone says it has to happen today, take your time.":
+    "Personne n'a besoin de votre phrase de récupération pour un échange. Si quelqu'un dit que cela doit se faire aujourd'hui, prenez votre temps.",
+  "A swap can count as a sale for your taxes in some countries. Write down the day and how many coins you got.":
+    "Dans certains pays, un échange peut compter comme une vente pour vos impôts. Notez le jour et combien de cryptos vous avez reçues.",
+  "Checked on {0}. Things may have changed since.": "Vérifié le {0}. Cela a pu changer depuis.",
+  "Only the name changed. Your coins and your address are the same. There is nothing to swap or claim, so whoever asks you to is a scammer.":
+    "Seul le nom a changé. Vos cryptos et votre adresse sont les mêmes. Il n'y a rien à échanger ni à réclamer, donc quiconque vous le demande est un escroc.",
+  "On MANTRA's own network and at exchanges it happened by itself. Each coin became four, worth a quarter each. The old coin on Ethereum could only be moved until January 15, 2026.":
+    "Sur le réseau de MANTRA et sur les plateformes, cela s'est fait tout seul. Chaque crypto en est devenue quatre, qui valent un quart chacune. L'ancienne sur Ethereum ne pouvait être déplacée que jusqu'au 15 janvier 2026.",
+  "Many exchanges swapped it for you. In your own wallet you do it yourself, on Vaulta's page. There is no last day.":
+    "Beaucoup de plateformes l'ont échangée pour vous. Dans votre propre portefeuille, vous le faites vous-même, sur la page de Vaulta. Il n'y a pas de date limite.",
+  "The old Fantom network was switched off on June 30, 2026, and coins still on it can't be swapped any more. FTM on Ethereum still can.":
+    "L'ancien réseau Fantom a été éteint le 30 juin 2026, et les cryptos qui y sont restées ne peuvent plus être échangées. Les FTM sur Ethereum le peuvent encore.",
+  "On the Polygon network it happened by itself. MATIC on Ethereum you swap yourself, on Polygon's page. There is no last day so far.":
+    "Sur le réseau Polygon, cela s'est fait tout seul. Les MATIC sur Ethereum, vous les échangez vous-même, sur la page de Polygon. Il n'y a pas de date limite pour l'instant.",
+  "You swap it yourself, and waiting costs you: since September 2025 a part is kept back, and it grows by one percentage point every three months. In the autumn of 2026 it was 5%.":
+    "Vous l'échangez vous-même, et attendre vous coûte : depuis septembre 2025, une part est retenue, et elle augmente d'un point de pourcentage tous les trois mois. À l'automne 2026, elle était de 5%.",
+  "You don't have to. Both are stablecoins at about $1, and DAI goes on. Some exchanges, such as Binance, only have the new one.":
+    "Vous n'y êtes pas obligé. Les deux sont des stablecoins à environ $1, et DAI continue. Certaines plateformes, comme Binance, n'ont que la nouvelle.",
+  "Swapping was stopped in September 2026 after a theft from the swap itself. Wait until the project says that it works again, and don't use any other page for it.":
+    "L'échange a été arrêté en septembre 2026 après un vol dans le système d'échange lui-même. Attendez que le projet dise qu'il fonctionne à nouveau, et n'utilisez aucune autre page pour cela.",
+  "It happened by itself, and your wallet still works. You may only have to change the name of the network in it.":
+    "Cela s'est fait tout seul, et votre portefeuille fonctionne toujours. Vous devrez peut-être seulement y changer le nom du réseau.",
+  "In your own wallet you swap it yourself. The page for it was promised until July 2025, so ask Galxe whether it still works.":
+    "Dans votre propre portefeuille, vous l'échangez vous-même. La page prévue était promise jusqu'en juillet 2025, alors demandez à Galxe si elle fonctionne encore.",
+  "It moved from Ethereum to Solana, so you need a Solana wallet for the new one. You swap it yourself, and there is no last day.":
+    "Elle est passée d'Ethereum à Solana, il vous faut donc un portefeuille Solana pour la nouvelle. Vous l'échangez vous-même, et il n'y a pas de date limite.",
+  "The name stayed, but it moved from Ethereum to Enjin's own network. You swap it yourself, best in the Enjin wallet. Ask your exchange which of the two it takes before you send any.":
+    "Le nom est resté, mais elle est passée d'Ethereum au réseau d'Enjin. Vous l'échangez vous-même, de préférence dans le portefeuille d'Enjin. Demandez à votre plateforme laquelle des deux elle accepte avant d'en envoyer.",
+  "EFI on Ethereum you swap yourself, best in the Enjin wallet. On its own network it happened by itself.":
+    "Les EFI sur Ethereum, vous les échangez vous-même, de préférence dans le portefeuille d'Enjin. Sur leur propre réseau, cela s'est fait tout seul.",
+  "You swap it yourself, on Golem's page. There is no last day.":
+    "Vous l'échangez vous-même, sur la page de Golem. Il n'y a pas de date limite.",
+  "Swapping has ended. It was open for years, until those who run Aave voted to close it.":
+    "L'échange est terminé. Il est resté ouvert pendant des années, jusqu'à ce que ceux qui dirigent Aave votent sa fermeture.",
+  "Your new average price, before you buy.": "Votre nouveau prix moyen, avant d'acheter.",
+  "That is what it costs now.": "C'est ce qu'elle coûte maintenant.",
+  "The price has to rise {0} until your coins are worth what you paid.":
+    "Le prix doit monter de {0} pour que vos cryptos valent ce que vous avez payé.",
+  "The price can fall {0} until your coins are worth less than you paid.":
+    "Le prix peut baisser de {0} avant que vos cryptos valent moins que ce que vous avez payé.",
+  "Your average price now": "Votre prix moyen actuel",
+  "You'd get": "Vous recevriez",
+  "You'd have": "Vous auriez",
+  "Your new average price: {0}": "Votre nouveau prix moyen : {0}",
+  "If you spent another amount": "Si vous dépensiez une autre somme",
+  "You spend": "Vous dépensez",
+  "New average price": "Nouveau prix moyen",
+  "Your purchase": "Votre achat",
+  "You spend, in {0}": "Vous dépensez, en {0}",
+  "Price of one coin, in {0}": "Prix d'une unité, en {0}",
+  "Folioheron doesn't know what your {0} cost.": "Folioheron ne sait pas ce qu'ont coûté vos {0}.",
+  "This goes by {0} of your {1} {2}, as nobody wrote down what the others cost.":
+    "Cela se base sur {0} de vos {1} {2}, car personne n'a noté ce qu'ont coûté les autres.",
+  "See your new average price before you buy. Nothing is bought.":
+    "Voyez votre nouveau prix moyen avant d'acheter. Rien n'est acheté.",
+  "Add a coin to your portfolio first. Then you can see what buying more would do.":
+    "Ajoutez d'abord une crypto à votre portfolio. Vous verrez ensuite ce que changerait un nouvel achat.",
+  "A lower average looks good, but it also means more of your money is in this one coin. If it keeps falling, you lose more.":
+    "Une moyenne plus basse paraît bien, mais elle signifie aussi que plus de votre argent est dans cette seule crypto. Si elle continue de baisser, vous perdez davantage.",
+  "An exchange keeps a fee, so you'd get a little less. Add the fee to the price to be exact.":
+    "Une plateforme prend des frais, vous recevriez donc un peu moins. Ajoutez les frais au prix pour être exact.",
+  "Some countries don't go by an average for taxes. What if I sold today? shows it the way yours does.":
+    "Certains pays n'utilisent pas de moyenne pour les impôts. Et si je vendais aujourd'hui ? le montre comme le vôtre.",
+  Day: "Jour",
+  "Price in US dollars": "Prix en dollars",
+  "What one {0} cost around noon UTC each day. From DefiLlama.":
+    "Ce que coûtait une unité de {0} chaque jour vers midi UTC. Source : DefiLlama.",
+  "Nobody recorded prices for this coin.": "Personne n'a enregistré de prix pour cette crypto.",
 };

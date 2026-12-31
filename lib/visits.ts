@@ -34,6 +34,10 @@ import { SCAM_CHECK } from "@/lib/scam-signs";
 import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
+import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
+import { LIVE_OFF } from "@/lib/live-off";
+import { NEW_NAMES } from "@/lib/new-names";
+import { BUY_MORE } from "@/lib/buy-more";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -73,10 +77,13 @@ const PAGES = new Set([
   RECORDS,
   COINS_TO_COME,
   MOOD,
+  BITCOIN_SHARE,
+  NEW_NAMES,
   HALVING,
   MONTHS,
   STAKING,
   LOAN,
+  LIVE_OFF,
   HOW_BUMPY,
   CHECK_ADDRESS,
   SCAM_CHECK,
@@ -91,6 +98,7 @@ const PAGES = new Set([
   LOAN_WATCH,
   INFLATION,
   SPENT,
+  BUY_MORE,
   NEVER_SOLD,
   EARNED,
   TOGETHER,

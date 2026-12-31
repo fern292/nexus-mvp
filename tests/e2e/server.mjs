@@ -58,7 +58,12 @@ fake.state.prices = {
   "0xc02aaa39b223fe8d0a0e5c4f27ead9083c756cc2": { usd: 1600, change24h: 2.5 },
   "coingecko:bitcoin": { usd: 50100, change24h: 0.8 },
   "coingecko:solana": { usd: 60, change24h: 3.6 },
-  "coingecko:kaspa": { usd: 0.0243, change24h: 9.4 },
+  // The only one that doesn't move like the others, which would make it a copy of them.
+  "coingecko:kaspa": {
+    usd: 0.0243,
+    change24h: 9.4,
+    daily: (ago) => 0.0243 * (1 - ago / 800 + Math.sin(ago) / 20),
+  },
 };
 fake.state.safety = {
   "0x514910771af9ca656af840dff83e8264ecf986ca": { is_open_source: "1", trust_list: "1" },

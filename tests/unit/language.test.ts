@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { es } from "@/lib/es";
 import { fr } from "@/lib/fr";
 import { LANGUAGES, makeTr, readLanguage, translateSentence, type Words } from "@/lib/language";
+import { NAMES } from "@/lib/new-names";
 import { pt } from "@/lib/pt";
 import { wordsOf } from "@/lib/words";
 
@@ -100,6 +101,8 @@ describe.each(OTHERS)("the words of %s", (_, words) => {
   });
 
   it("have every text on the pages", () => expect(missingFrom(words)).toEqual([]));
+  it("have what is said about coins with a new name", () =>
+    expect(NAMES.map((n) => n.text).filter((text) => !(text in words))).toEqual([]));
 });
 
 /** Texts that are the same in every language. */

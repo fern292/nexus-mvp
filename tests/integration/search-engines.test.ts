@@ -61,6 +61,9 @@ describe("search engines", () => {
     expect(urls).toContain("/market/calendar");
     expect(urls).toContain("/market/how-bumpy");
     expect(urls).toContain("/market/mood");
+    expect(urls).toContain("/market/bitcoin-share");
+    expect(urls).toContain("/market/new-names");
+    expect(urls).toContain("/market/live-off-coins");
     expect(urls).toContain("/market/halving");
     expect(urls).toContain("/market/staking");
     expect(urls).toContain("/market/loan");

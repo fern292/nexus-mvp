@@ -2214,6 +2214,71 @@ test("someone looks back at what they sold, earned and spread", async ({ page },
   await expect(page.getByText(/^Went the same way on \d+ of \d+ days/).first()).toBeVisible();
 });
 
+test("someone sees what buying more would do", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "What if I buy more?" }).click();
+  const heading = page.getByRole("region", { name: "The answer" }).getByRole("heading");
+  await expect(heading).toHaveText(/^Your new average price: \$[\d,.]+$/);
+  const before = await heading.innerText();
+  await page.getByLabel("You spend, in USD").fill("5000");
+  await expect(heading).not.toHaveText(before);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "buy-more", project.name);
+  await page.getByLabel("You spend, in USD").fill("");
+  await expect(page.getByText("Type a number in every field.")).toBeVisible();
+});
+
+test("anyone can see how long coins would last", async ({ page }, { project }) => {
+  await page.goto("/market/live-off-coins");
+  const heading = page.getByRole("region", { name: "The answer" }).getByRole("heading");
+  await page.getByLabel("Your coins are worth").fill("12000");
+  await page.getByLabel("You need each month").fill("1000");
+  await page.getByLabel("The price of your coins").selectOption("0");
+  await expect(heading).toHaveText("12 months");
+  await expect(page.getByRole("row", { name: /^Prices halve right at the start/ })).toContainText(
+    "6 months"
+  );
+  await expect(page.getByRole("button", { name: "Use the total of my portfolio" })).toHaveCount(0);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "live-off", project.name);
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/live-off-coins");
+  await page.getByRole("button", { name: "Use the total of my portfolio" }).click();
+  await expect(page.getByLabel("Your coins are worth")).not.toHaveValue("100000");
+});
+
+test("anyone can look up a coin that changed its name", async ({ page }, { project }) => {
+  await page.goto("/market/new-names");
+  await expect(page.getByRole("heading", { name: "TON is now GRAM" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-names", project.name);
+  await page.getByRole("searchbox", { name: "Search by the old or the new name" }).fill("matic");
+  await expect(page.getByRole("heading", { level: 2, name: / is now | moved/ })).toHaveCount(1);
+  await expect(page.getByText("Can still be swapped")).toBeVisible();
+  await page.getByRole("searchbox", { name: "Search by the old or the new name" }).fill("zzz");
+  await expect(page.getByText(/^Not on this list/)).toBeVisible();
+});
+
+test("anyone can see whether smaller coins are gaining", async ({ page }, { project }) => {
+  await page.goto("/market/bitcoin-share");
+  await expect(page.getByRole("region", { name: "The answer" })).toBeVisible();
+  await expect(page.getByText(/^\d+ of \d+ coins$/)).toHaveCount(3);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "bitcoin-share", project.name);
+});
+
+test("anyone can keep every price of a coin", async ({ page }) => {
+  await page.goto("/market/bitcoin");
+  const [file] = await Promise.all([
+    page.waitForEvent("download"),
+    page.getByRole("link", { name: "Download every daily price" }).click(),
+  ]);
+  expect(file.suggestedFilename()).toMatch(/^btc-prices-.*\.xlsx$/);
+});
+
 test("anyone can take the quiz", async ({ page }, { project }) => {
   await page.goto("/guides");
   await page.getByRole("link", { name: /^A short crypto quiz/ }).click();
@@ -2476,6 +2541,8 @@ for (const pages of [
     "portfolio/never-sold",
     "portfolio/earned",
     "portfolio/together",
+    "portfolio/buy-more",
+    "market/live-off-coins",
     "wallets",
     "wallets/permissions",
     "alerts",

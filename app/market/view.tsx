@@ -44,6 +44,9 @@ import { SCAM_CHECK } from "@/lib/scam-signs";
 import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
+import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
+import { LIVE_OFF } from "@/lib/live-off";
+import { NEW_NAMES } from "@/lib/new-names";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -143,13 +146,16 @@ function ImportCoin({
 const MORE = [
   [TOOLS, "All tools"],
   [MOOD, "Is the market fearful or greedy?"],
+  [BITCOIN_SHARE, "Is money moving to smaller coins?"],
   [HALVING, "When is the next Bitcoin halving?"],
   [MONTHS, "Bitcoin month by month"],
   [STAKING, "Staking calculator"],
   [LOAN, "Crypto loan calculator"],
+  [LIVE_OFF, "Could I live off my coins?"],
   [RECORDS, "How far from their record?"],
   [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
+  [NEW_NAMES, "Has my coin changed its name?"],
   [SCAM_CHECK, "Is this a crypto scam?"],
   [SAFETY, "Crypto safety checklist"],
   [PRACTICE, "Practice with pretend money"],

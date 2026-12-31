@@ -161,6 +161,9 @@ function PriceChart({
         >
           {tr("Compare with another coin")}
         </Link>
+        <a href={`${path}/file`} download className={linkClass}>
+          {tr("Download every daily price")}
+        </a>
         <Link href={pairPath(coin.id ?? coin.contract, tr.currency.code)} className={linkClass}>
           {tr("Turn it into euros, pesos and more")}
         </Link>

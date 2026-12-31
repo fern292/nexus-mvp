@@ -1,53 +1,16 @@
 import { ApiError } from "@/lib/api-error";
-import { inParallel } from "@/lib/in-parallel";
 import { logError } from "@/lib/log";
-import { claim, marketCoins, readStored, save } from "@/lib/market-data";
+import { BITCOIN, isCopy, readLargest, RECENT } from "@/lib/largest-coins";
+import { claim, readStored, save } from "@/lib/market-data";
 import { listMarket } from "@/lib/market";
 import { LOOK_BACK, type Mood, MOOD_COINS, MOOD_DAYS, moodOn } from "@/lib/mood";
-import { alike, dailyMoves, daysBefore } from "@/lib/price-moves";
+import { dailyMoves, daysBefore } from "@/lib/price-moves";
 import { getDailyPrices } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
-import { staysAtOne } from "@/lib/stable-alerts";
-import { COIN_PREFIX } from "@/lib/tokens";
 
 const KEY = "mood";
 const FRESH_MS = 60 * 60_000;
-const BITCOIN = `${COIN_PREFIX}bitcoin`;
-/** More than are needed, as stablecoins and copies of other coins are left out. */
-const ASKED = 45;
-const AT_ONCE = 6;
-const TIME_MS = 25_000;
-/** Coins that move this much alike are one coin in two forms, such as staked ether. */
-const COPY = 0.99;
-/** Days to tell those two by. */
-const RECENT = 180;
-const ENOUGH = 0.8;
-
 type Kept = Omit<Mood, "fetchedAt" | "coinGecko">;
-
-/** The largest coins that move by themselves, with their price on each of the days. */
-async function readLargest(days: string[], recent: string[]) {
-  const market = (await marketCoins())
-    .filter((c) => c.isTop && c.rank !== null && c.contract !== BITCOIN)
-    .sort((a, b) => a.rank! - b.rank!)
-    .slice(0, ASKED);
-  const found = new Map<string, Map<string, number>>();
-  await inParallel(market, AT_ONCE, Date.now() + TIME_MS, async ({ contract }) => {
-    try {
-      found.set(contract, await getDailyPrices(contract, days));
-    } catch (err) {
-      // The others are enough to go by.
-      logError("[mood] Past prices failed:", err);
-    }
-  });
-  return market.flatMap((coin) => {
-    const prices = found.get(coin.contract);
-    const known = recent.flatMap((day) => prices?.get(day) ?? []);
-    // One that is new, or whose past nobody knows, says nothing about the mood.
-    if (!prices || known.length < RECENT * ENOUGH || staysAtOne(known)) return [];
-    return [{ price: coin.price, prices, moves: dailyMoves(recent, prices) }];
-  });
-}
 
 async function workOut(): Promise<Kept> {
   const today = new Date().toISOString().slice(0, 10);
@@ -61,9 +24,9 @@ async function workOut(): Promise<Kept> {
   ]);
   const kept: Array<{ moves: Array<number | null> }> = [{ moves: dailyMoves(recent, prices) }];
   const others: Array<Array<number | undefined>> = [];
-  for (const coin of largest) {
+  for (const coin of largest.coins) {
     if (kept.length > MOOD_COINS) break;
-    if (kept.some((k) => (alike(k.moves, coin.moves) ?? 0) >= COPY)) continue;
+    if (isCopy(coin, kept)) continue;
     kept.push(coin);
     others.push([...past.map((day) => coin.prices.get(day)), coin.price ?? undefined]);
   }

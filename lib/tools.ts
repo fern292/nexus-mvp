@@ -20,6 +20,10 @@ import { HAD_BOUGHT } from "@/lib/had-bought";
 import { HALVING } from "@/lib/halving";
 import { LOAN, LOAN_WATCH } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
+import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
+import { LIVE_OFF } from "@/lib/live-off";
+import { NEW_NAMES } from "@/lib/new-names";
+import { BUY_MORE } from "@/lib/buy-more";
 import { MOOD } from "@/lib/mood";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
@@ -84,6 +88,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "At which price a lender would sell the coins you put up for a loan.",
       },
       {
+        href: LIVE_OFF,
+        name: "Could I live off my coins?",
+        about: "How long they would last if you sold a little every month.",
+      },
+      {
         href: HAD_BOUGHT,
         name: "What if I had bought?",
         about: "What a purchase on a day in the past would be worth now.",
@@ -119,6 +128,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: MOOD,
         name: "Is the market fearful or greedy?",
         about: "The mood from 0 to 100, and how it was over the last year.",
+      },
+      {
+        href: BITCOIN_SHARE,
+        name: "Is money moving to smaller coins?",
+        about: "Bitcoin's share of the market over the last year, also called dominance.",
       },
       {
         href: NETWORK_FEES,
@@ -186,6 +200,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SAFETY,
         name: "Crypto safety checklist",
         about: "Simple steps against theft and loss, to tick when they're done.",
+      },
+      {
+        href: NEW_NAMES,
+        name: "Has my coin changed its name?",
+        about: "Coins that were renamed or swapped, such as MATIC, and what to do.",
       },
       {
         href: CHECK_ADDRESS,
@@ -275,6 +294,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SPENT,
         name: "What did I spend?",
         about: "Coins you paid with or gave away, and what they'd be worth now.",
+      },
+      {
+        href: BUY_MORE,
+        name: "What if I buy more?",
+        about: "Your new average price, before you buy.",
       },
       {
         href: SELL_PLAN,

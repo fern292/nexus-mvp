@@ -44,6 +44,7 @@ const PAGES = [
     "portfolio/never-sold",
     "portfolio/earned",
     "portfolio/together",
+    "portfolio/buy-more",
   ],
   [
     "portfolio/checkup",
@@ -91,6 +92,11 @@ const PAGES = [
     "market/calendar",
     "market/how-bumpy/ethereum",
     "market/mood",
+  ],
+  [
+    "market/bitcoin-share",
+    "market/new-names",
+    "market/live-off-coins",
     "market/halving",
     "market/coins-to-come",
     "tools",

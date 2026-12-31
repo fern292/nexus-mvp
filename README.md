@@ -119,6 +119,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **What have my coins earned?** `/portfolio/earned` adds up rewards and staking by month, year and coin (`lib/earned.ts`).
 - **Do my coins move together?** `/portfolio/together` compares how the ten largest coins moved from day to day over three months, two by two
   (`lib/together.ts`). Stablecoins don't count.
+- **What if I buy more?** `/portfolio/buy-more` works out someone's new average price before they buy (`lib/buy-more.ts`). It goes by the
+  coins whose cost is known.
 - **What did I spend?** `/portfolio/spent` lists coins someone paid with or gave away, with what they were worth then and would be now
   (`lib/spent.ts`). A sale says which it was. Paying counts as a sale in every tax report. A gift only does in the UK, Canada, Australia
   and Brazil, and in Spain when it had gained.
@@ -286,6 +288,13 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   file for each language, and `lib/word-list.ts` says which labels on the coin and comparison pages lead to a word. The words
   Help explains to someone new are in `lib/help-words.ts`, and those with an `id` are in the list too.
 - **Learn crypto in 10 minutes:** `/guides/learn-crypto` has six lessons for complete beginners with a question each (`lib/lessons.ts`). What someone answers stays on the page.
+- **Could I live off my coins?** `/market/live-off-coins` says how long coins last when some are sold every month, also after a crash
+  (`lib/live-off.ts`). Nothing that is typed leaves the browser.
+- **Has my coin changed its name?** `/market/new-names` lists coins that were renamed or swapped for new ones, and what is left to do
+  (`lib/new-names.ts`). Every line was checked with its source by hand, on the day the page shows, so go through it now and then.
+- **Is money moving to smaller coins?** `/market/bitcoin-share` estimates Bitcoin's share among the largest coins over a year, from daily
+  prices and how many of each coin there are now (`lib/bitcoin-share.ts`). It is worked out once an hour, as the mood is.
+- **Every price of a coin:** a link under the chart of a coin downloads what it cost each day, up to ten years back (`lib/price-file.ts`).
 - **A short crypto quiz:** `/guides/quiz` asks ten questions, one at a time, and explains each answer (`lib/quiz.ts`). Nothing someone answers is kept.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as

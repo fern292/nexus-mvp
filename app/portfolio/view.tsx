@@ -6,6 +6,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { LOAN_WATCH } from "@/lib/loan";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { BUY_MORE } from "@/lib/buy-more";
 import { NEVER_SOLD } from "@/lib/never-sold";
 import { EARNED } from "@/lib/earned";
 import { TOGETHER } from "@/lib/together";
@@ -247,6 +248,9 @@ export function PortfolioView() {
             </Link>
             <Link href="/portfolio/targets" className={`${linkClass} -my-2 py-2`}>
               {tr("Target mix")}
+            </Link>
+            <Link href={BUY_MORE} className={`${linkClass} -my-2 py-2`}>
+              {tr("What if I buy more?")}
             </Link>
             <Link href={SELL_PLAN} className={`${linkClass} -my-2 py-2`}>
               {tr("Selling plan")}

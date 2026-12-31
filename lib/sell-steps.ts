@@ -1,13 +1,12 @@
 import { ApiError } from "@/lib/api-error";
-import { nameCoins } from "@/lib/coin-names";
-import { formatAmount, formatUsd, toAmount } from "@/lib/format";
+import { formatAmount, formatUsd } from "@/lib/format";
+import { readHeldCoins } from "@/lib/held-coins";
 import { logError } from "@/lib/log";
 import { notify } from "@/lib/notify";
 import { getPrices } from "@/lib/prices";
-import { refreshPrices } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
-import { assetsIn, withLock } from "@/lib/scope";
-import { type HeldCoin, SELL_PLAN, type SellPlan } from "@/lib/sell-plan";
+import { withLock } from "@/lib/scope";
+import { SELL_PLAN, type SellPlan } from "@/lib/sell-plan";
 
 export const MAX_STEPS = 50;
 const MAX_NUMBER = 1e15;
@@ -19,28 +18,6 @@ export function parseStep({ price, amount }: { price?: unknown; amount?: unknown
   if (!isNumber(price)) throw new ApiError(400, "Enter a price above zero");
   if (!isNumber(amount)) throw new ApiError(400, "Enter how much you want to sell");
   return { price, amount };
-}
-
-/** How many someone has of each coin that has a price. */
-async function readHeld(userId: string): Promise<HeldCoin[]> {
-  await refreshPrices(userId);
-  const assets = await prisma.asset.findMany({
-    where: { AND: [assetsIn({ userId }), { balance: { not: "0" }, priceUsd: { gt: 0 } }] },
-    select: { contract: true, balance: true, decimals: true, priceUsd: true },
-  });
-  const held = new Map<string, { amount: number; priceUsd: number }>();
-  for (const { contract, balance, decimals, priceUsd } of assets) {
-    const amount = (held.get(contract)?.amount ?? 0) + toAmount(balance, decimals);
-    held.set(contract, { amount, priceUsd: priceUsd! });
-  }
-  const names = await nameCoins(userId, [...held.keys()]);
-  return [...held]
-    .map(([contract, one]) => ({
-      coin: names.get(contract) ?? { contract, id: null, symbol: "", name: contract },
-      ...one,
-    }))
-    .filter((c) => c.amount > 0)
-    .sort((a, b) => b.amount * b.priceUsd - a.amount * a.priceUsd);
 }
 
 export async function readSellPlan(userId: string): Promise<SellPlan> {
@@ -58,7 +35,7 @@ export async function readSellPlan(userId: string): Promise<SellPlan> {
         toldAt: true,
       },
     }),
-    readHeld(userId),
+    readHeldCoins(userId),
   ]);
   return { steps: steps.map((s) => ({ ...s, toldAt: s.toldAt?.toISOString() ?? null })), held };
 }
@@ -68,7 +45,7 @@ export async function addSellStep(
   input: { contract?: unknown; price?: unknown; amount?: unknown }
 ) {
   const step = parseStep(input);
-  const own = (await readHeld(userId)).find((c) => c.coin.contract === input.contract);
+  const own = (await readHeldCoins(userId)).find((c) => c.coin.contract === input.contract);
   if (!own) throw new ApiError(400, "Choose a coin you have");
   if (step.price <= own.priceUsd) {
     throw new ApiError(400, "Choose a price above what the coin costs now");
