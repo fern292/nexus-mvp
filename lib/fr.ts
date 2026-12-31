@@ -5125,4 +5125,387 @@ export const fr: Words = {
   "You set aside {0} {1}, but only have {2}. Take some back below.":
     "Vous avez mis de côté {0} {1}, mais vous n'en avez que {2}. Reprenez-en une partie ci-dessous.",
   "What happens to my coins if I die?": "Que deviennent mes cryptos si je meurs ?",
+  "It failed. Nothing was sent": "Elle a échoué. Rien n'a été envoyé",
+  "It is still on its way": "Elle est encore en route",
+  "Nothing was really sent": "En réalité, rien n'a été envoyé",
+  "New coins for whoever added a block": "De nouvelles cryptos pour qui a ajouté un bloc",
+  "Someone gave an app permission": "Quelqu'un a donné une autorisation à une application",
+  "Someone swapped one thing for another": "Quelqu'un a échangé une chose contre une autre",
+  "Someone sent something": "Quelqu'un a envoyé quelque chose",
+  "Someone collected something": "Quelqu'un a récupéré quelque chose",
+  "Coins moved between others": "Des cryptos ont circulé entre d'autres",
+  "No coins were moved": "Aucune crypto n'a été déplacée",
+  "The coins stayed where they were. The network keeps the fee also when something fails.":
+    "Les cryptos sont restées où elles étaient. Le réseau garde les frais même en cas d'échec.",
+  "The network has seen it, but hasn't written it down yet. That usually takes from a few seconds to an hour. Nobody can count on it before that.":
+    "Le réseau l'a vue, mais ne l'a pas encore inscrite. Cela prend d'habitude de quelques secondes à une heure. Avant cela, personne ne peut compter dessus.",
+  "It is an amount of zero, made to look like a payment. Scammers do this so that an address of theirs shows up in your list, and you copy it by mistake.":
+    "C'est un montant de zéro, fait pour ressembler à un paiement. Des escrocs font cela pour qu'une de leurs adresses apparaisse dans votre liste et que vous la copiiez par erreur.",
+  "This is how new coins come into the world. Nobody sent them.":
+    "C'est ainsi que naissent de nouvelles cryptos. Personne ne les a envoyées.",
+  "No coins were moved. The app can now take that coin when it is asked to.":
+    "Aucune crypto n'a été déplacée. L'application peut maintenant prendre cette crypto quand on le lui demande.",
+  "They gave one thing and got another in the same moment.":
+    "Une chose a été donnée et une autre reçue au même moment.",
+  "It went through, and nobody can undo it.": "Elle est passée, et personne ne peut l'annuler.",
+  "They got something and gave nothing for it, such as a reward or a withdrawal.":
+    "Quelque chose a été reçu sans rien donner en échange, comme une récompense ou un retrait.",
+  "Whoever paid for it neither gave nor got anything, as with an app that works for others.":
+    "Qui l'a payée n'a rien donné ni reçu, comme une application qui travaille pour d'autres.",
+  "It asked an app to do something, such as a vote or a setting.":
+    "Elle a demandé quelque chose à une application, comme un vote ou un réglage.",
+  "It may take all of that coin, without a limit":
+    "Elle peut prendre toute cette crypto, sans limite",
+  "It may take a certain amount of that coin":
+    "Elle peut prendre une certaine quantité de cette crypto",
+  "That is normal for apps you use. If it was your wallet and you don't know the app, take it back.":
+    "C'est normal pour les applications que vous utilisez. Si c'était votre portefeuille et que vous ne connaissez pas l'application, retirez l'autorisation.",
+  "Anyone can make a coin with any name":
+    "N'importe qui peut créer une crypto avec n'importe quel nom",
+  "One of these isn't on our list of checked coins. It can be a new coin, or a worthless copy of a real one.":
+    "L'une d'elles n'est pas dans notre liste de cryptos vérifiées. C'est peut-être une nouvelle crypto, ou une copie sans valeur d'une vraie.",
+  "One of these is probably change": "L'un de ces montants est sans doute de la monnaie rendue",
+  "Bitcoin works like banknotes: whoever pays gets the rest back, often at a new address. Nobody can see from outside which one that is.":
+    "Bitcoin fonctionne comme des billets : qui paie reçoit le reste, souvent à une nouvelle adresse. Personne ne peut voir de l'extérieur laquelle c'est.",
+  "Something may be missing": "Il manque peut-être quelque chose",
+  "We couldn't see whether the network's own coin came back in the same transaction.":
+    "Nous n'avons pas pu voir si la crypto du réseau lui-même est revenue dans la même transaction.",
+  "Paid for by": "Payée par",
+  "No longer allowed": "N'a plus l'autorisation",
+  "Allowed to take it": "A l'autorisation de la prendre",
+  When: "Quand",
+  Fee: "Frais",
+  "Someone took a permission back": "Quelqu'un a retiré une autorisation",
+  "No coins were moved. That app can no longer take the coin.":
+    "Aucune crypto n'a été déplacée. Cette application ne peut plus prendre la crypto.",
+  "They gave": "Donné",
+  "They got": "Reçu",
+  "Who gave": "Qui a donné",
+  "Who got it": "Qui l'a reçu",
+  "And {0} smaller ones": "Et {0} plus petits",
+  "The amounts in money are what it was worth on that day.":
+    "Les montants en argent sont ce que cela valait ce jour-là.",
+  "See every detail on {0}": "Voir tous les détails sur {0}",
+  "Please paste the whole link": "Veuillez coller le lien entier",
+  "The number of a transaction looks just like a private key, which you should never paste anywhere. So we took it out of the field, and only read links, such as https://etherscan.io/tx/…":
+    "Le numéro d'une transaction ressemble à une clé privée, qu'il ne faut jamais coller nulle part. Nous l'avons donc retiré du champ, et ne lisons que des liens, comme https://etherscan.io/tx/…",
+  "That link isn't about a transaction": "Ce lien ne mène pas à une transaction",
+  "It may be about an address, a coin or a block. Click on the transaction there, and copy that link.":
+    "Il mène peut-être à une adresse, une crypto ou un bloc. Cliquez là-bas sur la transaction, et copiez ce lien.",
+  "That is on a test network": "C'est sur un réseau de test",
+  "Coins there are only for trying things out, and worth nothing.":
+    "Les cryptos y servent seulement à faire des essais, et ne valent rien.",
+  "We can't read that link": "Nous ne pouvons pas lire ce lien",
+  "We know the usual websites, such as Etherscan, mempool.space and Solscan. Your wallet or exchange shows a link to one of them next to each payment.":
+    "Nous connaissons les sites habituels, comme Etherscan, mempool.space et Solscan. Votre portefeuille ou plateforme affiche un lien vers l'un d'eux à côté de chaque paiement.",
+  "What is this transaction?": "Quelle est cette transaction ?",
+  "Paste a link, and read in plain words who sent what, and what it cost":
+    "Collez un lien, et lisez en mots simples qui a envoyé quoi, et à quel coût",
+  "I sent coins to the wrong place": "J'ai envoyé des cryptos au mauvais endroit",
+  "I was scammed, what now?": "On m'a arnaqué, que faire ?",
+  "Link to the transaction": "Lien vers la transaction",
+  "Show me an example: two pizzas for 10,000 bitcoins":
+    "Montrez-moi un exemple : deux pizzas pour 10,000 bitcoins",
+  "We only ask the network about this transaction, and don't save what you look up.":
+    "Nous interrogeons seulement le réseau sur cette transaction, et n'enregistrons pas ce que vous cherchez.",
+  "Asking the network…": "Nous interrogeons le réseau…",
+  "Where do I find the link?": "Où trouver le lien ?",
+  "Open the payment in your wallet or at your exchange, and look for “View on explorer”, “Transaction ID” or “TxID”. Tap it, and copy the address of the page that opens. We read Bitcoin, Solana, Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche.":
+    "Ouvrez le paiement dans votre portefeuille ou sur votre plateforme, et cherchez « View on explorer » (voir dans l'explorateur), « Transaction ID » ou « TxID ». Touchez-le, et copiez l'adresse de la page qui s'ouvre. Nous lisons Bitcoin, Solana, Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain et Avalanche.",
+  "What is this crypto transaction?": "Quelle est cette transaction crypto ?",
+  "Paste a link from Etherscan, mempool.space, Solscan or another explorer, and read in plain words who sent what to whom, what it cost and whether it went through.":
+    "Collez un lien d'Etherscan, mempool.space, Solscan ou d'un autre explorateur, et lisez en mots simples qui a envoyé quoi à qui, à quel coût et si elle est passée.",
+  "Leaving it at a well-known exchange is fine for you":
+    "Le laisser sur une plateforme connue vous convient",
+  "For a small amount, that is simpler than a wallet, and you can get a new password if you forget it. Turn on two-step login. If the amount grows, look at this page again.":
+    "Pour un petit montant, c'est plus simple qu'un portefeuille, et vous pouvez obtenir un nouveau mot de passe si vous l'oubliez. Activez la connexion en deux étapes. Si le montant augmente, revenez sur cette page.",
+  "A wallet app on your phone": "Une application de portefeuille sur votre téléphone",
+  "It is free and quick to set up. The key is on your phone, so keep no more in it than you'd carry in a real wallet.":
+    "C'est gratuit et vite installé. La clé est sur votre téléphone, alors n'y gardez pas plus que dans un vrai portefeuille.",
+  "A hardware wallet": "Un portefeuille matériel",
+  "This is a small device that keeps the key away from the internet, so a virus on your computer or phone can't take your coins. It usually costs between $50 and $200.":
+    "C'est un petit appareil qui garde la clé loin d'internet, si bien qu'un virus sur votre ordinateur ou téléphone ne peut pas prendre vos cryptos. Il coûte d'habitude entre $50 et $200.",
+  "A hardware wallet, and an app for small amounts":
+    "Un portefeuille matériel, et une application pour les petits montants",
+  "Keep most of it on the device, and only what you use now and then in the app. The app then never sees the key to the rest.":
+    "Gardez l'essentiel sur l'appareil, et dans l'application seulement ce que vous utilisez de temps en temps. L'application ne voit alors jamais la clé du reste.",
+  "A wallet without words to write down": "Un portefeuille sans mots à noter",
+  "Tangem uses two or three cards that you hold to your phone, and each one is a spare for the others. Zengo is an app that brings your wallet back with your email, your face and a file. In return, you depend more on the maker.":
+    "Tangem utilise deux ou trois cartes que vous approchez de votre téléphone, chacune servant de secours aux autres. Zengo est une application qui récupère votre portefeuille avec votre e-mail, votre visage et un fichier. En échange, vous dépendez davantage du fabricant.",
+  "Hardware wallets": "Portefeuilles matériels",
+  Apps: "Applications",
+  "In the order of the alphabet. Nobody pays us for being here. Checked on {0}.":
+    "Par ordre alphabétique. Personne ne nous paie pour figurer ici. Vérifié le {0}.",
+  "Which wallet suits me?": "Quel portefeuille me convient ?",
+  "Four short questions, and an honest answer": "Quatre petites questions, et une réponse honnête",
+  "Move my coins off an exchange": "Retirer mes cryptos d'une plateforme",
+  "One more question, and the answer appears here.":
+    "Encore une question, et la réponse apparaît ici.",
+  "Good to know before you get one": "Bon à savoir avant d'en prendre un",
+  "Buy a device from its maker, never used. If it comes with words already written down, it is a trap.":
+    "Achetez l'appareil chez son fabricant, jamais d'occasion. S'il arrive avec des mots déjà notés, c'est un piège.",
+  "Get an app through the link on the maker's website. There are fake ones in the app stores.":
+    "Installez l'application par le lien sur le site du fabricant. Il y en a de fausses dans les boutiques d'applications.",
+  "No wallet can bring your coins back if you lose both the device and the words.":
+    "Aucun portefeuille ne peut vous rendre vos cryptos si vous perdez à la fois l'appareil et les mots.",
+  "What you answer stays on this device. Nobody else can see it.":
+    "Vos réponses restent sur cet appareil. Personne d'autre ne peut les voir.",
+  "Which crypto wallet suits me?": "Quel portefeuille crypto me convient ?",
+  "Answer four short questions, and see whether an app, a hardware wallet or an exchange fits you best, with the makers' real addresses.":
+    "Répondez à quatre petites questions, et voyez si une application, un portefeuille matériel ou une plateforme vous convient le mieux, avec les vraies adresses des fabricants.",
+  "To a wallet of your own, with a small test first so that nothing gets lost":
+    "Vers un portefeuille à vous, avec un petit essai d'abord pour ne rien perdre",
+  "The steps": "Les étapes",
+  "All done. Your coins are yours alone now.":
+    "C'est fait. Vos cryptos n'appartiennent plus qu'à vous.",
+  "Which network?": "Quel réseau ?",
+  "Coins you bought with a card or a bank transfer can be locked for a few days. That is normal.":
+    "Les cryptos achetées par carte ou virement peuvent être bloquées quelques jours. C'est normal.",
+  "The exchange may ask whose wallet it is. Many countries require that, and you can say that it is your own.":
+    "La plateforme peut demander à qui est le portefeuille. Beaucoup de pays l'exigent, et vous pouvez dire que c'est le vôtre.",
+  "Is someone telling you to move your coins, because they are in danger or to a “safe wallet” they gave you? Stop. That is a scam.":
+    "Quelqu'un vous dit de déplacer vos cryptos, parce qu'elles sont en danger ou vers un « portefeuille sûr » qu'on vous a donné ? Arrêtez. C'est une arnaque.",
+  "How to move crypto off an exchange": "Comment retirer ses cryptos d'une plateforme",
+  "Step by step from Coinbase, Binance, Kraken or another exchange to your own wallet, starting with a small test amount so that nothing gets lost.":
+    "Pas à pas de Coinbase, Binance, Kraken ou d'une autre plateforme vers votre propre portefeuille, en commençant par un petit montant d'essai pour ne rien perdre.",
+  "What exchanges say about it": "Ce qu'en disent les plateformes",
+  "Whether you can get them back, and whom to ask":
+    "Si vous pouvez les récupérer, et à qui vous adresser",
+  "What happened?": "Que s'est-il passé ?",
+  "Pick what fits best, and the answer appears here.":
+    "Choisissez ce qui correspond le mieux, et la réponse apparaît ici.",
+  "Anyone who offers to bring your coins back for a fee is a scammer, also if they know all about your case. What you sent is there for everyone to see.":
+    "Toute personne qui propose de récupérer vos cryptos contre des frais est un escroc, même si elle sait tout de votre cas. Ce que vous avez envoyé est visible par tous.",
+  "I sent crypto to the wrong address": "J'ai envoyé des cryptos à la mauvaise adresse",
+  "Whether you can get coins back that went to a wrong address, the wrong network or an exchange without a memo, and whom to ask.":
+    "Si vous pouvez récupérer des cryptos parties vers une mauvaise adresse, le mauvais réseau ou une plateforme sans mémo, et à qui vous adresser.",
+  Country: "Pays",
+  "Choose your country": "Choisissez votre pays",
+  "Another country in the EU": "Un autre pays de l'UE",
+  "Another country": "Un autre pays",
+  Phone: "Téléphone",
+  "Go to your local police, and look for a page of your government about crimes on the internet. Make sure that the address is really theirs.":
+    "Allez à la police près de chez vous, et cherchez une page de votre gouvernement sur les délits sur internet. Vérifiez que l'adresse est bien la sienne.",
+  "What to do in the first hour, and where to report it":
+    "Que faire dans la première heure, et où le signaler",
+  "Take a deep breath. This happens to careful and clever people every day.":
+    "Respirez profondément. Cela arrive chaque jour à des personnes prudentes et intelligentes.",
+  "First: tick what happened": "D'abord : cochez ce qui s'est passé",
+  "The most urgent is at the top. What you tick stays on this device.":
+    "Le plus urgent est en haut. Ce que vous cochez reste sur cet appareil.",
+  "Then, whatever happened": "Ensuite, quoi qu'il se soit passé",
+  "Where to report it": "Où le signaler",
+  "Will I get my money back?": "Vais-je récupérer mon argent ?",
+  "Often not, and it is better to know that. The chances are best when you act within hours: with a bank or card payment, or when the coins are still at an exchange. Talk to someone you trust. You don't have to go through this alone.":
+    "Souvent non, et il vaut mieux le savoir. Les chances sont meilleures si vous agissez en quelques heures : avec un paiement par banque ou par carte, ou quand les cryptos sont encore sur une plateforme. Parlez à quelqu'un de confiance. Vous n'avez pas à traverser cela dans la solitude.",
+  "I was scammed with crypto. What now?": "On m'a arnaqué en crypto. Que faire ?",
+  "What to do in the first hour after a crypto scam, what to keep as proof, and where to report it in your country.":
+    "Que faire dans la première heure après une arnaque crypto, que garder comme preuve et où la signaler dans votre pays.",
+  "That isn't a transaction": "Ce n'est pas une transaction",
+  "The network didn't answer. Try again in a minute.":
+    "Le réseau n'a pas répondu. Réessayez dans une minute.",
+  "This network doesn't know that transaction. If you just sent it, try again in a minute.":
+    "Ce réseau ne connaît pas cette transaction. Si vous venez de l'envoyer, réessayez dans une minute.",
+  "Paste a link, and read who sent what and what it cost.":
+    "Collez un lien, et lisez qui a envoyé quoi et à quel coût.",
+  "The first hour, and where to report it in your country.":
+    "La première heure, et où le signaler dans votre pays.",
+  "Whether you can get them back, and whom to ask.":
+    "Si vous pouvez les récupérer, et à qui vous adresser.",
+  "Four questions, and the kind of wallet that fits you.":
+    "Quatre questions, et le type de portefeuille qui vous convient.",
+  "Step by step to a wallet of your own, with a small test first.":
+    "Pas à pas vers un portefeuille à vous, avec un petit essai d'abord.",
+  "How much crypto do you have, or want to have?":
+    "Combien de cryptos avez-vous, ou voulez-vous avoir ?",
+  "A little. Losing it wouldn't hurt": "Un peu. Les perdre ne ferait pas mal",
+  "Some. Losing it would hurt": "Une certaine somme. La perdre ferait mal",
+  "A lot. Losing it would be very bad": "Beaucoup. Les perdre serait très grave",
+  "What do you want to do with it?": "Que voulez-vous en faire ?",
+  "Keep it for years": "Les garder pendant des années",
+  "Send some or pay with it now and then": "En envoyer ou payer avec de temps en temps",
+  "Use it often, with crypto apps and websites":
+    "Les utiliser souvent, avec des applications et sites crypto",
+  "Which coins?": "Quelles cryptos ?",
+  "Only Bitcoin": "Seulement Bitcoin",
+  "Mostly Ethereum, and coins on it such as USDC":
+    "Surtout Ethereum, et des cryptos de son réseau comme USDC",
+  "Mostly Solana": "Surtout Solana",
+  "Many different ones": "Beaucoup de différentes",
+  "Could you keep 12 or 24 words on paper, safe and secret, for many years?":
+    "Pourriez-vous garder 12 ou 24 mots sur papier, en sûreté et en secret, pendant de longues années ?",
+  Yes: "Oui",
+  "I'd rather not": "Je préfère éviter",
+  "Get a wallet of your own": "Prenez un portefeuille à vous",
+  "Take it from the maker's own website. An app is enough for a small amount, and a device is better for a large one.":
+    "Prenez-le sur le site du fabricant lui-même. Une application suffit pour un petit montant, et un appareil vaut mieux pour un gros.",
+  "Write down its recovery phrase on paper": "Notez sa phrase de récupération sur papier",
+  "These 12 or 24 words are your coins. No photo, no email, no cloud. Whoever sees them can take everything, and without them nobody can help you.":
+    "Ces 12 ou 24 mots sont vos cryptos. Pas de photo, pas d'e-mail, pas de cloud. Qui les voit peut tout prendre, et sans eux personne ne peut vous aider.",
+  "Pick the same network on both sides": "Choisissez le même réseau des deux côtés",
+  "In your wallet, tap Receive and choose the coin. The network it shows there has to be the one you choose at the exchange. This is where most mistakes happen.":
+    "Dans votre portefeuille, touchez Recevoir et choisissez la crypto. Le réseau affiché là doit être celui que vous choisissez sur la plateforme. C'est ici qu'arrivent la plupart des erreurs.",
+  "Copy the address, and compare it": "Copiez l'adresse, et comparez-la",
+  "Never type it. After pasting it at the exchange, compare the first six and the last six characters with your wallet, as some viruses swap a copied address.":
+    "Ne la tapez jamais. Après l'avoir collée sur la plateforme, comparez les six premiers et les six derniers caractères avec votre portefeuille, car certains virus remplacent une adresse copiée.",
+  "Send a small amount first": "Envoyez d'abord un petit montant",
+  "Take the smallest amount the exchange allows. You pay the fee twice, and that is worth it.":
+    "Prenez le plus petit montant que la plateforme permet. Vous payez les frais deux fois, et cela en vaut la peine.",
+  "Wait until you see it in your wallet": "Attendez de le voir dans votre portefeuille",
+  "This can take from a minute to an hour. The exchange shows a link to the transaction, with which you can look it up.":
+    "Cela peut prendre d'une minute à une heure. La plateforme affiche un lien vers la transaction, avec lequel vous pouvez la consulter.",
+  "Send the rest to the same address": "Envoyez le reste à la même adresse",
+  "Compare the address and the network once more. With a large amount, you can also do it in two or three parts.":
+    "Comparez encore une fois l'adresse et le réseau. Pour un gros montant, vous pouvez aussi le faire en deux ou trois fois.",
+  "Download your list of purchases from the exchange":
+    "Téléchargez la liste de vos achats sur la plateforme",
+  "You need it for your taxes, also years later, and an exchange can close. Moving coins to your own wallet isn't a sale in most countries.":
+    "Vous en avez besoin pour vos impôts, même des années plus tard, et une plateforme peut fermer. Dans la plupart des pays, déplacer des cryptos vers son propre portefeuille n'est pas une vente.",
+  "The Bitcoin network. Its addresses start with bc1, 1 or 3.":
+    "Le réseau Bitcoin. Ses adresses commencent par bc1, 1 ou 3.",
+  "Ethereum, also called ERC-20. Base and Arbitrum cost less, if your wallet shows them.":
+    "Ethereum, aussi appelé ERC-20. Base et Arbitrum coûtent moins, si votre portefeuille les affiche.",
+  "The Solana network.": "Le réseau Solana.",
+  "They are on many networks. Pick one that your wallet shows, and keep a little of that network's own coin there to pay for fees later.":
+    "Ils sont sur beaucoup de réseaux. Choisissez-en un que votre portefeuille affiche, et gardez-y un peu de la crypto de ce réseau pour payer des frais plus tard.",
+  "You will probably have them": "Vous les aurez sans doute",
+  "Perhaps, with someone's help": "Peut-être, avec l'aide de quelqu'un",
+  "Most likely they are gone": "Elles sont très probablement perdues",
+  "I sent them, and nothing has arrived": "Je les ai envoyées, et rien n'est arrivé",
+  "They may still be on their way, or your wallet just doesn't show them.":
+    "Elles sont peut-être encore en route, ou votre portefeuille ne les affiche pas.",
+  "Look the transaction up. While it waits, there is nothing to do but be patient. Don't send it again.":
+    "Consultez la transaction. Tant qu'elle attend, il n'y a qu'à patienter. Ne l'envoyez pas de nouveau.",
+  "If it failed, the coins never left. You only lost the fee.":
+    "Si elle a échoué, les cryptos ne sont jamais parties. Vous n'avez perdu que les frais.",
+  "If it is done and the address is right, the coins are there. Choose the right network in your wallet, or add the coin to the list it shows.":
+    "Si elle est faite et que l'adresse est juste, les cryptos y sont. Choisissez le bon réseau dans votre portefeuille, ou ajoutez la crypto à la liste affichée.",
+  "To my own wallet, but on another network":
+    "Vers mon propre portefeuille, mais sur un autre réseau",
+  "Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain and Avalanche all use the same address, and your wallet has the key for each of them.":
+    "Ethereum, Base, Arbitrum, Optimism, Polygon, BNB Chain et Avalanche utilisent tous la même adresse, et votre portefeuille a la clé pour chacun.",
+  "Open the network the coins were sent on in your wallet, or add it. They should show up.":
+    "Ouvrez dans votre portefeuille le réseau sur lequel les cryptos ont été envoyées, ou ajoutez-le. Elles devraient apparaître.",
+  "To move them on, you need a little of that network's own coin for the fee.":
+    "Pour les déplacer, il vous faut un peu de la crypto de ce réseau pour les frais.",
+  "If your wallet doesn't know that network, use another wallet of a well-known maker that does. Only ever type your recovery phrase into such a wallet itself, never on a website.":
+    "Si votre portefeuille ne connaît pas ce réseau, prenez-en un autre d'un fabricant connu qui le connaît. Ne tapez votre phrase de récupération que dans le portefeuille lui-même, jamais sur un site.",
+  "To an exchange, on a network it doesn't use for that coin":
+    "Vers une plateforme, sur un réseau qu'elle n'utilise pas pour cette crypto",
+  "Only the exchange has the key to that address. Some can get coins back, often for a fee, and others can't or won't.":
+    "Seule la plateforme a la clé de cette adresse. Certaines peuvent récupérer des cryptos, souvent contre des frais, et d'autres ne peuvent ou ne veulent pas.",
+  "Look for “deposit recovery” in the exchange's help, or write to its support from inside your account.":
+    "Cherchez « deposit recovery » (récupérer un dépôt) dans l'aide de la plateforme, ou écrivez à son assistance depuis votre compte.",
+  "Have the link to the transaction, the coin, the amount and the network ready.":
+    "Préparez le lien vers la transaction, la crypto, la quantité et le réseau.",
+  "Be patient. It can take weeks, and they may say no for a small amount or a rare coin.":
+    "Soyez patient. Cela peut prendre des semaines, et ils refusent parfois pour un petit montant ou une crypto rare.",
+  "To an exchange, without the memo or tag": "Vers une plateforme, sans le mémo ou le tag",
+  "Coins such as XRP and XLM need that number so that the exchange knows whose they are. Without it, they are at the exchange, but not in your account.":
+    "Des cryptos comme XRP et XLM ont besoin de ce numéro pour que la plateforme sache à qui elles sont. Sans lui, elles sont sur la plateforme, mais pas dans votre compte.",
+  "Look for “missing memo” or “missing tag” in the exchange's help. Many have a form for it.":
+    "Cherchez « missing memo » (mémo manquant) ou « missing tag » (tag manquant) dans l'aide de la plateforme. Beaucoup ont un formulaire pour cela.",
+  "Have the link to the transaction ready, and proof that the coins came from you.":
+    "Préparez le lien vers la transaction, et une preuve que les cryptos venaient de vous.",
+  "To an address of someone else, or one with a mistake in it":
+    "Vers l'adresse de quelqu'un d'autre, ou une adresse avec une erreur",
+  "Nobody can undo it, no bank and no company. Only whoever has the key to that address could send them back.":
+    "Personne ne peut l'annuler, ni une banque ni une entreprise. Seul qui a la clé de cette adresse pourrait les renvoyer.",
+  "If you know whose address it is, ask them. They can simply send the coins back.":
+    "Si vous savez à qui est l'adresse, demandez-lui. Cette personne peut simplement renvoyer les cryptos.",
+  "If it belongs to an exchange, write to its support. They may be able to ask their customer.":
+    "Si elle est à une plateforme, écrivez à son assistance. Elle pourra peut-être interroger son client.",
+  "If nobody has the key, the coins stay there forever.":
+    "Si personne n'a la clé, les cryptos y restent pour toujours.",
+  "To the contract address of a coin": "Vers l'adresse du contrat d'une crypto",
+  "That is the program behind the coin, and not a wallet. Most of these have no way to send anything back.":
+    "C'est le programme derrière la crypto, et non un portefeuille. La plupart n'ont aucun moyen de renvoyer quoi que ce soit.",
+  "Write to the makers of the coin through their own website. A few can free coins that got stuck.":
+    "Écrivez aux créateurs de la crypto par leur propre site. Quelques-uns peuvent libérer des cryptos bloquées.",
+  "Don't answer anyone who writes to you first about it.":
+    "Ne répondez à personne qui vous écrit en premier à ce sujet.",
+  "To someone who tricked me": "Vers quelqu'un qui m'a trompé",
+  "Then this isn't a mistake but a crime, and the first hour counts.":
+    "Alors ce n'est pas une erreur mais un délit, et la première heure compte.",
+  "Don't send anything more, also not to get the first amount back.":
+    "N'envoyez plus rien, même pour récupérer le premier montant.",
+  "Tell the exchange you sent from right away. If the coins are still there, it can stop them.":
+    "Prévenez tout de suite la plateforme d'où vous avez envoyé. Si les cryptos y sont encore, elle peut les arrêter.",
+  "Someone has my recovery phrase or secret key":
+    "Quelqu'un a ma phrase de récupération ou ma clé secrète",
+  "Make a new wallet with a new phrase, on another device if you can, and send everything that is left there now. The most valuable coins go first.":
+    "Créez un nouveau portefeuille avec une nouvelle phrase, sur un autre appareil si possible, et envoyez-y maintenant tout ce qui reste. Les cryptos les plus précieuses d'abord.",
+  "Never use the old wallet again. A new password doesn't help, as the phrase opens it anywhere.":
+    "N'utilisez plus jamais l'ancien portefeuille. Un nouveau mot de passe ne sert à rien, car la phrase l'ouvre partout.",
+  "I connected my wallet to a website, or approved something there":
+    "J'ai connecté mon portefeuille à un site, ou j'y ai approuvé quelque chose",
+  "Take back what you allowed. Otherwise they can take coins from your wallet later on, too.":
+    "Retirez ce que vous avez autorisé. Sinon, ils peuvent encore prendre des cryptos dans votre portefeuille plus tard.",
+  "Move what is left to another wallet if you aren't sure what you signed.":
+    "Déplacez ce qui reste vers un autre portefeuille si vous n'êtes pas sûr de ce que vous avez signé.",
+  "They have a password or code of mine, or could see my screen":
+    "Ils ont un mot de passe ou un code à moi, ou ont pu voir mon écran",
+  "Turn off the internet on that device, and remove the program they had you install.":
+    "Coupez internet sur cet appareil, et supprimez le programme qu'ils vous ont fait installer.",
+  "From another device, change the password of your email first, then of your exchange and your bank. Sign out everywhere, and turn on two-step login.":
+    "Depuis un autre appareil, changez d'abord le mot de passe de votre e-mail, puis ceux de votre plateforme et de votre banque. Déconnectez-vous partout, et activez la connexion en deux étapes.",
+  "Call your exchange and your bank, and ask them to lock your account for now.":
+    "Appelez votre plateforme et votre banque, et demandez-leur de bloquer votre compte pour l'instant.",
+  "I paid from my bank account or with a card": "J'ai payé depuis mon compte bancaire ou par carte",
+  "Call your bank now, at the number on your card. A payment can sometimes still be stopped or called back, but only for a short time.":
+    "Appelez votre banque maintenant, au numéro inscrit sur votre carte. On peut parfois encore arrêter ou rappeler un paiement, mais seulement pendant peu de temps.",
+  "Say clearly that it was fraud, and ask for the number of your case.":
+    "Dites clairement que c'était une fraude, et demandez le numéro de votre dossier.",
+  "I sent them crypto": "Je leur ai envoyé des cryptos",
+  "Write to the exchange or wallet you sent it from, with the link to the transaction. Nobody can undo it, but some exchanges warn others.":
+    "Écrivez à la plateforme ou au portefeuille d'où vous l'avez envoyé, avec le lien vers la transaction. Personne ne peut l'annuler, mais certaines plateformes en préviennent d'autres.",
+  "Look at where the coins went. If that address belongs to an exchange, tell it as well. It can freeze coins that are still there, usually when the police ask.":
+    "Regardez où sont allées les cryptos. Si cette adresse est à une plateforme, prévenez-la aussi. Elle peut geler des cryptos qui y sont encore, en général à la demande de la police.",
+  "Stop talking to them, and don't pay anything more. A fee or tax to get your money back is part of the scam.":
+    "Cessez de leur parler, et ne payez plus rien. Des frais ou une taxe pour récupérer votre argent font partie de l'arnaque.",
+  "Keep everything before it disappears: messages, names, phone numbers, websites, addresses, amounts and links to the transactions. Take pictures of the screen.":
+    "Gardez tout avant que cela ne disparaisse : messages, noms, numéros de téléphone, sites, adresses, montants et liens vers les transactions. Faites des captures d'écran.",
+  "Report it, also if the amount is small. Reports are put together, and that is how such groups are found.":
+    "Signalez-le, même si le montant est petit. Les signalements sont regroupés, et c'est ainsi qu'on trouve ces groupes.",
+  "Don't believe anyone who offers to get your coins back for a fee, also when they say they are from the police. This is the second scam.":
+    "Ne croyez personne qui propose de récupérer vos cryptos contre des frais, même en se disant de la police. C'est la deuxième arnaque.",
+  Argentina: "Argentine",
+  "The public prosecutors for crimes on the internet": "Le parquet chargé des délits sur internet",
+  "Goes to the police, and helps by phone day and night":
+    "Transmis à la police, avec une aide par téléphone jour et nuit",
+  "A police report online, for twelve states. The others have a page of their own, or go to a police station.":
+    "Une plainte en ligne, pour douze États. Les autres ont leur propre page, ou il faut aller au commissariat.",
+  "The Canadian Anti-Fraud Centre and the federal police. Tell your local police too.":
+    "Le Centre antifraude du Canada et la police fédérale. Prévenez aussi votre police locale.",
+  Colombia: "Colombie",
+  "A report to the police and the public prosecutors online":
+    "Une plainte en ligne à la police et au parquet",
+  "A report to the police online, for scams on the internet":
+    "Une plainte en ligne à la police, pour les arnaques sur internet",
+  "Free advice by phone, Monday to Friday": "Conseils gratuits par téléphone, du lundi au vendredi",
+  "A report to the police of your state online": "Une plainte en ligne à la police de votre Land",
+  Mexico: "Mexique",
+  "Tells you by phone how and where to report it":
+    "Vous dit par téléphone comment et où le signaler",
+  "A report to the criminal police online, with your citizen card":
+    "Une plainte en ligne à la police judiciaire, avec votre carte de citoyen",
+  "A report to the police, which you can start online":
+    "Une plainte à la police, que vous pouvez commencer en ligne",
+  "Free advice by phone, every day from 8 AM to 11 PM":
+    "Conseils gratuits par téléphone, tous les jours de 8 h à 23 h",
+  "The police for England, Wales and Northern Ireland. It replaced Action Fraud.":
+    "La police pour l'Angleterre, le pays de Galles et l'Irlande du Nord. Il a remplacé Action Fraud.",
+  "If you live in Scotland": "Si vous vivez en Écosse",
+  "The FBI's office for crimes on the internet. It never calls you, and never asks for money.":
+    "Le bureau du FBI pour les délits sur internet. Il ne vous appelle jamais, et ne demande jamais d'argent.",
+  "The government's office for consumers": "Le bureau du gouvernement pour les consommateurs",
+  "Links to where each country takes reports":
+    "Des liens vers l'endroit où chaque pays reçoit les plaintes",
+  "{0} more questions, and the answer appears here.":
+    "Encore {0} questions, et la réponse apparaît ici.",
+  "a coin without a name": "une crypto sans nom",
+  "a collectible without a name": "un objet de collection sans nom",
+  "an address of the first kind": "une adresse du tout premier type",
+  "less than a cent": "moins d'un centime",
+  "not on our list of checked coins": "absente de notre liste de cryptos vérifiées",
 };

@@ -173,9 +173,9 @@ const AT_ONCE = 6;
 /** For when it is asked too much at once. */
 const RETRIES = 3;
 /** Tips, deposits for keeping an account, and the grains strangers send around to be noticed. */
-const NOTHING_LAMPORTS = 5_000_000;
+export const NOTHING_LAMPORTS = 5_000_000;
 /** The newest kind of transaction that can be read. */
-const VERSION = 1;
+export const VERSION = 1;
 
 /** Accounts where someone's SOL is staked, also those that are gone by now. */
 export function stakeAccounts(owner: string, transactions: SolanaTransaction[], known: string[]) {
@@ -201,16 +201,14 @@ export function stakeAccounts(owner: string, transactions: SolanaTransaction[], 
 }
 
 /**
- * What a transaction did to someone's wallet. SOL that went into their own staking or token
- * accounts is still theirs, which also takes care of wrapped SOL. `keys` has what Folioheron stores
- * each token under.
+ * How much more or less everyone had after a transaction, by coin. What is in an account for a
+ * token belongs to its owner, and wrapped SOL counts as SOL. The fee isn't in it.
  */
-export function solanaStep(
-  owner: string,
-  { blockTime, meta, transaction }: SolanaTransaction,
-  staked: Set<string>,
-  keys: Map<string, string>
-): Step {
+export function solanaChanges(
+  { meta, transaction }: SolanaTransaction,
+  keys: Map<string, string>,
+  whose: (account: string) => string = (account) => account
+): Map<string, Map<string, number>> {
   const accounts = transaction.message.accountKeys.map((k) => k.pubkey);
   const holders = new Map<number, string>();
   /** By coin and owner, how much more they had after. */
@@ -236,13 +234,28 @@ export function solanaStep(
   }
   const sol = SOLANA.native.contract;
   accounts.forEach((account, i) => {
-    const who = staked.has(account) ? owner : (holders.get(i) ?? account);
+    const who = holders.get(i) ?? whose(account);
     // Whoever pays for the transaction comes first. That is a cost, not a sale.
     const lamports = meta.postBalances[i] - meta.preBalances[i] + (i === 0 ? meta.fee : 0);
     if (lamports !== 0) add(sol, who, lamports / 1e9);
   });
+  return changes;
+}
 
-  const step: Step = { day: dayOf(blockTime), net: new Map(), from: [], to: [] };
+/**
+ * What a transaction did to someone's wallet. SOL that went into their own staking or token
+ * accounts is still theirs, which also takes care of wrapped SOL. `keys` has what Folioheron stores
+ * each token under.
+ */
+export function solanaStep(
+  owner: string,
+  tx: SolanaTransaction,
+  staked: Set<string>,
+  keys: Map<string, string>
+): Step {
+  const sol = SOLANA.native.contract;
+  const changes = solanaChanges(tx, keys, (account) => (staked.has(account) ? owner : account));
+  const step: Step = { day: dayOf(tx.blockTime), net: new Map(), from: [], to: [] };
   for (const [coin, own] of changes) {
     const amount = own.get(owner) ?? 0;
     // What is left after adding and taking away the same amount can be a hair off nothing.

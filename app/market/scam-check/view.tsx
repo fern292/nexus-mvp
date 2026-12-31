@@ -8,6 +8,7 @@ import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass, PageHeader, Panel, secondaryButton } from "@/components/ui";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECK_WEBSITE } from "@/lib/check-website";
+import { SCAMMED } from "@/lib/scammed";
 import { judge, type ScamAnswer, SCAM_CHECK, SIGNS } from "@/lib/scam-signs";
 
 const ANSWERS: Record<ScamAnswer, { icon: IconName; ink: string; title: string; text: string }> = {
@@ -140,6 +141,11 @@ export function ScamCheckView() {
             )}
           </li>
         </ul>
+        <p className="mt-3">
+          <Link href={SCAMMED} className={linkClass}>
+            {tr("I was scammed, what now?")}
+          </Link>
+        </p>
       </Panel>
       <nav aria-label={tr("More to look at")} className="flex flex-wrap gap-x-6 gap-y-2">
         <Link href="/guides/how-to-spot-a-crypto-scam" className={linkClass}>

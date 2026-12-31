@@ -5,6 +5,11 @@ import { appUrl } from "@/lib/config";
 import { bumpyPath, HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECK_WEBSITE } from "@/lib/check-website";
+import { TRANSACTION } from "@/lib/transaction";
+import { WHICH_WALLET } from "@/lib/which-wallet";
+import { MOVE_OFF } from "@/lib/move-off-exchange";
+import { WRONG_ADDRESS } from "@/lib/wrong-address";
+import { SCAMMED } from "@/lib/scammed";
 import { GET_PAID } from "@/lib/get-paid";
 import { HOW_MUCH } from "@/lib/how-much";
 import { HALVING } from "@/lib/halving";
@@ -70,6 +75,11 @@ const PAGES = [
   NEW_NAMES,
   EXCHANGE_FEES,
   CHECK_WEBSITE,
+  TRANSACTION,
+  WHICH_WALLET,
+  MOVE_OFF,
+  WRONG_ADDRESS,
+  SCAMMED,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

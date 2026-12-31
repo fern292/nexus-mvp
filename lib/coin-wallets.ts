@@ -114,7 +114,13 @@ export async function askSolana<T>(
   method: string,
   params: unknown[],
   /** How often to try again when it was asked too much at once, and until when. */
-  { tries = 0, until = Infinity, timeout = 10_000 } = {}
+  {
+    tries = 0,
+    until = Infinity,
+    timeout = 10_000,
+    /** Whether null is an answer as well: that there is no such thing. */
+    canBeNothing = false,
+  } = {}
 ): Promise<T> {
   const res = await fetch(url, {
     method: "POST",
@@ -127,7 +133,12 @@ export async function askSolana<T>(
   const wait = Math.min(Number(res.headers.get("retry-after")) || 1, 10) * 1_000;
   if (res.status === 429 && tries > 0 && Date.now() + wait < until) {
     await new Promise((done) => setTimeout(done, wait));
-    return askSolana(url, method, params, { tries: tries - 1, until, timeout });
+    return askSolana(url, method, params, {
+      tries: tries - 1,
+      until,
+      timeout,
+      canBeNothing,
+    });
   }
   if (!res.ok) {
     const why = (await res.json().catch(() => null)) as { error?: { message?: unknown } } | null;
@@ -135,6 +146,7 @@ export async function askSolana<T>(
     throw new Error(`Solana answered ${method} with HTTP ${res.status}${reason && `: ${reason}`}`);
   }
   const { result } = (await res.json()) as { result?: T };
+  if (result === null && canBeNothing) return null as T;
   if (!result) throw new Error(`Solana didn't answer ${method}`);
   return result;
 }

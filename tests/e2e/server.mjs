@@ -73,6 +73,36 @@ fake.state.safety = {
     sell_tax: "1",
   },
 };
+// The pizzas, and a permission to take coins.
+fake.state.bitcoinSent["a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d"] = {
+  txid: "a1075db55d416d3ca199f55b6084e2115b9345e16c5cf302fc80e9d5fbf5d48d",
+  fee: 99_000_000,
+  status: { confirmed: true, block_time: 1274552191 },
+  vin: [
+    {
+      prevout: {
+        scriptpubkey_address: "1XPTgDRhN8RFnzniWCddobD9iKZatrvH4",
+        value: 1_000_099_000_000,
+      },
+    },
+  ],
+  vout: [{ scriptpubkey_address: "17SkEw2md5avVNyYgj6RiXuQKNwkXaxFyQ", value: 1_000_000_000_000 }],
+};
+const APPROVAL = `0x${"ab".repeat(32)}`;
+fake.state.sent[APPROVAL] = {
+  from: TWO_NETWORKS,
+  to: "0x514910771af9ca656af840dff83e8264ecf986ca",
+  value: "0x0",
+  input: `0x095ea7b3${"0".repeat(24)}${"9".repeat(40)}${"f".repeat(64)}`,
+};
+fake.state.receipts[APPROVAL] = {
+  from: TWO_NETWORKS,
+  status: "0x1",
+  blockNumber: "0x64",
+  logs: [],
+  gasUsed: "0xb71b",
+  effectiveGasPrice: "0x3b9aca00",
+};
 const upstream = await fake.listen();
 
 // What famous wallets moved before the tests began.

@@ -222,6 +222,12 @@ export function createFakeEthereum() {
     transfers: /** @type {any[]} */ ([]),
     /** @type {Record<string, string>} what each transaction asked a contract to do, by hash */
     inputs: {},
+    /** @type {Record<string, object>} whole transactions, by hash */
+    sent: {},
+    /** @type {Record<string, object>} Bitcoin's, by their number */
+    bitcoinSent: {},
+    /** @type {Record<string, string[]>} what an address had before and after block 100, and how often it had sent */
+    aroundBlock: {},
     /** @type {Record<string, bigint>} by "coin owner spender", or "network:coin owner spender" */
     allowed: {},
     /** @type {Set<string>} contracts of collections, such as pictures */
@@ -348,6 +354,10 @@ export function createFakeEthereum() {
     const reply = (result) => ({ jsonrpc: "2.0", id, result });
     if (method === "eth_chainId") return reply("0x1");
     if (method === "eth_blockNumber") return reply("0x1");
+    const around = state.aroundBlock[params?.[0]];
+    if (method === "eth_getBalance" && around) return reply(around[params[1] === "0x64" ? 1 : 0]);
+    if (method === "eth_getTransactionCount") return reply(around[params[1] === "0x64" ? 3 : 2]);
+    if (method === "eth_getBlockByNumber") return reply({ timestamp: "0x6955b900" });
     if (method === "eth_getBalance") {
       return reply(numberToHex(walletOf(params[0], network)?.eth ?? 0n));
     }
@@ -372,6 +382,7 @@ export function createFakeEthereum() {
     if (method === "eth_call") return reply(call(params[0], network));
     if (method === "eth_getTransactionReceipt") return reply(state.receipts[params[0]] ?? null);
     if (method === "eth_getTransactionByHash") {
+      if (state.sent[params[0]]) return reply(state.sent[params[0]]);
       return reply(state.inputs[params[0]] ? { input: state.inputs[params[0]] } : null);
     }
     if (method === "alchemy_getTokenBalances" && state.listsTokens) {
@@ -486,6 +497,11 @@ export function createFakeEthereum() {
         },
       ]);
     }
+    if (req.url.startsWith("/bitcoin/tx/")) {
+      if (state.unreachable.has("bitcoin")) return send(503, {});
+      const found = state.bitcoinSent[req.url.split("/")[3]];
+      return found ? send(200, found) : send(404, "Transaction not found");
+    }
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});
       const [, , , address, isPast, , after] = req.url.split("/");
@@ -540,7 +556,7 @@ export function createFakeEthereum() {
         });
       }
       if (method === "getTransaction") {
-        return reply(state.solanaPast.find((t) => t.signature === first));
+        return reply(state.solanaPast.find((t) => t.signature === first) ?? null);
       }
       if (method === "getEpochInfo") return reply({ epoch: state.solanaEpoch });
       // Two days for each epoch, up to today.

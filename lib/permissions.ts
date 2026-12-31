@@ -56,7 +56,7 @@ export interface Held {
  * Apps by the contract that asks for permission. An address belongs to the same maker on every
  * network. Only add one after looking it up: a wrong name here would make a thief look safe.
  */
-const APPS: Record<string, string> = {
+export const APPS: Record<string, string> = {
   "0x000000000022d473030f116ddee9f6b43ac78ba3": "Permit2 (Uniswap)",
   "0x7a250d5630b4cf539739df2c5dacb4c659f2488d": "Uniswap",
   "0xe592427a0aece92de3edee1f18e0157c05861564": "Uniswap",

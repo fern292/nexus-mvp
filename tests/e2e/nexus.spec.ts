@@ -4141,3 +4141,78 @@ test("coins of the portfolio before can't be changed while the next one loads", 
   await expect(enjin).toHaveCount(0);
   await expect(edit.first()).toBeVisible();
 });
+
+test("a transaction is explained in plain words", async ({ page }, { project }) => {
+  await page.goto("/market/what-is-this-transaction");
+  const field = page.getByLabel("Link to the transaction");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByRole("button", { name: "Show me an example" }).click();
+  await expect(answer.getByRole("heading", { name: "Someone sent something" })).toBeVisible();
+  await expect(answer).toContainText("10,000 BTC");
+  await expect(answer).toContainText("Bitcoin");
+  await shot(page, "transaction", project.name);
+
+  await field.fill(`https://etherscan.io/tx/0x${"ab".repeat(32)}`);
+  await expect(answer.getByText("Someone gave an app permission")).toBeVisible();
+  await expect(answer.getByText("It may take all of that coin, without a limit")).toBeVisible();
+  await shot(page, "transaction-permission", project.name);
+
+  await field.fill(`https://etherscan.io/tx/0x${"cd".repeat(32)}`);
+  await expect(answer.getByText("This network doesn't know that transaction")).toBeVisible();
+
+  // The number alone could be a private key, so it goes away and is sent nowhere.
+  const asked: string[] = [];
+  page.on("request", (r) => asked.push(r.url()));
+  await field.fill("ef".repeat(32));
+  await expect(answer.getByText("Please paste the whole link")).toBeVisible();
+  await expect(field).toHaveValue("");
+  expect(asked.filter((url) => url.includes("efef"))).toEqual([]);
+});
+
+test("four questions lead to a wallet that fits", async ({ page }, { project }) => {
+  await page.goto("/market/which-wallet");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("4 more questions");
+  await page.getByLabel("A lot. Losing it would be very bad").check();
+  await page.getByLabel("Keep it for years").check();
+  await page.getByLabel("Only Bitcoin").check();
+  await expect(answer).toContainText("One more question");
+  await page.getByRole("radio", { name: "Yes", exact: true }).check();
+  await expect(answer.getByRole("heading", { name: "A hardware wallet" })).toBeVisible();
+  await expect(answer.getByRole("link", { name: "trezor.io" })).toBeVisible();
+  await shot(page, "which-wallet", project.name);
+  await page.getByRole("button", { name: "Start again" }).click();
+  await expect(answer).toContainText("4 more questions");
+});
+
+test("the way off an exchange is a list to tick", async ({ page }, { project }) => {
+  await page.goto("/market/move-off-exchange");
+  const steps = page.getByRole("region", { name: "The steps" });
+  await expect(steps).toContainText("Next: Get a wallet of your own");
+  await steps.getByLabel("1. Get a wallet of your own").check();
+  await expect(steps).toContainText("Next: Write down its recovery phrase on paper");
+  await shot(page, "move-off-exchange", project.name);
+  for (const box of await steps.getByRole("checkbox").all()) await box.check();
+  await expect(steps).toContainText("All done. Your coins are yours alone now.");
+});
+
+test("coins in the wrong place, and what to do after a scam", async ({ page }, { project }) => {
+  await page.goto("/market/wrong-address");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("To an exchange, without the memo or tag").check();
+  await expect(answer.getByRole("heading", { name: "Perhaps, with someone's help" })).toBeVisible();
+  await expect(answer.getByRole("link", { name: "Kraken" })).toBeVisible();
+  await shot(page, "wrong-address", project.name);
+  await page.getByLabel("To someone who tricked me").check();
+  await answer.getByRole("link", { name: "I was scammed, what now?" }).click();
+
+  await expect(page.getByRole("heading", { name: "I was scammed, what now?" })).toBeVisible();
+  await page.getByLabel("I connected my wallet to a website, or approved something there").check();
+  await expect(page.getByText("Take back what you allowed.")).toBeVisible();
+  await page.getByLabel("Country").selectOption("United States");
+  await expect(page.getByRole("link", { name: "IC3" })).toHaveAttribute(
+    "href",
+    "https://www.ic3.gov/"
+  );
+  await shot(page, "scammed", project.name);
+});

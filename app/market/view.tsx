@@ -37,6 +37,11 @@ import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECK_WEBSITE } from "@/lib/check-website";
+import { TRANSACTION } from "@/lib/transaction";
+import { WHICH_WALLET } from "@/lib/which-wallet";
+import { MOVE_OFF } from "@/lib/move-off-exchange";
+import { WRONG_ADDRESS } from "@/lib/wrong-address";
+import { SCAMMED } from "@/lib/scammed";
 import { GET_PAID } from "@/lib/get-paid";
 import { HOW_MUCH } from "@/lib/how-much";
 import { HALVING } from "@/lib/halving";
@@ -174,6 +179,11 @@ const MORE = [
   [CALENDAR, "Crypto calendar"],
   [CHECK_ADDRESS, "Check an address before you send"],
   [CHECK_WEBSITE, "Is this website real?"],
+  [TRANSACTION, "What is this transaction?"],
+  [WHICH_WALLET, "Which wallet suits me?"],
+  [MOVE_OFF, "Move my coins off an exchange"],
+  [WRONG_ADDRESS, "I sent coins to the wrong place"],
+  [SCAMMED, "I was scammed, what now?"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

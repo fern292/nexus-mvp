@@ -296,6 +296,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   (`lib/exchange-fees.ts`). Every fee was checked with its source by hand, on the day the page shows, so go through it now and then.
 - **A Bitcoin fund or the coin itself?** `/market/bitcoin-funds` shows what funds at banks and brokers cost over the years
   (`lib/funds.ts`), checked by hand in the same way.
+- **What is this transaction?** `/market/what-is-this-transaction` reads a pasted link to Etherscan, mempool.space, Solscan and the like, and says in plain words who sent what, what it cost, and whether it failed, waits, or only gave a permission. Only links are taken, because the number alone looks just like a private key. Nothing is saved.
+- **Which wallet suits me?** `/market/which-wallet` asks four questions and suggests an exchange, an app, a hardware wallet or one without words, with the makers' official addresses. The answers stay in the browser.
+- **Move my coins off an exchange** `/market/move-off-exchange` is a checklist from the exchange to a wallet of your own, with a small test first.
+- **I sent coins to the wrong place** `/market/wrong-address` says for seven cases how likely it is to get them back, and whom to ask.
+- **I was scammed, what now?** `/market/scammed` lists what to do first, by what happened, and the official places to report it in twelve countries and the EU (`lib/scammed.ts`, checked by hand).
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

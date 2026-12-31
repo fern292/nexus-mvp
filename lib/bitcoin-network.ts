@@ -20,6 +20,10 @@ export interface BitcoinTransaction {
   fee: number;
   status: { block_time: number };
 }
+/** One that may still wait to be written down. */
+export type AnyBitcoinTransaction = Omit<BitcoinTransaction, "status"> & {
+  status: { confirmed: boolean; block_time?: number };
+};
 interface Stats {
   funded_txo_sum: number;
   spent_txo_sum: number;
@@ -41,11 +45,16 @@ const failedAt = new Map<string, number>();
 const REST_MS = 30_000;
 const isResting = (url: string) => Date.now() - (failedAt.get(url) ?? 0) < REST_MS;
 
+/** Something about one address. */
+const ask = <T>(path: string, until: number) => askService<T>(`address/${path}`, until);
+
+class NotThere extends Error {}
+
 /**
- * Ask the Bitcoin services something about one address. They take turns, as each only answers so
- * many questions, and one that doesn't answer leaves it to the other.
+ * Ask the Bitcoin services. They take turns, as each only answers so many questions, and one that
+ * doesn't answer leaves it to the other.
  */
-async function ask<T>(path: string, until: number): Promise<T> {
+async function askService<T>(path: string, until: number): Promise<T> {
   const first = turn++;
   let error: Error | undefined;
   for (let round = 0; round < ROUNDS; round++) {
@@ -56,11 +65,15 @@ async function ask<T>(path: string, until: number): Promise<T> {
       const timeLeft = until - Date.now();
       if (timeLeft <= 0) throw error ?? new Error("The Bitcoin services took too long");
       try {
-        const res = await fetch(`${url}/address/${path}`, {
+        const res = await fetch(`${url}/${path}`, {
           cache: "no-store",
           signal: AbortSignal.timeout(Math.min(timeLeft, 5_000)),
         });
         if (res.ok) return (await res.json()) as T;
+        if (res.status === 404) {
+          error = new NotThere("The Bitcoin service doesn't know it");
+          continue;
+        }
         failedAt.set(url, Date.now());
         isBusy ||= res.status === 429;
         error = new Error(`The Bitcoin service answered HTTP ${res.status}`);
@@ -79,6 +92,23 @@ export interface UsedAddress {
   address: string;
   sats: bigint;
   transactions: number;
+}
+
+/** One transaction by its number, or null when neither service knows it. */
+export async function readTransaction(
+  txid: string,
+  until: number
+): Promise<AnyBitcoinTransaction | null> {
+  try {
+    const tx = await askService<AnyBitcoinTransaction>(`tx/${txid}`, until);
+    if (!Array.isArray(tx?.vout) || !Array.isArray(tx.vin)) {
+      throw new Error("The Bitcoin service gave no transaction");
+    }
+    return tx;
+  } catch (err) {
+    if (err instanceof NotThere) return null;
+    throw err;
+  }
 }
 
 /** What an address holds, and how often it was used. */

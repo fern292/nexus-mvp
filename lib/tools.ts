@@ -3,6 +3,11 @@ import { HOW_BUMPY } from "@/lib/bumps";
 import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECK_WEBSITE } from "@/lib/check-website";
+import { TRANSACTION } from "@/lib/transaction";
+import { WHICH_WALLET } from "@/lib/which-wallet";
+import { MOVE_OFF } from "@/lib/move-off-exchange";
+import { WRONG_ADDRESS } from "@/lib/wrong-address";
+import { SCAMMED } from "@/lib/scammed";
 import { GET_PAID } from "@/lib/get-paid";
 import { HOW_MUCH } from "@/lib/how-much";
 import { CHILDREN } from "@/lib/children";
@@ -225,6 +230,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "Tax deadlines, interest rates, inflation numbers and the next halving.",
       },
       {
+        href: TRANSACTION,
+        name: "What is this transaction?",
+        about: "Paste a link, and read who sent what and what it cost.",
+      },
+      {
         href: CHECK_WEBSITE,
         name: "Is this website real?",
         about: "Whether a link leads to a real exchange or wallet, or to a copy.",
@@ -233,6 +243,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SCAM_CHECK,
         name: "Is this a crypto scam?",
         about: "Tick what fits a message, call or offer, and see whether to stay away.",
+      },
+      {
+        href: SCAMMED,
+        name: "I was scammed, what now?",
+        about: "The first hour, and where to report it in your country.",
+      },
+      {
+        href: WRONG_ADDRESS,
+        name: "I sent coins to the wrong place",
+        about: "Whether you can get them back, and whom to ask.",
       },
       {
         href: SAFETY,
@@ -275,6 +295,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: LEARN,
         name: "Learn crypto in 10 minutes",
         about: "Six short lessons for complete beginners, with one question each",
+      },
+      {
+        href: WHICH_WALLET,
+        name: "Which wallet suits me?",
+        about: "Four questions, and the kind of wallet that fits you.",
+      },
+      {
+        href: MOVE_OFF,
+        name: "Move my coins off an exchange",
+        about: "Step by step to a wallet of your own, with a small test first.",
       },
       {
         href: QUIZ,
