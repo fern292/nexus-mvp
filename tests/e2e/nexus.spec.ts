@@ -282,6 +282,15 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await expect(page.getByText("Sending on Ethereum costs $0.02 or less")).toBeVisible();
   await expect(page.getByText(/^Watching · Now at \$0\.03/)).toBeVisible();
 
+  // One about round numbers needs nothing at all.
+  await page.getByRole("button", { name: "New alert" }).click();
+  await page.getByRole("button", { name: /^Milestones/ }).click();
+  await expect(page.getByText(/^You hear about each number once/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "new-alert-milestone", project.name);
+  await page.getByRole("button", { name: "Create alert" }).click();
+  await expect(page.getByText("All your coins together pass a round number")).toBeVisible();
+
   await page.getByRole("button", { name: "Leave demo" }).click();
   await expect(page.getByText("Sign in to see this page")).toBeVisible();
   expect(problems).toEqual([]);
@@ -2260,6 +2269,64 @@ test("anyone can look up a coin that changed its name", async ({ page }, { proje
   await expect(page.getByText("Can still be swapped")).toBeVisible();
   await page.getByRole("searchbox", { name: "Search by the old or the new name" }).fill("zzz");
   await expect(page.getByText(/^Not on this list/)).toBeVisible();
+});
+
+test("anyone can compare what exchanges charge", async ({ page }, { project }) => {
+  await page.goto("/market/exchange-fees");
+  await page.getByLabel("You buy for").fill("2000");
+  const kraken = page.getByRole("listitem").filter({ hasText: "Kraken Pro" });
+  await expect(kraken).toContainText("$16.00");
+  await expect(kraken).toContainText("$8.00");
+  await expect(kraken).toContainText("$20.00");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "exchange-fees", project.name);
+  await page.getByLabel("You buy for").fill("nothing");
+  await expect(page.getByText("Type an amount above zero.")).toBeVisible();
+});
+
+test("anyone can compare a Bitcoin fund with the coin", async ({ page }, { project }) => {
+  await page.goto("/market/bitcoin-funds");
+  await page.getByLabel("You buy for").fill("1000");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("$24.72");
+  await expect(answer).toContainText("$5.00");
+  await expect(
+    page.getByText("After about 2 years the fund has cost you more than buying the coin.")
+  ).toBeVisible();
+  await expect(page.getByRole("row", { name: /^GBTC/ })).toContainText("$140.");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "bitcoin-funds", project.name);
+  await page.getByLabel("Years you keep it").fill("0");
+  await expect(page.getByText("Type a number in every field.")).toBeVisible();
+});
+
+test("anyone can see whether mining at home pays", async ({ page }, { project }) => {
+  await page.goto("/market/mining");
+  const heading = page.getByRole("region", { name: "The answer" }).getByRole("heading");
+  await expect(heading).toHaveText(/^You'd lose about \$2\d\d\.\d\d a month$/);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "mining", project.name);
+  await page.getByLabel("Electricity per kWh, in USD").fill("0.05");
+  await expect(heading).toHaveText(/^You'd make about \$6\d\.\d\d a month$/);
+  await expect(page.getByText(/paid for after: About 3 years/)).toBeVisible();
+  await page.getByLabel("Machine", { exact: true }).selectOption("Avalon Q");
+  await expect(page.getByText(/^Type what the machine costs/)).toBeVisible();
+});
+
+test("anyone can see Bitcoin on a day of the year", async ({ page }, { project }) => {
+  await page.goto("/market/on-this-day?day=05-22");
+  await expect(page.getByText(/^Two pizzas were bought/)).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bitcoin's price on May 22" })).toBeVisible();
+  await expect(page.getByRole("row", { name: /^2013/ })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "on-this-day", project.name);
+  await page.getByLabel("Month", { exact: true }).selectOption("February");
+  await page.getByLabel("Day", { exact: true }).selectOption("29");
+  await expect(page.getByRole("row", { name: /^20/ }).first()).toHaveText(/^20\d[048]/);
+  await page.getByRole("button", { name: "After that: March 6" }).click();
+  await expect(
+    page.getByText("The US president ordered a national Bitcoin reserve.")
+  ).toBeVisible();
 });
 
 test("anyone can see whether smaller coins are gaining", async ({ page }, { project }) => {

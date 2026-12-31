@@ -209,3 +209,57 @@ describe("alerts about all coins together", () => {
     expect((await runScheduledCheck()).alerts.triggered).toHaveLength(1);
   });
 });
+
+describe("milestones", () => {
+  const setPrice = async (usd: number) => {
+    fake.state.prices = { [LINK]: { usd, change24h: 0 } };
+    await prisma.asset.updateMany({ data: { priceUpdatedAt: new Date(0) } });
+  };
+  const watch = async () => {
+    fake.state.wallets[WALLET] = { eth: tokens(0), tokens: { [LINK]: tokens(10) } };
+    fake.state.prices = { [LINK]: { usd: 30, change24h: 0 } };
+    const { id, walletId } = await createUser();
+    await syncWallet(walletId);
+    const alert = await prisma.alert.create({ data: { userId: id, type: "TOTAL_ROUND" } });
+    return { id, alertId: alert.id };
+  };
+
+  it("only look the first time, and tell about each round number once", async () => {
+    const { id } = await watch();
+    for (const [price, fired] of [
+      [30, 0],
+      [49, 0],
+      [51, 1],
+      [51, 0],
+      [20, 0],
+      [52, 0],
+      [300, 1],
+    ]) {
+      await setPrice(price);
+      expect((await checkEveryAlert(id)).triggered, `at ${price}`).toHaveLength(fired);
+    }
+    const notices = await prisma.notification.findMany({ orderBy: { createdAt: "asc" } });
+    expect(notices.map((n) => n.title)).toEqual([
+      "Your coins passed $500.00",
+      "Your coins passed $2,500.00",
+    ]);
+    expect(notices[0].message).toBe(
+      "Together they are worth $510.00 now. The next round number is $1,000.00."
+    );
+  });
+
+  it("send one message when two checks run at once, and none while prices are missing", async () => {
+    const { id, alertId } = await watch();
+    await checkEveryAlert(id);
+    await setPrice(60);
+    await Promise.all([checkEveryAlert(id), checkEveryAlert(id)]);
+    expect(await prisma.notification.count()).toBe(1);
+    fake.state.pricesDown = true;
+    await prisma.asset.updateMany({ data: { priceUpdatedAt: new Date(0) } });
+    expect(await checkEveryAlert(id)).toMatchObject({ unknown: 1, triggered: [] });
+    fake.state.pricesDown = false;
+    await prisma.alert.update({ where: { id: alertId }, data: { isActive: false } });
+    await setPrice(500);
+    expect((await runScheduledCheck()).alerts.triggered).toHaveLength(0);
+  });
+});

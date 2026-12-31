@@ -96,6 +96,10 @@ const PAGES = [
   [
     "market/bitcoin-share",
     "market/new-names",
+    "market/exchange-fees",
+    "market/bitcoin-funds",
+    "market/mining",
+    "market/on-this-day",
     "market/live-off-coins",
     "market/halving",
     "market/coins-to-come",

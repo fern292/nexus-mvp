@@ -219,7 +219,7 @@ export async function readBitcoinRate(): Promise<number> {
 }
 
 /** The newest block. Either service knows it, so the second is asked when the first doesn't answer. */
-export async function readTip(): Promise<{ height: number; at: number }> {
+export async function readTip(): Promise<{ height: number; at: number; difficulty?: number }> {
   let error: unknown;
   for (const url of services()) {
     try {
@@ -228,11 +228,16 @@ export async function readTip(): Promise<{ height: number; at: number }> {
         signal: AbortSignal.timeout(6_000),
       });
       if (!res.ok) throw new Error(`The Bitcoin service answered HTTP ${res.status}`);
-      const [block] = (await res.json()) as Array<{ height?: number; timestamp?: number }>;
+      const [block] = (await res.json()) as Array<{
+        height?: number;
+        timestamp?: number;
+        difficulty?: number;
+      }>;
       if (!Number.isSafeInteger(block?.height) || !Number.isSafeInteger(block?.timestamp)) {
         throw new Error("The Bitcoin service named no block");
       }
-      return { height: block.height!, at: block.timestamp! * 1000 };
+      const difficulty = block.difficulty! > 0 ? block.difficulty : undefined;
+      return { height: block.height!, at: block.timestamp! * 1000, difficulty };
     } catch (err) {
       error = err;
     }

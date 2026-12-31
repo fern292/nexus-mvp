@@ -478,7 +478,13 @@ export function createFakeEthereum() {
     }
     if (req.url === "/bitcoin/blocks") {
       if (state.unreachable.has("bitcoin")) return send(503, {});
-      return send(200, [{ height: 982350, timestamp: Math.floor(Date.now() / 1000) - 300 }]);
+      return send(200, [
+        {
+          height: 982350,
+          timestamp: Math.floor(Date.now() / 1000) - 300,
+          difficulty: 126670117964737.3,
+        },
+      ]);
     }
     if (req.url.startsWith("/bitcoin/address/")) {
       if (state.unreachable.has("bitcoin")) return send(503, {});

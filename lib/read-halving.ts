@@ -79,7 +79,11 @@ export async function readHalving(): Promise<HalvingAnswer> {
   if (kept && Date.now() - kept.fetchedAt < FRESH_MS) return present(kept);
   if (await claim(KEY)) {
     try {
-      const [tip, prices] = await Promise.all([readTip(), readPrices(kept?.prices ?? {})]);
+      const [{ height, at }, prices] = await Promise.all([
+        readTip(),
+        readPrices(kept?.prices ?? {}),
+      ]);
+      const tip = { height, at };
       await save(KEY, { tip, prices });
       return present({ tip, prices });
     } catch (err) {

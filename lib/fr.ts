@@ -4695,4 +4695,235 @@ export const fr: Words = {
   "What one {0} cost around noon UTC each day. From DefiLlama.":
     "Ce que coûtait une unité de {0} chaque jour vers midi UTC. Source : DefiLlama.",
   "Nobody recorded prices for this coin.": "Personne n'a enregistré de prix pour cette crypto.",
+  "What will my exchange charge me?": "Combien ma plateforme va-t-elle me prendre ?",
+  "Compare what Coinbase, Kraken, Binance and other crypto exchanges keep of the same purchase, and see how to pay less.":
+    "Comparez ce que Coinbase, Kraken, Binance et d'autres plateformes crypto gardent sur le même achat, et voyez comment payer moins.",
+  "What Coinbase, Kraken, Binance and others keep of the same purchase.":
+    "Ce que Coinbase, Kraken, Binance et d'autres gardent sur le même achat.",
+  "What each one keeps of the same purchase, if you're new there":
+    "Ce que chacune garde sur le même achat, si vous y êtes nouveau",
+  "Buy at once": "Acheter tout de suite",
+  "Name a price and wait": "Fixer un prix et attendre",
+  "Simple screen": "Écran simple",
+  "Fees at {0}": "Frais sur {0}",
+  "You buy for": "Vous achetez pour",
+  "Type an amount above zero.": "Saisissez un montant supérieur à zéro.",
+  "How to pay less": "Comment payer moins",
+  "Most exchanges have two screens. The simple one with a big Buy button usually costs the most. The other is called Advanced, Pro or Trade, and the same account works there.":
+    "La plupart des plateformes ont deux écrans. Le simple, avec un gros bouton Acheter, coûte en général le plus cher. L'autre s'appelle Advanced, Pro ou Trade, et le même compte y fonctionne.",
+  "On the simple screen a part of the cost often hides in the price. Compare the price you are offered with the one on Market Watch before you press Buy.":
+    "Sur l'écran simple, une partie du coût se cache souvent dans le prix. Comparez le prix proposé avec celui du marché ici, sur Folioheron, avant d'acheter.",
+  "Naming a price and waiting is called a limit order. It costs less, but it may never be filled.":
+    "Fixer un prix et attendre s'appelle un ordre à cours limité. Il coûte moins, mais il peut ne jamais être exécuté.",
+  "Paying by card costs extra nearly everywhere, often 2% to 4%. A bank transfer is usually free.":
+    "Payer par carte coûte plus cher presque partout, souvent 2% à 4%. Un virement bancaire est en général gratuit.",
+  "Taking coins out to your own wallet costs a fee too, and it differs a lot between exchanges.":
+    "Retirer des cryptos vers votre propre portefeuille coûte aussi des frais, très différents d'une plateforme à l'autre.",
+  "Folioheron isn't paid by any of them. A low fee doesn't make an exchange safe, and not every one takes people from your country.":
+    "Aucune d'elles ne paie Folioheron. Des frais bas ne rendent pas une plateforme sûre, et toutes n'acceptent pas les personnes de votre pays.",
+  "Not for people in the United States": "Pas pour les personnes aux États-Unis",
+  "In the United States": "Aux États-Unis",
+  "In Latin America": "En Amérique latine",
+  "In many countries": "Dans de nombreux pays",
+  "In Europe": "En Europe",
+  "In the EU and the UK": "Dans l'UE et au Royaume-Uni",
+  "In Brazil, India and some other countries": "Au Brésil, en Inde et dans quelques autres pays",
+  "In the United States and some other countries": "Aux États-Unis et dans quelques autres pays",
+  "In Brazil": "Au Brésil",
+  "A Bitcoin fund or the coin itself?": "Un fonds Bitcoin ou la crypto elle-même ?",
+  "What Bitcoin funds at banks and brokers, such as IBIT and FBTC, cost each year, next to buying and keeping the coin yourself.":
+    "Ce que coûtent chaque année les fonds Bitcoin des banques et courtiers, comme IBIT et FBTC, face à l'achat et à la garde de la crypto vous-même.",
+  "What funds such as IBIT cost each year, also called ETFs.":
+    "Ce que coûtent chaque année des fonds comme IBIT, aussi appelés ETF.",
+  "What a fund at your bank or broker costs, next to owning the coin":
+    "Ce que coûte un fonds chez votre banque ou courtier, face à la crypto elle-même",
+  "Years you keep it": "Années de conservation",
+  "What an exchange charges you, in %": "Ce qu'une plateforme vous prend, en %",
+  "A fund like {0}, over {1} years": "Un fonds comme {0}, sur {1} ans",
+  "{0}% every year, taken out of the fund a little each day":
+    "{0}% chaque année, prélevés sur le fonds un peu chaque jour",
+  "The coin itself": "La crypto elle-même",
+  "Sold in the United States": "Vendus aux États-Unis",
+  "Sold in Europe": "Vendus en Europe",
+  Fund: "Fonds",
+  "Each year": "Par an",
+  "Over {0} years": "Sur {0} ans",
+  "What else is different": "Les autres différences",
+  "With a fund you own a share of a fund that holds bitcoins. You can't send or spend them. There is no recovery phrase to lose either.":
+    "Avec un fonds, vous possédez une part d'un fonds qui détient des bitcoins. Vous ne pouvez ni les envoyer ni les dépenser. Il n'y a pas non plus de phrase de récupération à perdre.",
+  "With the coin in your own wallet nobody can freeze it, and nobody can help you if you lose the phrase.":
+    "Avec la crypto dans votre propre portefeuille, personne ne peut la geler, et personne ne peut vous aider si vous perdez la phrase.",
+  "A fund can sit in many retirement or savings accounts, which can save you tax. In some countries, coins kept for long are taxed less than funds. Look up the rules in yours.":
+    "Un fonds peut être placé dans de nombreux comptes retraite ou d'épargne, ce qui peut réduire vos impôts. Dans certains pays, les cryptos gardées longtemps sont moins taxées que les fonds. Vérifiez les règles du vôtre.",
+  "Funds trade when the stock market is open. Bitcoin's price also moves at night and on weekends.":
+    "Les fonds s'échangent quand la bourse est ouverte. Le prix de Bitcoin bouge aussi la nuit et le week-end.",
+  "Your broker may add its own fee, and you pay a little more than you'd get when selling, for both.":
+    "Votre courtier peut ajouter ses propres frais, et dans les deux cas vous payez un peu plus que ce que vous toucheriez en vendant.",
+  "These amounts go by a price that stays the same. If it rises, a yearly fee takes more. This is no advice to buy either.":
+    "Ces montants supposent un prix qui ne change pas. S'il monte, des frais annuels prennent davantage. Ceci n'est pas un conseil d'acheter l'un ou l'autre.",
+  "Is it worth mining Bitcoin at home?": "Miner du Bitcoin chez soi, est-ce rentable ?",
+  "Enter what your electricity costs and see whether a Bitcoin mining machine would make or lose money today, and how long it takes to pay for itself.":
+    "Indiquez le prix de votre électricité et voyez si une machine à miner du Bitcoin gagnerait ou perdrait de l'argent aujourd'hui, et en combien de temps elle se rembourse.",
+  "What a machine earns today, less what its electricity costs.":
+    "Ce qu'une machine rapporte aujourd'hui, moins le coût de son électricité.",
+  "What a machine earns today, less what its electricity costs":
+    "Ce qu'une machine rapporte aujourd'hui, moins le coût de son électricité",
+  "{0} days": "{0} jours",
+  "You'd make about {0} a month": "Vous gagneriez environ {0} par mois",
+  "You'd lose about {0} a month": "Vous perdriez environ {0} par mois",
+  "The machine would be paid for after: {0}. That is if nothing changed, though it always does.":
+    "La machine serait remboursée après : {0}. Cela si rien ne changeait, or tout change toujours.",
+  "The electricity costs more than the bitcoins are worth, so the machine never pays for itself.":
+    "L'électricité coûte plus que ce que valent les bitcoins, donc la machine n'est jamais remboursée.",
+  "Type what the machine costs to see how long it takes to pay for itself.":
+    "Indiquez le prix de la machine pour voir en combien de temps elle se rembourse.",
+  "How that adds up": "Le calcul en détail",
+  "Mined each day": "Miné par jour",
+  "Electricity each day": "Électricité par jour",
+  "Electricity may cost at most, per kWh": "Prix maximum de l'électricité, par kWh",
+  "Mined in a year": "Miné en un an",
+  "Bitcoins you could buy for the price of the machine":
+    "Bitcoins que vous pourriez acheter pour le prix de la machine",
+  "Your machine": "Votre machine",
+  Machine: "Machine",
+  "Electricity per kWh, in {0}": "Électricité par kWh, en {0}",
+  "Price of the machine, in {0}": "Prix de la machine, en {0}",
+  "It uses {0} watts all day and night. The price per kWh is on your electricity bill.":
+    "Elle consomme {0} watts jour et nuit. Le prix du kWh figure sur votre facture d'électricité.",
+  "The more machines there are in the world, the less each one earns. In most years that share shrank quickly, so a machine earns less every month.":
+    "Plus il y a de machines dans le monde, moins chacune gagne. La plupart des années, cette part a vite diminué, donc une machine gagne souvent moins chaque mois.",
+  "In 2028 the new bitcoins in each block are cut in half, and so is what you'd earn.":
+    "En 2028, les nouveaux bitcoins de chaque bloc sont divisés par deux, tout comme ce que vous gagneriez.",
+  "The large machines are as loud as a vacuum cleaner, get as hot as a heater and need a strong circuit of their own. One with Hyd in its name also needs water cooling.":
+    "Les grandes machines sont aussi bruyantes qu'un aspirateur, chauffent comme un radiateur et ont besoin d'un circuit électrique puissant rien que pour elles. Celles qui ont Hyd dans leur nom demandent aussi un refroidissement à eau.",
+  "Be careful with websites that mine for you, called cloud mining. Many of them are scams.":
+    "Méfiez-vous des sites qui minent à votre place, ce qu'on appelle le cloud mining. Beaucoup sont des arnaques.",
+  "Bitcoins you mine are taxed as income in many countries.":
+    "Dans de nombreux pays, les bitcoins que vous minez sont imposés comme un revenu.",
+  "This goes by how hard mining is now and takes off {0}% for the group you mine in, called a pool. Fees that people pay for transactions add about one percent, which is left out.":
+    "Le calcul part de la difficulté actuelle du minage et retire {0}% pour le groupe avec lequel vous minez, appelé pool. Les frais que les gens paient pour leurs transactions ajoutent environ un pour cent, laissé de côté ici.",
+  "Prices of machines are from {0}.": "Les prix des machines datent du {0}.",
+  "Pick a day of the year": "Choisissez un jour de l'année",
+  "Bitcoin on this day": "Bitcoin ce jour-là",
+  "What Bitcoin cost on today's date in every year since 2013, or on any other day you pick, and what happened in crypto on that day.":
+    "Ce que coûtait Bitcoin à la date d'aujourd'hui chaque année depuis 2013, ou un autre jour de votre choix, et ce qui s'est passé ce jour-là dans la crypto.",
+  "The price on the same date in earlier years, and what happened.":
+    "Le prix à la même date les années précédentes, et ce qui s'est passé.",
+  "What it cost on the same date in earlier years, and what happened":
+    "Ce qu'il coûtait à la même date les années précédentes, et ce qui s'est passé",
+  "Since then": "Depuis",
+  "There is no price for this day.": "Il n'y a pas de prix pour ce jour.",
+  "Pick a day": "Choisissez un jour",
+  "What happened": "Ce qui s'est passé",
+  "What happened on {0}": "Ce qui s'est passé le {0}",
+  "Nothing big that is on our list.": "Rien d'important dans notre liste.",
+  "Before that: {0}": "Avant : {0}",
+  "After that: {0}": "Après : {0}",
+  "Bitcoin's price on {0}": "Le prix de Bitcoin le {0}",
+  "Each price is from around noon in London.": "Chaque prix est celui d'environ midi à Londres.",
+  "If you show prices in another currency, all of them go by what a dollar costs today.":
+    "Si vous affichez les prix dans une autre devise, tous utilisent le cours du dollar d'aujourd'hui.",
+  "What a price did in the past says nothing about what it does next.":
+    "Ce qu'un prix a fait dans le passé ne dit rien de la suite.",
+  Milestones: "Paliers",
+  "When all your coins together pass a round number, such as $10,000":
+    "Quand toutes vos cryptos ensemble dépassent un chiffre rond, comme $10,000",
+  "All your coins together pass a round number":
+    "Toutes vos cryptos ensemble dépassent un chiffre rond",
+  "You hear about each number once, such as $1,000, $2,500, $5,000 and $10,000, in the currency you see now. It goes by what you have, so buying more counts too.":
+    "Vous êtes prévenu une fois par chiffre, comme $1,000, $2,500, $5,000 et $10,000, dans la devise affichée en ce moment. Cela se base sur ce que vous avez, donc acheter davantage compte aussi.",
+  "Your coins passed {0}": "Vos cryptos ont dépassé {0}",
+  "Together they are worth {0} now.": "Ensemble, elles valent {0} maintenant.",
+  "The next round number is {0}.": "Le prochain chiffre rond est {0}.",
+  "The website bitcoin.org was registered.": "Le site bitcoin.org a été enregistré.",
+  "Satoshi Nakamoto published the paper that describes Bitcoin.":
+    "Satoshi Nakamoto a publié le document qui décrit Bitcoin.",
+  "The first Bitcoin block was made.": "Le premier bloc de Bitcoin a été créé.",
+  "The first Bitcoin payment: Satoshi Nakamoto sent 10 bitcoins to Hal Finney.":
+    "Le premier paiement en Bitcoin : Satoshi Nakamoto a envoyé 10 bitcoins à Hal Finney.",
+  "Two pizzas were bought for 10,000 bitcoins. Fans call it Bitcoin Pizza Day.":
+    "Deux pizzas ont été achetées pour 10,000 bitcoins. Les fans parlent du Bitcoin Pizza Day.",
+  "One bitcoin cost $1 for the first time.": "Un bitcoin a coûté $1 pour la première fois.",
+  "The first Bitcoin halving, from 50 to 25 new bitcoins a block.":
+    "Le premier halving de Bitcoin, de 50 à 25 nouveaux bitcoins par bloc.",
+  "US police closed Silk Road, a black market that ran on Bitcoin.":
+    "La police américaine a fermé Silk Road, un marché noir qui fonctionnait en Bitcoin.",
+  "Mt. Gox, once the largest exchange, filed for bankruptcy.":
+    "Mt. Gox, autrefois la plus grande plateforme, a déposé le bilan.",
+  "Ethereum started.": "Ethereum a démarré.",
+  "The DAO, a large fund on Ethereum, was hacked.":
+    "The DAO, un grand fonds sur Ethereum, a été piraté.",
+  "The second Bitcoin halving, from 25 to 12.5 new bitcoins a block.":
+    "Le deuxième halving de Bitcoin, de 25 à 12.5 nouveaux bitcoins par bloc.",
+  "Almost 120,000 bitcoins were stolen from the exchange Bitfinex.":
+    "Près de 120,000 bitcoins ont été volés à la plateforme Bitfinex.",
+  "Bitcoin Cash split off from Bitcoin.": "Bitcoin Cash s'est séparé de Bitcoin.",
+  "Bitcoin came close to $20,000, its record for three years.":
+    "Bitcoin s'est approché de $20,000, son record pendant trois ans.",
+  "Coins worth about $500 million were stolen from Coincheck in Japan.":
+    "Des cryptos d'une valeur d'environ $500 millions ont été volées à Coincheck, au Japon.",
+  "Facebook announced Libra, a coin of its own that never came.":
+    "Facebook a annoncé Libra, sa propre crypto qui n'est jamais arrivée.",
+  "Bitcoin lost more than a third in a day as Covid scared the markets.":
+    "Bitcoin a perdu plus d'un tiers en un jour, quand le Covid a effrayé les marchés.",
+  "The third Bitcoin halving, from 12.5 to 6.25 new bitcoins a block.":
+    "Le troisième halving de Bitcoin, de 12.5 à 6.25 nouveaux bitcoins par bloc.",
+  "MicroStrategy announced its first purchase of Bitcoin.":
+    "MicroStrategy a annoncé son premier achat de Bitcoin.",
+  "Bitcoin went above $20,000 for the first time.":
+    "Bitcoin a dépassé $20,000 pour la première fois.",
+  "Tesla said that it had bought Bitcoin for $1.5 billion.":
+    "Tesla a annoncé avoir acheté pour $1.5 milliard de Bitcoin.",
+  "Coinbase went on the stock market.": "Coinbase est entré en bourse.",
+  "Ethereum began to destroy a part of every network fee.":
+    "Ethereum a commencé à détruire une partie de chaque frais de réseau.",
+  "Bitcoin became legal tender in El Salvador.": "Bitcoin a obtenu cours légal au Salvador.",
+  "China declared all crypto trading illegal.":
+    "La Chine a déclaré illégal tout commerce de cryptos.",
+  "The first US fund that follows Bitcoin futures started.":
+    "Le premier fonds américain qui suit les contrats à terme sur Bitcoin a démarré.",
+  "Bitcoin reached about $69,000, its record for more than two years.":
+    "Bitcoin a atteint environ $69,000, son record pendant plus de deux ans.",
+  "The stablecoin TerraUSD fell far below $1 and never came back.":
+    "Le stablecoin TerraUSD est tombé bien en dessous de $1 et n'est jamais remonté.",
+  "The lender Celsius stopped paying out its customers.":
+    "Le prêteur Celsius a cessé de rembourser ses clients.",
+  "Ethereum stopped mining and moved to staking, known as the Merge.":
+    "Ethereum a abandonné le minage pour le staking, un passage connu sous le nom de La Fusion (the Merge).",
+  "The exchange FTX filed for bankruptcy.": "La plateforme FTX a déposé le bilan.",
+  "The stablecoin USDC fell below $0.90 for a short time.":
+    "Le stablecoin USDC est passé sous $0.90 pendant peu de temps.",
+  "A US judge ruled that XRP sold on exchanges is no security.":
+    "Une juge américaine a décidé que le XRP vendu sur les plateformes n'est pas un titre financier.",
+  "Binance pleaded guilty in the US and its founder stepped down.":
+    "Binance a plaidé coupable aux États-Unis et son fondateur a démissionné.",
+  "The US allowed funds that hold Bitcoin.":
+    "Les États-Unis ont autorisé les fonds qui détiennent du Bitcoin.",
+  "Sam Bankman-Fried, the founder of FTX, got 25 years in prison.":
+    "Sam Bankman-Fried, fondateur de FTX, a été condamné à 25 ans de prison.",
+  "The fourth Bitcoin halving, from 6.25 to 3.125 new bitcoins a block.":
+    "Le quatrième halving de Bitcoin, de 6.25 à 3.125 nouveaux bitcoins par bloc.",
+  "Funds that hold ether started trading in the US.":
+    "Les fonds qui détiennent de l'ether ont commencé à s'échanger aux États-Unis.",
+  "Bitcoin went above $100,000 for the first time.":
+    "Bitcoin a dépassé $100,000 pour la première fois.",
+  "Ether worth about $1.5 billion was stolen from the exchange Bybit.":
+    "De l'ether d'une valeur d'environ $1.5 milliard a été volé à la plateforme Bybit.",
+  "The US president ordered a national Bitcoin reserve.":
+    "Le président américain a ordonné une réserve nationale de Bitcoin.",
+  "Ethereum got its large update called Pectra.":
+    "Ethereum a reçu sa grande mise à jour, appelée Pectra.",
+  "The US got its first law for stablecoins, the GENIUS Act.":
+    "Les États-Unis ont adopté leur première loi sur les stablecoins, le GENIUS Act.",
+  "Bitcoin went above $126,000, a new record.": "Bitcoin a dépassé $126,000, un nouveau record.",
+  "More borrowed bets were wiped out in a day than ever before.":
+    "Jamais autant de paris faits avec de l'argent emprunté n'avaient été liquidés en un jour.",
+  "24-hour drop": "Baisse en 24 heures",
+  Varies: "Variable",
+  "When you buy, and about the same again if you sell. Keeping it costs nothing.":
+    "À l'achat, et à peu près autant si vous vendez. La garder ne coûte rien.",
+  "After less than a year the fund has cost you more than buying the coin.":
+    "En moins d'un an, le fonds vous aura coûté plus cher que l'achat de la crypto.",
+  "After about {0} years the fund has cost you more than buying the coin.":
+    "Après environ {0} ans, le fonds vous aura coûté plus cher que l'achat de la crypto.",
 };

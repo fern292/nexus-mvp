@@ -49,6 +49,8 @@ const OPEN = [
   "app/api/market/halving/route.ts",
   "app/api/market/staking/route.ts",
   "app/api/market/months/route.ts",
+  "app/api/market/mining/route.ts",
+  "app/api/market/on-this-day/route.ts",
   "app/api/market/supplies/route.ts",
   "app/api/market/mood/route.ts",
   "app/api/market/bitcoin-share/route.ts",

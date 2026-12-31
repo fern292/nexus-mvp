@@ -1,8 +1,10 @@
 import { BACK, type CheckResult, checkAlerts, DEFAULT_PERCENT, settle } from "@/lib/alert-checker";
+import { findCurrency } from "@/lib/exchange-rates";
 import { checkFees } from "@/lib/fee-alerts";
 import { formatUsd } from "@/lib/format";
 import { logError } from "@/lib/log";
 import { checkLongTerm } from "@/lib/long-term";
+import { checkMilestone } from "@/lib/milestones";
 import { addUp, refreshPrices, type Totals } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { assetsIn } from "@/lib/scope";
@@ -62,7 +64,7 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
   const alerts = await prisma.alert.findMany({
     where: {
       isActive: true,
-      type: { in: ["TOTAL_DROP", "TOTAL_RISE"] },
+      type: { in: ["TOTAL_DROP", "TOTAL_RISE", "TOTAL_ROUND"] },
       ...(userId ? { userId } : { user: { isDemo: false } }),
     },
   });
@@ -76,6 +78,11 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
       const move = await readMove(id);
       for (const alert of own) {
         result.checked++;
+        if (alert.type === "TOTAL_ROUND") {
+          const currency = await findCurrency(alert.currency);
+          await checkMilestone(alert, move?.totalUsd ?? null, currency, result);
+          continue;
+        }
         const type = alert.type as "TOTAL_DROP" | "TOTAL_RISE";
         const threshold = alert.threshold === null ? null : Number(alert.threshold);
         await settle(alert, evaluateTotal(type, threshold, move), result, { path: "/dashboard" });

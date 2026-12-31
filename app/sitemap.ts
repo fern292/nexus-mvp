@@ -10,6 +10,10 @@ import { MONTHS } from "@/lib/months";
 import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
 import { LIVE_OFF } from "@/lib/live-off";
 import { NEW_NAMES } from "@/lib/new-names";
+import { EXCHANGE_FEES } from "@/lib/exchange-fees";
+import { FUNDS_PAGE } from "@/lib/funds";
+import { MINING } from "@/lib/mining";
+import { ON_THIS_DAY } from "@/lib/on-this-day";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -61,6 +65,10 @@ const PAGES = [
   HOW_BUMPY,
   CHECK_ADDRESS,
   NEW_NAMES,
+  EXCHANGE_FEES,
+  FUNDS_PAGE,
+  MINING,
+  ON_THIS_DAY,
   SCAM_CHECK,
   SAFETY,
   PRACTICE,

@@ -312,6 +312,7 @@ model Alert {
   // What its price is in, such as "EUR". None for dollars.
   currency      String?
   // For STABLE_SLIP, how far each coin had fallen when its owner was told. For LONG_TERM, whose taxes.
+  // For TOTAL_ROUND, the highest round number so far.
   condition     Json?
   isActive      Boolean        @default(true)
   // Cleared when the alert fires, set again once its condition stops being true,
@@ -350,6 +351,8 @@ enum AlertType {
   COST_BELOW
   /// Sending on a network costs no more than that
   FEE_BELOW
+  /// All coins together pass a round number for the first time
+  TOTAL_ROUND
 }
 
 model PortfolioSnapshot {

@@ -16,7 +16,8 @@ export type AlertType =
   | "STABLE_SLIP"
   | "TOTAL_DROP"
   | "TOTAL_RISE"
-  | "FEE_BELOW";
+  | "FEE_BELOW"
+  | "TOTAL_ROUND";
 
 /** Whether it compares a price with those of the year before. */
 export const isAboutYear = (type: AlertType) => type === "YEAR_HIGH" || type === "YEAR_LOW";
@@ -32,6 +33,9 @@ export const isAboutToken = (type: AlertType) =>
   type === "VALUE_RISE" ||
   isAboutCost(type) ||
   isAboutYear(type);
+
+/** Whether it watches for round numbers, in a currency of its own. */
+export const isMilestone = (type: AlertType) => type === "TOTAL_ROUND";
 
 /** Whether it is about what sending costs. It keeps the network's name, and the coin its fee is paid in. */
 export const isAboutFee = (type: AlertType) => type === "FEE_BELOW";
@@ -56,6 +60,7 @@ export const hasNoLevel = (type: AlertType) =>
   type === "COINS_LEFT" ||
   type === "LONG_TERM" ||
   type === "STABLE_SLIP" ||
+  isMilestone(type) ||
   isAboutYear(type);
 
 /** The countries that ask less for coins kept for long, by the way their taxes are counted. */
@@ -129,6 +134,11 @@ export const TYPES: Array<{ value: AlertType; label: string; description: string
     description: "When all your coins together gain a percentage in a day",
   },
   {
+    value: "TOTAL_ROUND",
+    label: "Milestones",
+    description: "When all your coins together pass a round number, such as $10,000",
+  },
+  {
     value: "STABLE_SLIP",
     label: "Dollar coin slips",
     description: "When a coin you have that should stay at $1, such as USDC, falls below it",
@@ -181,6 +191,8 @@ export function describe(
       return `All your coins together fall ${Number(alert.threshold ?? 10)}% in 24 hours`;
     case "TOTAL_RISE":
       return `All your coins together rise ${Number(alert.threshold ?? 10)}% in 24 hours`;
+    case "TOTAL_ROUND":
+      return "All your coins together pass a round number";
     case "STABLE_SLIP":
       return "A dollar coin you have slips below $1";
     case "FEE_BELOW":

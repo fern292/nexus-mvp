@@ -292,6 +292,15 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   (`lib/live-off.ts`). Nothing that is typed leaves the browser.
 - **Has my coin changed its name?** `/market/new-names` lists coins that were renamed or swapped for new ones, and what is left to do
   (`lib/new-names.ts`). Every line was checked with its source by hand, on the day the page shows, so go through it now and then.
+- **What will my exchange charge me?** `/market/exchange-fees` shows what well-known exchanges keep of the same purchase
+  (`lib/exchange-fees.ts`). Every fee was checked with its source by hand, on the day the page shows, so go through it now and then.
+- **A Bitcoin fund or the coin itself?** `/market/bitcoin-funds` shows what funds at banks and brokers cost over the years
+  (`lib/funds.ts`), checked by hand in the same way.
+- **Is it worth mining Bitcoin at home?** `/market/mining` takes what a machine earns today less its electricity
+  (`lib/mining.ts`, `GET /api/market/mining`). The machines and their prices are a list to go through now and then too.
+- **Bitcoin on this day** `/market/on-this-day` has the price on one date in every year since 2013, and what happened on it
+  (`lib/on-this-day.ts`, `GET /api/market/on-this-day?day=03-12`).
+- **Milestones** is an alert for when all coins together pass a round number for the first time (`lib/milestones.ts`).
 - **Is money moving to smaller coins?** `/market/bitcoin-share` estimates Bitcoin's share among the largest coins over a year, from daily
   prices and how many of each coin there are now (`lib/bitcoin-share.ts`). It is worked out once an hour, as the mood is.
 - **Every price of a coin:** a link under the chart of a coin downloads what it cost each day, up to ten years back (`lib/price-file.ts`).

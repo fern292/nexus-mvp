@@ -47,6 +47,10 @@ import { STAKING } from "@/lib/staking";
 import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
 import { LIVE_OFF } from "@/lib/live-off";
 import { NEW_NAMES } from "@/lib/new-names";
+import { EXCHANGE_FEES } from "@/lib/exchange-fees";
+import { FUNDS_PAGE } from "@/lib/funds";
+import { MINING } from "@/lib/mining";
+import { ON_THIS_DAY } from "@/lib/on-this-day";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { RECORDS } from "@/lib/record-list";
@@ -156,6 +160,10 @@ const MORE = [
   [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
   [NEW_NAMES, "Has my coin changed its name?"],
+  [EXCHANGE_FEES, "What will my exchange charge me?"],
+  [FUNDS_PAGE, "A Bitcoin fund or the coin itself?"],
+  [MINING, "Is it worth mining Bitcoin at home?"],
+  [ON_THIS_DAY, "Bitcoin on this day"],
   [SCAM_CHECK, "Is this a crypto scam?"],
   [SAFETY, "Crypto safety checklist"],
   [PRACTICE, "Practice with pretend money"],

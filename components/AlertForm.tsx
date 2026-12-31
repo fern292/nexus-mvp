@@ -168,6 +168,13 @@ export function AlertForm({
           </p>
         </div>
       )}
+      {type === "TOTAL_ROUND" && (
+        <p className="text-sm text-mute">
+          {tr(
+            "You hear about each number once, such as $1,000, $2,500, $5,000 and $10,000, in the currency you see now. It goes by what you have, so buying more counts too."
+          )}
+        </p>
+      )}
       {type === "STABLE_SLIP" && (
         <p className="text-sm text-mute">
           {tr(

@@ -4,6 +4,7 @@ import {
   FEE_NETWORKS,
   isAboutFee,
   isAboutToken,
+  isMilestone,
   isPercent,
   isRise,
   TYPES,
@@ -21,10 +22,10 @@ export function parseType(value: unknown): AlertType {
   return value as AlertType;
 }
 
-/** What the price of a coin is in. Null for dollars, and for an alert that isn't about a price. */
+/** What an alert's prices or round numbers are in. Null for dollars, and for one without any. */
 export function parseCurrency(value: unknown, type: AlertType): string | null {
   if (value === undefined || value === null) return null;
-  if (!isAboutToken(type) && !isAboutFee(type)) return null;
+  if (!isAboutToken(type) && !isAboutFee(type) && !isMilestone(type)) return null;
   const code = CURRENCIES.find((c) => c === value);
   if (!code) throw new ApiError(400, "Folioheron doesn't know that currency");
   return code === DOLLARS.code ? null : code;

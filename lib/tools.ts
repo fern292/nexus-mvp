@@ -23,6 +23,10 @@ import { MONTHS } from "@/lib/months";
 import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
 import { LIVE_OFF } from "@/lib/live-off";
 import { NEW_NAMES } from "@/lib/new-names";
+import { EXCHANGE_FEES } from "@/lib/exchange-fees";
+import { FUNDS_PAGE } from "@/lib/funds";
+import { MINING } from "@/lib/mining";
+import { ON_THIS_DAY } from "@/lib/on-this-day";
 import { BUY_MORE } from "@/lib/buy-more";
 import { MOOD } from "@/lib/mood";
 import { PRICE_BOX } from "@/lib/price-box";
@@ -86,6 +90,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: LOAN,
         name: "Crypto loan calculator",
         about: "At which price a lender would sell the coins you put up for a loan.",
+      },
+      {
+        href: EXCHANGE_FEES,
+        name: "What will my exchange charge me?",
+        about: "What Coinbase, Kraken, Binance and others keep of the same purchase.",
+      },
+      {
+        href: MINING,
+        name: "Is it worth mining Bitcoin at home?",
+        about: "What a machine earns today, less what its electricity costs.",
       },
       {
         href: LIVE_OFF,
@@ -165,6 +179,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "How much the price rose or fell in each month since 2013",
       },
       {
+        href: ON_THIS_DAY,
+        name: "Bitcoin on this day",
+        about: "The price on the same date in earlier years, and what happened.",
+      },
+      {
         href: "/market/famous-wallets",
         name: "Famous wallets",
         about: "What well-known people and companies hold.",
@@ -210,6 +229,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CHECK_ADDRESS,
         name: "Check an address before you send",
         about: "Typing mistakes, the wrong network, and signs of a scam.",
+      },
+      {
+        href: FUNDS_PAGE,
+        name: "A Bitcoin fund or the coin itself?",
+        about: "What funds such as IBIT cost each year, also called ETFs.",
       },
       {
         href: "/market/compare",

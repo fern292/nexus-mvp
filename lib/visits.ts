@@ -37,6 +37,10 @@ import { STAKING } from "@/lib/staking";
 import { BITCOIN_SHARE } from "@/lib/bitcoin-share";
 import { LIVE_OFF } from "@/lib/live-off";
 import { NEW_NAMES } from "@/lib/new-names";
+import { EXCHANGE_FEES } from "@/lib/exchange-fees";
+import { FUNDS_PAGE } from "@/lib/funds";
+import { MINING } from "@/lib/mining";
+import { ON_THIS_DAY } from "@/lib/on-this-day";
 import { BUY_MORE } from "@/lib/buy-more";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
@@ -79,6 +83,10 @@ const PAGES = new Set([
   MOOD,
   BITCOIN_SHARE,
   NEW_NAMES,
+  EXCHANGE_FEES,
+  FUNDS_PAGE,
+  MINING,
+  ON_THIS_DAY,
   HALVING,
   MONTHS,
   STAKING,
