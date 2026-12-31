@@ -11,7 +11,7 @@ import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { HAD_BOUGHT } from "@/lib/had-bought";
 import { HALVING } from "@/lib/halving";
-import { LOAN } from "@/lib/loan";
+import { LOAN, LOAN_WATCH } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
 import { MOOD } from "@/lib/mood";
 import { PRICE_BOX } from "@/lib/price-box";
@@ -220,6 +220,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SELL_PLAN,
         name: "Selling plan",
         about: "Write down at which prices you want to sell some, and hear when one is reached.",
+      },
+      {
+        href: LOAN_WATCH,
+        name: "Loan watch",
+        about: "Save a loan and get a warning before the lender would sell your coins.",
       },
       {
         href: "/portfolio/compare",

@@ -1982,6 +1982,35 @@ test("someone can plan at which prices to sell", async ({ page }, { project }) =
   ).toBeVisible();
 });
 
+test("someone can have a loan watched", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/loan");
+  await page.getByRole("link", { name: /^Save a loan and get a warning/ }).click();
+  await expect(page.getByRole("heading", { name: "Loan watch", level: 1 })).toBeVisible();
+  const add = page.getByRole("button", { name: "Watch this loan" });
+  await expect(add).toBeDisabled();
+  await page.getByRole("button", { name: "Choose a coin" }).click();
+  await page.getByRole("dialog").getByLabel("Find a coin").fill("chainlink");
+  await page.getByRole("dialog").getByRole("button", { name: /LINK/ }).first().click();
+  await page.getByLabel("How many you put up").fill("100");
+  await page.getByLabel("What you owe, in US dollars").fill("200");
+  await add.click();
+  // A coin is $8 here, and the lender sells at $2.50.
+  const loan = page.getByRole("region", { name: "Chainlink" });
+  await expect(loan.getByText("The price can fall 68.8% more")).toBeVisible();
+  await expect(loan.getByText("$2.50")).toBeVisible();
+  await loan.getByRole("button", { name: "Change the Chainlink loan" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("What you owe, in US dollars").fill("500");
+  await dialog.getByRole("button", { name: "Save" }).click();
+  await expect(loan.getByText(/^This is close/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "loans", project.name);
+  await loan.getByRole("button", { name: "Stop watching the Chainlink loan" }).click();
+  await expect(loan).toHaveCount(0);
+});
+
 test("someone can compare two coins", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2146,6 +2175,7 @@ for (const pages of [
     "portfolio/crash",
     "portfolio/timing",
     "portfolio/sell-plan",
+    "portfolio/loans",
     "portfolio/targets",
     "portfolio/compare",
     "wallets",

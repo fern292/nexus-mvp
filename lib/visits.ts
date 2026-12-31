@@ -5,7 +5,7 @@ import { famousOwner } from "@/lib/famous-list";
 import { GUIDES } from "@/lib/guides";
 import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { HAD_BOUGHT } from "@/lib/had-bought";
-import { LOAN } from "@/lib/loan";
+import { LOAN, LOAN_WATCH } from "@/lib/loan";
 import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { TIMING } from "@/lib/buy-timing";
@@ -68,6 +68,7 @@ const PAGES = new Set([
   CRASHES,
   TIMING,
   SELL_PLAN,
+  LOAN_WATCH,
   "/portfolio/compare",
   "/portfolio/fees",
   "/portfolio/history",

@@ -9,6 +9,7 @@ import { MAX_MOVES } from "@/lib/moves";
 import { MAX_NOTE_LENGTH } from "@/lib/note-text";
 import { MAX_NOTES } from "@/lib/notes";
 import { MAX_PLANS } from "@/lib/plans";
+import { MAX_LOANS } from "@/lib/loan-watch";
 import { MAX_STEPS } from "@/lib/sell-steps";
 import { takeSnapshot } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
@@ -139,6 +140,7 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
       await tx.arrival.updateMany(moved);
       await tx.buyingPlan.updateMany(moved);
       await tx.sellStep.updateMany(moved);
+      await tx.watchedLoan.updateMany(moved);
       await tx.pushDevice.updateMany(moved);
       await tx.joinedAccount.updateMany(moved);
       await tx.feedback.updateMany({ where: { visitorId: from }, data: { visitorId: to } });
@@ -399,6 +401,7 @@ async function checkRoom(tx: Tx, userId: string) {
     (await tx.note.count({ where })) > MAX_NOTES ||
     (await tx.buyingPlan.count({ where })) > MAX_PLANS ||
     (await tx.sellStep.count({ where })) > MAX_STEPS ||
+    (await tx.watchedLoan.count({ where })) > MAX_LOANS ||
     (await tx.marketPick.count({ where: { userId, isWatched: true } })) > MAX_WATCHED ||
     (await tx.marketPick.count({ where: { userId, isImported: true } })) > MAX_IMPORTED;
   if (isTooMuch) {

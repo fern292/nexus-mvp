@@ -108,6 +108,10 @@ async function createOwner() {
   const step = await prisma.sellStep.create({
     data: { userId, contract: LINK, name: SECRET, symbol: SECRET, price: 900, amount: 1 },
   });
+  const debt = { coins: 1, amount: 900, limit: 80, warnAt: 20 };
+  const loan = await prisma.watchedLoan.create({
+    data: { userId, contract: LINK, name: SECRET, symbol: SECRET, ...debt },
+  });
   await prisma.note.create({ data: { userId, contract: LINK, text: SECRET } });
   return {
     userId,
@@ -121,6 +125,7 @@ async function createOwner() {
       moves: move.id,
       plans: plan.id,
       "sell-steps": step.id,
+      loans: loan.id,
     } as Record<string, string>,
   };
 }
@@ -140,6 +145,7 @@ const everythingOf = async (userId: string) =>
         notes: true,
         buyingPlans: true,
         sellSteps: true,
+        loans: true,
         targets: true,
         marketPicks: true,
         pushDevices: true,

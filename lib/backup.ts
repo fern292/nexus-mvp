@@ -15,6 +15,7 @@ import { ApiError, type CurrentUser } from "@/lib/api";
 import { CURRENCIES } from "@/lib/currency";
 import { type Every, nextTime } from "@/lib/buying-plan";
 import { MAX_PLANS, parseEvery, parsePlanUsd } from "@/lib/plans";
+import { MAX_LOANS, parseLoan } from "@/lib/loan-watch";
 import { MAX_STEPS, parseStep } from "@/lib/sell-steps";
 import { refillSampleWallet } from "@/lib/demo-wallet";
 import { MAX_MOVES, parseMove } from "@/lib/moves";
@@ -108,6 +109,16 @@ interface Backup {
   goal: (Goal & { isReached: boolean }) | null;
   /** Older files don't have them either. */
   plans: Array<{ contract: string; name: string; usd: number; every: Every; startsAt: string }>;
+  /** Loans to be warned about. Older files don't have these. */
+  loans: Array<{
+    contract: string;
+    name: string;
+    symbol: string;
+    coins: number;
+    amount: number;
+    limit: number;
+    warnAt: number;
+  }>;
   /** Prices at which they want to sell some. Older files don't have these. */
   sells: Array<{
     contract: string;
@@ -142,6 +153,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     targets,
     plans,
     sells,
+    loans,
     famous,
     notes,
     snapshots,
@@ -167,6 +179,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     prisma.target.findMany({ where }),
     prisma.buyingPlan.findMany({ where, ...oldestFirst }),
     prisma.sellStep.findMany({ where, ...oldestFirst }),
+    prisma.watchedLoan.findMany({ where, ...oldestFirst }),
     prisma.famousFollow.findMany({ where, orderBy: { famousId: asc } }),
     prisma.note.findMany({
       where,
@@ -268,6 +281,15 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       usd,
       every: parseEvery(every),
       startsAt: startsAt.toISOString(),
+    })),
+    loans: loans.map(({ contract, name, symbol, coins, amount, limit, warnAt }) => ({
+      contract,
+      name,
+      symbol,
+      coins,
+      amount,
+      limit,
+      warnAt,
     })),
     sells: sells.map(({ contract, name, symbol, price, amount, toldAt }) => ({
       contract,
@@ -494,6 +516,12 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         startsAt: startsAt.toISOString(),
       };
     }),
+    loans: list(file.loans ?? [], MAX_LOANS).map((l) => ({
+      contract: contractOf(l.contract),
+      name: text(l.name, 60),
+      symbol: text(l.symbol, 30),
+      ...parseLoan(l),
+    })),
     sells: list(file.sells ?? [], MAX_STEPS).map((s) => ({
       contract: contractOf(s.contract),
       name: text(s.name, 60),
@@ -561,6 +589,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     await tx.target.deleteMany({ where });
     await tx.buyingPlan.deleteMany({ where });
     await tx.sellStep.deleteMany({ where });
+    await tx.watchedLoan.deleteMany({ where });
     await tx.note.deleteMany({ where });
     await tx.famousFollow.deleteMany({ where });
     await tx.portfolioSnapshot.deleteMany({ where });
@@ -654,6 +683,9 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
         nextAt: nextTime(new Date(p.startsAt), p.every, new Date()),
         createdAt: inOrder(i),
       })),
+    });
+    await tx.watchedLoan.createMany({
+      data: backup.loans.map((l, i) => ({ ...l, userId, createdAt: inOrder(i) })),
     });
     await tx.sellStep.createMany({
       data: backup.sells.map((s, i) => ({ ...s, userId, createdAt: inOrder(i) })),

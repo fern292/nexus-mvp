@@ -1526,8 +1526,8 @@ export const fr: Words = {
   Worth: "Vaut",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, your goal and the mix you want.":
-    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, portefeuilles célèbres que vous suivez, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre plan de vente, votre objectif et la répartition voulue.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, loans to watch, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, portefeuilles célèbres que vous suivez, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre plan de vente, prêts à surveiller, votre objectif et la répartition voulue.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Vous vouliez un rappel chaque semaine. Folioheron n'achète jamais rien de lui-même.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -3748,4 +3748,48 @@ export const fr: Words = {
   "{0} reached {1}": "{0} a atteint {1}",
   "Your plan was to sell {0} at this price. Folioheron never sells anything by itself.":
     "Votre plan était de vendre {0} à ce prix. Folioheron ne vend jamais rien de lui-même.",
+  "Save a loan and get a warning before your coins are sold":
+    "Enregistrez un prêt et soyez prévenu avant que vos cryptos soient vendues",
+  "Loan watch": "Surveiller un prêt",
+  "{0} borrowed against {1} {2}": "{0} empruntés contre {1} {2}",
+  "{0} more": "de {0} de plus",
+  "Add a loan": "Ajouter un prêt",
+  "Change the {0} loan": "Modifier le prêt garanti par {0}",
+  "Coin you put up": "Crypto mise en garantie",
+  "How many you put up": "Combien vous en mettez en garantie",
+  "In a crash, prices can fall faster than a warning reaches you. Don't rely on Folioheron alone.":
+    "Lors d'un krach, les prix peuvent chuter plus vite qu'un avertissement ne vous parvient. Ne comptez pas uniquement sur Folioheron.",
+  "Interest makes the loan larger every day. Change what you owe here now and then, or the warning comes too late.":
+    "Les intérêts augmentent le prêt chaque jour. Mettez à jour de temps en temps ce que vous devez, sinon l'avertissement arrivera trop tard.",
+  "Save a loan and get a warning before the lender would sell your coins.":
+    "Enregistrez un prêt et soyez prévenu avant que le prêteur ne vende vos cryptos.",
+  "Stop watching the {0} loan": "Ne plus surveiller le prêt garanti par {0}",
+  "The lender can sell your coins now. Check with your lender right away.":
+    "Le prêteur peut vendre vos cryptos dès maintenant. Contactez-le tout de suite.",
+  "The lender sells at": "Le prêteur vend à",
+  "The price can fall {0} more": "Le prix peut encore baisser de {0}",
+  "The price of this coin isn't known just now, so nobody can say how close it is.":
+    "Le prix de cette crypto n'est pas connu pour l'instant : impossible de dire si la limite est proche.",
+  "This is close. Paying some back or adding coins gives you more room.":
+    "C'est proche. Rembourser une partie ou ajouter des cryptos vous donne plus de marge.",
+  "Try other numbers in the loan calculator":
+    "Essayer d'autres chiffres dans le calculateur de prêt",
+  "Warnings come in <0>Alerts</0>, and to devices with alerts on. Prices are checked every 15 minutes.":
+    "Les avertissements arrivent dans <0>Alertes</0> et sur les appareils où les alertes sont activées. Les prix sont vérifiés toutes les 15 minutes.",
+  "Warn me when the price can only fall": "Me prévenir quand le prix ne peut plus baisser que",
+  "Watch this loan": "Surveiller ce prêt",
+  "What you owe, in US dollars": "Ce que vous devez, en dollars",
+  "You get a warning once that is {0} or less.": "Vous serez prévenu quand ce sera {0} ou moins.",
+  "Enter how many coins you put up": "Indiquez combien de cryptos vous mettez en garantie",
+  "Enter how much you owe": "Indiquez combien vous devez",
+  "Enter a percentage from 1 to 100": "Indiquez un pourcentage de 1 à 100",
+  "Choose when to be warned": "Choisissez quand être prévenu",
+  "You can have up to {0} loans": "Vous pouvez avoir jusqu'à {0} prêts",
+  "This loan isn't there anymore": "Ce prêt n'existe plus",
+  "Your lender can sell your {0} now": "Votre prêteur peut maintenant vendre vos {0}",
+  "Your {0} loan is getting close": "Votre prêt garanti par {0} approche de la limite",
+  "{0} is at {1}. By what you saved, the lender sells at {2}. Check with your lender right away.":
+    "{0} est à {1}. D'après ce que vous avez enregistré, le prêteur vend à {2}. Contactez-le tout de suite.",
+  "If {0} falls another {1}%, to {2}, the lender sells your coins. Paying some back or adding coins gives you more room.":
+    "Si {0} baisse encore de {1}%, à {2}, le prêteur vend vos cryptos. Rembourser une partie ou ajouter des cryptos vous donne plus de marge.",
 };

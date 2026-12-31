@@ -2,6 +2,8 @@ import { isAmount, readMoney } from "@/lib/had-bought";
 import { plainNumber } from "@/lib/profit";
 
 export const LOAN = "/market/loan";
+/** Where someone saves a loan to be warned about it. */
+export const LOAN_WATCH = "/portfolio/loans";
 
 /** Money borrowed against coins, all in one currency. */
 export interface Loan {
@@ -76,4 +78,32 @@ export function readLoan(query: Record<string, string | string[] | undefined>): 
     ...read("price", isAmount),
     ...read("limit", isLimit),
   };
+}
+
+/** When to warn: once the price can fall no more than this until the lender sells, in percent. */
+export const WARN_AT = [10, 20, 30, 40, 50];
+export const USUAL_WARN_AT = 30;
+
+export interface SavedLoan {
+  id: string;
+  contract: string;
+  name: string;
+  symbol: string;
+  coins: number;
+  /** What is owed, in dollars. */
+  amount: number;
+  limit: number;
+  warnAt: number;
+  /** What one coin costs now, when that is known. */
+  priceUsd: number | null;
+}
+
+/** How far the price has to recover before a new fall warns again, in percent. */
+const RECOVERED = 5;
+
+/** What there is to tell about a loan: 0 nothing, 1 that it is close, 2 that the lender can sell. */
+export function stageOf(room: number, warnAt: number, before: number): number {
+  if (room <= 0 || (before === 2 && room < RECOVERED)) return 2;
+  if (room <= warnAt || (before > 0 && room < warnAt + RECOVERED)) return 1;
+  return 0;
 }

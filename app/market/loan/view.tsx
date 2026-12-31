@@ -16,6 +16,7 @@ import {
   FALLS,
   isLimit,
   type Loan,
+  LOAN_WATCH,
   loanPath,
   SAFE_FROM,
   workOutLoan,
@@ -185,6 +186,11 @@ export function LoanView({ start }: { start: AskedLoan }) {
           {tr("Type a number in every field. The lender sells at 100% or less.")}
         </Notice>
       )}
+      <p>
+        <Link href={LOAN_WATCH} className={linkClass}>
+          {tr("Save a loan and get a warning before your coins are sold")}
+        </Link>
+      </p>
       <Panel title={tr("Good to know")}>
         <ul className="max-w-prose list-disc space-y-2 pl-5 text-[0.9375rem] text-mute">
           <li>

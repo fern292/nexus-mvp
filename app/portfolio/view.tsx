@@ -3,6 +3,7 @@
 import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
+import { LOAN_WATCH } from "@/lib/loan";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { CRASHES } from "@/lib/crash-list";
 import { HideButton } from "@/components/HideAmounts";
@@ -234,6 +235,9 @@ export function PortfolioView() {
             </Link>
             <Link href={SELL_PLAN} className={`${linkClass} -my-2 py-2`}>
               {tr("Selling plan")}
+            </Link>
+            <Link href={LOAN_WATCH} className={`${linkClass} -my-2 py-2`}>
+              {tr("Loan watch")}
             </Link>
             <Link href="/portfolio/plan" className={`${linkClass} -my-2 py-2`}>
               {tr("Buying regularly")}

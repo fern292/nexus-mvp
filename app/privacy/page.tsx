@@ -45,7 +45,7 @@ export default async function PrivacyPage() {
               "If you switch on alerts by email: the language to write them in. A link in each of them stops it."
             ),
             tr(
-              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, your goal and the mix you want."
+              "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, loans to watch, your goal and the mix you want."
             ),
             tr(
               "What your coins were worth over time, for the charts, and the messages Folioheron sent you."

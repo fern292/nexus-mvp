@@ -18,7 +18,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { api, errorMessage, useApi } from "@/lib/client-api";
-import { formatPercent } from "@/lib/format";
+import { formatPercent, formatUsd } from "@/lib/format";
 import { type HeldCoin, type SellPlan, type SellStep, sumUp } from "@/lib/sell-plan";
 import { readNumber } from "@/lib/typed-number";
 
@@ -89,7 +89,7 @@ function AddStep({ held }: { held: HeldCoin[] }) {
           {!isShare
             ? tr("Enter a share from 1 to 100")
             : price !== "" && !isPrice
-              ? tr("Choose a price above {0}, what it costs now", tr.dollars(own.priceUsd))
+              ? tr("Choose a price above {0}, what it costs now", formatUsd(own.priceUsd))
               : isPrice
                 ? tr(
                     "That is {0} {1}, for {2} at that price.",
@@ -97,7 +97,7 @@ function AddStep({ held }: { held: HeldCoin[] }) {
                     own.coin.symbol,
                     tr.usd(amount * usd)
                   )
-                : tr("It costs {0} now.", tr.dollars(own.priceUsd))}
+                : tr("It costs {0} now.", formatUsd(own.priceUsd))}
         </p>
         <button
           type="submit"
@@ -136,7 +136,7 @@ function CoinSteps({ steps, own }: { steps: SellStep[]; own: HeldCoin | undefine
           </h2>
           {own && (
             <p className="text-[0.9375rem] text-mute">
-              {tr("It costs {0} now.", tr.dollars(own.priceUsd))}
+              {tr("It costs {0} now.", formatUsd(own.priceUsd))}
             </p>
           )}
         </div>

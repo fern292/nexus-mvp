@@ -1499,8 +1499,8 @@ export const es: Words = {
   Worth: "Valor",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Desde {0} hasta ahora se pagaron {1}, que llegaron a valer {2}. Lo mínimo que valió fue {3} y lo máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, your goal and the mix you want.":
-    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, billeteras famosas que sigues, notas sobre monedas y cuándo recordártelas, recordatorios de compra, tu plan de venta, tu meta y el reparto que quieres.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, loans to watch, your goal and the mix you want.":
+    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, billeteras famosas que sigues, notas sobre monedas y cuándo recordártelas, recordatorios de compra, tu plan de venta, préstamos que vigilar, tu meta y el reparto que quieres.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Querías que te lo recordara cada semana. Folioheron nunca compra nada por su cuenta.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -3696,4 +3696,47 @@ export const es: Words = {
   "{0} reached {1}": "{0} llegó a {1}",
   "Your plan was to sell {0} at this price. Folioheron never sells anything by itself.":
     "Tu plan era vender {0} a este precio. Folioheron nunca vende nada por su cuenta.",
+  "Save a loan and get a warning before your coins are sold":
+    "Guarda un préstamo y recibe un aviso antes de que se vendan tus monedas",
+  "Loan watch": "Vigilar préstamos",
+  "{0} borrowed against {1} {2}": "{0} prestados con {1} {2} como garantía",
+  "{0} more": "{0} más",
+  "Add a loan": "Añade un préstamo",
+  "Change the {0} loan": "Cambiar el préstamo con {0}",
+  "Coin you put up": "Moneda que dejas en garantía",
+  "How many you put up": "Cuántas dejas en garantía",
+  "In a crash, prices can fall faster than a warning reaches you. Don't rely on Folioheron alone.":
+    "En un desplome, los precios pueden caer más rápido de lo que te llega un aviso. No dependas solo de Folioheron.",
+  "Interest makes the loan larger every day. Change what you owe here now and then, or the warning comes too late.":
+    "Los intereses hacen crecer el préstamo cada día. Actualiza aquí de vez en cuando lo que debes, o el aviso llegará demasiado tarde.",
+  "Save a loan and get a warning before the lender would sell your coins.":
+    "Guarda un préstamo y recibe un aviso antes de que el prestamista venda tus monedas.",
+  "Stop watching the {0} loan": "Dejar de vigilar el préstamo con {0}",
+  "The lender can sell your coins now. Check with your lender right away.":
+    "El prestamista ya puede vender tus monedas. Consulta con él de inmediato.",
+  "The lender sells at": "El prestamista vende a",
+  "The price can fall {0} more": "El precio puede caer un {0} más",
+  "The price of this coin isn't known just now, so nobody can say how close it is.":
+    "Ahora mismo no se conoce el precio de esta moneda, así que no se puede decir lo cerca que está.",
+  "This is close. Paying some back or adding coins gives you more room.":
+    "Está cerca. Devolver una parte o añadir monedas te da más margen.",
+  "Try other numbers in the loan calculator": "Prueba otros números en la calculadora de préstamos",
+  "Warnings come in <0>Alerts</0>, and to devices with alerts on. Prices are checked every 15 minutes.":
+    "Los avisos llegan a <0>Alertas</0> y a los dispositivos con alertas activadas. Los precios se revisan cada 15 minutos.",
+  "Warn me when the price can only fall": "Avísame cuando el precio solo pueda caer un",
+  "Watch this loan": "Vigilar este préstamo",
+  "What you owe, in US dollars": "Lo que debes, en dólares",
+  "You get a warning once that is {0} or less.": "Recibes un aviso cuando sea un {0} o menos.",
+  "Enter how many coins you put up": "Escribe cuántas monedas dejas en garantía",
+  "Enter how much you owe": "Escribe cuánto debes",
+  "Enter a percentage from 1 to 100": "Escribe un porcentaje de 1 a 100",
+  "Choose when to be warned": "Elige cuándo quieres el aviso",
+  "You can have up to {0} loans": "Puedes tener hasta {0} préstamos",
+  "This loan isn't there anymore": "Este préstamo ya no está",
+  "Your lender can sell your {0} now": "Tu prestamista ya puede vender tus {0}",
+  "Your {0} loan is getting close": "Tu préstamo con {0} se acerca al límite",
+  "{0} is at {1}. By what you saved, the lender sells at {2}. Check with your lender right away.":
+    "{0} está a {1}. Según lo que guardaste, el prestamista vende a {2}. Consulta con él de inmediato.",
+  "If {0} falls another {1}%, to {2}, the lender sells your coins. Paying some back or adding coins gives you more room.":
+    "Si {0} cae otro {1}%, hasta {2}, el prestamista vende tus monedas. Devolver una parte o añadir monedas te da más margen.",
 };

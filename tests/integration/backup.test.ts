@@ -66,7 +66,10 @@ it("brings everything back as it was, also in another demo", async () => {
   await prisma.buyingPlan.create({ data: { ...plan, userId: id, startsAt, nextAt: startsAt } });
   const step = { contract: LINK, name: "Chainlink", symbol: "LINK", price: 90, amount: 2 };
   await prisma.sellStep.create({ data: { ...step, userId: id, toldAt: startsAt } });
+  const loan = { contract: LINK, name: "Chainlink", symbol: "LINK", coins: 9, amount: 20 };
+  await prisma.watchedLoan.create({ data: { ...loan, limit: 80, warnAt: 30, userId: id } });
   const backup = await backUp();
+  expect(backup.loans).toEqual([{ ...loan, limit: 80, warnAt: 30 }]);
   expect(backup.sells).toEqual([{ ...step, toldAt: startsAt.toISOString() }]);
   expect(backup.moves).toHaveLength(1);
   expect(backup.plans).toEqual([{ ...plan, startsAt: startsAt.toISOString() }]);
@@ -96,9 +99,10 @@ it("brings everything back as it was, also in another demo", async () => {
     goal: undefined,
     plans: undefined,
     sells: undefined,
+    loans: undefined,
   };
   expect((await post(old, true)).status).toBe(200);
-  expect(await backUp()).toMatchObject({ moves: [], goal: null, plans: [], sells: [] });
+  expect(await backUp()).toMatchObject({ moves: [], goal: null, plans: [], sells: [], loans: [] });
 
   await openDemo(OTHER);
   expect((await post(backup, true)).status).toBe(200);
@@ -141,6 +145,7 @@ it("refuses files that are damaged or from somewhere else, and changes nothing",
       ...own,
       plans: [{ contract: LINK, name: "", usd: 5, every: "week", startsAt: "0001-01-01" }],
     },
+    { ...own, loans: [{ contract: LINK, name: "", symbol: "", coins: 1, amount: 1, limit: 0 }] },
     { ...own, sells: [{ contract: LINK, name: "", symbol: "", price: 0, amount: 1 }] },
     { ...own, sells: [{ contract: LINK, name: "", symbol: "", price: 1, amount: 1, toldAt: 5 }] },
     { ...own, trades: [{ ...trade, portfolio: 7 }] },

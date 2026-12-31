@@ -48,6 +48,7 @@ model User {
   targets       Target[]
   buyingPlans   BuyingPlan[]
   sellSteps     SellStep[]
+  loans         WatchedLoan[]
   notes         Note[]
 
   newsDeliveries NewsDelivery[]
@@ -101,6 +102,29 @@ model SellStep {
 
   @@index([userId])
   @@index([toldAt])
+}
+
+// Money borrowed against coins, to warn its owner before the lender would sell them.
+model WatchedLoan {
+  id       String @id @default(cuid())
+  userId   String
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract String
+  name     String
+  symbol   String
+  // How many coins were put up, and what is owed in dollars.
+  coins    Float
+  amount   Float
+  // The lender sells once the loan is this many percent of what the coins are worth.
+  limit    Float
+  // Warn when the price can fall no more than this many percent until then.
+  warnAt   Float
+  // What was told: 0 nothing, 1 that it is close, 2 that the price was reached.
+  stage    Int    @default(0)
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
 }
 
 // A named portfolio. By hand, it holds the tokens and amounts someone typed in, whatever their
