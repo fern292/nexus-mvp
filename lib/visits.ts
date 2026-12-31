@@ -42,6 +42,11 @@ import { ACCOUNT_LOCKED } from "@/lib/account-locked";
 import { MOVING } from "@/lib/moving";
 import { CHARITY } from "@/lib/charity";
 import { CRYPTO_CARD } from "@/lib/crypto-card";
+import { DIVORCE } from "@/lib/divorce";
+import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
+import { RETIREMENT } from "@/lib/retirement";
+import { INSURED } from "@/lib/insured";
+import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -137,6 +142,11 @@ const PAGES = new Set([
   MOVING,
   CHARITY,
   CRYPTO_CARD,
+  DIVORCE,
+  PAID_IN_CRYPTO,
+  RETIREMENT,
+  INSURED,
+  SECURE_ACCOUNTS,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

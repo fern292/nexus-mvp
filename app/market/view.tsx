@@ -56,6 +56,11 @@ import { ACCOUNT_LOCKED } from "@/lib/account-locked";
 import { MOVING } from "@/lib/moving";
 import { CHARITY } from "@/lib/charity";
 import { CRYPTO_CARD } from "@/lib/crypto-card";
+import { DIVORCE } from "@/lib/divorce";
+import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
+import { RETIREMENT } from "@/lib/retirement";
+import { INSURED } from "@/lib/insured";
+import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -222,6 +227,11 @@ const MORE = [
   [MOVING, "I'm moving to another country"],
   [CHARITY, "Give crypto to charity"],
   [CRYPTO_CARD, "Is a crypto card worth it?"],
+  [DIVORCE, "Crypto in a divorce"],
+  [PAID_IN_CRYPTO, "I get paid in crypto for my work"],
+  [RETIREMENT, "Crypto in a retirement account"],
+  [INSURED, "Is my crypto insured?"],
+  [SECURE_ACCOUNTS, "Secure my accounts"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

@@ -6792,4 +6792,374 @@ export const fr: Words = {
     "Devez-vous bloquer des cryptos pour une récompense plus élevée ? Si leur prix chute, cela peut coûter bien plus que ce que la carte rapportera jamais.",
   "What is on such a card is usually not protected like money at a bank. Keep only what you will soon spend there.":
     "Ce qui se trouve sur une telle carte n'est en général pas protégé comme l'argent à la banque. N'y gardez que ce que vous dépenserez bientôt.",
+  "Crypto in a divorce": "Les cryptos dans un divorce",
+  "How coins are found, valued and split, and what to write down.":
+    "Comment les cryptos sont trouvées, évaluées et partagées, et que noter.",
+  "I get paid in crypto for my work": "Je suis payé en crypto pour mon travail",
+  "What to put on an invoice, and how much to keep for taxes.":
+    "Que mettre sur une facture, et combien garder pour les impôts.",
+  "Crypto in a retirement account": "Des cryptos dans un compte de retraite",
+  "Coins of your own, a fund or an account with real coins, after fees and taxes.":
+    "Vos propres cryptos, un fonds ou un compte avec de vraies cryptos, après frais et impôts.",
+  "Is my crypto insured?": "Mes cryptos sont-elles assurées ?",
+  "What is and isn't covered, wherever your crypto is.":
+    "Ce qui est couvert ou non, où que soient vos cryptos.",
+  "Secure my accounts": "Protéger mes comptes",
+  "Email, phone number, passwords and exchange, in the right order.":
+    "E-mail, numéro de téléphone, mots de passe et plateforme, dans le bon ordre.",
+  "We are only starting": "Nous ne faisons que commencer",
+  "Write everything down before anything moves": "Notez tout avant que quoi que ce soit ne bouge",
+  "Coins usually count like any other property. Which ones are shared depends on where you live and on when they were bought.":
+    "Les cryptos comptent en général comme tout autre bien. Lesquelles sont communes dépend de l'endroit où vous vivez et de leur date d'achat.",
+  "Make a list of all coins on one day: which ones, how many, where they are, and what they are worth.":
+    "Faites la liste de toutes les cryptos un même jour : lesquelles, combien, où elles sont et ce qu'elles valent.",
+  "Download all purchases and sales from every exchange, for all the years you were together.":
+    "Téléchargez tous les achats et ventes de chaque plateforme, pour toutes vos années ensemble.",
+  "Don't sell, move or hide anything without your lawyer. Many courts forbid it, and everyone can see it later.":
+    "Ne vendez, ne déplacez et ne cachez rien sans votre avocat. Beaucoup de tribunaux l'interdisent, et tout le monde peut le voir ensuite.",
+  "Do you share a wallet, or does the other person know the recovery phrase? Agree in writing who may touch it.":
+    "Partagez-vous un portefeuille, ou l'autre connaît-il la phrase de récupération ? Convenez par écrit de qui peut y toucher.",
+  "I think the other person has coins they don't mention":
+    "Je crois que l'autre a des cryptos dont il ne parle pas",
+  "Coins leave traces": "Les cryptos laissent des traces",
+  "Almost everyone buys them with money from a bank. From there, an expert can often follow them from one wallet to the next.":
+    "Presque tout le monde les achète avec de l'argent venu d'une banque. De là, un expert peut souvent les suivre d'un portefeuille à l'autre.",
+  "Look for payments to exchanges in your shared bank and card statements.":
+    "Cherchez des paiements à des plateformes sur vos relevés communs de banque et de carte.",
+  "Look at your shared tax returns. In the US, the first page asks about digital assets.":
+    "Regardez vos déclarations d'impôts communes. Aux États-Unis, la première page demande si l'on a des actifs numériques.",
+  "Tell your lawyer. A court can order the other person and the exchange to show the accounts.":
+    "Dites-le à votre avocat. Un tribunal peut ordonner à l'autre et à la plateforme de montrer les comptes.",
+  "Don't open their phone, email or wallet in secret. That can be a crime, and can hurt your case.":
+    "N'ouvrez pas en secret son téléphone, sa messagerie ou son portefeuille. Cela peut être un délit et nuire à votre dossier.",
+  "We are deciding who gets what": "Nous décidons qui reçoit quoi",
+  "The same worth isn't always the same share": "La même valeur n'est pas toujours la même part",
+  "Two people can each get $10,000 in coins. If one half was bought for $9,000 and the other for $1,000, the second one brings a much larger tax bill.":
+    "Deux personnes peuvent recevoir chacune $10,000 en cryptos. Si une moitié a été achetée $9,000 et l'autre $1,000, la seconde entraîne un impôt bien plus élevé.",
+  "Ask for each part what was once paid for it, and compare what is left after tax.":
+    "Demandez ce qui a été payé pour chaque part, et comparez ce qui reste après impôt.",
+  "Agree on the day and the source of the price, because prices move a lot before a divorce is over.":
+    "Convenez du jour et de la source du prix, car les prix bougent beaucoup avant la fin d'un divorce.",
+  "Splitting each coin in the same way is often the fairest. Then nobody carries more risk than the other.":
+    "Partager chaque crypto de la même façon est souvent le plus juste. Personne ne porte alors plus de risque que l'autre.",
+  "Put coins that are staked, lent out or locked on the list as well, with the day they come free.":
+    "Mettez aussi sur la liste les cryptos en staking, prêtées ou bloquées, avec le jour où elles se libèrent.",
+  "I am getting coins from the other person": "Je reçois des cryptos de l'autre",
+  "In the US, you also take over the old purchase price":
+    "Aux États-Unis, vous reprenez aussi l'ancien prix d'achat",
+  "Getting the coins usually isn't taxed there. But when you sell, you pay tax on the whole gain since the other person bought them.":
+    "Recevoir les cryptos n'y est en général pas imposé. Mais à la vente, vous payez l'impôt sur tout le gain depuis l'achat par l'autre.",
+  "Ask for the day and the price of each purchase. In the US, the other person has to give you those records.":
+    "Demandez le jour et le prix de chaque achat. Aux États-Unis, l'autre doit vous donner ces informations.",
+  "Make a wallet or an account of your own first. Never take over a wallet whose recovery phrase someone else knows.":
+    "Créez d'abord un portefeuille ou un compte à vous. Ne reprenez jamais un portefeuille dont quelqu'un d'autre connaît la phrase de récupération.",
+  "Ask for a small amount first, and then the rest.":
+    "Demandez d'abord un petit montant, puis le reste.",
+  "Keep the agreement and the links to the payments with your tax papers.":
+    "Gardez l'accord et les liens vers les paiements avec vos papiers d'impôts.",
+  "I am giving coins to the other person": "Je donne des cryptos à l'autre",
+  "Send the coins, and think twice before you sell them":
+    "Envoyez les cryptos, et réfléchissez bien avant de les vendre",
+  "In the US, handing coins over because of the divorce usually isn't taxed. If you sell them first and share the money, it is.":
+    "Aux États-Unis, remettre des cryptos en raison du divorce n'est en général pas imposé. Si vous les vendez d'abord pour partager l'argent, si.",
+  "Do it within the time in your agreement. In the US, the first year after the divorce is the simplest.":
+    "Faites-le dans le délai de votre accord. Aux États-Unis, la première année après le divorce est la plus simple.",
+  "Does the other person live outside the US? Ask a tax adviser first, as this rule may not count then.":
+    "L'autre vit hors des États-Unis ? Consultez d'abord un conseiller fiscal, car cette règle peut alors ne pas s'appliquer.",
+  "Have the address confirmed by phone, and send a small amount first. Nobody can undo a payment in crypto.":
+    "Faites confirmer l'adresse par téléphone, et envoyez d'abord un petit montant. Personne ne peut annuler un paiement en crypto.",
+  "Hand over the records of what you paid, and keep a copy.":
+    "Remettez les preuves de ce que vous avez payé, et gardez une copie.",
+  "We are already divorced": "Nous sommes déjà divorcés",
+  "Close the doors that are still open": "Fermez les portes encore ouvertes",
+  "Someone who once knew your phrase or your passwords may still know them.":
+    "Une personne qui a connu votre phrase ou vos mots de passe les connaît peut-être encore.",
+  "Did the other person ever see your recovery phrase? Make a new wallet, and send your coins there.":
+    "L'autre a-t-il déjà vu votre phrase de récupération ? Créez un nouveau portefeuille et envoyez-y vos cryptos.",
+  "Change the passwords of your email and your exchanges, and sign out all other devices.":
+    "Changez les mots de passe de votre messagerie et de vos plateformes, et déconnectez tous les autres appareils.",
+  "Remove their phone number and email from your accounts.":
+    "Retirez son numéro de téléphone et son e-mail de vos comptes.",
+  "Change who gets your coins if you die, in your will and with your exchange.":
+    "Changez qui reçoit vos cryptos à votre mort, dans votre testament et auprès de votre plateforme.",
+  "Every exchange account, with the name on it":
+    "Chaque compte sur une plateforme, avec le nom du titulaire",
+  "Every wallet: apps, hardware wallets, and old ones too":
+    "Chaque portefeuille : applications, portefeuilles matériels, et les anciens aussi",
+  "How many of each coin on the agreed day, and its price":
+    "Combien il y a de chaque crypto le jour convenu, et son prix",
+  "When each was bought, for how much, and with whose money":
+    "Quand chacune a été achetée, à quel prix et avec l'argent de qui",
+  "Coins that are staked, lent out or locked, and loans against them":
+    "Les cryptos en staking, prêtées ou bloquées, et les prêts garantis par elles",
+  "NFTs, and shares in crypto funds": "Les NFT, et les parts de fonds crypto",
+  "The price in your own currency, such as $500. The number of coins comes second.":
+    "Le prix dans votre propre monnaie, par exemple $500. Le nombre de cryptos vient ensuite.",
+  "Where the exchange rate comes from, and at what time it counts":
+    "D'où vient le taux de change, et à quelle heure il compte",
+  "The coin and the network, such as USDC on Base":
+    "La crypto et le réseau, par exemple USDC sur Base",
+  "Your address for the payment. Confirm it by phone, as scammers change addresses in emails.":
+    "Votre adresse pour le paiement. Confirmez-la par téléphone, car les escrocs changent des adresses dans les e-mails.",
+  "Until when they have to pay, and who pays the network fee":
+    "Jusqu'à quand il faut payer, et qui paie les frais de réseau",
+  "What a normal invoice needs: your name, theirs, the date, a number, and tax where it applies":
+    "Ce qu'il faut sur une facture normale : votre nom, le leur, la date, un numéro et la taxe s'il y en a une",
+  "Write down what the coins were worth in your currency on the day you got them. You pay tax on that, like on any other pay.":
+    "Notez ce que valaient les cryptos dans votre monnaie le jour où vous les avez reçues. Vous payez l'impôt là-dessus, comme sur tout autre revenu.",
+  "That worth is also your purchase price. If you sell later for more, you pay tax on the rest as well.":
+    "Cette valeur est aussi votre prix d'achat. Si vous vendez plus tard plus cher, vous payez aussi l'impôt sur le reste.",
+  "Digital dollars such as USDC hardly move. That saves you from most of the trouble on this page.":
+    "Les dollars numériques comme l'USDC ne bougent presque pas. Cela vous évite la plupart des soucis de cette page.",
+  "In the US, people who work for themselves pay a further tax on top, and usually pay four times a year.":
+    "Aux États-Unis, les indépendants paient un impôt de plus, et en général quatre fois par an.",
+  "Are you employed? Then your employer normally takes the tax off, as with pay in money.":
+    "Vous êtes salarié ? Votre employeur retient alors normalement l'impôt, comme sur un salaire en argent.",
+  "Use an address only for work. Everyone you send an invoice to can see what else is on it.":
+    "Utilisez une adresse réservée au travail. Tous ceux à qui vous envoyez une facture peuvent voir ce qu'elle contient d'autre.",
+  "You can put in up to $7,500 a year in 2027, or $8,600 from the year you turn 50. That is for all your IRAs together.":
+    "En 2027, vous pouvez verser jusqu'à $7,500 par an, ou $8,600 dès l'année de vos 50 ans. Cela vaut pour tous vos comptes IRA réunis.",
+  "Only money can go in. Coins you already have must be sold first, and that sale is taxed.":
+    "Seul de l'argent peut y entrer. Les cryptos que vous avez déjà doivent d'abord être vendues, et cette vente est imposée.",
+  "If you take money out before you are 59½, you often pay 10% on top of the normal tax.":
+    "Si vous retirez de l'argent avant 59 ans et demi, vous payez souvent 10% en plus de l'impôt normal.",
+  "This comparison counts a Roth account: you put in money that was taxed, and take it out without tax. With a traditional one, what you take out is taxed like pay.":
+    "Cette comparaison compte un compte Roth : vous versez de l'argent déjà imposé, et le retirez sans impôt. Avec un compte traditionnel, ce que vous retirez est imposé comme un salaire.",
+  "In such an account, you can't use a loss for your taxes.":
+    "Dans un tel compte, vous ne pouvez pas utiliser une perte pour vos impôts.",
+  "A company holds the coins for you. If you keep the keys at home, the tax office may treat it as if you had taken everything out.":
+    "Une société garde les cryptos pour vous. Si vous gardez les clés chez vous, le fisc peut considérer que vous avez tout retiré.",
+  "Ask for all the fees in writing. Some accounts also charge $250 a year or more, or fees to open and close them.":
+    "Demandez tous les frais par écrit. Certains comptes prennent aussi $250 par an ou plus, ou des frais d'ouverture et de fermeture.",
+  "Ask whether you can ever get the coins themselves, or only money.":
+    "Demandez si vous pourrez un jour recevoir les cryptos elles-mêmes, ou seulement de l'argent.",
+  "Did someone call you, or promise a fixed gain? Then stay away. Retirement money is what scammers want most.":
+    "On vous a appelé, ou on promet un gain fixe ? Alors passez votre chemin. L'argent de la retraite est ce que les escrocs cherchent le plus.",
+  "Crypto can lose more than half within a year. The closer you are to retirement, the less of it should be in there.":
+    "Les cryptos peuvent perdre plus de la moitié en un an. Plus la retraite approche, moins il devrait y en avoir.",
+  "Coins at an exchange": "Des cryptos sur une plateforme",
+  "Not like money at a bank": "Pas comme de l'argent à la banque",
+  "No state insurance pays if the exchange fails. Some exchanges have a policy of their own against break-ins, but only for a part of all coins.":
+    "Aucune assurance publique ne paie si la plateforme fait faillite. Certaines ont leur propre contrat contre le vol, mais seulement pour une partie des cryptos.",
+  "That policy is for a theft from the exchange. If someone gets in with your password, it normally pays nothing.":
+    "Ce contrat vise un vol chez la plateforme. Si quelqu'un entre avec votre mot de passe, il ne paie normalement rien.",
+  "Look for the word insurance on the website of your exchange, and read what isn't covered.":
+    "Cherchez le mot assurance sur le site de votre plateforme, et lisez ce qui n'est pas couvert.",
+  "Only keep there what you want to trade soon.":
+    "N'y gardez que ce que vous voulez bientôt échanger.",
+  "Turn on two-step login with an app or a passkey, as this is the part you can do yourself.":
+    "Activez la connexion en deux étapes avec une application ou une clé d'accès, car c'est la part que vous pouvez faire vous-même.",
+  "Dollars at an exchange": "Des dollars sur une plateforme",
+  "Perhaps, but not against everything": "Peut-être, mais pas contre tout",
+  "In the US, dollars that the exchange keeps at an insured bank can be covered up to $250,000. That only pays if the bank fails, and not if the exchange does.":
+    "Aux États-Unis, les dollars que la plateforme garde dans une banque assurée peuvent être couverts jusqu'à $250,000. Cela ne paie que si la banque fait faillite, et non la plateforme.",
+  "Look up on the website of your exchange where it keeps dollars, and whether it says so clearly.":
+    "Cherchez sur le site de votre plateforme où elle garde les dollars, et si elle le dit clairement.",
+  "Part of it may be in funds instead of a bank. That part isn't covered.":
+    "Une partie peut se trouver dans des fonds plutôt qu'à la banque. Cette partie n'est pas couverte.",
+  "Do you have other money at the same bank? It counts towards the same limit.":
+    "Avez-vous d'autre argent dans la même banque ? Il compte dans la même limite.",
+  "Send dollars you don't need soon back to your own bank.":
+    "Renvoyez à votre propre banque les dollars dont vous n'avez pas besoin bientôt.",
+  "Coins in a wallet of my own": "Des cryptos dans mon propre portefeuille",
+  "Nobody pays if they are stolen or lost": "Personne ne paie si elles sont volées ou perdues",
+  "There is no company behind it that could pay. Your protection is your recovery phrase, and that nobody else sees it.":
+    "Aucune société derrière ne pourrait payer. Votre protection, c'est votre phrase de récupération, et que personne d'autre ne la voie.",
+  "Write the phrase on paper or metal, and keep it in two safe places.":
+    "Écrivez la phrase sur papier ou métal, et gardez-la en deux lieux sûrs.",
+  "Never type it into a website, and never send it to anyone.":
+    "Ne la tapez jamais sur un site, et ne l'envoyez jamais à personne.",
+  "With larger amounts, use a hardware wallet.":
+    "Pour de gros montants, utilisez un portefeuille matériel.",
+  "Special insurers cover large amounts for a yearly price. Mistakes of your own are usually left out.":
+    "Des assureurs spécialisés couvrent de gros montants pour un prix annuel. Vos propres erreurs sont en général exclues.",
+  "I have home insurance": "J'ai une assurance habitation",
+  "It almost never pays for coins": "Elle ne paie presque jamais pour des cryptos",
+  "Most policies only cover things you can touch. In 2024, a US court decided that stolen coins aren't such a thing. Of about $170,000, the insurer paid $500.":
+    "La plupart des contrats ne couvrent que ce que l'on peut toucher. En 2024, un tribunal américain a jugé que des cryptos volées n'en font pas partie. Sur environ $170,000, l'assureur a payé $500.",
+  "Search your policy for the words cryptocurrency, digital and money.":
+    "Cherchez dans votre contrat les mots cryptomonnaie, numérique et argent.",
+  "Ask your insurer in writing whether stolen coins are covered, and up to how much.":
+    "Demandez par écrit à votre assureur si les cryptos volées sont couvertes, et jusqu'à combien.",
+  "A stolen hardware wallet may be covered as a device, but not the coins behind it.":
+    "Un portefeuille matériel volé peut être couvert comme appareil, mais pas les cryptos derrière.",
+  "Were you robbed? Report it to the police and your insurer anyway, as other things may be covered.":
+    "Vous avez été volé ? Prévenez tout de même la police et votre assureur, car d'autres choses peuvent être couvertes.",
+  "Not insured, even though it says dollar": "Pas assurés, même s'ils s'appellent dollar",
+  "A company promises to give you a dollar for each one. If it can't, no state insurance steps in.":
+    "Une société promet de vous donner un dollar pour chacun. Si elle ne peut pas, aucune assurance publique n'intervient.",
+  "Only use large ones whose reserves are checked and published.":
+    "N'utilisez que les grands, dont les réserves sont vérifiées et publiées.",
+  "Don't keep all your savings in one of them.": "Ne gardez pas toutes vos économies dans un seul.",
+  "Does someone offer insured digital dollars? Look up the bank behind them yourself.":
+    "On vous propose des dollars numériques assurés ? Vérifiez vous-même la banque qui est derrière.",
+  "Money you can't do without belongs in an insured bank account.":
+    "L'argent dont vous ne pouvez pas vous passer a sa place sur un compte bancaire assuré.",
+  "A Bitcoin or Ether fund at my broker": "Un fonds Bitcoin ou Ether chez mon courtier",
+  "The shares are protected, but not their price": "Les parts sont protégées, mais pas leur prix",
+  "In the US, SIPC steps in if a broker fails and your shares are missing, up to $500,000. If the price of Bitcoin falls, or the fund loses coins, it pays nothing.":
+    "Aux États-Unis, la SIPC intervient si un courtier fait faillite et que vos parts manquent, jusqu'à $500,000. Si le prix du Bitcoin baisse, ou si le fonds perd des cryptos, elle ne paie rien.",
+  "Look on your broker's website for the words Member SIPC.":
+    "Cherchez sur le site de votre courtier les mots Member SIPC.",
+  "Coins you buy directly at a broker usually aren't covered, even in the same app.":
+    "Les cryptos achetées directement chez un courtier ne sont en général pas couvertes, même dans la même application.",
+  "Look up who keeps the coins for the fund. It says so in its papers.":
+    "Cherchez qui garde les cryptos du fonds. C'est écrit dans ses documents.",
+  "“Insured” without a name means nothing. Ask who pays, for what, and up to how much.":
+    "« Assuré » sans un nom ne veut rien dire. Demandez qui paie, pour quoi, et jusqu'à combien.",
+  "In the UK and the EU, the schemes that protect savings don't cover coins either.":
+    "Au Royaume-Uni et dans l'UE, les systèmes qui protègent l'épargne ne couvrent pas non plus les cryptos.",
+  "Did someone call or write to offer you insurance for your wallet? That is a scam if they ask for your recovery phrase or want you to move your coins.":
+    "On vous a appelé ou écrit pour vous proposer d'assurer votre portefeuille ? C'est une arnaque si on demande votre phrase de récupération ou veut que vous déplaciez vos cryptos.",
+  "Insurance never pays because a price fell.":
+    "Une assurance ne paie jamais parce qu'un prix a baissé.",
+  "How do you sign in to your email?": "Comment vous connectez-vous à votre messagerie ?",
+  "With a passkey, a security key or an app that shows codes":
+    "Avec une clé d'accès, une clé de sécurité ou une application qui affiche des codes",
+  "With a password and a code by text message": "Avec un mot de passe et un code par SMS",
+  "Only with a password": "Seulement avec un mot de passe",
+  "Start with your email": "Commencez par votre messagerie",
+  "Whoever is in your email can ask for a new password almost everywhere else. That is why thieves try it first.":
+    "Quiconque entre dans votre messagerie peut demander un nouveau mot de passe presque partout ailleurs. C'est pourquoi les voleurs essaient là d'abord.",
+  "Open the security settings of your email. With Gmail, Outlook and iCloud, they are in your account.":
+    "Ouvrez les réglages de sécurité de votre messagerie. Avec Gmail, Outlook et iCloud, ils sont dans votre compte.",
+  "Add a passkey, or an app that shows codes, such as Google Authenticator.":
+    "Ajoutez une clé d'accès, ou une application qui affiche des codes, comme Google Authenticator.",
+  "Then take out codes by text message, and your phone number as a way to get back in, if you can.":
+    "Retirez ensuite les codes par SMS, et votre numéro de téléphone comme moyen de récupérer l'accès, si possible.",
+  "Write down the backup codes on paper, and keep them where you keep important papers.":
+    "Notez les codes de secours sur papier, et gardez-les avec vos papiers importants.",
+  "Look at the list of devices, and sign out those you don't know.":
+    "Regardez la liste des appareils, et déconnectez ceux que vous ne connaissez pas.",
+  "Can someone move your phone number to another phone?":
+    "Quelqu'un peut-il transférer votre numéro sur un autre téléphone ?",
+  "No, I locked it with my phone company": "Non, je l'ai verrouillé auprès de mon opérateur",
+  "I don't know, or I haven't locked it": "Je ne sais pas, ou je ne l'ai pas verrouillé",
+  "Now lock your phone number": "Verrouillez maintenant votre numéro de téléphone",
+  "Thieves talk phone companies into moving a number to their own phone. Then your codes arrive there.":
+    "Les voleurs persuadent les opérateurs de transférer un numéro sur leur propre téléphone. Vos codes arrivent alors là.",
+  "Open the app of your phone company, or call it, and ask for a lock against moving your number. In the US, it has to offer one for free.":
+    "Ouvrez l'application de votre opérateur, ou appelez-le, et demandez un verrou contre le transfert de votre numéro. Aux États-Unis, il doit le proposer gratuitement.",
+  "Set a PIN for your account there that you use nowhere else.":
+    "Choisissez-y pour votre compte un code PIN que vous n'utilisez nulle part ailleurs.",
+  "Does your phone suddenly have no signal? Call the company from another phone right away.":
+    "Votre téléphone n'a soudain plus de réseau ? Appelez tout de suite l'opérateur depuis un autre téléphone.",
+  "Never read a code to someone who calls you, even if they say they are from the company.":
+    "Ne lisez jamais un code à quelqu'un qui vous appelle, même s'il dit venir de l'opérateur.",
+  "Do you use the same password twice?": "Utilisez-vous deux fois le même mot de passe ?",
+  "No, each account has its own": "Non, chaque compte a le sien",
+  "Yes, or almost the same": "Oui, ou presque le même",
+  "Now give each account its own password":
+    "Donnez maintenant à chaque compte son propre mot de passe",
+  "When one website is broken into, thieves try the same password everywhere else within hours.":
+    "Quand un site est piraté, les voleurs essaient le même mot de passe partout ailleurs en quelques heures.",
+  "Use a password manager, such as the one in your phone, Bitwarden or KeePassXC. It makes long passwords and remembers them.":
+    "Utilisez un gestionnaire de mots de passe, comme celui de votre téléphone, Bitwarden ou KeePassXC. Il crée de longs mots de passe et les retient.",
+  "Begin with your email, your bank and your exchanges. The rest can wait.":
+    "Commencez par votre messagerie, votre banque et vos plateformes. Le reste peut attendre.",
+  "Protect the manager itself with a long sentence that only you know.":
+    "Protégez le gestionnaire lui-même avec une longue phrase que vous seul connaissez.",
+  "Don't keep your recovery phrase in it. That belongs on paper.":
+    "N'y gardez pas votre phrase de récupération. Sa place est sur papier.",
+  "How do you sign in to your exchange?": "Comment vous connectez-vous à votre plateforme ?",
+  "With a code by text message or email, or only a password":
+    "Avec un code par SMS ou e-mail, ou seulement un mot de passe",
+  "I have no account at an exchange": "Je n'ai pas de compte sur une plateforme",
+  "Now your exchange": "Maintenant, votre plateforme",
+  "This is where the money is. A code by text message can be caught on the way.":
+    "C'est là que se trouve l'argent. Un code par SMS peut être intercepté en route.",
+  "Turn on a passkey or an app that shows codes in the security settings, and take out text messages.":
+    "Activez dans les réglages de sécurité une clé d'accès ou une application qui affiche des codes, et retirez les SMS.",
+  "Turn on the list of allowed addresses. Then coins can only go to addresses you added earlier.":
+    "Activez la liste des adresses autorisées. Les cryptos ne peuvent alors aller qu'aux adresses ajoutées auparavant.",
+  "Set the word that has to be in every real email from the exchange, if it offers that.":
+    "Choisissez le mot qui doit figurer dans chaque vrai e-mail de la plateforme, si elle le propose.",
+  "Delete old keys for other programs, often called API keys, and sign out old devices.":
+    "Supprimez les anciennes clés pour d'autres programmes, souvent appelées clés API, et déconnectez les anciens appareils.",
+  "Turn on a message for each sign-in and each payment.":
+    "Activez une notification pour chaque connexion et chaque paiement.",
+  "How coins are found, valued and split in a divorce, what is taxed, and what each of you should write down.":
+    "Comment les cryptos sont trouvées, évaluées et partagées lors d'un divorce, ce qui est imposé et ce que chacun doit noter.",
+  "How coins are found, valued and split, and what to write down":
+    "Comment les cryptos sont trouvées, évaluées et partagées, et que noter",
+  "Where are you now?": "Où en êtes-vous ?",
+  "This is no legal advice. The rules differ from place to place, so ask a lawyer.":
+    "Ceci n'est pas un conseil juridique. Les règles varient d'un lieu à l'autre, alors consultez un avocat.",
+  "What belongs on the list": "Ce qui doit figurer sur la liste",
+  "Getting paid in crypto for work": "Être payé en crypto pour son travail",
+  "What to put on an invoice, how much to keep for taxes, and when to change it into money.":
+    "Que mettre sur une facture, combien garder pour les impôts et quand changer en argent.",
+  "Change {0} into money right away, for taxes":
+    "Changez {0} en argent tout de suite, pour les impôts",
+  "The tax goes by the price on the day you were paid, even if the coins fall later.":
+    "L'impôt suit le prix du jour où vous avez été payé, même si les cryptos baissent ensuite.",
+  "Otherwise your coins may not even pay the tax":
+    "Sinon, vos cryptos ne suffiront peut-être même pas à payer l'impôt",
+  "With this fall, {0} would be missing.": "Avec cette baisse, il manquerait {0}.",
+  "What you have left after tax, if the price falls that far":
+    "Ce qui vous reste après impôt, si le prix baisse autant",
+  "Tax changed into money at once": "Avec l'impôt changé tout de suite en argent",
+  "Everything kept in coins": "Avec tout gardé en crypto",
+  "Without the tax on a later sale, which depends on when you sell.":
+    "Sans l'impôt sur une vente ultérieure, qui dépend du moment où vous vendez.",
+  "What to put on an invoice, and how much to keep for taxes":
+    "Que mettre sur une facture, et combien garder pour les impôts",
+  "What the coins were worth when you got them, in {0}":
+    "Ce que valaient les cryptos quand vous les avez reçues, en {0}",
+  "Your tax on pay, in %": "Votre impôt sur les revenus, en %",
+  "How far the price falls before the tax is due, in %":
+    "De combien le prix baisse avant l'échéance de l'impôt, en %",
+  "What to put on your invoice": "Que mettre sur votre facture",
+  "What the US tax office says about digital assets":
+    "Ce que dit le fisc américain sur les actifs numériques",
+  "Crypto in a retirement account: is it worth it?":
+    "Des cryptos dans un compte de retraite : est-ce intéressant ?",
+  "Compare coins of your own, a Bitcoin fund and real coins in a US retirement account, with their fees, taxes and rules.":
+    "Comparez vos propres cryptos, un fonds Bitcoin et de vraies cryptos dans un compte de retraite américain, avec leurs frais, impôts et règles.",
+  "The account leaves you {0} more": "Le compte vous laisse {0} de plus",
+  "With these numbers, the fund is the cheapest way.":
+    "Avec ces chiffres, le fonds est la solution la moins chère.",
+  "With these numbers, real coins in the account are the cheapest way.":
+    "Avec ces chiffres, de vraies cryptos dans le compte sont la solution la moins chère.",
+  "The account doesn't pay off with these numbers":
+    "Avec ces chiffres, le compte n'est pas intéressant",
+  "Its fees cost more than the tax it saves you.":
+    "Ses frais coûtent plus que l'impôt qu'il vous épargne.",
+  "What you can take out in the end": "Ce que vous pouvez retirer à la fin",
+  "Coins of your own, after tax": "Vos propres cryptos, après impôt",
+  "A Bitcoin fund in a retirement account": "Un fonds Bitcoin dans un compte de retraite",
+  "Real coins in a retirement account": "De vraies cryptos dans un compte de retraite",
+  "Nobody knows how the price will move. For coins of your own, exchange fees aren't in it.":
+    "Personne ne sait comment le prix évoluera. Pour vos propres cryptos, les frais de plateforme ne sont pas comptés.",
+  "What you put in once, in {0}": "Ce que vous versez en une fois, en {0}",
+  "For how many years": "Pendant combien d'années",
+  "How far the price goes up a year, in %": "De combien le prix monte par an, en %",
+  "What the fund costs a year, in %": "Ce que coûte le fonds par an, en %",
+  "What the account with real coins takes per purchase and sale, in %":
+    "Ce que prend le compte avec de vraies cryptos par achat et vente, en %",
+  "Coins of your own, a fund or an account with real coins, after fees and taxes":
+    "Vos propres cryptos, un fonds ou un compte avec de vraies cryptos, après frais et impôts",
+  "The rules in the US": "Les règles aux États-Unis",
+  "The limits for 2027 from the US tax office": "Les limites pour 2027 du fisc américain",
+  "Before you open one": "Avant d'en ouvrir un",
+  "What is and isn't covered at an exchange, in your own wallet, by home insurance and at a broker.":
+    "Ce qui est couvert ou non sur une plateforme, dans votre propre portefeuille, par l'assurance habitation et chez un courtier.",
+  "What is and isn't covered, wherever your crypto is":
+    "Ce qui est couvert ou non, où que soient vos cryptos",
+  "What do you want to know about?": "Que voulez-vous savoir ?",
+  "When someone says insured": "Quand quelqu'un dit « assuré »",
+  "Secure my accounts, step by step": "Protéger mes comptes, étape par étape",
+  "Four questions about your email, phone number, passwords and exchange, and what to do first. Your answers stay with you.":
+    "Quatre questions sur votre messagerie, votre numéro, vos mots de passe et votre plateforme, et que faire d'abord. Vos réponses restent chez vous.",
+  "Email, phone number, passwords and exchange, in the right order":
+    "E-mail, numéro de téléphone, mots de passe et plateforme, dans le bon ordre",
+  "Done? Change your answer, and the next step appears.":
+    "C'est fait ? Changez votre réponse, et l'étape suivante apparaît.",
+  "All four are well locked": "Les quatre sont bien protégés",
+  "Look at them again in a year, or when you get a new phone.":
+    "Vérifiez-les à nouveau dans un an, ou quand vous changez de téléphone.",
+  "Answer the questions, and what to do first appears here.":
+    "Répondez aux questions, et ce qu'il faut faire d'abord apparaît ici.",
+  "Your answers stay on this page. Nobody else sees them.":
+    "Vos réponses restent sur cette page. Personne d'autre ne les voit.",
 };

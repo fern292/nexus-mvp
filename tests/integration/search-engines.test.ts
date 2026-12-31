@@ -71,6 +71,7 @@ describe("search engines", () => {
       ...["change-network", "coin-dropped", "crypto-atm", "unstake"],
       ...["lost-device", "too-good", "send-abroad", "stuck-payment", "inherited"],
       ...["met-online", "account-locked", "moving-abroad", "give-to-charity", "crypto-card"],
+      ...["divorce", "paid-in-crypto", "retirement", "is-it-insured", "secure-my-accounts"],
     ]) {
       expect(urls).toContain(`/market/${page}`);
     }

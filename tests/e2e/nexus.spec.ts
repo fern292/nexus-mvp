@@ -4410,3 +4410,48 @@ test("a crypto card next to a normal one", async ({ page }, { project }) => {
   await expect(answer).toContainText("is what it costs you in a year");
   await shot(page, "crypto-card", project.name);
 });
+
+test("help with a divorce, insurance and safe accounts", async ({ page }, { project }) => {
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.goto("/market/divorce");
+  await page.getByLabel("We are deciding who gets what").check();
+  await expect(answer).toContainText("The same worth isn't always the same share");
+  await shot(page, "divorce", project.name);
+  await page.goto("/market/is-it-insured");
+  await page.getByLabel("Dollars at an exchange").check();
+  await expect(answer).toContainText("not if the exchange does");
+  await shot(page, "is-it-insured", project.name);
+  await page.goto("/market/secure-my-accounts");
+  await page.getByLabel("Yes, or almost the same").check();
+  await expect(answer).toContainText("Now give each account its own password");
+  await page.getByLabel("Only with a password").check();
+  await expect(answer).toContainText("Start with your email");
+  await shot(page, "secure-my-accounts", project.name);
+  await page
+    .getByLabel(/^With a passkey/)
+    .first()
+    .check();
+  await page.getByLabel("No, I locked it with my phone company").check();
+  await page.getByLabel("No, each account has its own").check();
+  await page.getByLabel("I have no account at an exchange").check();
+  await expect(answer).toContainText("All four are well locked");
+});
+
+test("pay in crypto and its tax", async ({ page }, { project }) => {
+  await page.goto("/market/paid-in-crypto");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("Change $300.00 into money right away");
+  await expect(answer).toContainText("$350.00");
+  await shot(page, "paid-in-crypto", project.name);
+  await page.getByLabel(/^How far the price falls/).fill("80");
+  await expect(answer).toContainText("$100.00 would be missing");
+});
+
+test("coins in a retirement account", async ({ page }, { project }) => {
+  await page.goto("/market/retirement");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("The account leaves you");
+  await shot(page, "retirement", project.name);
+  await page.getByLabel(/^How far the price goes up a year/).fill("0");
+  await expect(answer).toContainText("The account doesn't pay off with these numbers");
+});

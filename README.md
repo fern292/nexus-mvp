@@ -321,6 +321,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **I'm moving to another country** `/market/moving-abroad` says which countries tax coins on leaving, and what to sort out first (`lib/moving.ts`, checked by hand).
 - **Give crypto to charity** `/market/give-to-charity` compares giving coins with selling them first, by US rules (`lib/charity.ts`, checked by hand). What is typed stays in the browser.
 - **Is a crypto card worth it?** `/market/crypto-card` compares a year with a crypto card and with a normal one, with fees and taxes (`lib/crypto-card.ts`). What is typed stays in the browser.
+- **Crypto in a divorce** `/market/divorce` says how coins are found, split and taxed in a divorce, and what to write down (`lib/divorce.ts`, checked by hand).
+- **I get paid in crypto for my work** `/market/paid-in-crypto` shows what is left after tax when the price falls, and what an invoice needs (`lib/paid-in-crypto.ts`). What is typed stays in the browser.
+- **Crypto in a retirement account** `/market/retirement` compares coins of one's own, a fund and coins in a US retirement account (`lib/retirement.ts`, checked by hand). What is typed stays in the browser.
+- **Is my crypto insured?** `/market/is-it-insured` says what is and isn't covered at an exchange, in a wallet, by home insurance and at a broker (`lib/insured.ts`, checked by hand).
+- **Secure my accounts** `/market/secure-my-accounts` asks four questions and says which account to secure first (`lib/secure-accounts.ts`). The answers stay in the browser.
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

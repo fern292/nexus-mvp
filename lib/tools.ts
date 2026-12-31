@@ -22,6 +22,11 @@ import { ACCOUNT_LOCKED } from "@/lib/account-locked";
 import { MOVING } from "@/lib/moving";
 import { CHARITY } from "@/lib/charity";
 import { CRYPTO_CARD } from "@/lib/crypto-card";
+import { DIVORCE } from "@/lib/divorce";
+import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
+import { RETIREMENT } from "@/lib/retirement";
+import { INSURED } from "@/lib/insured";
+import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -357,6 +362,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CRYPTO_CARD,
         name: "Is a crypto card worth it?",
         about: "What it brings or costs in a year, next to your normal card.",
+      },
+      {
+        href: DIVORCE,
+        name: "Crypto in a divorce",
+        about: "How coins are found, valued and split, and what to write down.",
+      },
+      {
+        href: PAID_IN_CRYPTO,
+        name: "I get paid in crypto for my work",
+        about: "What to put on an invoice, and how much to keep for taxes.",
+      },
+      {
+        href: RETIREMENT,
+        name: "Crypto in a retirement account",
+        about: "Coins of your own, a fund or an account with real coins, after fees and taxes.",
+      },
+      {
+        href: INSURED,
+        name: "Is my crypto insured?",
+        about: "What is and isn't covered, wherever your crypto is.",
+      },
+      {
+        href: SECURE_ACCOUNTS,
+        name: "Secure my accounts",
+        about: "Email, phone number, passwords and exchange, in the right order.",
       },
       {
         href: SCAMMED,
