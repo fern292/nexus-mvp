@@ -174,6 +174,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   `lib/halving.ts` has the arithmetic, and the newest block is read every ten minutes while someone looks.
 - **How bumpy is a coin?** `/market/how-bumpy` has the best and worst day of any coin in the last year, its deepest fall, and how much
   it moves on a usual day next to Bitcoin. It goes by one price a day. `/market/how-bumpy/solana` is about Solana.
+- **Crypto calendar:** `/market/calendar` has tax deadlines, Fed decisions, inflation reports and the next halving, with a file for someone's own calendar.
+  The days are typed in by hand in `lib/calendar.ts` from the official calendars, and run until the end of 2027.
 - **Is this a scam?** `/market/scam-check` has a list of signs to tick for a message, call or offer (`lib/scam-signs.ts`). One sure sign is enough for
   "stop", and two of the others for "this looks like a scam". What someone ticks never leaves the browser.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of

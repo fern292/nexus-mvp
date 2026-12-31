@@ -3768,4 +3768,67 @@ export const es: Words = {
   "Your coins made": "Tus monedas ganaron",
   "Prices in the shops can't be read just now. Try again in a minute.":
     "Ahora mismo no se pueden leer los precios de las tiendas. Inténtalo de nuevo en un minuto.",
+  "Crypto calendar": "Calendario cripto",
+  "Tax deadlines in seven countries, the days the Fed decides on interest rates, new inflation numbers and the next Bitcoin halving, to add to your own calendar.":
+    "Plazos de impuestos en siete países, los días en que la Fed decide los tipos de interés, los nuevos datos de inflación y el próximo halving de Bitcoin, para añadir a tu calendario.",
+  "Add these to my calendar": "Añadir a mi calendario",
+  "Days can still move, and some people have more or less time. Check with your tax office before you count on one.":
+    "Las fechas aún pueden cambiar, y algunas personas tienen más o menos tiempo. Consulta con tu agencia tributaria antes de confiar en una.",
+  Everything: "Todo",
+  "France and Brazil haven't said yet until when their tax returns for 2026 can be sent. In both it is usually in May or early June.":
+    "Francia y Brasil aún no han dicho hasta cuándo se puede presentar la declaración de 2026. En ambos suele ser en mayo o a principios de junio.",
+  "In {0} days": "En {0} días",
+  "Nothing is known for this yet.": "Todavía no se sabe nada de esto.",
+  "Tax deadlines, interest rates, inflation and the next Bitcoin halving":
+    "Plazos de impuestos, tipos de interés, inflación y el próximo halving de Bitcoin",
+  "The button saves a file. Open it, and your phone or computer asks to add the days to your own calendar.":
+    "El botón guarda un archivo. Ábrelo, y tu teléfono u ordenador te preguntará si quieres añadir los días a tu calendario.",
+  "The days come from the tax offices, the Federal Reserve and the U.S. Bureau of Labor Statistics, as they were at the end of December 2026.":
+    "Las fechas vienen de las agencias tributarias, la Reserva Federal y la Oficina de Estadísticas Laborales de Estados Unidos, tal como estaban a finales de diciembre de 2026.",
+  Today: "Hoy",
+  Tomorrow: "Mañana",
+  "What to show": "Qué mostrar",
+  "Tax deadlines, interest rates, inflation numbers and the next halving.":
+    "Plazos de impuestos, tipos de interés, datos de inflación y el próximo halving.",
+  Taxes: "Impuestos",
+  "Interest rates": "Tipos de interés",
+  Inflation: "Inflación",
+  Bitcoin: "Bitcoin",
+  "For what you sold in 2026.": "Por lo que vendiste en 2026.",
+  "United Kingdom: last day for your online tax return":
+    "Reino Unido: último día para la declaración por internet",
+  "For the tax year that ended on April 5, 2026.":
+    "Para el año fiscal que terminó el 5 de abril de 2026.",
+  "Spain: last day for form 721": "España: último día para el modelo 721",
+  "For coins at foreign exchanges that were worth more than €50,000 at the end of 2026.":
+    "Para monedas en plataformas extranjeras que valían más de 50.000 € a finales de 2026.",
+  "United Kingdom: the tax year ends": "Reino Unido: termina el año fiscal",
+  "What you sell after this day counts for the next one.":
+    "Lo que vendas después de este día cuenta para el siguiente.",
+  "United States: last day for your tax return": "Estados Unidos: último día para la declaración",
+  "For what you sold in 2026. You can ask for more time to send it, but not to pay.":
+    "Por lo que vendiste en 2026. Puedes pedir más tiempo para presentarla, pero no para pagar.",
+  "Canada: last day for your tax return": "Canadá: último día para la declaración",
+  "Spain: last day for your tax return": "España: último día para la declaración de la renta",
+  "Portugal: last day for your tax return": "Portugal: último día para la declaración",
+  "Australia: the tax year ends": "Australia: termina el año fiscal",
+  "Germany: last day for your tax return": "Alemania: último día para la declaración",
+  "For what you sold in 2026. July 31 is a Saturday, so you have until Monday.":
+    "Por lo que vendiste en 2026. El 31 de julio es sábado, así que tienes hasta el lunes.",
+  "Australia: last day for your tax return": "Australia: último día para la declaración",
+  "For the tax year that ended on June 30. October 31 is a Sunday, so you have until Monday.":
+    "Para el año fiscal que terminó el 30 de junio. El 31 de octubre es domingo, así que tienes hasta el lunes.",
+  "The tax year ends in most countries": "Termina el año fiscal en la mayoría de los países",
+  "The last day for sales that should still count for 2027, as in the United States, Canada, Germany, Spain, France, Portugal and Brazil.":
+    "El último día para las ventas que aún deban contar para 2027, como en Estados Unidos, Canadá, Alemania, España, Francia, Portugal y Brasil.",
+  "The Fed decides on American interest rates":
+    "La Fed decide los tipos de interés de Estados Unidos",
+  "At 2 PM in New York. Crypto often moves more than usual in the hours around it.":
+    "A las 14:00 en Nueva York. Las criptomonedas suelen moverse más de lo normal en las horas cercanas.",
+  "New American inflation numbers": "Nuevos datos de inflación de Estados Unidos",
+  "At 8:30 AM in New York. They change what people expect of interest rates.":
+    "A las 8:30 en Nueva York. Cambian lo que la gente espera de los tipos de interés.",
+  "The next Bitcoin halving, more or less": "El próximo halving de Bitcoin, más o menos",
+  "From then on, half as many new bitcoins are made. The day moves as blocks come faster or slower.":
+    "Desde entonces se crea la mitad de bitcoins nuevos. El día cambia según los bloques lleguen más rápido o más despacio.",
 };

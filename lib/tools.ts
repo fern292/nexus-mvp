@@ -19,6 +19,7 @@ import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
+import { CALENDAR } from "@/lib/calendar";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
 import { COINS_TO_COME } from "@/lib/supply-list";
@@ -153,6 +154,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
     title: "Look into a coin or an address",
     isOwn: false,
     tools: [
+      {
+        href: CALENDAR,
+        name: "Crypto calendar",
+        about: "Tax deadlines, interest rates, inflation numbers and the next halving.",
+      },
       {
         href: SCAM_CHECK,
         name: "Is this a crypto scam?",

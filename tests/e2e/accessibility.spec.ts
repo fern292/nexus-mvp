@@ -68,6 +68,7 @@ const PAGES = [
   [
     "market/check-address",
     "market/scam-check",
+    "market/calendar",
     "market/how-bumpy/ethereum",
     "market/mood",
     "market/halving",

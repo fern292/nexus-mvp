@@ -3218,6 +3218,19 @@ test("anyone sees when a lender would sell their coins", async ({ page }, { proj
   await expect(page.getByText(/^Type a number in every field/)).toBeVisible();
 });
 
+test("anyone sees which days are coming up", async ({ page }, { project }) => {
+  await page.goto("/market/calendar");
+  await expect(page.getByRole("heading", { name: "Crypto calendar", level: 1 })).toBeVisible();
+  await expect(page.getByText("The next Bitcoin halving, more or less")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "calendar", project.name);
+  await page.getByRole("button", { name: "Bitcoin", exact: true }).click();
+  await expect(page.getByRole("main").getByRole("heading", { level: 3 })).toHaveCount(1);
+  const saved = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Add these to my calendar" }).click();
+  expect((await saved).suggestedFilename()).toBe("crypto-calendar.ics");
+});
+
 test("anyone checks whether an offer is a scam", async ({ page }, { project }) => {
   const sent: string[] = [];
   await page.goto("/market/scam-check");
