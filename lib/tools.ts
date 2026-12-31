@@ -12,6 +12,11 @@ import { CHANGE_NETWORK } from "@/lib/change-network";
 import { COIN_DROPPED } from "@/lib/coin-dropped";
 import { ATM } from "@/lib/atm";
 import { UNSTAKE } from "@/lib/unstake";
+import { LOST_DEVICE } from "@/lib/lost-device";
+import { STUCK_PAYMENT } from "@/lib/stuck-payment";
+import { INHERITED } from "@/lib/inherited";
+import { TOO_GOOD } from "@/lib/too-good";
+import { SEND_ABROAD } from "@/lib/send-abroad";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -297,6 +302,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: UNSTAKE,
         name: "Can I get my staked coins back?",
         about: "How long each coin stays locked, and what can go wrong.",
+      },
+      {
+        href: LOST_DEVICE,
+        name: "My phone or wallet was lost or stolen",
+        about: "What to do in the first hour, in the right order.",
+      },
+      {
+        href: STUCK_PAYMENT,
+        name: "My payment is stuck",
+        about: "Why it hasn't arrived, and how to speed it up or cancel it.",
+      },
+      {
+        href: INHERITED,
+        name: "I inherited crypto",
+        about: "How to find it, move it safely, and what to ask a tax adviser.",
+      },
+      {
+        href: TOO_GOOD,
+        name: "Is this interest rate too good to be true?",
+        about: "What it comes to in a year, and how similar offers ended.",
+      },
+      {
+        href: SEND_ABROAD,
+        name: "Send money abroad",
+        about: "What arrives by crypto, and by a regular money transfer.",
       },
       {
         href: SCAMMED,

@@ -113,6 +113,11 @@ const PAGES = [
     "market/coin-dropped",
     "market/crypto-atm",
     "market/unstake",
+    "market/lost-device",
+    "market/stuck-payment",
+    "market/inherited",
+    "market/too-good",
+    "market/send-abroad",
     "market/get-paid",
     "market/how-much",
     "guides/what-happens-to-my-coins-if-i-die",
@@ -141,8 +146,14 @@ const PAGES = [
   ],
   ["guides", "guides/crypto-words", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
 ];
+const AT_ONCE = 7;
+const PARTS = PAGES.flatMap((pages) =>
+  Array.from({ length: Math.ceil(pages.length / AT_ONCE) }, (_, i) =>
+    pages.slice(i * AT_ONCE, (i + 1) * AT_ONCE)
+  )
+);
 const LOOKS = ["dark", "light"];
-for (const [look, paths] of LOOKS.flatMap((l) => PAGES.map((p) => [l, p] as const))) {
+for (const [look, paths] of LOOKS.flatMap((l) => PARTS.map((p) => [l, p] as const))) {
   test(`works with a screen reader, in ${look}: ${paths.map((p) => p || "home").join(", ")}`, async ({
     page,
     context,

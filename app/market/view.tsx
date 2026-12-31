@@ -46,6 +46,11 @@ import { CHANGE_NETWORK } from "@/lib/change-network";
 import { COIN_DROPPED } from "@/lib/coin-dropped";
 import { ATM } from "@/lib/atm";
 import { UNSTAKE } from "@/lib/unstake";
+import { LOST_DEVICE } from "@/lib/lost-device";
+import { STUCK_PAYMENT } from "@/lib/stuck-payment";
+import { INHERITED } from "@/lib/inherited";
+import { TOO_GOOD } from "@/lib/too-good";
+import { SEND_ABROAD } from "@/lib/send-abroad";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -202,6 +207,11 @@ const MORE = [
   [COIN_DROPPED, "My exchange is dropping my coin"],
   [ATM, "Is this crypto ATM a good deal?"],
   [UNSTAKE, "Can I get my staked coins back?"],
+  [LOST_DEVICE, "My phone or wallet was lost or stolen"],
+  [STUCK_PAYMENT, "My payment is stuck"],
+  [INHERITED, "I inherited crypto"],
+  [TOO_GOOD, "Is this interest rate too good to be true?"],
+  [SEND_ABROAD, "Send money abroad"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

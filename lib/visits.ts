@@ -32,6 +32,11 @@ import { CHANGE_NETWORK } from "@/lib/change-network";
 import { COIN_DROPPED } from "@/lib/coin-dropped";
 import { ATM } from "@/lib/atm";
 import { UNSTAKE } from "@/lib/unstake";
+import { LOST_DEVICE } from "@/lib/lost-device";
+import { STUCK_PAYMENT } from "@/lib/stuck-payment";
+import { INHERITED } from "@/lib/inherited";
+import { TOO_GOOD } from "@/lib/too-good";
+import { SEND_ABROAD } from "@/lib/send-abroad";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -117,6 +122,11 @@ const PAGES = new Set([
   COIN_DROPPED,
   ATM,
   UNSTAKE,
+  LOST_DEVICE,
+  STUCK_PAYMENT,
+  INHERITED,
+  TOO_GOOD,
+  SEND_ABROAD,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

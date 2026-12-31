@@ -5959,4 +5959,364 @@ export const pt: Words = {
   "How long does unstaking take?": "Quanto tempo leva para sair do staking?",
   "How long you wait to get staked coins back: Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB and more, and what can go wrong.":
     "Quanto você espera para pegar de volta moedas em staking: Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB e mais, e o que pode dar errado.",
+  "My phone or wallet was lost or stolen": "Perdi meu celular ou carteira, ou fui roubado",
+  "What to do in the first hour, in the right order.":
+    "O que fazer na primeira hora, na ordem certa.",
+  "My payment is stuck": "Meu pagamento está parado",
+  "Why it hasn't arrived, and how to speed it up or cancel it.":
+    "Por que ele não chegou, e como acelerar ou cancelar.",
+  "I inherited crypto": "Herdei criptomoedas",
+  "How to find it, move it safely, and what to ask a tax adviser.":
+    "Como encontrar, mover com segurança e o que perguntar a um consultor tributário.",
+  "Is this interest rate too good to be true?": "Este rendimento é bom demais para ser verdade?",
+  "What it comes to in a year, and how similar offers ended.":
+    "Quanto daria em um ano, e como terminaram ofertas parecidas.",
+  "Send money abroad": "Enviar dinheiro para o exterior",
+  "What arrives by crypto, and by a regular money transfer.":
+    "O que chega com criptomoedas e com uma transferência comum.",
+  "My phone, with the app of an exchange on it": "Meu celular, com o aplicativo de uma corretora",
+  "Your coins are at the exchange, not on the phone":
+    "Suas moedas estão na corretora, não no celular",
+  "Whoever has the phone could still open the app, so lock the account first.":
+    "Quem estiver com o celular ainda pode abrir o aplicativo, então bloqueie primeiro a conta.",
+  "Lock the phone from another device: Find My for an iPhone, Find Hub for an Android phone.":
+    "Bloqueie o celular a partir de outro aparelho: Buscar para um iPhone, Find Hub para um celular Android.",
+  "Sign in to the exchange on another device and sign out everywhere, or ask its support to lock the account.":
+    "Entre na corretora por outro aparelho e saia de todas as sessões, ou peça ao suporte que bloqueie a conta.",
+  "Ask your phone company to block the SIM card, so that nobody receives your codes.":
+    "Peça à sua operadora que bloqueie o chip, para que ninguém receba seus códigos.",
+  "Change the password of your email, and then of the exchange. Set up two-step login on the new phone.":
+    "Troque a senha do seu e-mail e depois a da corretora. Ative o acesso em duas etapas no celular novo.",
+  "My phone, with a wallet app on it, and I have the recovery phrase":
+    "Meu celular, com um aplicativo de carteira, e tenho a frase de recuperação",
+  "You can get everything back": "Você pode recuperar tudo",
+  "The coins aren't on the phone. Your phrase opens the wallet on any device, so be faster than whoever has the phone.":
+    "As moedas não estão no celular. Sua frase abre a carteira em qualquer aparelho, então seja mais rápido do que quem está com o celular.",
+  "Install the same wallet app on another phone, from the official app store, and open the wallet with your phrase.":
+    "Instale o mesmo aplicativo de carteira em outro celular, pela loja oficial, e abra a carteira com sua frase.",
+  "Make a second wallet with a new phrase, write that down on paper, and send everything there. The most valuable coins go first.":
+    "Crie uma segunda carteira com uma frase nova, anote-a no papel e envie tudo para lá. As moedas mais valiosas vão primeiro.",
+  "Don't use the old wallet any more, even if the phone turns up.":
+    "Não use mais a carteira antiga, mesmo que o celular apareça.",
+  "My phone, with a wallet app on it, but I have no recovery phrase":
+    "Meu celular, com um aplicativo de carteira, mas não tenho a frase de recuperação",
+  "The phone may be your only key": "O celular pode ser sua única chave",
+  "Nobody can reset a wallet, not even its makers. But there may be another copy.":
+    "Ninguém pode redefinir uma carteira, nem mesmo quem a criou. Mas pode haver outra cópia.",
+  "Lock the phone, but don't erase it. If it turns up, the coins can still be saved.":
+    "Bloqueie o celular, mas não o apague. Se ele aparecer, ainda dá para salvar as moedas.",
+  "Look on your other devices. The same wallet may be open in a browser, on a tablet or on an old phone.":
+    "Procure nos seus outros aparelhos. A mesma carteira pode estar aberta em um navegador, um tablet ou um celular antigo.",
+  "Some wallets keep a copy in iCloud or Google Drive, or open with your email. Read that on the website of the wallet itself.":
+    "Algumas carteiras guardam uma cópia no iCloud ou no Google Drive, ou abrem com seu e-mail. Leia sobre isso no site da própria carteira.",
+  "Is it open somewhere? Then write down the phrase, make a new wallet, and move everything today.":
+    "Está aberta em algum lugar? Então anote a frase, crie uma carteira nova e mova tudo hoje mesmo.",
+  "Don't pay anyone who says they can get in. Those are scammers.":
+    "Não pague a ninguém que diga que consegue entrar. São golpistas.",
+  "My hardware wallet, such as a Ledger or Trezor":
+    "Minha carteira física, como uma Ledger ou Trezor",
+  "Your coins are safe for now": "Por enquanto, suas moedas estão seguras",
+  "The device is locked with a PIN. You need your recovery phrase, and a new device.":
+    "O aparelho está bloqueado com um PIN. Você precisa da sua frase de recuperação e de um aparelho novo.",
+  "Check that you still have the recovery phrase, and that nobody else could have seen it.":
+    "Confira se você ainda tem a frase de recuperação e se ninguém mais pode tê-la visto.",
+  "Buy a new device from the maker itself, and never a used one. Open the old wallet on it with your phrase.":
+    "Compre um aparelho novo do próprio fabricante, nunca um usado. Abra nele a carteira antiga com sua frase.",
+  "Was the PIN easy to guess, or written down near the device? Then move everything to a wallet with a new phrase right away.":
+    "O PIN era fácil de adivinhar ou estava anotado perto do aparelho? Então mova tudo agora mesmo para uma carteira com uma frase nova.",
+  "Never type the phrase into a phone, a computer or a website. Only the device itself asks for it.":
+    "Nunca digite a frase em um celular, um computador ou um site. Só o próprio aparelho pede por ela.",
+  "The paper with my recovery phrase, but I still have the wallet":
+    "O papel com minha frase de recuperação, mas ainda tenho a carteira",
+  "Move your coins today": "Mova suas moedas hoje mesmo",
+  "Whoever finds that paper can take everything, without your phone, your PIN or your password.":
+    "Quem achar esse papel pode levar tudo, sem seu celular, seu PIN ou sua senha.",
+  "Make a new wallet with a new phrase, and write it down on paper.":
+    "Crie uma carteira nova com uma frase nova e anote-a no papel.",
+  "Send a small part there first, and then everything else.":
+    "Envie primeiro uma pequena parte para lá e depois todo o resto.",
+  "Take back coins that are staked or lent out as well, and send them on as soon as they are free.":
+    "Retire também as moedas que estão em staking ou emprestadas, e envie-as assim que ficarem livres.",
+  "Don't use the old wallet any more. A new password or PIN doesn't change its phrase.":
+    "Não use mais a carteira antiga. Uma senha ou um PIN novos não mudam a frase dela.",
+  "My phone suddenly has no signal, or my number stopped working":
+    "Meu celular ficou sem sinal de repente, ou meu número parou de funcionar",
+  "Someone may have taken over your number": "Alguém pode ter tomado seu número",
+  "Scammers ask phone companies to move a number to their own SIM card. Then they receive your codes.":
+    "Golpistas pedem às operadoras que passem um número para o chip deles. Aí recebem os seus códigos.",
+  "Call your phone company from another phone now. Ask whether your number was moved, and have it put back.":
+    "Ligue agora para sua operadora de outro telefone. Pergunte se seu número foi transferido e peça que o devolvam.",
+  "Change the password of your email over Wi-Fi, and sign out everywhere.":
+    "Troque a senha do seu e-mail pelo Wi-Fi e saia de todas as sessões.",
+  "Ask your exchange and your bank to lock your accounts.":
+    "Peça à sua corretora e ao seu banco que bloqueiem suas contas.",
+  "Later, use an app for your codes instead of text messages, and ask the phone company for a lock on your number.":
+    "Depois, use um aplicativo para seus códigos em vez de mensagens de texto, e peça à operadora uma trava para o seu número.",
+  "Right after a loss, scammers offer help in messages and search results. Nobody who really helps you needs your recovery phrase.":
+    "Logo depois de uma perda, golpistas oferecem ajuda em mensagens e em buscadores. Ninguém que ajude de verdade precisa da sua frase de recuperação.",
+  "I sent bitcoin from my own wallet, and it is still waiting":
+    "Enviei bitcoin da minha própria carteira e ele ainda está esperando",
+  "Nothing is lost": "Nada se perdeu",
+  "The fee was too low for how busy the network is. The payment waits until it is its turn, or comes back to you.":
+    "A taxa foi baixa demais para o movimento da rede. O pagamento espera a sua vez, ou volta para você.",
+  "Wait for a quiet moment first. At night and in the weekend, cheap payments often go through.":
+    "Espere primeiro um momento tranquilo. À noite e no fim de semana, pagamentos baratos costumam passar.",
+  "In a hurry? Look for “Speed up”, “Bump fee” or “Increase fee” next to the payment in your wallet. You pay more for the same payment, and it doesn't go out twice.":
+    "Com pressa? Procure “Acelerar”, “Speed up”, “Bump fee” ou “Aumentar taxa” ao lado do pagamento na sua carteira. Você paga mais pelo mesmo pagamento, e ele não sai duas vezes.",
+  "To stop it, look for “Cancel” in the same place. That costs a fee too, and only works while it waits.":
+    "Para interromper, procure “Cancelar” no mesmo lugar. Isso também custa uma taxa, e só funciona enquanto ele espera.",
+  "Is there no such button? A payment that nobody takes is usually forgotten after about two weeks, and the coins are free again.":
+    "Não há esse botão? Um pagamento que ninguém processa costuma ser esquecido depois de umas duas semanas, e as moedas ficam livres de novo.",
+  "I sent on Ethereum, Base or a similar network, and it is still waiting":
+    "Enviei na Ethereum, Base ou uma rede parecida, e ainda está esperando",
+  "Payments from one wallet go out one after the other. A single cheap one holds up all that come after it.":
+    "Os pagamentos de uma carteira saem um após o outro. Um único barato segura todos os que vêm depois.",
+  "Close the wallet and open it again. Sometimes it is only the wallet that is behind.":
+    "Feche a carteira e abra de novo. Às vezes é só a carteira que está atrasada.",
+  "Start with the oldest payment that waits, and choose “Speed up” to pay a higher fee for it.":
+    "Comece pelo pagamento em espera mais antigo e escolha “Acelerar” para pagar uma taxa maior por ele.",
+  "To stop it, choose “Cancel” instead. That costs a fee too, and only works while it waits.":
+    "Para interromper, escolha “Cancelar”. Isso também custa uma taxa, e só funciona enquanto ele espera.",
+  "Don't send it again. The new one ends up behind the old one, and then both may go out.":
+    "Não envie de novo. O novo fica atrás do antigo, e aí os dois podem sair.",
+  "I sent it from an exchange, which says it is being processed":
+    "Enviei de uma corretora, que diz que está em processamento",
+  "It hasn't left the exchange yet": "Ainda não saiu da corretora",
+  "Only the exchange can do something. It often checks large amounts, new addresses and new accounts by hand.":
+    "Só a corretora pode fazer algo. Ela costuma conferir à mão valores altos, endereços novos e contas novas.",
+  "Look in your email and in the app. The exchange may be waiting for you to confirm something.":
+    "Olhe no seu e-mail e no aplicativo. A corretora pode estar esperando que você confirme algo.",
+  "Look at the status page of the exchange. It may have paused that coin or network for a while.":
+    "Olhe a página de status da corretora. Ela pode ter pausado essa moeda ou rede por um tempo.",
+  "Is there a link to the transaction? Then it has left, and you can look it up here.":
+    "Há um link para a transação? Então ela já saiu, e você pode consultá-la aqui.",
+  "Still nothing after a day? Write to the support in the app, and never to a number from a search result.":
+    "Nada depois de um dia? Escreva para o suporte no aplicativo, e nunca para um número de um buscador.",
+  "It went through, but my exchange doesn't show it":
+    "Foi concluído, mas minha corretora não mostra",
+  "The exchange waits, or it was the wrong network":
+    "A corretora está esperando, ou foi a rede errada",
+  "Exchanges wait until a payment has been confirmed a number of times. For some networks that takes an hour.":
+    "As corretoras esperam até que um pagamento seja confirmado várias vezes. Em algumas redes, isso leva uma hora.",
+  "Look the transaction up, and compare the address with the one your exchange gave you.":
+    "Consulte a transação e compare o endereço com o que sua corretora deu.",
+  "Check that the exchange takes this coin on this network, and that the amount isn't below its minimum.":
+    "Confira se a corretora aceita esta moeda nesta rede, e se o valor não está abaixo do mínimo dela.",
+  "Did the address come with a memo or tag that you left out? Tell the support, as it can usually still find the coins.":
+    "O endereço vinha com um memo ou tag que você não colocou? Avise o suporte, que em geral ainda consegue achar as moedas.",
+  "Send the support the link to the transaction. It is the proof that you paid.":
+    "Envie ao suporte o link da transação. É a prova de que você pagou.",
+  "Someone says they paid me, but nothing arrived": "Alguém diz que me pagou, mas não chegou nada",
+  "Ask for the link to the transaction": "Peça o link da transação",
+  "Every payment can be looked up by anyone. A picture of a payment proves nothing.":
+    "Qualquer pessoa pode consultar qualquer pagamento. Uma imagem de um pagamento não prova nada.",
+  "Look it up here. It shows whether it exists, how far it is, and which address it goes to.":
+    "Consulte aqui. Mostra se ela existe, em que ponto está e para qual endereço vai.",
+  "Compare that address with yours, and check that your wallet shows that coin and network.":
+    "Compare esse endereço com o seu, e confira se sua carteira mostra essa moeda e essa rede.",
+  "Hand nothing over before it is confirmed. Until then, the sender can still take it back.":
+    "Não entregue nada antes da confirmação. Até lá, quem envia ainda pode voltar atrás.",
+  "Does someone ask you for a fee before it can arrive? That is a scam. Receiving never costs anything.":
+    "Alguém pede uma taxa para que possa chegar? É golpe. Receber nunca custa nada.",
+  "My wallet says that it failed": "Minha carteira diz que falhou",
+  "Your coins never left": "Suas moedas nunca saíram",
+  "The payment was turned down as a whole. On some networks, such as Ethereum, the fee is still gone.":
+    "O pagamento foi recusado por inteiro. Em algumas redes, como a Ethereum, a taxa se perde mesmo assim.",
+  "Look the transaction up, to be sure that it failed.":
+    "Consulte a transação, para ter certeza de que falhou.",
+  "Check that you have enough of the network's own coin for the fee, such as ETH or SOL.":
+    "Confira se você tem o suficiente da moeda da própria rede para a taxa, como ETH ou SOL.",
+  "Was it a swap? The price may have moved too much. Try again with a smaller amount.":
+    "Era uma troca? O preço pode ter mudado demais. Tente de novo com um valor menor.",
+  "Then simply send it again.": "Depois, é só enviar de novo.",
+  "Websites and people who offer to free a payment for money, or ask for your recovery phrase, are scams.":
+    "Sites e pessoas que oferecem liberar um pagamento por dinheiro, ou pedem sua frase de recuperação, são golpes.",
+  "I don't know whether there is any": "Não sei se existe algo",
+  "Look for traces first": "Procure primeiro por vestígios",
+  "Crypto leaves traces on paper, in the mail and at the bank. Take your time.":
+    "Criptomoedas deixam vestígios em papéis, no correio e no banco. Vá com calma.",
+  "Look through papers and safes for a list of 12, 20 or 24 English words. Don't throw away any note with such words.":
+    "Procure em papéis e cofres uma lista de 12, 20 ou 24 palavras em inglês. Não jogue fora nenhuma anotação com palavras assim.",
+  "Look for small devices that resemble a USB stick, with names such as Ledger or Trezor.":
+    "Procure aparelhos pequenos parecidos com um pen drive, com nomes como Ledger ou Trezor.",
+  "Look at bank statements for payments to an exchange, such as Coinbase, Kraken or Binance.":
+    "Procure nos extratos do banco pagamentos a uma corretora, como Coinbase, Kraken ou Binance.",
+  "Look at old tax returns and emails, if you are allowed to open them.":
+    "Olhe declarações de imposto e e-mails antigos, se você tiver permissão para abri-los.",
+  "Keep the phones and computers, and don't erase or sell any of them yet.":
+    "Guarde os celulares e computadores, e não apague nem venda nenhum ainda.",
+  "It is at an exchange": "Está em uma corretora",
+  "The exchange can hand it over": "A corretora pode entregá-las",
+  "Most have a special form for this. It takes weeks, but the coins don't disappear.":
+    "A maioria tem um formulário especial para isso. Leva semanas, mas as moedas não desaparecem.",
+  "Tell the exchange about the death, through the form on its own website. It then locks the account.":
+    "Informe a corretora sobre o falecimento, pelo formulário no próprio site dela. Ela então bloqueia a conta.",
+  "Have the death certificate ready, the paper that says you may act for the estate, and your own ID.":
+    "Tenha em mãos a certidão de óbito, o documento que diz que você pode agir pelo espólio e sua própria identidade.",
+  "Don't sign in with their password. In many countries that isn't allowed, and it can delay everything.":
+    "Não entre com a senha da pessoa. Em muitos países isso não é permitido, e pode atrasar tudo.",
+  "Usually you need an account of your own there to receive the coins.":
+    "Em geral, você precisa de uma conta própria lá para receber as moedas.",
+  "I found a list of 12, 20 or 24 words": "Achei uma lista de 12, 20 ou 24 palavras",
+  "Those words are the money": "Essas palavras são o dinheiro",
+  "Whoever reads them can take everything. Treat the paper like cash.":
+    "Quem as ler pode levar tudo. Trate o papel como dinheiro vivo.",
+  "Show it to nobody, take no picture of it, and type it into no website.":
+    "Não mostre a ninguém, não tire foto e não digite em nenhum site.",
+  "Find out which wallet it was for. The papers or apps around it usually tell.":
+    "Descubra de qual carteira ela era. Os papéis ou aplicativos em volta costumam mostrar.",
+  "Settle first who the heirs are, and look at it together or with a notary or lawyer.":
+    "Defina primeiro quem são os herdeiros, e olhem juntos ou com um tabelião ou advogado.",
+  "Then open it with the wallet it belongs to, or on a new hardware wallet, and move everything to a wallet with a new phrase.":
+    "Depois abra com a carteira à qual ela pertence, ou em uma carteira física nova, e mova tudo para uma carteira com uma frase nova.",
+  "I found a hardware wallet, but don't know the PIN":
+    "Achei uma carteira física, mas não sei o PIN",
+  "Don't guess the PIN": "Não tente adivinhar o PIN",
+  "The device erases itself after some wrong tries. A Ledger does so after three. The coins aren't gone then, but you need the words.":
+    "O aparelho se apaga depois de algumas tentativas erradas. Uma Ledger faz isso depois de três. As moedas não se perdem, mas você precisa das palavras.",
+  "Look for the list of 12, 20 or 24 words. With it, you don't need this device or its PIN.":
+    "Procure a lista de 12, 20 ou 24 palavras. Com ela, você não precisa deste aparelho nem do PIN dele.",
+  "Look for the PIN among the other notes. Try it only if you are fairly sure.":
+    "Procure o PIN entre as outras anotações. Tente só se tiver bastante certeza.",
+  "Keep the device, even if it seems useless now.":
+    "Guarde o aparelho, mesmo que agora pareça inútil.",
+  "Without the words and the PIN, nobody can get in. That includes the maker, and anyone who asks for money to try.":
+    "Sem as palavras e sem o PIN, ninguém consegue entrar. Isso inclui o fabricante e qualquer um que peça dinheiro para tentar.",
+  "There is a wallet on their phone or computer":
+    "Há uma carteira no celular ou computador da pessoa",
+  "Keep it charged, and change nothing": "Mantenha carregado e não mude nada",
+  "The wallet on it may be the only key. An update or a reset could erase it.":
+    "A carteira que está nele pode ser a única chave. Uma atualização ou uma redefinição poderia apagá-la.",
+  "Don't erase it, don't sign out, and don't cancel the phone number or email yet. Codes may still be sent there.":
+    "Não apague, não saia da conta e não cancele ainda o número de telefone nem o e-mail. Códigos ainda podem ser enviados para lá.",
+  "If you can open it and are allowed to, look in the wallet's settings for the recovery phrase, and write it down on paper.":
+    "Se você consegue abri-lo e tem permissão, procure a frase de recuperação nas configurações da carteira e anote-a no papel.",
+  "Can't you unlock it? Apple and Google have their own process for families. Neither gives you the code of the phone.":
+    "Não consegue desbloquear? A Apple e o Google têm um processo próprio para famílias. Nenhum dos dois dá o código do celular.",
+  "Move the coins only once it is clear who the heirs are.":
+    "Mova as moedas só quando estiver claro quem são os herdeiros.",
+  "Write down each coin, how many there were, and the price on the day of death. In the US, that price usually counts as what you paid.":
+    "Anote cada moeda, quantas havia e o preço no dia do falecimento. Nos EUA, esse preço costuma contar como o que você pagou.",
+  "In other countries, what the person who died once paid can count instead. Ask before you sell anything.":
+    "Em outros países, pode contar o que a pessoa falecida pagou na época. Pergunte antes de vender qualquer coisa.",
+  "Ask whether there is inheritance tax, who pays it, and before which day. It is due in money, and the price of the coins can fall before then.":
+    "Pergunte se há imposto sobre herança, quem paga e até que dia. Ele é pago em dinheiro, e o preço das moedas pode cair antes disso.",
+  "Keep every paper of the exchange, and the link to each transaction with which you moved coins.":
+    "Guarde todos os papéis da corretora e o link de cada transação com que você moveu moedas.",
+  "Scammers read death notices. Be careful with anyone who writes to you about coins you didn't know of, or asks for a fee to release them.":
+    "Golpistas leem anúncios de falecimento. Cuidado com quem escrever sobre moedas que você não conhecia, ou pedir uma taxa para liberá-las.",
+  "A day": "Por dia",
+  "A week": "Por semana",
+  "A month": "Por mês",
+  "A year": "Por ano",
+  "Lending to the US government for three months": "Emprestar ao governo dos EUA por três meses",
+  "Lending out digital dollars at a large service":
+    "Emprestar dólares digitais em um serviço grande",
+  "Staking ether": "Staking de ether",
+  "Up to 40% a month. It closed in 2018, and US authorities say it took about $2 billion.":
+    "Até 40% ao mês. Fechou em 2018, e as autoridades dos EUA dizem que levou cerca de $2 bilhões.",
+  "Anchor (Terra)": "Anchor (Terra)",
+  "Almost 20% a year on a digital dollar. In May 2022, that dollar became nearly worthless within days.":
+    "Quase 20% ao ano por um dólar digital. Em maio de 2022, esse dólar perdeu quase todo o valor em poucos dias.",
+  "Up to 18% a year. In June 2022, nobody could take anything out any more, and it went bankrupt.":
+    "Até 18% ao ano. Em junho de 2022, ninguém mais pôde retirar nada, e ela faliu.",
+  "Lost or stolen phone with crypto on it: what now?":
+    "Celular com criptomoedas perdido ou roubado: e agora?",
+  "What to do in the first hour when a phone, a hardware wallet or a recovery phrase with crypto is lost or stolen, in the right order.":
+    "O que fazer na primeira hora quando um celular, uma carteira física ou uma frase de recuperação com criptomoedas é perdido ou roubado, na ordem certa.",
+  "What to do in the first hour, in the right order":
+    "O que fazer na primeira hora, na ordem certa",
+  "What is gone?": "O que sumiu?",
+  "Crypto payment stuck or pending: what now?":
+    "Pagamento em criptomoedas parado ou pendente: e agora?",
+  "Why a Bitcoin or Ethereum payment hasn't arrived, how to speed it up or cancel it, and what to do when it is at an exchange.":
+    "Por que um pagamento em Bitcoin ou Ethereum não chegou, como acelerar ou cancelar, e o que fazer quando está em uma corretora.",
+  "Why it hasn't arrived, and how to speed it up or cancel it":
+    "Por que ele não chegou, e como acelerar ou cancelar",
+  "What do you see?": "O que você vê?",
+  "I inherited crypto: what now?": "Herdei criptomoedas: e agora?",
+  "How to find crypto someone left behind, get it from an exchange or a wallet, move it safely, and what to ask a tax adviser.":
+    "Como encontrar as criptomoedas que alguém deixou, retirá-las de uma corretora ou carteira, movê-las com segurança e o que perguntar a um consultor tributário.",
+  "How to find it, move it safely, and what to ask a tax adviser":
+    "Como encontrar, mover com segurança e o que perguntar a um consultor tributário",
+  "What do you know so far?": "O que você sabe até agora?",
+  "For the tax adviser": "Para o consultor tributário",
+  "What the US tax office says about inherited things":
+    "O que a receita dos EUA diz sobre bens herdados",
+  "Is this crypto interest rate too good to be true?":
+    "Este rendimento em criptomoedas é bom demais para ser verdade?",
+  "Type in what someone promises, a day, a week or a month, and see what it comes to in a year, what is usual, and how similar offers ended.":
+    "Digite o que alguém promete por dia, por semana ou por mês, e veja quanto daria em um ano, o que é normal e como terminaram ofertas parecidas.",
+  "The rate itself is nothing unusual. Still look at who pays it, and whether you can take your money out any time.":
+    "A taxa em si não tem nada de incomum. Mesmo assim, veja quem paga e se você pode retirar seu dinheiro a qualquer momento.",
+  "That is well above what is usual. It pays for a risk, and you should be able to say which. If they can't tell you, leave it.":
+    "Está bem acima do normal. Paga por um risco, e você deveria saber dizer qual. Se não souberem explicar, deixe para lá.",
+  "Nobody can pay that for long. Offers like this mostly pay old customers with the money of new ones, until it stops.":
+    "Ninguém consegue pagar isso por muito tempo. Ofertas assim costumam pagar clientes antigos com o dinheiro dos novos, até acabar.",
+  "More than a million percent a year": "Mais de um milhão por cento ao ano",
+  "{0}% a year": "{0}% ao ano",
+  "They promise to turn {0} into {1} in a year.": "Prometem transformar {0} em {1} em um ano.",
+  "What it comes to in a year, and how similar offers ended":
+    "Quanto daria em um ano, e como terminaram ofertas parecidas",
+  "What they promise, in percent": "O que prometem, em porcentagem",
+  "How often do they pay that?": "De quanto em quanto tempo pagam isso?",
+  "Type in the promise, such as 1% a day, and the answer appears here.":
+    "Digite a promessa, como 1% por dia, e a resposta aparece aqui.",
+  "What is usual, a year": "O normal, por ano",
+  "About {0}%": "Cerca de {0}%",
+  "In countries where prices rise fast, rates in their own money are higher.":
+    "Em países onde os preços sobem rápido, as taxas na moeda local são mais altas.",
+  "How such offers ended": "Como terminaram ofertas assim",
+  "What the authorities say about {0}": "O que as autoridades dizem sobre {0}",
+  "“Guaranteed”, “no risk” and “only today” are the words of a scam, at any rate.":
+    "“Garantido”, “sem risco” e “só hoje” são palavras de golpe, com qualquer taxa.",
+  "That you were paid at first proves nothing. Scammers let people take out a little, so that they put in more.":
+    "Ter recebido no começo não prova nada. Golpistas deixam retirar um pouco para que as pessoas coloquem mais.",
+  "Money at a crypto service isn't protected the way money at a bank is.":
+    "O dinheiro em um serviço de criptomoedas não é protegido como o dinheiro em um banco.",
+  "The warning of the US authorities": "O alerta das autoridades dos EUA",
+  "Send money abroad: crypto or a regular transfer?":
+    "Enviar dinheiro para o exterior: criptomoedas ou transferência comum?",
+  "Compare what arrives with a regular money transfer and with crypto, at the real exchange rate, with the costs that usually stay hidden.":
+    "Compare o que chega com uma transferência comum e com criptomoedas, pelo câmbio real, com os custos que costumam ficar escondidos.",
+  "{0} more arrives by crypto": "Com criptomoedas chegam {0} a mais",
+  "Only if your family can turn coins into money at the cost you entered.":
+    "Só se sua família puder transformar as moedas em dinheiro pelo custo que você informou.",
+  "{0} more arrives by the regular transfer": "Com a transferência comum chegam {0} a mais",
+  "It is also easier for both of you, and can be put right if something goes wrong.":
+    "Também é mais fácil para os dois lados, e pode ser corrigido se algo der errado.",
+  "About the same arrives": "Chega mais ou menos o mesmo",
+  "Then the regular transfer is the better choice. It is easier, and can be put right if something goes wrong.":
+    "Então a transferência comum é a melhor escolha. É mais fácil, e pode ser corrigida se algo der errado.",
+  "More would arrive than the money is worth. Look at the amounts and the currency again.":
+    "Chegaria mais do que o dinheiro vale. Confira os valores e a moeda.",
+  "Regular transfer": "Transferência comum",
+  "{0}% is lost on the way": "{0}% se perde no caminho",
+  "You didn't enter what arrives, so this uses the average cost worldwide, {0}%.":
+    "Você não informou o que chega, então isto usa o custo médio mundial, {0}%.",
+  "What arrives by crypto, and by a regular money transfer":
+    "O que chega com criptomoedas e com uma transferência comum",
+  "Their currency": "A moeda deles",
+  "What arrives by a regular service, in {0} (if you know)":
+    "O que chega por um serviço comum, em {0} (se souber)",
+  "What buying the coins costs you, in %": "Quanto custa para você comprar as moedas, em %",
+  "What turning them into money costs there, in %":
+    "Quanto custa lá transformá-las em dinheiro, em %",
+  "There is no exchange rate for this currency just now.":
+    "No momento não há câmbio para esta moeda.",
+  "Enter the numbers, and the answer appears here.":
+    "Digite os números, e a resposta aparece aqui.",
+  "Look at what arrives, and not at the fee. Many services call themselves free, and hide their cost in a worse exchange rate.":
+    "Olhe o que chega, e não a taxa. Muitos serviços se dizem gratuitos e escondem o custo em um câmbio pior.",
+  "The 1% for buying and for selling are only examples. Ask at both exchanges, as a card or cash often costs far more.":
+    "O 1% para comprar e para vender é só um exemplo. Pergunte nas duas corretoras, pois com cartão ou dinheiro vivo costuma custar bem mais.",
+  "Digital dollars such as USDC keep their value on the way. Sending them costs cents on cheap networks, which isn't counted here.":
+    "Dólares digitais como o USDC mantêm o valor no caminho. Enviá-los custa centavos em redes baratas, o que não é contado aqui.",
+  "First check that it is allowed there and that your family has a safe way to sell. Try it with a small amount.":
+    "Confira primeiro se é permitido lá e se sua família tem uma forma segura de vender. Teste com um valor pequeno.",
+  "Only send to people you know. Someone you met online who needs money by crypto is a scammer.":
+    "Envie só para pessoas que você conhece. Alguém que você conheceu na internet e precisa de dinheiro em criptomoedas é golpista.",
+  "What the World Bank says it costs, country by country":
+    "Quanto custa segundo o Banco Mundial, país por país",
+  Crypto: "Criptomoedas",
 };

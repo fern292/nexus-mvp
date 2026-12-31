@@ -69,6 +69,7 @@ describe("search engines", () => {
       ...["move-off-exchange", "wrong-address", "scammed"],
       ...["could-i-sell", "still-alive", "wallet-asks", "free-coins", "test-my-backup"],
       ...["change-network", "coin-dropped", "crypto-atm", "unstake"],
+      ...["lost-device", "too-good", "send-abroad", "stuck-payment", "inherited"],
     ]) {
       expect(urls).toContain(`/market/${page}`);
     }

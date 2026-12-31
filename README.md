@@ -311,6 +311,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Is this crypto ATM a good deal?** `/market/crypto-atm` works out what a machine keeps (`lib/atm.ts`). What is typed stays in the browser.
 - **Can I get my staked coins back?** `/market/unstake` lists how long ten coins stay locked (`lib/unstake.ts`, checked by hand).
 - **Old coins:** whoever has a coin that was swapped for another, such as ENJ on Ethereum, sees a note on its page and under "What needs fixing?" (`lib/old-coins.ts`).
+- **My phone or wallet was lost or stolen** `/market/lost-device` says what to do first in six cases (`lib/lost-device.ts`).
+- **My payment is stuck** `/market/stuck-payment` explains why a payment hasn't arrived, and how to speed it up or cancel it.
+- **I inherited crypto** `/market/inherited` helps to find it, claim it, move it safely, and prepare for a tax adviser (`lib/inherited.ts`, checked by hand).
+- **Is this interest rate too good to be true?** `/market/too-good` turns a promise into a rate a year, next to what is usual and how three such offers ended (`lib/too-good.ts`, checked by hand).
+- **Send money abroad** `/market/send-abroad` compares what arrives by crypto and by a regular transfer at the real exchange rate (`lib/send-abroad.ts`). What is typed stays in the browser.
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

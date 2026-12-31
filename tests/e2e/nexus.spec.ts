@@ -4318,3 +4318,51 @@ test("someone with the old Enjin Coin learns about the new one", async ({ page }
   await page.goto("/portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c");
   await expect(page.getByText("Do you still have the old ENJ?")).toBeVisible();
 });
+
+test("what to do after losing a phone, with a stuck payment, and with inherited coins", async ({
+  page,
+}, { project }) => {
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.goto("/market/lost-device");
+  await page.getByLabel("My hardware wallet, such as a Ledger or Trezor").check();
+  await expect(answer).toContainText("Your coins are safe for now");
+  await expect(answer.getByRole("link", { name: "How Trezor explains it" })).toBeVisible();
+  await shot(page, "lost-device", project.name);
+  await page.goto("/market/stuck-payment");
+  await page.getByLabel(/^I sent on Ethereum, Base/).check();
+  await expect(answer).toContainText("Start with the oldest payment that waits");
+  await shot(page, "stuck-payment", project.name);
+  await page.goto("/market/inherited");
+  await page.getByLabel("I found a list of 12, 20 or 24 words").check();
+  await expect(answer).toContainText("Those words are the money");
+  // There must be nothing to type them into.
+  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
+  await shot(page, "inherited", project.name);
+});
+
+test("a promise of interest is turned into a rate a year", async ({ page }, { project }) => {
+  await page.goto("/market/too-good");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("What they promise, in percent").fill("1%");
+  await expect(answer).toContainText("12.7% a year");
+  await page.getByLabel("A day", { exact: true }).check();
+  await expect(answer).toContainText("3,678.3% a year");
+  await expect(answer).toContainText("Nobody can pay that for long.");
+  await shot(page, "too-good", project.name);
+  await page.getByLabel("What they promise, in percent").fill("40");
+  await expect(answer).toContainText("More than a million percent a year");
+});
+
+test("sending money abroad by crypto or the usual way", async ({ page }, { project }) => {
+  await page.goto("/market/send-abroad");
+  const answer = page.getByRole("region", { name: "The answer" });
+  // A dollar is 20 pesos here.
+  await expect(answer).toContainText("this uses the average cost worldwide, 6.36%");
+  await expect(answer).toContainText("3,920.40");
+  await page.getByLabel(/^What arrives by a regular service, in MXN/).fill("3,960");
+  await expect(answer).toContainText("more arrives by the regular transfer");
+  await expect(answer).toContainText("1.0% is lost on the way");
+  await shot(page, "send-abroad", project.name);
+  await page.getByLabel("Their currency").selectOption("EUR");
+  await expect(answer).toContainText("€");
+});
