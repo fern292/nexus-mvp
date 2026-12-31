@@ -4557,7 +4557,6 @@ export const es: Words = {
   "{0} became {1}": "{0} pasó a ser {1}",
   "{0} old for {1} new": "{0} antiguas por {1} nuevas",
   "Read more about {0} at {1}": "Leer más sobre {0} en {1}",
-  "Read more at {0}": "Leer más en {0}",
   "Coins that were renamed or swapped for a new one, and what you have to do":
     "Monedas que cambiaron de nombre o por una nueva, y qué tienes que hacer",
   "Search by the old or the new name": "Buscar por el nombre antiguo o el nuevo",

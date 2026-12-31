@@ -62,7 +62,7 @@ fake.state.prices = {
   "coingecko:kaspa": {
     usd: 0.0243,
     change24h: 9.4,
-    daily: (ago) => 0.0243 * (1 - ago / 800 + Math.sin(ago) / 20),
+    daily: (ago) => 0.0243 * (ago > 400 ? 0.5 : 1 - ago / 800 + Math.sin(ago) / 20),
   },
 };
 fake.state.safety = {

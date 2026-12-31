@@ -39,14 +39,8 @@ function Change({ change }: { change: NewName }) {
       </p>
       <p className="max-w-prose">{tr(text)}</p>
       <p className="text-[0.9375rem]">
-        <a
-          href={source}
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={tr("Read more about {0} at {1}", before[0], new URL(source).hostname)}
-          className={linkClass}
-        >
-          {tr("Read more at {0}", new URL(source).hostname)}
+        <a href={source} target="_blank" rel="noopener noreferrer" className={linkClass}>
+          {tr("Read more about {0} at {1}", before[0], new URL(source).hostname)}
         </a>
       </p>
     </li>

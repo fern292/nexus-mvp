@@ -4617,7 +4617,6 @@ export const fr: Words = {
   "{0} became {1}": "{0} est devenu {1}",
   "{0} old for {1} new": "{0} anciennes pour {1} nouvelles",
   "Read more about {0} at {1}": "En savoir plus sur {0} sur {1}",
-  "Read more at {0}": "En savoir plus sur {0}",
   "Coins that were renamed or swapped for a new one, and what you have to do":
     "Des cryptos renommées ou remplacées par une nouvelle, et ce que vous avez à faire",
   "Search by the old or the new name": "Rechercher par l'ancien ou le nouveau nom",

@@ -4554,7 +4554,6 @@ export const pt: Words = {
   "{0} became {1}": "{0} virou {1}",
   "{0} old for {1} new": "{0} antigas por {1} novas",
   "Read more about {0} at {1}": "Leia mais sobre {0} em {1}",
-  "Read more at {0}": "Leia mais em {0}",
   "Coins that were renamed or swapped for a new one, and what you have to do":
     "Moedas que mudaram de nome ou foram trocadas por uma nova, e o que você precisa fazer",
   "Search by the old or the new name": "Buscar pelo nome antigo ou pelo novo",
