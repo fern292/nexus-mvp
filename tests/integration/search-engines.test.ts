@@ -64,6 +64,10 @@ describe("search engines", () => {
     expect(urls).toContain("/market/bitcoin-share");
     expect(urls).toContain("/market/new-names");
     expect(urls).toContain("/market/exchange-fees");
+    for (const page of ["check-website", "get-paid", "how-much"]) {
+      expect(urls).toContain(`/market/${page}`);
+    }
+    expect(urls).toContain("/guides/what-happens-to-my-coins-if-i-die");
     expect(urls).toContain("/market/bitcoin-funds");
     expect(urls).toContain("/market/mining");
     expect(urls).toContain("/market/on-this-day");

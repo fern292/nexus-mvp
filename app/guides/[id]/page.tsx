@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
+import { FAMILY_SHEET } from "@/lib/family-sheet";
 import { HALVING } from "@/lib/halving";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
@@ -14,7 +15,7 @@ import { TAX_GUIDES, taxOfficeOf } from "@/lib/guides/tax-guides";
 import { WORD_LIST } from "@/lib/word-list";
 import { describePage, getLanguage, getTr } from "@/lib/language-server";
 
-/** Pages that show how it is right now. */
+/** Pages that go with a guide, such as one that shows how it is right now. */
 const NOW: Record<string, { href: string; label: string }> = {
   "what-are-network-fees": {
     href: NETWORK_FEES,
@@ -25,6 +26,10 @@ const NOW: Record<string, { href: string; label: string }> = {
     label: "Is this a crypto scam?",
   },
   "what-is-bitcoin": { href: HALVING, label: "When is the next Bitcoin halving?" },
+  "what-happens-to-my-coins-if-i-die": {
+    href: FAMILY_SHEET,
+    label: "A sheet for your family",
+  },
   "what-is-staking": { href: STAKING, label: "Staking calculator" },
   "what-is-a-stablecoin": { href: STABLECOINS, label: "Are stablecoins at $1?" },
 };

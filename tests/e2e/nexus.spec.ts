@@ -2271,6 +2271,98 @@ test("anyone can look up a coin that changed its name", async ({ page }, { proje
   await expect(page.getByText(/^Not on this list/)).toBeVisible();
 });
 
+test("anyone can check whether a website is real", async ({ page }, { project }) => {
+  await page.goto("/market/check-website");
+  const field = page.getByLabel("Link or email address");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await field.fill("https://www.coinbase.com/signin");
+  await expect(answer).toContainText("This is a real address of Coinbase");
+  await field.fill("https://coinbase.com.verify-login.io/signin");
+  await expect(answer).toContainText("Don't sign in there");
+  await expect(answer).toContainText("What counts is the end, and that is verify-login.io.");
+  await expect(answer.getByRole("link", { name: "Go to the real coinbase.com" })).toHaveAttribute(
+    "href",
+    "https://coinbase.com"
+  );
+  await expectNoSidewaysScroll(page);
+  await shot(page, "check-website", project.name);
+  await field.fill("example.com");
+  await expect(answer).toContainText("Folioheron doesn't know example.com");
+  await field.fill(`${"abandon ".repeat(11)}about`);
+  await expect(answer).toContainText("That looks like a private key or a recovery phrase");
+  await expect(field).toHaveValue("");
+});
+
+test("anyone can ask to be paid in crypto", async ({ page }, { project }) => {
+  await page.goto("/market/get-paid");
+  const address = page.getByLabel("Your own address, where the coins should arrive");
+  const request = page.getByRole("article", { name: "Your payment request" });
+  await address.fill("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96045");
+  await page.getByLabel("What you want to get").selectOption("USDC on Base");
+  await page.getByLabel("How much").fill("25");
+  await expect(request.getByRole("heading", { name: "Please pay 25 USDC" })).toBeVisible();
+  await expect(request.getByText("Only on the Base network")).toBeVisible();
+  await expect(request.getByRole("img", { name: "Code to scan with a wallet" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "get-paid", project.name);
+  await page.getByLabel("What the code holds").selectOption("address");
+  await expect(request.getByText(/^The code only holds the address/)).toBeVisible();
+  await page.getByLabel("What you want to get").selectOption("ETH on Ethereum");
+  await expect(request.getByRole("heading", { name: /^Please pay 0\.\d+ ETH$/ })).toBeVisible();
+  await page.getByLabel("Counted in").selectOption("ETH");
+  await expect(request.getByRole("heading", { name: "Please pay 25 ETH" })).toBeVisible();
+  // One letter was changed, so its check doesn't fit.
+  await address.fill("0xd8dA6BF26964aF9D7eEd9e03E53415D37aA96046");
+  await expect(page.getByText("Don't use it: a letter is wrong or missing")).toBeVisible();
+  await expect(request).toHaveCount(0);
+});
+
+test("anyone can see how much they could put in", async ({ page }, { project }) => {
+  await page.goto("/market/how-much");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("What you spend in a month").fill("2000");
+  await page.getByLabel("Your savings, without crypto").fill("20000");
+  await page.getByLabel("What you'll need of them within five years").fill("4000");
+  await expect(answer.getByRole("heading")).toHaveText("Up to about $300.00");
+  await expect(page.getByRole("row", { name: /^5%/ })).toContainText("$500.00");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "how-much", project.name);
+  await page.getByLabel("What you already have in crypto").fill("10000");
+  await expect(answer.getByRole("heading")).toHaveText("You already have enough in crypto");
+  await page.getByLabel("I have expensive debts, such as on a credit card").check();
+  await expect(answer.getByRole("heading")).toHaveText("Nothing yet: pay off your debts first");
+});
+
+test("someone can set coins aside for a child", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/children");
+  await page.getByLabel("Nickname of a child").fill("Bean");
+  await page.getByRole("button", { name: "Add child" }).click();
+  const child = page.getByRole("region", { name: "Bean" });
+  await expect(child.getByText("Nothing is set aside yet.")).toBeVisible();
+  await child.getByRole("button", { name: "Set coins aside for Bean" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByLabel("Coin", { exact: true }).selectOption("Ethereum");
+  await dialog.getByLabel("How many ETH").fill("999999");
+  await expect(dialog.getByText(/^You only have/)).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Set aside" })).toBeDisabled();
+  await dialog.getByLabel("How many ETH").fill("0.5");
+  await dialog.getByRole("button", { name: "Set aside" }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(child.getByText("0.5 ETH")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "children", project.name);
+  // It is still there after a reload.
+  await page.reload();
+  await expect(child.getByText("0.5 ETH")).toBeVisible();
+  await child.getByRole("button", { name: "Take Ethereum back from Bean" }).click();
+  await expect(child.getByText("Nothing is set aside yet.")).toBeVisible();
+  await child.getByRole("button", { name: "Remove Bean" }).click();
+  await dialog.getByRole("button", { name: "Remove" }).click();
+  await expect(child).toHaveCount(0);
+});
+
 test("anyone can compare what exchanges charge", async ({ page }, { project }) => {
   await page.goto("/market/exchange-fees");
   await page.getByLabel("You buy for").fill("2000");
@@ -2609,6 +2701,7 @@ for (const pages of [
     "portfolio/earned",
     "portfolio/together",
     "portfolio/buy-more",
+    "portfolio/children",
     "market/live-off-coins",
     "wallets",
     "wallets/permissions",
@@ -3993,7 +4086,7 @@ test("anyone can read the short guides", async ({ page }, { project }) => {
   await expectNoSidewaysScroll(page);
   await shot(page, "guide", project.name);
   const more = page.getByRole("navigation", { name: "More guides" }).getByRole("link");
-  await expect(more).toHaveCount(8);
+  await expect(more).toHaveCount(9);
   await page.goto("/market/bitcoin");
   await page.getByRole("link", { name: "How to read a price chart" }).click();
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("How to read a price chart");

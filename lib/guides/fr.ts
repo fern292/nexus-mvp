@@ -233,4 +233,40 @@ export const fr: GuideTexts = {
       ],
     ],
   },
+  "what-happens-to-my-coins-if-i-die": {
+    title: "Que deviennent mes cryptos si je meurs ?",
+    short:
+      "Vos cryptos reviennent à vos héritiers, mais personne n'y accède sans la clé. Notez dès maintenant ce que vous avez et comment y accéder.",
+    parts: [
+      [
+        "Pourquoi les cryptos sont différentes",
+        "Quand quelqu'un meurt, sa famille peut aller à la banque avec les bons papiers. Avec un portefeuille à vous, il n'y a pas de banque où aller. Sans la phrase de récupération, personne ne peut déplacer les cryptos, quoi que dise un testament ou un juge.",
+        "Il y a donc deux choses à prévoir : que votre famille sache que vous avez des cryptos, et qu'elle puisse y accéder.",
+      ],
+      [
+        "Des cryptos sur une plateforme",
+        "Une plateforme garde les cryptos pour vous, votre famille peut donc les demander. La plupart veulent voir un acte de décès et des papiers qui disent qui hérite. Cela peut prendre des semaines ou des mois, mais cela marche, à condition que votre famille sache de quelle plateforme il s'agit.",
+        "Certaines plateformes vous laissent désigner la personne qui recevra votre compte. Regardez dans les réglages, ou demandez à leur service d'aide.",
+      ],
+      [
+        "Des cryptos dans votre propre portefeuille",
+        "Votre famille a besoin de la phrase de récupération, ou de l'appareil avec son code PIN. Écrivez la phrase sur papier ou faites-la graver dans du métal, et gardez-la en lieu sûr, par exemple dans un coffre chez vous ou à la banque.",
+        "N'écrivez pas la phrase dans votre testament. Dans beaucoup d'endroits, d'autres personnes peuvent le lire après un décès. Écrivez seulement où elle se trouve.",
+      ],
+      [
+        "Ce qu'il faut noter",
+        "Faites la liste de chaque plateforme et de chaque portefeuille, de ce qu'il contient et de l'endroit où se trouve la phrase ou l'appareil. Ne mettez jamais la phrase elle-même sur cette liste. Ajoutez une personne de confiance qui connaît les cryptos et peut aider.",
+        "Folioheron vous prépare une telle fiche à imprimer, avec les cryptos que vous avez et de la place pour le reste.",
+      ],
+      [
+        "Rendez-le officiel",
+        "Un testament dit qui doit recevoir quoi, et un avocat ou un notaire peut vous dire ce qui est valable là où vous vivez. Dites-lui que vous avez des cryptos. Vos héritiers devront peut-être payer un impôt dessus.",
+        "Relisez vos notes une fois par an. Une liste avec un ancien portefeuille n'aide personne.",
+      ],
+      [
+        "Pour ceux qui restent",
+        "Rien ne presse : les cryptos ne disparaissent pas. Méfiez-vous de ceux qui proposent de les récupérer contre de l'argent, c'est une arnaque bien connue. Ne donnez jamais la phrase de récupération à personne, et transférez d'abord les cryptos vers un portefeuille à vous.",
+      ],
+    ],
+  },
 };

@@ -233,4 +233,40 @@ export const pt: GuideTexts = {
       ],
     ],
   },
+  "what-happens-to-my-coins-if-i-die": {
+    title: "O que acontece com minhas moedas se eu morrer?",
+    short:
+      "Suas moedas são dos seus herdeiros, mas ninguém chega a elas sem a chave. Anote agora o que você tem e como chegar lá.",
+    parts: [
+      [
+        "Por que cripto é diferente",
+        "Quando alguém morre, a família pode ir ao banco com os documentos certos. Com uma carteira própria, não há banco aonde ir. Quem não tem a frase de recuperação não consegue mover as moedas, não importa o que diga um testamento ou um juiz.",
+        "Então é preciso cuidar de duas coisas: que sua família saiba das moedas e que consiga chegar a elas.",
+      ],
+      [
+        "Moedas em uma corretora",
+        "A corretora guarda as moedas para você, então sua família pode pedi-las. A maioria quer ver a certidão de óbito e documentos que digam quem herda. Pode levar semanas ou meses, mas funciona, desde que sua família saiba qual é a corretora.",
+        "Algumas corretoras deixam você indicar quem deve receber sua conta. Veja nas configurações ou pergunte ao atendimento.",
+      ],
+      [
+        "Moedas na sua própria carteira",
+        "Sua família precisa da frase de recuperação, ou do aparelho com o PIN. Escreva a frase em papel ou mande gravá-la em metal, e guarde em um lugar seguro, como um cofre em casa ou no banco.",
+        "Não escreva a frase no testamento. Em muitos lugares, outras pessoas podem ler um testamento depois de uma morte. Escreva apenas onde ela está.",
+      ],
+      [
+        "O que anotar",
+        "Faça uma lista de cada corretora e carteira, do que há nela e de onde a frase ou o aparelho está guardado. Nunca coloque a própria frase nessa lista. Acrescente alguém de confiança que entenda de cripto e possa ajudar.",
+        "O Folioheron prepara uma folha assim para você imprimir, com as moedas que você tem e espaço para o resto.",
+      ],
+      [
+        "Torne oficial",
+        "Um testamento diz quem deve receber o quê, e um advogado ou cartório pode dizer o que vale onde você mora. Conte que você tem cripto. Seus herdeiros talvez tenham de pagar imposto sobre isso.",
+        "Reveja suas anotações uma vez por ano. Uma lista com uma carteira antiga não ajuda ninguém.",
+      ],
+      [
+        "Para quem fica",
+        "Não há pressa: as moedas não somem. Cuidado com quem se oferece para recuperá-las em troca de dinheiro, pois é um golpe bem conhecido. Nunca diga a ninguém a frase de recuperação, e passe primeiro as moedas para uma carteira sua.",
+      ],
+    ],
+  },
 };

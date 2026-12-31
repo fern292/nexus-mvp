@@ -233,4 +233,40 @@ export const es: GuideTexts = {
       ],
     ],
   },
+  "what-happens-to-my-coins-if-i-die": {
+    title: "¿Qué pasa con mis monedas si muero?",
+    short:
+      "Tus monedas son de tus herederos, pero nadie puede llegar a ellas sin la clave. Anota ahora qué tienes y cómo llegar a ello.",
+    parts: [
+      [
+        "Por qué las criptomonedas son distintas",
+        "Cuando alguien muere, su familia puede ir al banco con los papeles correctos. Con una billetera propia no hay banco al que ir. Quien no tiene la frase de recuperación no puede mover las monedas, diga lo que diga un testamento o un juez.",
+        "Así que hay que ocuparse de dos cosas: que tu familia sepa de tus monedas y que pueda llegar a ellas.",
+      ],
+      [
+        "Monedas en una plataforma",
+        "Una plataforma guarda las monedas por ti, así que tu familia puede pedirlas. La mayoría quiere ver un certificado de defunción y documentos que digan quién hereda. Puede tardar semanas o meses, pero funciona, siempre que tu familia sepa qué plataforma es.",
+        "Algunas plataformas te dejan nombrar a quien debe recibir tu cuenta. Mira en los ajustes o pregunta a su servicio de ayuda.",
+      ],
+      [
+        "Monedas en tu propia billetera",
+        "Tu familia necesita la frase de recuperación, o el dispositivo con su PIN. Escribe la frase en papel o haz que la graben en metal, y guárdala en un lugar seguro, como una caja fuerte en casa o en un banco.",
+        "No escribas la frase en tu testamento. En muchos lugares otras personas pueden leer un testamento después de una muerte. Escribe solo dónde está.",
+      ],
+      [
+        "Qué anotar",
+        "Haz una lista de cada plataforma y billetera, qué hay en ella y dónde se guarda la frase o el dispositivo. Nunca pongas la frase misma en esa lista. Agrega a alguien de confianza que sepa de criptomonedas y pueda ayudar.",
+        "Folioheron te prepara una hoja así para imprimir, con las monedas que tienes y espacio para lo demás.",
+      ],
+      [
+        "Hazlo oficial",
+        "Un testamento dice quién debe recibir qué, y un abogado o notario puede decirte qué es válido donde vives. Cuéntale que tienes criptomonedas. Puede que tus herederos tengan que pagar impuestos por ellas.",
+        "Revisa tus notas una vez al año. Una lista con una billetera vieja no le sirve a nadie.",
+      ],
+      [
+        "Para quienes se quedan",
+        "No hay prisa: las monedas no desaparecen. Cuidado con quien ofrece recuperarlas a cambio de dinero, porque es una estafa muy conocida. Nunca le digas a nadie la frase de recuperación, y pasa primero las monedas a una billetera tuya.",
+      ],
+    ],
+  },
 };

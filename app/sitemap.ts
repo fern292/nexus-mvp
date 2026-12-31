@@ -4,6 +4,9 @@ import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
 import { appUrl } from "@/lib/config";
 import { bumpyPath, HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
+import { GET_PAID } from "@/lib/get-paid";
+import { HOW_MUCH } from "@/lib/how-much";
 import { HALVING } from "@/lib/halving";
 import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
@@ -66,6 +69,9 @@ const PAGES = [
   CHECK_ADDRESS,
   NEW_NAMES,
   EXCHANGE_FEES,
+  CHECK_WEBSITE,
+  GET_PAID,
+  HOW_MUCH,
   FUNDS_PAGE,
   MINING,
   ON_THIS_DAY,

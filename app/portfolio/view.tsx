@@ -6,6 +6,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { LOAN_WATCH } from "@/lib/loan";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { CHILDREN } from "@/lib/children";
 import { BUY_MORE } from "@/lib/buy-more";
 import { NEVER_SOLD } from "@/lib/never-sold";
 import { EARNED } from "@/lib/earned";
@@ -302,6 +303,9 @@ export function PortfolioView() {
             </Link>
             <Link href={FAMILY_SHEET} className={`${linkClass} -my-2 py-2`}>
               {tr("A sheet for your family")}
+            </Link>
+            <Link href={CHILDREN} className={`${linkClass} -my-2 py-2`}>
+              {tr("Crypto for your children")}
             </Link>
             <Link href="/portfolio/notes" className={`${linkClass} -my-2 py-2`}>
               {tr("Notes and reminders")}

@@ -4864,4 +4864,200 @@ export const pt: Words = {
     "Em menos de um ano, o fundo já terá custado mais do que comprar a moeda.",
   "After about {0} years the fund has cost you more than buying the coin.":
     "Depois de cerca de {0} anos, o fundo terá custado mais do que comprar a moeda.",
+  "Is this crypto website real?": "Este site de cripto é verdadeiro?",
+  "Paste a link to see whether it is the official address of Coinbase, Binance, MetaMask, Ledger or another well-known name, or only looks like it. The link never leaves your browser.":
+    "Cole um link para ver se é o endereço oficial da Coinbase, Binance, MetaMask, Ledger ou de outro nome conhecido, ou se só se parece com ele. O link nunca sai do seu navegador.",
+  "Is this website real?": "Este site é verdadeiro?",
+  "See whether a link leads to a well-known exchange or wallet, or to a copy":
+    "Veja se um link leva a uma corretora ou carteira conhecida, ou a uma cópia",
+  "Whether a link leads to a real exchange or wallet, or to a copy.":
+    "Se um link leva a uma corretora ou carteira verdadeira, ou a uma cópia.",
+  "{0} is only written in front. What counts is the end, and that is {1}.":
+    "{0} só está escrito na frente. O que conta é o final, e ele é {1}.",
+  "An exchange or a wallet wouldn't ask you to sign in on such a page.":
+    "Uma corretora ou uma carteira não pediria para você entrar em uma página assim.",
+  "Anyone can make a page there for free": "Qualquer um pode criar uma página ali de graça",
+  "Before you sign in, look at the top of your browser once more: the same has to be there.":
+    "Antes de entrar, olhe de novo o topo do seu navegador: precisa estar escrito o mesmo.",
+  "Being on this list only means that the address is right, not that we recommend it.":
+    "Estar nesta lista só significa que o endereço está certo, não que nós o recomendamos.",
+  "But an email can show any sender, also a false one. Don't click on links in it. Go to the website yourself.":
+    "Mas um e-mail pode mostrar qualquer remetente, até um falso. Não clique nos links dele. Vá você mesmo ao site.",
+  "Companies use their name. Don't type anything there.":
+    "As empresas usam o nome delas. Não digite nada ali.",
+  "Copy the whole link again, such as https://example.com":
+    "Copie de novo o link inteiro, como https://example.com",
+  "Don't open it to find out. Ask whoever sent it for the whole address.":
+    "Não abra para descobrir. Peça o endereço completo a quem enviou.",
+  "Don't sign in there: it isn't an address of {0} we know":
+    "Não entre ali: não é um endereço de {0} que conhecemos",
+  "Everything before the @ is ignored. This leads to {0}, not to {1}.":
+    "Tudo antes do @ é ignorado. Isto leva a {0}, não a {1}.",
+  "Everything is checked in your browser. The link isn't opened or sent to anyone.":
+    "Tudo é verificado no seu navegador. O link não é aberto nem enviado a ninguém.",
+  "Folioheron doesn't know {0}": "O Folioheron não conhece {0}",
+  "Go to the real {0}": "Ir para o verdadeiro {0}",
+  "How to stay safe": "Como se proteger",
+  "It can belong to someone else who is honest. If you were looking for {0}, go to {1}.":
+    "Pode ser de outra pessoa ou empresa honesta. Se você procurava {0}, vá para {1}.",
+  "It has accents or letters of another alphabet in it": "Tem acentos ou letras de outro alfabeto",
+  "It has the name {0} in it, but isn't an address of theirs we know":
+    "Tem o nome {0}, mas não é um endereço deles que conhecemos",
+  "It has the name in it, but {0} uses {1}. Anyone can buy an address with a famous name in it.":
+    "Tem o nome, mas {0} usa {1}. Qualquer um pode comprar um endereço com um nome famoso.",
+  "It is a number instead of a name": "É um número em vez de um nome",
+  "It is spelled almost like {0}, but not quite. Scammers buy such addresses and hope that nobody looks closely.":
+    "Escreve-se quase como {0}, mas não igual. Golpistas compram endereços assim e esperam que ninguém olhe com atenção.",
+  "Link or email address": "Link ou endereço de e-mail",
+  "No real website asks for your recovery phrase, also not to check or save it.":
+    "Nenhum site verdadeiro pede sua frase de recuperação, nem para conferir ou guardar.",
+  "Paste it here, without opening it": "Cole aqui, sem abrir",
+  "Read an address from the end. In login.example.com the owner is example.com, and whatever is before that can be anything.":
+    "Leia um endereço a partir do final. Em login.example.com, o dono é example.com, e o que vem antes pode ser qualquer coisa.",
+  "Some look just like ours, so the address can seem to be another one.":
+    "Algumas são iguais às nossas, então o endereço pode parecer outro.",
+  "That doesn't mean it is bad, and it doesn't mean it is safe. Search for its name together with the word “scam”, and ask someone you trust.":
+    "Isso não quer dizer que seja ruim, nem que seja seguro. Pesquise o nome junto com a palavra “golpe” e pergunte a alguém de confiança.",
+  "That isn't the address of a website": "Isso não é o endereço de um site",
+  "The first result of a search can be an advert that a scammer paid for. Save the real address as a bookmark and use that.":
+    "O primeiro resultado de uma pesquisa pode ser um anúncio pago por um golpista. Salve o endereço verdadeiro nos favoritos e use esse.",
+  "The real addresses": "Os endereços verdadeiros",
+  "The small lock in the browser only says that nobody can listen in. Fake websites have it too.":
+    "O pequeno cadeado do navegador só diz que ninguém consegue espiar a conexão. Sites falsos também o têm.",
+  "This is a real address of {0}": "Este é um endereço verdadeiro de {0}",
+  "This short link hides where it leads": "Este link curto esconde para onde leva",
+  "What is after the @ belongs to {0}": "O que vem depois do @ é de {0}",
+  Exchanges: "Corretoras",
+  Others: "Outros",
+  "Get paid in crypto with a QR code": "Receba em cripto com um código QR",
+  "Make a payment request for Bitcoin, Ethereum, USDC, Solana and more: type your address and an amount in your own money, and let the other side scan the code. Free, without an account.":
+    "Crie um pedido de pagamento em Bitcoin, Ethereum, USDC, Solana e outras: digite seu endereço e um valor no seu dinheiro, e deixe a outra pessoa escanear o código. Grátis e sem conta.",
+  "Get paid in crypto": "Receber em cripto",
+  "A payment request with a code that the other side scans":
+    "Um pedido de pagamento com um código que a outra pessoa escaneia",
+  "A payment request with a code that the other side scans.":
+    "Um pedido de pagamento com um código que a outra pessoa escaneia.",
+  "about {0}": "cerca de {0}",
+  "Code to scan with a wallet": "Código para escanear com uma carteira",
+  coins: "moedas",
+  "Compare the address on the request with the one in your wallet before you show it to anyone. A payment to a wrong address can't be undone.":
+    "Compare o endereço do pedido com o da sua carteira antes de mostrá-lo a alguém. Um pagamento para um endereço errado não pode ser desfeito.",
+  "Copied. Paste it into an email or a chat.": "Copiado. Cole em um e-mail ou em uma conversa.",
+  "Copy as a message": "Copiar como mensagem",
+  "Counted in": "Contado em",
+  "How much": "Quanto",
+  "If the address belongs to an exchange, it only takes certain coins and networks. For XRP it also needs a number, called a tag, which isn't in this code.":
+    "Se o endereço é de uma corretora, ele só aceita certas moedas e redes. Para XRP também é preciso um número, chamado tag, que não está neste código.",
+  "In many countries, being paid in crypto counts as income for your taxes.":
+    "Em muitos países, receber em cripto conta como renda para o imposto.",
+  "In your wallet or at your exchange, choose “Receive” and copy the address there.":
+    "Na sua carteira ou corretora, escolha “Receber” e copie o endereço ali.",
+  "Only on the {0} network": "Somente na rede {0}",
+  "Only the address, if a wallet can't read it": "Só o endereço, se uma carteira não conseguir ler",
+  "Please pay {0}": "Por favor, pague {0}",
+  "Please send {0} on the {1} network to this address:":
+    "Por favor, envie {0} pela rede {1} para este endereço:",
+  "Prices change by the minute. The number of coins stays as it was when you made the request.":
+    "Os preços mudam a cada minuto. O número de moedas fica como estava quando você fez o pedido.",
+  "That isn't an address coins can be sent to":
+    "Esse não é um endereço para o qual se possam enviar moedas",
+  "The address and the amount": "O endereço e o valor",
+  "The code only holds the address. Type the amount yourself.":
+    "O código só contém o endereço. Digite você mesmo o valor.",
+  "The request is made in your browser. Nothing you type is sent to Folioheron.":
+    "O pedido é criado no seu navegador. Nada do que você digita é enviado ao Folioheron.",
+  "This browser didn't allow that.": "Este navegador não permitiu isso.",
+  "Type how much you want to get.": "Digite quanto você quer receber.",
+  "Wait until the coins show up in your own wallet before you hand anything over. A picture of a payment proves nothing.":
+    "Espere as moedas aparecerem na sua própria carteira antes de entregar qualquer coisa. Uma foto de um pagamento não prova nada.",
+  "We don't know the price right now. Count it in {0} instead.":
+    "Não sabemos o preço agora. Conte em {0}.",
+  "What the code holds": "O que o código contém",
+  "What you are owed": "O que devem a você",
+  "What you want to get": "O que você quer receber",
+  "Your own address, where the coins should arrive":
+    "Seu próprio endereço, aonde as moedas devem chegar",
+  "Your payment request": "Seu pedido de pagamento",
+  "Answer a few simple questions about your savings and debts, and see an amount you could lose without it hurting you. Nothing you type leaves your browser.":
+    "Responda a algumas perguntas simples sobre suas economias e dívidas e veja um valor que você poderia perder sem se prejudicar. Nada do que você digita sai do seu navegador.",
+  "How much should I put into crypto?": "Quanto devo colocar em cripto?",
+  "How much should I put in?": "Quanto devo colocar?",
+  "About your money": "Sobre o seu dinheiro",
+  "A credit card or a loan like it often costs 15 to 30% a year. Paying it back earns you just that, for certain. No coin can promise as much.":
+    "Um cartão de crédito ou um empréstimo parecido costuma custar de 15 a 30% ao ano, ou mais. Ao quitá-lo, você economiza exatamente isso, com certeza. Nenhuma moeda pode prometer tanto.",
+  "All your crypto": "Todas as suas cripto",
+  "An amount you could lose without it hurting you":
+    "Um valor que você poderia perder sem se prejudicar",
+  "An amount you could lose without it hurting you.":
+    "Um valor que você poderia perder sem se prejudicar.",
+  "Bitcoin has lost about {0}% of its value several times, and many smaller coins never came back. Only put in what you could do without.":
+    "O Bitcoin já perdeu cerca de {0}% do valor várias vezes, e muitas moedas menores nunca se recuperaram. Coloque só o que não faria falta.",
+  "If you are more careful, or bolder": "Se você for mais cauteloso, ou mais ousado",
+  "I have expensive debts, such as on a credit card":
+    "Tenho dívidas caras, como as do cartão de crédito",
+  "In a crash like earlier ones, {0} of your crypto could be gone. If that would keep you awake at night, put in less.":
+    "Em uma queda como as anteriores, você poderia perder {0} das suas cripto. Se isso tiraria o seu sono, coloque menos.",
+  "It is {0}% of what you could invest. Even the bolder advice stops at 5%, which would be {1} for you.":
+    "É {0}% do que você poderia investir. Mesmo o conselho mais ousado para em 5%, que no seu caso seriam {1}.",
+  "Lost in a crash of {0}%": "Perdido em uma queda de {0}%",
+  "Never borrow money to buy crypto, whoever tells you to.":
+    "Nunca pegue dinheiro emprestado para comprar cripto, não importa quem diga.",
+  "Nothing yet: pay off your debts first": "Ainda nada: quite suas dívidas primeiro",
+  "Nothing yet: put something aside first": "Ainda nada: guarde algum dinheiro primeiro",
+  "Nothing you type is saved or sent to Folioheron.":
+    "Nada do que você digita é salvo nem enviado ao Folioheron.",
+  Part: "Parte",
+  "Parts of the {0} that are left after your expenses and what you need soon":
+    "Partes dos {0} que sobram depois das suas despesas e do que você precisa em breve",
+  "This is a rule of thumb, not advice for you in person. It sets aside {0} months of expenses and what you need soon, and takes 3% of the rest.":
+    "É uma regra geral, não um conselho pessoal. Ela separa {0} meses de despesas e o que você precisa em breve, e pega 3% do resto.",
+  "Up to about {0}": "Até cerca de {0}",
+  "What you already have in crypto": "O que você já tem em cripto",
+  "What you'll need of them within five years": "O que você vai precisar delas em cinco anos",
+  "What you spend in a month": "O que você gasta em um mês",
+  "You already have enough in crypto": "Você já tem o suficiente em cripto",
+  "You don't have to buy at once. The same small amount every month means that you never put in everything on a bad day.":
+    "Você não precisa comprar tudo de uma vez. Com o mesmo valor pequeno todo mês, você nunca coloca tudo em um dia ruim.",
+  "You're {0} short of {1} months of expenses and what you need soon. Without that you might have to sell your coins just when they are down.":
+    "Faltam {0} para cobrir {1} meses de despesas e o que você precisa em breve. Sem isso, talvez você tenha de vender suas moedas justo quando estão em baixa.",
+  "Your savings are just enough for {0} months of expenses and what you need soon.":
+    "Suas economias dão exatamente para {0} meses de despesas e o que você precisa em breve.",
+  "Your savings, without crypto": "Suas economias, sem cripto",
+  "Crypto for your children": "Cripto para seus filhos",
+  "{0} left to set aside": "Restam {0} para separar",
+  "Add a coin to your portfolio first. Then you can set some of it aside.":
+    "Adicione primeiro uma moeda ao seu portfólio. Depois você pode separar uma parte.",
+  "Add child": "Adicionar",
+  "All that is left": "Tudo o que resta",
+  "How many {0}": "Quantos {0}",
+  "It is only kept in this browser. You won't see it on another device, and it is gone if you clear your browser's data.":
+    "Fica guardado só neste navegador. Você não verá em outro aparelho, e some se você limpar os dados do navegador.",
+  "Nickname of a child": "Apelido de um filho ou filha",
+  "Nothing is set aside yet.": "Ainda não há nada separado.",
+  "Not in your portfolio": "Não está no seu portfólio",
+  "Really giving coins away can have to do with gift tax. Ask a tax adviser before you give a large amount.":
+    "Doar moedas de verdade pode envolver imposto sobre doações. Pergunte a um contador antes de doar um valor alto.",
+  "Remove {0}?": "Remover {0}?",
+  "Set aside": "Separar",
+  "Set coins aside": "Separar moedas",
+  "Set coins aside for {0}": "Separar moedas para {0}",
+  "Set some of your coins aside for each child, and watch them grow":
+    "Separe algumas das suas moedas para cada filho e veja como crescem",
+  "Set some of your coins aside for each child, and watch them grow.":
+    "Separe algumas das suas moedas para cada filho e veja como crescem.",
+  "Since {0}": "Desde {0}",
+  "Such as Bean or Little Star": "Como Feijãozinho ou Estrelinha",
+  "Take {0} back from {1}": "Tirar {0} de {1}",
+  "This is a note to yourself. The coins stay in your wallet, still count in your total and still belong to you, also for your taxes.":
+    "É uma anotação para você. As moedas continuam na sua carteira, continuam contando no seu total e continuam sendo suas, também para o imposto.",
+  "This stays in this browser and isn't sent to Folioheron.":
+    "Isto fica neste navegador e não é enviado ao Folioheron.",
+  "What you set aside is forgotten. Your coins stay where they are.":
+    "O que você separou é esquecido. Suas moedas ficam onde estão.",
+  "Worth {0} on the days you set it aside": "Valia {0} nos dias em que você separou",
+  "Worth {0} today": "Vale {0} hoje",
+  "You only have {0} left to set aside.": "Você só tem {0} para separar.",
+  "You set aside {0} {1}, but only have {2}. Take some back below.":
+    "Você separou {0} {1}, mas só tem {2}. Tire uma parte abaixo.",
+  "What happens to my coins if I die?": "O que acontece com minhas moedas se eu morrer?",
 };

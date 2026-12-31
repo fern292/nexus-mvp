@@ -296,6 +296,15 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   (`lib/exchange-fees.ts`). Every fee was checked with its source by hand, on the day the page shows, so go through it now and then.
 - **A Bitcoin fund or the coin itself?** `/market/bitcoin-funds` shows what funds at banks and brokers cost over the years
   (`lib/funds.ts`), checked by hand in the same way.
+- **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
+  wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
+  addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.
+- **Get paid in crypto:** `/market/get-paid` makes a payment request with a QR code that wallets understand (`lib/get-paid.ts`), in the
+  browser too.
+- **How much should I put in?** `/market/how-much` works out an amount someone could lose without being hurt by it
+  (`lib/how-much.ts`). Nothing that is typed is kept or sent.
+- **Crypto for your children:** `/portfolio/children` sets part of someone's coins aside for each child (`lib/children.ts`). It is only
+  kept in the browser (`lib/use-children.ts`), so no name ever reaches the server.
 - **Is it worth mining Bitcoin at home?** `/market/mining` takes what a machine earns today less its electricity
   (`lib/mining.ts`, `GET /api/market/mining`). The machines and their prices are a list to go through now and then too.
 - **Bitcoin on this day** `/market/on-this-day` has the price on one date in every year since 2013, and what happened on it
@@ -305,7 +314,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   prices and how many of each coin there are now (`lib/bitcoin-share.ts`). It is worked out once an hour, as the mood is.
 - **Every price of a coin:** a link under the chart of a coin downloads what it cost each day, up to ten years back (`lib/price-file.ts`).
 - **A short crypto quiz:** `/guides/quiz` asks ten questions, one at a time, and explains each answer (`lib/quiz.ts`). Nothing someone answers is kept.
-- **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
+- **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking, price charts and what happens to coins after a death in
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
   `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule
   changes, change it there and in the notes of `lib/tax-report.ts`, and the day it was checked in `app/guides/[id]/page.tsx`.

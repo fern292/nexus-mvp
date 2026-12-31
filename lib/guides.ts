@@ -20,6 +20,7 @@ export const GENERAL_GUIDES = [
   "how-crypto-taxes-work",
   "what-is-staking",
   "how-to-read-a-price-chart",
+  "what-happens-to-my-coins-if-i-die",
 ] as const;
 type GeneralId = (typeof GENERAL_GUIDES)[number];
 export type GuideId = GeneralId | TaxGuideId;

@@ -45,6 +45,7 @@ const PAGES = [
     "portfolio/earned",
     "portfolio/together",
     "portfolio/buy-more",
+    "portfolio/children",
   ],
   [
     "portfolio/checkup",
@@ -97,6 +98,10 @@ const PAGES = [
     "market/bitcoin-share",
     "market/new-names",
     "market/exchange-fees",
+    "market/check-website",
+    "market/get-paid",
+    "market/how-much",
+    "guides/what-happens-to-my-coins-if-i-die",
     "market/bitcoin-funds",
     "market/mining",
     "market/on-this-day",

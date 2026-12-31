@@ -7,6 +7,7 @@ import { useTr } from "@/components/Language";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass, PageHeader, Panel, secondaryButton } from "@/components/ui";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
 import { judge, type ScamAnswer, SCAM_CHECK, SIGNS } from "@/lib/scam-signs";
 
 const ANSWERS: Record<ScamAnswer, { icon: IconName; ink: string; title: string; text: string }> = {
@@ -143,6 +144,9 @@ export function ScamCheckView() {
       <nav aria-label={tr("More to look at")} className="flex flex-wrap gap-x-6 gap-y-2">
         <Link href="/guides/how-to-spot-a-crypto-scam" className={linkClass}>
           {tr("How to spot a crypto scam")}
+        </Link>
+        <Link href={CHECK_WEBSITE} className={linkClass}>
+          {tr("Is this website real?")}
         </Link>
         <Link href={CHECK_ADDRESS} className={linkClass}>
           {tr("Check an address before you send")}

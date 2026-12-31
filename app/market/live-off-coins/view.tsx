@@ -1,15 +1,14 @@
 "use client";
 
-import { useSession } from "next-auth/react";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { askLabel, MoneyFields, NumberField } from "@/components/AskFields";
 import { Icon } from "@/components/icons";
 import { useTr } from "@/components/Language";
+import { OwnTotal } from "@/components/OwnTotal";
 import { Select } from "@/components/PortfolioPicker";
 import { ShareLink } from "@/components/ShareLink";
-import { cardClass, linkClass, Notice, PageHeader, Panel, secondaryButton } from "@/components/ui";
-import { type Summary, useApi } from "@/lib/client-api";
+import { cardClass, linkClass, Notice, PageHeader, Panel } from "@/components/ui";
 import type { Currency } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
 import { isAmount } from "@/lib/had-bought";
@@ -102,19 +101,6 @@ function Answer({ plan, currency }: { plan: LiveOff; currency: Currency }) {
   );
 }
 
-/** Fills in what someone's own coins are worth. */
-function OwnTotal({ onUse }: { onUse: (totalUsd: number) => void }) {
-  const tr = useTr();
-  const { data } = useApi<Summary>("/api/dashboard/summary");
-  // What is covered on every page isn't written in a field either.
-  if (!data || data.totalUsd <= 0 || tr.isHidden) return null;
-  return (
-    <button onClick={() => onUse(data.totalUsd)} className={secondaryButton}>
-      {tr("Use the total of my portfolio")}
-    </button>
-  );
-}
-
 /** How long coins last when some are sold every month. Nothing that is typed leaves the browser. */
 export function LiveOffView({
   start,
@@ -123,7 +109,6 @@ export function LiveOffView({
 }) {
   const tr = useTr();
   const id = useId();
-  const { data: session } = useSession();
   const [code, setCode] = useState(start.code);
   const [texts, setTexts] = useState<Texts>({
     worth: plainNumber(start.worth),
@@ -188,17 +173,15 @@ export function LiveOffView({
             onType={type("inflation")}
           />
         </div>
-        {session && (
-          <OwnTotal
-            onUse={(totalUsd) => {
-              setCode(tr.currency.code);
-              setTexts({
-                ...texts,
-                worth: plainNumber(Math.round(totalUsd * tr.currency.perUsd)),
-              });
-            }}
-          />
-        )}
+        <OwnTotal
+          onUse={(totalUsd) => {
+            setCode(tr.currency.code);
+            setTexts({
+              ...texts,
+              worth: plainNumber(Math.round(totalUsd * tr.currency.perUsd)),
+            });
+          }}
+        />
       </section>
       {plan ? (
         <Answer plan={plan} currency={{ code, perUsd: 1 }} />

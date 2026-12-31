@@ -22,6 +22,10 @@ import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
+import { GET_PAID } from "@/lib/get-paid";
+import { HOW_MUCH } from "@/lib/how-much";
+import { CHILDREN } from "@/lib/children";
 import { HALVING } from "@/lib/halving";
 import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
@@ -84,6 +88,9 @@ const PAGES = new Set([
   BITCOIN_SHARE,
   NEW_NAMES,
   EXCHANGE_FEES,
+  CHECK_WEBSITE,
+  GET_PAID,
+  HOW_MUCH,
   FUNDS_PAGE,
   MINING,
   ON_THIS_DAY,
@@ -107,6 +114,7 @@ const PAGES = new Set([
   INFLATION,
   SPENT,
   BUY_MORE,
+  CHILDREN,
   NEVER_SOLD,
   EARNED,
   TOGETHER,

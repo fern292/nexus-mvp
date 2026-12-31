@@ -36,6 +36,9 @@ import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
+import { GET_PAID } from "@/lib/get-paid";
+import { HOW_MUCH } from "@/lib/how-much";
 import { HALVING } from "@/lib/halving";
 import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
@@ -156,6 +159,7 @@ const MORE = [
   [STAKING, "Staking calculator"],
   [LOAN, "Crypto loan calculator"],
   [LIVE_OFF, "Could I live off my coins?"],
+  [HOW_MUCH, "How much should I put in?"],
   [RECORDS, "How far from their record?"],
   [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
@@ -169,6 +173,8 @@ const MORE = [
   [PRACTICE, "Practice with pretend money"],
   [CALENDAR, "Crypto calendar"],
   [CHECK_ADDRESS, "Check an address before you send"],
+  [CHECK_WEBSITE, "Is this website real?"],
+  [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],
   [WORD_LIST, "What do these words mean?"],

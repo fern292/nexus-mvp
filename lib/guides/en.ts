@@ -233,4 +233,40 @@ export const en: GuideTexts = {
       ],
     ],
   },
+  "what-happens-to-my-coins-if-i-die": {
+    title: "What happens to my coins if I die?",
+    short:
+      "Your coins belong to your heirs, but nobody can get at them without the key. Write down now what you have and how to reach it.",
+    parts: [
+      [
+        "Why crypto is different",
+        "When someone dies, their family can go to the bank with the right papers. With a wallet of your own there is no bank to go to. Whoever doesn't have the recovery phrase can't move the coins, whatever a will or a court says.",
+        "So there are two things to take care of: that your family knows about your coins, and that they can get to them.",
+      ],
+      [
+        "Coins at an exchange",
+        "An exchange keeps the coins for you, so your family can ask for them. Most want to see a death certificate and papers that say who inherits. It can take weeks or months, but it works, as long as your family knows which exchange it is.",
+        "Some exchanges let you name someone who should get your account. Look in its settings, or ask its support.",
+      ],
+      [
+        "Coins in your own wallet",
+        "Your family needs the recovery phrase or the device with its PIN. Write the phrase on paper or have it stamped in metal, and keep it somewhere safe, such as a safe at home or at a bank.",
+        "Don't write the phrase in your will. In many places a will can be read by others after a death. Only write where it is.",
+      ],
+      [
+        "What to write down",
+        "List each exchange and wallet, what is in it, and where the phrase or the device is kept. Never put the phrase itself on that list. Add someone you trust who knows about crypto and can help.",
+        "Folioheron makes such a sheet for you to print, with the coins you have and room for the rest.",
+      ],
+      [
+        "Make it official",
+        "A will says who should get what, and a lawyer or notary can tell you what is valid where you live. Tell them that you have crypto. Your heirs may have to pay tax on it.",
+        "Look at your notes once a year. A list with an old wallet on it helps nobody.",
+      ],
+      [
+        "For those left behind",
+        "There is no hurry: the coins don't go away. Be careful with people who offer to get them back for a fee, as this is a well-known scam. Never tell anyone the recovery phrase, and move the coins to a wallet of your own first.",
+      ],
+    ],
+  },
 };

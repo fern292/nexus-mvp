@@ -2,6 +2,10 @@ import { AS_LARGE_AS } from "@/lib/as-large-as";
 import { HOW_BUMPY } from "@/lib/bumps";
 import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
+import { GET_PAID } from "@/lib/get-paid";
+import { HOW_MUCH } from "@/lib/how-much";
+import { CHILDREN } from "@/lib/children";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
@@ -100,6 +104,16 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: MINING,
         name: "Is it worth mining Bitcoin at home?",
         about: "What a machine earns today, less what its electricity costs.",
+      },
+      {
+        href: HOW_MUCH,
+        name: "How much should I put in?",
+        about: "An amount you could lose without it hurting you.",
+      },
+      {
+        href: GET_PAID,
+        name: "Get paid in crypto",
+        about: "A payment request with a code that the other side scans.",
       },
       {
         href: LIVE_OFF,
@@ -209,6 +223,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CALENDAR,
         name: "Crypto calendar",
         about: "Tax deadlines, interest rates, inflation numbers and the next halving.",
+      },
+      {
+        href: CHECK_WEBSITE,
+        name: "Is this website real?",
+        about: "Whether a link leads to a real exchange or wallet, or to a copy.",
       },
       {
         href: SCAM_CHECK,
@@ -408,6 +427,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: ALL_PERMISSIONS,
         name: "Which apps can still move my coins?",
         about: "Permissions your wallets gave, and which of them to cancel.",
+      },
+      {
+        href: CHILDREN,
+        name: "Crypto for your children",
+        about: "Set some of your coins aside for each child, and watch them grow.",
       },
       {
         href: FAMILY_SHEET,

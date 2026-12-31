@@ -185,7 +185,11 @@ export function FamilySheetView() {
       <PageHeader
         title={tr("A sheet for your family")}
         subtitle={tr("What you have and where, on paper, for whoever may need it one day")}
-      />
+      >
+        <Link href="/guides/what-happens-to-my-coins-if-i-die" className={linkClass}>
+          {tr("What happens to my coins if I die?")}
+        </Link>
+      </PageHeader>
       {error && !places && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       {!places && !error && <Skeleton className="h-[36rem]" />}
       {places?.length === 0 && (
