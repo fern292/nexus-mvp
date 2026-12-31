@@ -306,6 +306,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Could I sell all of it?** `/market/could-i-sell` compares an amount with what is traded in a day (`lib/sell-all.ts`). The amount stays in the browser. Signed in, it lists someone's own coins too.
 - **Is this coin still alive?** `/market/still-alive` looks at trading, size, the fall from the record, website and code (`lib/still-alive.ts`).
 - **Would my backup work?** `/market/test-my-backup` says how to test a recovery phrase, by kind of wallet. It has no field to type into. The makers' steps (`lib/backup-test.ts`) were checked by hand on the day the page shows.
+- **Move coins to another network** `/market/change-network` gives the safe way for six cases, and how long the official way back to Ethereum takes (`lib/change-network.ts`, checked by hand).
+- **My exchange is dropping my coin** `/market/coin-dropped` says what to do in five cases, from an announcement to an exchange that stopped paying out.
+- **Is this crypto ATM a good deal?** `/market/crypto-atm` works out what a machine keeps (`lib/atm.ts`). What is typed stays in the browser.
+- **Can I get my staked coins back?** `/market/unstake` lists how long ten coins stay locked (`lib/unstake.ts`, checked by hand).
+- **Old coins:** whoever has a coin that was swapped for another, such as ENJ on Ethereum, sees a note on its page and under "What needs fixing?" (`lib/old-coins.ts`).
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

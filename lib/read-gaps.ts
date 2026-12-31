@@ -3,7 +3,8 @@ import { nameCoins } from "@/lib/coin-names";
 import { toAmount } from "@/lib/format";
 import { findGaps, type GapsAnswer } from "@/lib/gaps";
 import { logError } from "@/lib/log";
-import { owedCoin } from "@/lib/networks";
+import { ETHEREUM, owedCoin } from "@/lib/networks";
+import { findOldCoin } from "@/lib/old-coins";
 import { prisma } from "@/lib/prisma";
 import { groupPurchases } from "@/lib/purchases";
 import { readKept } from "@/lib/read-kept";
@@ -14,7 +15,14 @@ export async function readGaps(userId: string): Promise<GapsAnswer> {
   const [assets, purchases, places] = await Promise.all([
     prisma.asset.findMany({
       where: { AND: [assetsIn({ userId })], balance: { not: "0" } },
-      select: { contract: true, balance: true, decimals: true, priceUsd: true },
+      select: {
+        contract: true,
+        balance: true,
+        decimals: true,
+        priceUsd: true,
+        chainId: true,
+        walletId: true,
+      },
     }),
     groupPurchases(userId),
     readKept(userId),
@@ -42,6 +50,12 @@ export async function readGaps(userId: string): Promise<GapsAnswer> {
     }),
   ]);
   const isDanger = new Set(dangers);
+  // At an exchange or typed in, nobody knows whether it is the old one.
+  const old = new Set(
+    assets
+      .filter((a) => a.walletId && a.chainId === ETHEREUM.id && findOldCoin(a.contract))
+      .map((a) => a.contract)
+  );
   return {
     ...findGaps(
       contracts.map((contract) => ({
@@ -53,6 +67,7 @@ export async function readGaps(userId: string): Promise<GapsAnswer> {
       }))
     ),
     unsaid: places.filter((p) => p.keeper === null).length,
+    old: [...old].flatMap((contract) => names.get(contract) ?? []),
     isEmpty: contracts.length === 0,
   };
 }

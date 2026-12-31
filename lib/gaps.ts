@@ -30,6 +30,8 @@ export interface GapsAnswer {
   unsaid: number;
   /** Coins with nothing written down that are left out, as they are worth very little or look like a scam. */
   leftOut: number;
+  /** Coins in a wallet on Ethereum that were swapped for new ones. */
+  old: NamedCoin[];
   /** Whether there is anything to look at. */
   isEmpty: boolean;
 }

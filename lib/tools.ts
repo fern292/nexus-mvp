@@ -8,6 +8,10 @@ import { WHICH_WALLET } from "@/lib/which-wallet";
 import { MOVE_OFF } from "@/lib/move-off-exchange";
 import { WRONG_ADDRESS } from "@/lib/wrong-address";
 import { SCAMMED } from "@/lib/scammed";
+import { CHANGE_NETWORK } from "@/lib/change-network";
+import { COIN_DROPPED } from "@/lib/coin-dropped";
+import { ATM } from "@/lib/atm";
+import { UNSTAKE } from "@/lib/unstake";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -273,6 +277,26 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: BACKUP_TEST,
         name: "Would my backup work?",
         about: "Test your recovery phrase before you need it.",
+      },
+      {
+        href: CHANGE_NETWORK,
+        name: "Move coins to another network",
+        about: "The safe way for each case, and how long it takes.",
+      },
+      {
+        href: COIN_DROPPED,
+        name: "My exchange is dropping my coin",
+        about: "What to do, and how much time you have.",
+      },
+      {
+        href: ATM,
+        name: "Is this crypto ATM a good deal?",
+        about: "See what the machine really keeps, before you put in any money.",
+      },
+      {
+        href: UNSTAKE,
+        name: "Can I get my staked coins back?",
+        about: "How long each coin stays locked, and what can go wrong.",
       },
       {
         href: SCAMMED,

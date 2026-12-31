@@ -15,6 +15,7 @@ import {
 import { errorMessage, useApi } from "@/lib/client-api";
 import { canBeRight, type Gap, type GapsAnswer } from "@/lib/gaps";
 import type { Tr } from "@/lib/language";
+import { changePath, findOldCoin } from "@/lib/old-coins";
 import { WHERE_KEPT } from "@/lib/where-kept";
 
 interface Fix {
@@ -98,7 +99,7 @@ function FixCard({ fix, isSoft = false }: { fix: Fix; isSoft?: boolean }) {
 
 function Fixes({ answer }: { answer: GapsAnswer }) {
   const tr = useTr();
-  const { gaps, unsaid } = answer;
+  const { gaps, unsaid, old } = answer;
   const count = gaps.filter((g) => !canBeRight(g.kind)).length + (unsaid > 0 ? 1 : 0);
   const card = (gap: Gap) => (
     <FixCard
@@ -138,6 +139,23 @@ function Fixes({ answer }: { answer: GapsAnswer }) {
           />
         )}
         {gaps.filter((g) => canBeRight(g.kind)).map(card)}
+        {old.map((coin) => {
+          const change = findOldCoin(coin.contract);
+          return (
+            change && (
+              <FixCard
+                key={`old-${coin.contract}`}
+                fix={{
+                  title: tr("Do you still have the old {0}?", change.before[0]),
+                  text: tr(change.text),
+                  href: changePath(change),
+                  button: tr("How to swap it safely"),
+                }}
+                isSoft
+              />
+            )
+          );
+        })}
       </ul>
     </>
   );

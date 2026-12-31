@@ -21,7 +21,7 @@ function Change({ change }: { change: NewName }) {
   const { before, after, rate, year, state, text, source } = change;
   const number = (n: number) => n.toLocaleString("en-US", { maximumFractionDigits: 6 });
   return (
-    <li className={`${cardClass} space-y-2 p-5 sm:p-6`}>
+    <li id={change.id} className={`${cardClass} scroll-mt-6 space-y-2 p-5 sm:p-6`}>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
         <h2 className="text-xl font-medium">
           {before[0] === after[0]

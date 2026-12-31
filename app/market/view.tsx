@@ -42,6 +42,10 @@ import { WHICH_WALLET } from "@/lib/which-wallet";
 import { MOVE_OFF } from "@/lib/move-off-exchange";
 import { WRONG_ADDRESS } from "@/lib/wrong-address";
 import { SCAMMED } from "@/lib/scammed";
+import { CHANGE_NETWORK } from "@/lib/change-network";
+import { COIN_DROPPED } from "@/lib/coin-dropped";
+import { ATM } from "@/lib/atm";
+import { UNSTAKE } from "@/lib/unstake";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -194,6 +198,10 @@ const MORE = [
   [WALLET_ASKS, "What is my wallet asking me?"],
   [FREE_COIN, "Is this free coin real?"],
   [BACKUP_TEST, "Would my backup work?"],
+  [CHANGE_NETWORK, "Move coins to another network"],
+  [COIN_DROPPED, "My exchange is dropping my coin"],
+  [ATM, "Is this crypto ATM a good deal?"],
+  [UNSTAKE, "Can I get my staked coins back?"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

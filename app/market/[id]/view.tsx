@@ -48,6 +48,7 @@ import { formatAmount } from "@/lib/format";
 import { placeMarks } from "@/lib/chart-marks";
 import type { Range } from "@/lib/history";
 import type { Purchase } from "@/lib/position";
+import { changePath, findOldCoin } from "@/lib/old-coins";
 import { coinPath, useMarketPicks } from "@/lib/use-market";
 
 const RANGE_WORDS: Record<Range, string> = {
@@ -393,6 +394,7 @@ export function CoinView({
   }
 
   const { coin, held, purchases, note, sellWhen, remindAt } = page.data.data;
+  const old = findOldCoin(coin.contract);
   const isWatched = Boolean(byContract.get(coin.contract)?.isWatched);
   const alerts = alertCounts.get(coin.contract) ?? 0;
   const found = safety.data?.data;
@@ -448,6 +450,14 @@ export function CoinView({
       {isDanger && check}
       {(held || purchases.length > 0) && (
         <PositionPanel coin={coin} held={held} purchases={purchases} />
+      )}
+      {held && old && (
+        <Notice tone="info">
+          {tr("Do you still have the old {0}?", old.before[0])} {tr(old.text)}{" "}
+          <Link href={changePath(old)} className={linkClass}>
+            {tr("How to swap it safely")}
+          </Link>
+        </Notice>
       )}
       <LookingAround />
       {signIn}

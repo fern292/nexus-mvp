@@ -5737,4 +5737,226 @@ export const pt: Words = {
   "How to test a crypto wallet backup": "Como testar o backup de uma carteira cripto",
   "Find out whether your recovery phrase works before you need it, on a Ledger, Trezor, BitBox or a wallet app, without typing it into a website.":
     "Descubra se sua frase de recuperação funciona antes de precisar dela, em uma Ledger, Trezor, BitBox ou um aplicativo, sem digitá-la em um site.",
+  "Move coins to another network": "Mover moedas para outra rede",
+  "The safe way for each case, and how long it takes.":
+    "O jeito seguro em cada caso, e quanto demora.",
+  "My exchange is dropping my coin": "Minha corretora vai retirar minha moeda",
+  "What to do, and how much time you have.": "O que fazer, e quanto tempo você tem.",
+  "Is this crypto ATM a good deal?": "Este caixa eletrônico cripto vale a pena?",
+  "See what the machine really keeps, before you put in any money.":
+    "Veja com quanto a máquina realmente fica, antes de colocar dinheiro.",
+  "Can I get my staked coins back?": "Posso pegar de volta minhas moedas em staking?",
+  "How long each coin stays locked, and what can go wrong.":
+    "Quanto tempo cada moeda fica bloqueada, e o que pode dar errado.",
+  "Do you still have the old {0}?": "Você ainda tem o {0} antigo?",
+  "How to swap it safely": "Como trocar com segurança",
+  "I also have an account at an exchange": "Também tenho conta em uma corretora",
+  "Then this is the easiest way. The exchange does the moving for you.":
+    "Então este é o jeito mais fácil. A corretora faz a mudança para você.",
+  "Look in the exchange's app whether it takes the coin on the network you have it on. If that network isn't on its list, stop here.":
+    "Veja no aplicativo da corretora se ela aceita a moeda na rede em que você a tem. Se essa rede não estiver na lista, pare aqui.",
+  "Send a small part there first, and wait until it shows up.":
+    "Envie primeiro uma parte pequena, e espere ela aparecer.",
+  "Then send the rest, and withdraw it on the network you want.":
+    "Depois envie o resto, e saque na rede que você quer.",
+  "The exchange takes a fee for the withdrawal. It is shown before you confirm.":
+    "A corretora cobra uma taxa pelo saque. Ela aparece antes de você confirmar.",
+  "From Ethereum to a cheaper network, such as Base or Arbitrum":
+    "Do Ethereum para uma rede mais barata, como Base ou Arbitrum",
+  "Use the network's own bridge. That takes minutes, and costs only the network fee.":
+    "Use a ponte da própria rede. Leva minutos, e só custa a taxa da rede.",
+  "Go to the bridge from the website of the network, and never from an ad or a message.":
+    "Vá até a ponte pelo site da rede, e nunca por um anúncio ou uma mensagem.",
+  "Move a small part first. Your address stays the same there.":
+    "Mova primeiro uma parte pequena. Seu endereço continua o mesmo lá.",
+  "Take some ETH along, as you need it there to pay fees too.":
+    "Leve um pouco de ETH, porque lá você também precisa dele para pagar taxas.",
+  "Back to Ethereum": "De volta ao Ethereum",
+  "The network's own bridge takes about a week, on purpose. It is slow, but safe.":
+    "A ponte da própria rede leva cerca de uma semana, de propósito. É lenta, mas segura.",
+  "Start it at the bridge, and write down when it will be ready.":
+    "Comece na ponte, e anote quando vai estar pronto.",
+  "Come back after the wait to collect the coins. They don't arrive by themselves, and don't get lost if you are late.":
+    "Volte depois da espera para resgatar as moedas. Elas não chegam sozinhas, e não se perdem se você se atrasar.",
+  "Keep some ETH on Ethereum, as collecting costs a fee there.":
+    "Guarde um pouco de ETH no Ethereum, porque o resgate custa uma taxa lá.",
+  "In a hurry? An exchange or a fast bridge takes minutes, for a small fee. With a fast bridge you trust another company.":
+    "Está com pressa? Uma corretora ou uma ponte rápida leva minutos, por uma taxa pequena. Com uma ponte rápida, você confia em outra empresa.",
+  "From one cheaper network to another": "De uma rede mais barata para outra",
+  "There is no official way straight across. You need an exchange or a fast bridge.":
+    "Não há um caminho oficial direto. Você precisa de uma corretora ou de uma ponte rápida.",
+  "With an exchange, send the coins there on the one network, and withdraw them on the other.":
+    "Com uma corretora, envie as moedas para lá em uma rede, e saque na outra.",
+  "Many wallets have a fast bridge built in, often called Swap or Bridge. Compare what you put in with what you get out before you confirm.":
+    "Muitas carteiras têm uma ponte rápida embutida, muitas vezes chamada Swap ou Bridge. Compare o que você coloca com o que recebe antes de confirmar.",
+  "Only use well-known ones. Bridges have lost billions to thieves, so never leave coins in one.":
+    "Use só as conhecidas. Bilhões já foram roubados de pontes, então nunca deixe moedas em uma.",
+  "Digital dollars, such as USDC": "Dólares digitais, como USDC",
+  "The same dollar can exist in several versions on one network. Only the real one is taken everywhere.":
+    "O mesmo dólar pode existir em várias versões em uma rede. Só a verdadeira é aceita em todo lugar.",
+  "Before you move them, look up which version you will get. One with an extra letter, such as USDC.e, was made by a bridge.":
+    "Antes de movê-los, veja qual versão você vai receber. A que tem uma letra a mais, como USDC.e, foi criada por uma ponte.",
+  "Exchanges often take only the real one. What you send them in another version can be stuck.":
+    "As corretoras costumam aceitar só a verdadeira. O que você enviar em outra versão pode ficar preso.",
+  "The safest way is through an exchange, which gives you the real one.":
+    "O mais seguro é passar por uma corretora, que entrega a verdadeira.",
+  "To a network of another kind, such as Solana or Bitcoin":
+    "Para uma rede de outro tipo, como Solana ou Bitcoin",
+  "Take the way through an exchange. Your address there is a different one.":
+    "Vá por uma corretora. Seu endereço lá é outro.",
+  "You need a wallet for the other network first. An Ethereum address doesn't work on Solana or Bitcoin.":
+    "Primeiro você precisa de uma carteira para a outra rede. Um endereço do Ethereum não funciona na Solana nem no Bitcoin.",
+  "Sell the coin for the other one at the exchange, and withdraw that to your new address.":
+    "Venda a moeda pela outra na corretora, e saque essa para o seu endereço novo.",
+  "Whoever offers you “wrapped” coins gives you a promise, and not the coin itself. It is worth as much as the company behind it.":
+    "Quem oferece moedas “wrapped” dá uma promessa, e não a moeda em si. Ela vale tanto quanto a empresa por trás.",
+  "In many countries, changing one coin into another counts as a sale for your taxes.":
+    "Em muitos países, trocar uma moeda por outra conta como venda para os seus impostos.",
+  "You have time, but not forever": "Você tem tempo, mas não para sempre",
+  "Do it this week": "Faça isso esta semana",
+  "Do it today": "Faça isso hoje",
+  "It was announced, but I can still trade it": "Foi anunciado, mas ainda posso negociá-la",
+  "Your coins are still yours. There are usually two dates: the last day to trade, and a later one to take them out.":
+    "Suas moedas continuam suas. Normalmente há duas datas: o último dia para negociar, e outro depois para retirá-las.",
+  "Find both dates in the exchange's own app or website, and write them down.":
+    "Procure as duas datas no próprio aplicativo ou site da corretora, e anote-as.",
+  "Decide whether you want to keep the coin. The price often falls after such news, and may not come back.":
+    "Decida se quer ficar com a moeda. O preço costuma cair depois de uma notícia assim, e pode não voltar.",
+  "To sell, do it before the last day to trade. To keep it, move it to a wallet of your own or another exchange that has it.":
+    "Para vender, faça isso antes do último dia para negociar. Para ficar com ela, mova-a para uma carteira sua ou outra corretora que a tenha.",
+  "Send a small part first, on a network that both sides take.":
+    "Envie primeiro uma parte pequena, em uma rede que os dois lados aceitem.",
+  "I can't trade it any more, but I can still take it out":
+    "Não posso mais negociá-la, mas ainda posso retirá-la",
+  "Take it out before the second date. After that, it can get difficult or impossible.":
+    "Retire-a antes da segunda data. Depois disso, pode ficar difícil ou impossível.",
+  "Get a wallet that knows this coin and its network. Not every wallet does.":
+    "Tenha uma carteira que conheça esta moeda e a rede dela. Nem toda carteira conhece.",
+  "Look up which other exchange still trades it, if you want to sell.":
+    "Veja qual outra corretora ainda a negocia, se quiser vender.",
+  "Send a small part first, wait until it is there, and then send the rest.":
+    "Envie primeiro uma parte pequena, espere chegar, e depois envie o resto.",
+  "Download your list of trades, as you need it for your taxes later.":
+    "Baixe sua lista de operações, porque você vai precisar dela para os impostos.",
+  "The last day has already passed": "O último dia já passou",
+  "It isn't always too late. What happens now is in the rules of the exchange.":
+    "Nem sempre é tarde demais. O que acontece agora está nas regras da corretora.",
+  "Look in your account first. Some exchanges sell what is left, and put the money there.":
+    "Olhe primeiro na sua conta. Algumas corretoras vendem o que sobrou, e deixam o dinheiro lá.",
+  "Write to the support in the app. Some still send coins out by hand for a while, sometimes for a fee.":
+    "Escreva para o suporte no aplicativo. Algumas ainda enviam moedas manualmente por um tempo, às vezes por uma taxa.",
+  "Keep the announcement and their answers. If they don't answer, complain to the authority that oversees them.":
+    "Guarde o anúncio e as respostas. Se não responderem, reclame à autoridade que a fiscaliza.",
+  "Don't pay anyone who offers to get your coins back.":
+    "Não pague ninguém que se ofereça para recuperar suas moedas.",
+  "The whole exchange is closing or leaving my country":
+    "A corretora inteira vai fechar ou sair do meu país",
+  "Move everything out, and not only the coins they name first.":
+    "Retire tudo, e não só as moedas que citam primeiro.",
+  "Check that it is true, in the app and on their website. Scammers send such messages too.":
+    "Confira se é verdade, no aplicativo e no site dela. Golpistas também enviam mensagens assim.",
+  "Download all your trades and statements now. Once the account is closed, they may be gone.":
+    "Baixe agora todas as suas operações e extratos. Quando a conta for fechada, eles podem sumir.",
+  "Take back what is staked or lent out first, as that can take weeks.":
+    "Pegue de volta primeiro o que está em staking ou emprestado, porque isso pode levar semanas.",
+  "Move the coins to your own wallet or another exchange, and the money to your bank.":
+    "Mova as moedas para sua própria carteira ou outra corretora, e o dinheiro para o seu banco.",
+  "Nobody can take anything out any more": "Ninguém consegue mais retirar nada",
+  "That is a bad sign. The exchange may be out of money, and you may have to ask a court for your share.":
+    "É um mau sinal. A corretora pode estar sem dinheiro, e talvez você tenha que pedir sua parte à Justiça.",
+  "Don't send any more money or coins there, whatever they promise.":
+    "Não envie mais dinheiro nem moedas para lá, prometam o que prometerem.",
+  "Take pictures of what you have there, and download everything you can.":
+    "Tire fotos do que você tem lá, e baixe tudo o que puder.",
+  "Look for the official news from the court or the authority in charge, and tell them what you are owed before the last day.":
+    "Procure as notícias oficiais do tribunal ou da autoridade responsável, e informe o que devem a você antes do último dia.",
+  "Beware of messages about getting your money back sooner. After every such case, scammers write to everyone.":
+    "Cuidado com mensagens que prometem devolver seu dinheiro antes. Depois de cada caso desses, golpistas escrevem para todos.",
+  "An exchange never tells you to send your coins to a “safe” address it gives you. A message that does is from a scammer, also when it comes with the right name and logo.":
+    "Uma corretora nunca manda você enviar suas moedas para um endereço “seguro” que ela informa. Uma mensagem assim é de um golpista, mesmo com o nome e o logo certos.",
+  "From a few days to several weeks": "De alguns dias a várias semanas",
+  "Everyone who wants out waits in one line. At the end of December 2026 it took about four weeks, and it was only a few days in some months before.":
+    "Todos que querem sair esperam em uma mesma fila. No fim de dezembro de 2026 levava cerca de quatro semanas, e em alguns meses antes só alguns dias.",
+  "One to three days": "De um a três dias",
+  "It ends with the current round of the network. After that, you have to withdraw it in your wallet.":
+    "Termina com a rodada atual da rede. Depois disso, você precisa sacar na sua carteira.",
+  "No wait at all": "Nenhuma espera",
+  "Your coins never leave your wallet, and you can send them at any time.":
+    "Suas moedas nunca saem da sua carteira, e você pode enviá-las a qualquer momento.",
+  "About two days": "Cerca de dois dias",
+  "It was 28 days until July 2026, and many guides still say so. After the wait, you have to withdraw it in your wallet.":
+    "Eram 28 dias até julho de 2026, e muitos guias ainda dizem isso. Depois da espera, você precisa sacar na sua carteira.",
+  "21 days": "21 dias",
+  "You earn nothing during that time, and can't sell either.":
+    "Você não ganha nada durante esse tempo, e também não pode vender.",
+  "Until the day you chose": "Até o dia que você escolheu",
+  "You pick the end when you start, between two weeks and a year. There is no way out before.":
+    "Você escolhe o fim ao começar, entre duas semanas e um ano. Não há como sair antes.",
+  "After the wait, you have to collect it yourself.":
+    "Depois da espera, você mesmo precisa resgatar.",
+  "14 days": "14 dias",
+  "After the wait, you have to withdraw it in your wallet.":
+    "Depois da espera, você precisa sacar na sua carteira.",
+  "Two to three days": "De dois a três dias",
+  "About a day": "Cerca de um dia",
+  "It ends with the current round of the network, which takes about a day.":
+    "Termina com a rodada atual da rede, que dura cerca de um dia.",
+  "While you wait, the price can fall, and you can't sell. Only stake what you won't need during that time.":
+    "Enquanto você espera, o preço pode cair, e você não pode vender. Coloque em staking só o que não vai precisar nesse tempo.",
+  "At an exchange, its own rules count. Some let you out at once, and others make you wait as long as the network does.":
+    "Em uma corretora valem as regras dela. Algumas deixam você sair na hora, e outras fazem esperar tanto quanto a rede.",
+  "Coins such as stETH stand for staked ones, and you can sell them right away. In a panic, you may get a little less than they are worth.":
+    "Moedas como stETH representam as que estão em staking, e você pode vendê-las na hora. Em um pânico, pode receber um pouco menos do que elas valem.",
+  "Is a website asking for a fee or a tax before it gives your staked coins back? Then it is a scam, and they are most likely gone.":
+    "Um site pede uma taxa ou um imposto antes de devolver suas moedas em staking? Então é um golpe, e muito provavelmente elas já se foram.",
+  "The safe way for each case, and how long it takes":
+    "O jeito seguro em cada caso, e quanto demora",
+  "What do you want to do?": "O que você quer fazer?",
+  "Never just send coins to an exchange on a network it doesn't take. They can be lost for good.":
+    "Nunca envie moedas para uma corretora por uma rede que ela não aceita. Elas podem se perder para sempre.",
+  "Back to Ethereum with the official bridge": "De volta ao Ethereum com a ponte oficial",
+  "How to move crypto to another network": "Como mover cripto para outra rede",
+  "From Ethereum to Base, Arbitrum or Solana and back: the safe way for each case, how long it takes, and the traps to avoid.":
+    "Do Ethereum para Base, Arbitrum ou Solana e de volta: o jeito seguro em cada caso, quanto demora e quais armadilhas evitar.",
+  "What to do, and how much time you have": "O que fazer, e quanto tempo você tem",
+  "How far is it?": "Em que ponto está?",
+  "My exchange is delisting my coin": "Minha corretora vai deslistar minha moeda",
+  "What to do when an exchange drops your coin, closes or stops withdrawals: the steps for each case, and how much time you have.":
+    "O que fazer quando uma corretora retira sua moeda, fecha ou suspende os saques: os passos para cada caso, e quanto tempo você tem.",
+  "That is a fair price, about as at an exchange.":
+    "É um preço justo, parecido com o de uma corretora.",
+  "That is a lot. At an exchange you usually pay much less.":
+    "É muito. Em uma corretora, você costuma pagar bem menos.",
+  "That is very expensive. The price has to rise by even more than that before you are even.":
+    "É caríssimo. O preço precisa subir ainda mais do que isso para você não perder.",
+  "You would get more than you pay. Look at the numbers again, as no machine does that.":
+    "Você receberia mais do que paga. Confira os números, porque nenhuma máquina faz isso.",
+  "You pay": "Você paga",
+  "The machine keeps": "A máquina fica com",
+  "That can't be right": "Isso não pode estar certo",
+  "The machine keeps {0}%": "A máquina fica com {0}%",
+  "See what the machine really keeps, before you put in any money":
+    "Veja com quanto a máquina realmente fica, antes de colocar dinheiro",
+  "Did someone on the phone or in a message send you to this machine? Stop, and hang up. No authority, bank or company takes payments through a crypto ATM.":
+    "Alguém por telefone ou mensagem mandou você a esta máquina? Pare e desligue. Nenhuma autoridade, banco ou empresa recebe pagamentos por um caixa eletrônico cripto.",
+  "What you pay, in {0}": "Quanto você paga, em {0}",
+  "How many coins you get": "Quantas moedas você recebe",
+  "The machine shows how many coins you get before you pay. Enter both numbers, and the answer appears here.":
+    "A máquina mostra quantas moedas você recebe antes de pagar. Digite os dois números, e a resposta aparece aqui.",
+  "According to the US Treasury, these machines take 7% to 20%. Part of it is often hidden in a worse price, and not called a fee.":
+    "Segundo o Tesouro dos Estados Unidos, essas máquinas ficam com 7% a 20%. Parte disso costuma estar escondida em um preço pior, e não é chamada de taxa.",
+  "Only send to a wallet of your own, and scan the code from your own phone. A code someone sent you leads to their wallet.":
+    "Envie só para uma carteira sua, e escaneie o código do seu próprio celular. Um código que alguém enviou leva à carteira dessa pessoa.",
+  "What you put in can't be called back. If it was a scam, call the company named on the machine and the police right away, and keep the receipt.":
+    "O que você coloca não volta. Se foi um golpe, ligue logo para a empresa indicada na máquina e para a polícia, e guarde o recibo.",
+  "The warning of the US Treasury": "O aviso do Tesouro dos Estados Unidos",
+  "What does a Bitcoin ATM really cost?": "Quanto custa de verdade um caixa eletrônico de Bitcoin?",
+  "Type in what you pay and how many coins you get, and see how much the machine keeps. With the signs of the most common ATM scam.":
+    "Digite quanto você paga e quantas moedas recebe, e veja com quanto a máquina fica. Com os sinais do golpe mais comum nesses caixas.",
+  "How long each coin stays locked, and what can go wrong":
+    "Quanto tempo cada moeda fica bloqueada, e o que pode dar errado",
+  "Which coin is staked?": "Qual moeda está em staking?",
+  "How long does unstaking take?": "Quanto tempo leva para sair do staking?",
+  "How long you wait to get staked coins back: Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB and more, and what can go wrong.":
+    "Quanto você espera para pegar de volta moedas em staking: Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB e mais, e o que pode dar errado.",
 };

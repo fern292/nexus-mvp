@@ -5816,4 +5816,226 @@ export const fr: Words = {
   "How to test a crypto wallet backup": "Comment tester la sauvegarde d'un portefeuille crypto",
   "Find out whether your recovery phrase works before you need it, on a Ledger, Trezor, BitBox or a wallet app, without typing it into a website.":
     "Vérifiez que votre phrase de récupération fonctionne avant d'en avoir besoin, sur un Ledger, Trezor, BitBox ou une application, sans la taper sur un site.",
+  "Move coins to another network": "Déplacer des cryptos vers un autre réseau",
+  "The safe way for each case, and how long it takes.":
+    "La façon sûre dans chaque cas, et le temps qu'il faut.",
+  "My exchange is dropping my coin": "Ma plateforme retire ma crypto",
+  "What to do, and how much time you have.": "Que faire, et combien de temps vous avez.",
+  "Is this crypto ATM a good deal?": "Ce distributeur crypto est-il une bonne affaire ?",
+  "See what the machine really keeps, before you put in any money.":
+    "Voyez ce que la machine garde vraiment, avant d'y mettre de l'argent.",
+  "Can I get my staked coins back?": "Puis-je récupérer mes cryptos en staking ?",
+  "How long each coin stays locked, and what can go wrong.":
+    "Combien de temps chaque crypto reste bloquée, et ce qui peut mal tourner.",
+  "Do you still have the old {0}?": "Avez-vous encore l'ancien {0} ?",
+  "How to swap it safely": "Comment l'échanger en sécurité",
+  "I also have an account at an exchange": "J'ai aussi un compte sur une plateforme",
+  "Then this is the easiest way. The exchange does the moving for you.":
+    "Alors c'est la façon la plus simple. La plateforme fait le transfert pour vous.",
+  "Look in the exchange's app whether it takes the coin on the network you have it on. If that network isn't on its list, stop here.":
+    "Regardez dans l'application de la plateforme si elle accepte la crypto sur le réseau où vous l'avez. Si ce réseau n'est pas dans sa liste, arrêtez-vous là.",
+  "Send a small part there first, and wait until it shows up.":
+    "Envoyez-y d'abord une petite partie, et attendez qu'elle apparaisse.",
+  "Then send the rest, and withdraw it on the network you want.":
+    "Envoyez ensuite le reste, et retirez-le sur le réseau voulu.",
+  "The exchange takes a fee for the withdrawal. It is shown before you confirm.":
+    "La plateforme prend des frais pour le retrait. Ils sont affichés avant de confirmer.",
+  "From Ethereum to a cheaper network, such as Base or Arbitrum":
+    "D'Ethereum vers un réseau moins cher, comme Base ou Arbitrum",
+  "Use the network's own bridge. That takes minutes, and costs only the network fee.":
+    "Utilisez le pont du réseau lui-même. Cela prend quelques minutes, et ne coûte que les frais de réseau.",
+  "Go to the bridge from the website of the network, and never from an ad or a message.":
+    "Allez au pont depuis le site du réseau, et jamais depuis une publicité ou un message.",
+  "Move a small part first. Your address stays the same there.":
+    "Déplacez d'abord une petite partie. Votre adresse y reste la même.",
+  "Take some ETH along, as you need it there to pay fees too.":
+    "Prenez un peu d'ETH avec vous, car il en faut là-bas aussi pour payer les frais.",
+  "Back to Ethereum": "Retour vers Ethereum",
+  "The network's own bridge takes about a week, on purpose. It is slow, but safe.":
+    "Le pont du réseau lui-même prend environ une semaine, exprès. C'est lent, mais sûr.",
+  "Start it at the bridge, and write down when it will be ready.":
+    "Commencez sur le pont, et notez quand ce sera prêt.",
+  "Come back after the wait to collect the coins. They don't arrive by themselves, and don't get lost if you are late.":
+    "Revenez après l'attente pour récupérer les cryptos. Elles n'arrivent pas toutes seules, et ne sont pas perdues si vous êtes en retard.",
+  "Keep some ETH on Ethereum, as collecting costs a fee there.":
+    "Gardez un peu d'ETH sur Ethereum, car les récupérer y coûte des frais.",
+  "In a hurry? An exchange or a fast bridge takes minutes, for a small fee. With a fast bridge you trust another company.":
+    "Vous êtes pressé ? Une plateforme ou un pont rapide prend quelques minutes, pour de petits frais. Avec un pont rapide, vous faites confiance à une autre entreprise.",
+  "From one cheaper network to another": "D'un réseau moins cher à un autre",
+  "There is no official way straight across. You need an exchange or a fast bridge.":
+    "Il n'y a pas de chemin officiel direct. Il vous faut une plateforme ou un pont rapide.",
+  "With an exchange, send the coins there on the one network, and withdraw them on the other.":
+    "Avec une plateforme, envoyez-y les cryptos sur un réseau, et retirez-les sur l'autre.",
+  "Many wallets have a fast bridge built in, often called Swap or Bridge. Compare what you put in with what you get out before you confirm.":
+    "Beaucoup de portefeuilles ont un pont rapide intégré, souvent appelé Swap ou Bridge. Comparez ce que vous mettez avec ce que vous recevez avant de confirmer.",
+  "Only use well-known ones. Bridges have lost billions to thieves, so never leave coins in one.":
+    "N'utilisez que les plus connus. Des milliards ont été volés à des ponts, alors n'y laissez jamais de cryptos.",
+  "Digital dollars, such as USDC": "Dollars numériques, comme l'USDC",
+  "The same dollar can exist in several versions on one network. Only the real one is taken everywhere.":
+    "Le même dollar peut exister en plusieurs versions sur un réseau. Seule la vraie est acceptée partout.",
+  "Before you move them, look up which version you will get. One with an extra letter, such as USDC.e, was made by a bridge.":
+    "Avant de les déplacer, regardez quelle version vous recevrez. Celle qui a une lettre de plus, comme USDC.e, a été créée par un pont.",
+  "Exchanges often take only the real one. What you send them in another version can be stuck.":
+    "Les plateformes n'acceptent souvent que la vraie. Ce que vous leur envoyez dans une autre version peut rester bloqué.",
+  "The safest way is through an exchange, which gives you the real one.":
+    "Le plus sûr est de passer par une plateforme, qui vous donne la vraie.",
+  "To a network of another kind, such as Solana or Bitcoin":
+    "Vers un réseau d'un autre type, comme Solana ou Bitcoin",
+  "Take the way through an exchange. Your address there is a different one.":
+    "Passez par une plateforme. Votre adresse y est différente.",
+  "You need a wallet for the other network first. An Ethereum address doesn't work on Solana or Bitcoin.":
+    "Il vous faut d'abord un portefeuille pour l'autre réseau. Une adresse Ethereum ne marche ni sur Solana ni sur Bitcoin.",
+  "Sell the coin for the other one at the exchange, and withdraw that to your new address.":
+    "Vendez la crypto contre l'autre sur la plateforme, et retirez celle-ci vers votre nouvelle adresse.",
+  "Whoever offers you “wrapped” coins gives you a promise, and not the coin itself. It is worth as much as the company behind it.":
+    "Qui vous propose des cryptos « wrapped » vous donne une promesse, et non la crypto elle-même. Elle vaut ce que vaut l'entreprise derrière.",
+  "In many countries, changing one coin into another counts as a sale for your taxes.":
+    "Dans beaucoup de pays, échanger une crypto contre une autre compte comme une vente pour vos impôts.",
+  "You have time, but not forever": "Vous avez du temps, mais pas indéfiniment",
+  "Do it this week": "Faites-le cette semaine",
+  "Do it today": "Faites-le aujourd'hui",
+  "It was announced, but I can still trade it": "C'est annoncé, mais je peux encore l'échanger",
+  "Your coins are still yours. There are usually two dates: the last day to trade, and a later one to take them out.":
+    "Vos cryptos sont toujours à vous. Il y a en général deux dates : le dernier jour pour échanger, et un autre plus tard pour les retirer.",
+  "Find both dates in the exchange's own app or website, and write them down.":
+    "Cherchez les deux dates dans l'application ou sur le site de la plateforme elle-même, et notez-les.",
+  "Decide whether you want to keep the coin. The price often falls after such news, and may not come back.":
+    "Décidez si vous voulez garder la crypto. Le prix baisse souvent après une telle nouvelle, et peut ne pas remonter.",
+  "To sell, do it before the last day to trade. To keep it, move it to a wallet of your own or another exchange that has it.":
+    "Pour vendre, faites-le avant le dernier jour d'échange. Pour la garder, déplacez-la vers un portefeuille à vous ou une autre plateforme qui la propose.",
+  "Send a small part first, on a network that both sides take.":
+    "Envoyez d'abord une petite partie, sur un réseau accepté des deux côtés.",
+  "I can't trade it any more, but I can still take it out":
+    "Je ne peux plus l'échanger, mais je peux encore la retirer",
+  "Take it out before the second date. After that, it can get difficult or impossible.":
+    "Retirez-la avant la seconde date. Après, cela peut devenir difficile ou impossible.",
+  "Get a wallet that knows this coin and its network. Not every wallet does.":
+    "Prenez un portefeuille qui connaît cette crypto et son réseau. Tous ne les connaissent pas.",
+  "Look up which other exchange still trades it, if you want to sell.":
+    "Cherchez quelle autre plateforme l'échange encore, si vous voulez vendre.",
+  "Send a small part first, wait until it is there, and then send the rest.":
+    "Envoyez d'abord une petite partie, attendez qu'elle arrive, puis envoyez le reste.",
+  "Download your list of trades, as you need it for your taxes later.":
+    "Téléchargez la liste de vos échanges, car il vous la faudra pour vos impôts.",
+  "The last day has already passed": "Le dernier jour est déjà passé",
+  "It isn't always too late. What happens now is in the rules of the exchange.":
+    "Il n'est pas toujours trop tard. La suite est écrite dans les règles de la plateforme.",
+  "Look in your account first. Some exchanges sell what is left, and put the money there.":
+    "Regardez d'abord dans votre compte. Certaines plateformes vendent ce qui reste, et y mettent l'argent.",
+  "Write to the support in the app. Some still send coins out by hand for a while, sometimes for a fee.":
+    "Écrivez à l'assistance dans l'application. Certaines envoient encore des cryptos à la main pendant un temps, parfois contre des frais.",
+  "Keep the announcement and their answers. If they don't answer, complain to the authority that oversees them.":
+    "Gardez l'annonce et leurs réponses. Si elles ne répondent pas, plaignez-vous à l'autorité qui les surveille.",
+  "Don't pay anyone who offers to get your coins back.":
+    "Ne payez personne qui propose de récupérer vos cryptos.",
+  "The whole exchange is closing or leaving my country":
+    "Toute la plateforme ferme ou quitte mon pays",
+  "Move everything out, and not only the coins they name first.":
+    "Retirez tout, et pas seulement les cryptos qu'elle nomme en premier.",
+  "Check that it is true, in the app and on their website. Scammers send such messages too.":
+    "Vérifiez que c'est vrai, dans l'application et sur son site. Les escrocs envoient aussi de tels messages.",
+  "Download all your trades and statements now. Once the account is closed, they may be gone.":
+    "Téléchargez maintenant tous vos échanges et relevés. Une fois le compte fermé, ils peuvent avoir disparu.",
+  "Take back what is staked or lent out first, as that can take weeks.":
+    "Récupérez d'abord ce qui est en staking ou prêté, car cela peut prendre des semaines.",
+  "Move the coins to your own wallet or another exchange, and the money to your bank.":
+    "Déplacez les cryptos vers votre portefeuille ou une autre plateforme, et l'argent vers votre banque.",
+  "Nobody can take anything out any more": "Plus personne ne peut rien retirer",
+  "That is a bad sign. The exchange may be out of money, and you may have to ask a court for your share.":
+    "C'est mauvais signe. La plateforme n'a peut-être plus d'argent, et vous devrez peut-être réclamer votre part devant un tribunal.",
+  "Don't send any more money or coins there, whatever they promise.":
+    "N'y envoyez plus d'argent ni de cryptos, quoi qu'on vous promette.",
+  "Take pictures of what you have there, and download everything you can.":
+    "Prenez des photos de ce que vous y avez, et téléchargez tout ce que vous pouvez.",
+  "Look for the official news from the court or the authority in charge, and tell them what you are owed before the last day.":
+    "Cherchez les nouvelles officielles du tribunal ou de l'autorité chargée du dossier, et dites-lui ce qu'on vous doit avant le dernier jour.",
+  "Beware of messages about getting your money back sooner. After every such case, scammers write to everyone.":
+    "Méfiez-vous des messages qui promettent de vous rendre votre argent plus tôt. Après chaque affaire de ce genre, des escrocs écrivent à tout le monde.",
+  "An exchange never tells you to send your coins to a “safe” address it gives you. A message that does is from a scammer, also when it comes with the right name and logo.":
+    "Une plateforme ne vous dit jamais d'envoyer vos cryptos à une adresse « sûre » qu'elle vous donne. Un tel message vient d'un escroc, même avec le bon nom et le bon logo.",
+  "From a few days to several weeks": "De quelques jours à plusieurs semaines",
+  "Everyone who wants out waits in one line. At the end of December 2026 it took about four weeks, and it was only a few days in some months before.":
+    "Tous ceux qui veulent sortir attendent dans une même file. Fin décembre 2026, il fallait environ quatre semaines, et seulement quelques jours certains mois auparavant.",
+  "One to three days": "D'un à trois jours",
+  "It ends with the current round of the network. After that, you have to withdraw it in your wallet.":
+    "Cela se termine avec le cycle en cours du réseau. Ensuite, vous devez faire le retrait dans votre portefeuille.",
+  "No wait at all": "Aucune attente",
+  "Your coins never leave your wallet, and you can send them at any time.":
+    "Vos cryptos ne quittent jamais votre portefeuille, et vous pouvez les envoyer à tout moment.",
+  "About two days": "Environ deux jours",
+  "It was 28 days until July 2026, and many guides still say so. After the wait, you have to withdraw it in your wallet.":
+    "C'était 28 jours jusqu'en juillet 2026, et beaucoup de guides le disent encore. Après l'attente, vous devez faire le retrait dans votre portefeuille.",
+  "21 days": "21 jours",
+  "You earn nothing during that time, and can't sell either.":
+    "Vous ne gagnez rien pendant ce temps, et ne pouvez pas vendre non plus.",
+  "Until the day you chose": "Jusqu'au jour que vous avez choisi",
+  "You pick the end when you start, between two weeks and a year. There is no way out before.":
+    "Vous choisissez la fin au départ, entre deux semaines et un an. Il est impossible de sortir avant.",
+  "After the wait, you have to collect it yourself.":
+    "Après l'attente, vous devez le récupérer vous-même.",
+  "14 days": "14 jours",
+  "After the wait, you have to withdraw it in your wallet.":
+    "Après l'attente, vous devez faire le retrait dans votre portefeuille.",
+  "Two to three days": "Deux à trois jours",
+  "About a day": "Environ un jour",
+  "It ends with the current round of the network, which takes about a day.":
+    "Cela se termine avec le cycle en cours du réseau, qui dure environ un jour.",
+  "While you wait, the price can fall, and you can't sell. Only stake what you won't need during that time.":
+    "Pendant que vous attendez, le prix peut baisser, et vous ne pouvez pas vendre. Ne mettez en staking que ce dont vous n'aurez pas besoin pendant ce temps.",
+  "At an exchange, its own rules count. Some let you out at once, and others make you wait as long as the network does.":
+    "Sur une plateforme, ce sont ses propres règles qui comptent. Certaines vous laissent sortir tout de suite, d'autres vous font attendre aussi longtemps que le réseau.",
+  "Coins such as stETH stand for staked ones, and you can sell them right away. In a panic, you may get a little less than they are worth.":
+    "Des cryptos comme stETH représentent celles en staking, et vous pouvez les vendre tout de suite. En cas de panique, vous en obtiendrez peut-être un peu moins que leur valeur.",
+  "Is a website asking for a fee or a tax before it gives your staked coins back? Then it is a scam, and they are most likely gone.":
+    "Un site vous demande des frais ou une taxe avant de rendre vos cryptos en staking ? Alors c'est une arnaque, et elles sont très probablement perdues.",
+  "The safe way for each case, and how long it takes":
+    "La façon sûre dans chaque cas, et le temps qu'il faut",
+  "What do you want to do?": "Que voulez-vous faire ?",
+  "Never just send coins to an exchange on a network it doesn't take. They can be lost for good.":
+    "N'envoyez jamais de cryptos à une plateforme sur un réseau qu'elle n'accepte pas. Elles peuvent être perdues pour toujours.",
+  "Back to Ethereum with the official bridge": "Retour vers Ethereum avec le pont officiel",
+  "How to move crypto to another network": "Comment déplacer des cryptos vers un autre réseau",
+  "From Ethereum to Base, Arbitrum or Solana and back: the safe way for each case, how long it takes, and the traps to avoid.":
+    "D'Ethereum vers Base, Arbitrum ou Solana et retour : la façon sûre dans chaque cas, le temps qu'il faut et les pièges à éviter.",
+  "What to do, and how much time you have": "Que faire, et combien de temps vous avez",
+  "How far is it?": "Où en est-on ?",
+  "My exchange is delisting my coin": "Ma plateforme va retirer ma crypto",
+  "What to do when an exchange drops your coin, closes or stops withdrawals: the steps for each case, and how much time you have.":
+    "Que faire quand une plateforme retire votre crypto, ferme ou bloque les retraits : les étapes pour chaque cas, et le temps que vous avez.",
+  "That is a fair price, about as at an exchange.":
+    "C'est un prix correct, à peu près comme sur une plateforme.",
+  "That is a lot. At an exchange you usually pay much less.":
+    "C'est beaucoup. Sur une plateforme, vous payez en général bien moins.",
+  "That is very expensive. The price has to rise by even more than that before you are even.":
+    "C'est très cher. Le prix doit monter encore plus que cela pour que vous ne perdiez rien.",
+  "You would get more than you pay. Look at the numbers again, as no machine does that.":
+    "Vous recevriez plus que vous ne payez. Vérifiez les chiffres, car aucune machine ne fait cela.",
+  "You pay": "Vous payez",
+  "The machine keeps": "La machine garde",
+  "That can't be right": "Ce n'est pas possible",
+  "The machine keeps {0}%": "La machine garde {0}%",
+  "See what the machine really keeps, before you put in any money":
+    "Voyez ce que la machine garde vraiment, avant d'y mettre de l'argent",
+  "Did someone on the phone or in a message send you to this machine? Stop, and hang up. No authority, bank or company takes payments through a crypto ATM.":
+    "Quelqu'un au téléphone ou dans un message vous envoie à cette machine ? Arrêtez, et raccrochez. Aucune autorité, banque ou entreprise ne se fait payer par un distributeur crypto.",
+  "What you pay, in {0}": "Ce que vous payez, en {0}",
+  "How many coins you get": "Combien de cryptos vous recevez",
+  "The machine shows how many coins you get before you pay. Enter both numbers, and the answer appears here.":
+    "La machine montre combien de cryptos vous recevez avant de payer. Entrez les deux nombres, et la réponse apparaît ici.",
+  "According to the US Treasury, these machines take 7% to 20%. Part of it is often hidden in a worse price, and not called a fee.":
+    "Selon le Trésor américain, ces machines prennent de 7% à 20%. Une partie est souvent cachée dans un prix moins bon, et n'est pas appelée frais.",
+  "Only send to a wallet of your own, and scan the code from your own phone. A code someone sent you leads to their wallet.":
+    "N'envoyez que vers un portefeuille à vous, et scannez le code de votre propre téléphone. Un code qu'on vous a envoyé mène au portefeuille de cette personne.",
+  "What you put in can't be called back. If it was a scam, call the company named on the machine and the police right away, and keep the receipt.":
+    "Ce que vous y mettez ne peut pas être repris. Si c'était une arnaque, appelez tout de suite l'entreprise indiquée sur la machine et la police, et gardez le reçu.",
+  "The warning of the US Treasury": "L'avertissement du Trésor américain",
+  "What does a Bitcoin ATM really cost?": "Que coûte vraiment un distributeur de Bitcoin ?",
+  "Type in what you pay and how many coins you get, and see how much the machine keeps. With the signs of the most common ATM scam.":
+    "Entrez ce que vous payez et combien de cryptos vous recevez, et voyez ce que la machine garde. Avec les signes de l'arnaque la plus courante.",
+  "How long each coin stays locked, and what can go wrong":
+    "Combien de temps chaque crypto reste bloquée, et ce qui peut mal tourner",
+  "Which coin is staked?": "Quelle crypto est en staking ?",
+  "How long does unstaking take?": "Combien de temps pour sortir du staking ?",
+  "How long you wait to get staked coins back: Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB and more, and what can go wrong.":
+    "Combien vous attendez pour récupérer des cryptos en staking : Ethereum, Solana, Cardano, Polkadot, Cosmos, Avalanche, BNB et d'autres, et ce qui peut mal tourner.",
 };

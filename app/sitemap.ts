@@ -10,6 +10,10 @@ import { WHICH_WALLET } from "@/lib/which-wallet";
 import { MOVE_OFF } from "@/lib/move-off-exchange";
 import { WRONG_ADDRESS } from "@/lib/wrong-address";
 import { SCAMMED } from "@/lib/scammed";
+import { CHANGE_NETWORK } from "@/lib/change-network";
+import { COIN_DROPPED } from "@/lib/coin-dropped";
+import { ATM } from "@/lib/atm";
+import { UNSTAKE } from "@/lib/unstake";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -90,6 +94,10 @@ const PAGES = [
   WALLET_ASKS,
   FREE_COIN,
   BACKUP_TEST,
+  CHANGE_NETWORK,
+  COIN_DROPPED,
+  ATM,
+  UNSTAKE,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

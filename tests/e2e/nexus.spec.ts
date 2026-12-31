@@ -4273,3 +4273,48 @@ test("a backup can be tested without typing the words anywhere", async ({ page }
   await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
   await shot(page, "test-my-backup", project.name);
 });
+
+test("the ways to another network and off an exchange", async ({ page }, { project }) => {
+  await page.goto("/market/change-network");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("Back to Ethereum", { exact: true }).check();
+  await expect(answer).toContainText("Come back after the wait to collect the coins.");
+  await expect(page.getByRole("link", { name: "Arbitrum" })).toBeVisible();
+  await shot(page, "change-network", project.name);
+  await page.goto("/market/coin-dropped");
+  await page.getByLabel("I can't trade it any more, but I can still take it out").check();
+  await expect(answer).toContainText("Do it this week");
+  await shot(page, "coin-dropped", project.name);
+});
+
+test("a crypto ATM shows what it really keeps", async ({ page }, { project }) => {
+  await page.goto("/market/crypto-atm");
+  await expect(page.getByText("Stop, and hang up.")).toBeVisible();
+  const answer = page.getByRole("region", { name: "The answer" });
+  // One coin costs $49,300 here, so these are worth $85.
+  await page.getByLabel("How many coins you get").fill("0.00172414");
+  await expect(answer).toContainText("The machine keeps 15.0%");
+  await expect(answer).toContainText("$85.00");
+  await shot(page, "crypto-atm", project.name);
+});
+
+test("staked coins take their time to come back", async ({ page }, { project }) => {
+  await page.goto("/market/unstake");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("Cosmos (ATOM)").check();
+  await expect(answer).toContainText("21 days");
+  await shot(page, "unstake", project.name);
+});
+
+test("someone with the old Enjin Coin learns about the new one", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/fixing");
+  await expect(page.getByRole("heading", { name: "Do you still have the old ENJ?" })).toBeVisible();
+  await shot(page, "fixing-old-coin", project.name);
+  await page.getByRole("link", { name: /^How to swap it safely/ }).click();
+  await expect(page).toHaveURL(/new-names#enj$/);
+  await expect(page.getByRole("heading", { name: "ENJ moved" })).toBeInViewport();
+  await page.goto("/portfolio/0xf629cbd94d3791c9250152bd8dfbdf380e2a3b9c");
+  await expect(page.getByText("Do you still have the old ENJ?")).toBeVisible();
+});
