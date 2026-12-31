@@ -266,7 +266,7 @@ it("reads the Crypto.com app", () => {
     { kind: "SELL", day: "2025-01-03", symbol: "CRO", amount: 500, usd: 50 },
     { kind: "BUY", day: "2025-01-03", symbol: "ETH", amount: 0.02, usd: 50 },
     { kind: "BUY", isReward: true, day: "2025-01-04", symbol: "CRO", amount: 3, usd: 0.3 },
-    { kind: "SELL", day: "2025-01-05", symbol: "CRO", amount: 100, usd: 11 },
+    { kind: "SELL", spentAs: "paid", day: "2025-01-05", symbol: "CRO", amount: 100, usd: 11 },
   ]);
   expect(moves).toEqual([{ day: "2025-01-06", symbol: "BTC", amount: 0.001, isIn: false }]);
   expect(left).toEqual([{ reason: "neither a purchase nor a sale", count: 1 }]);

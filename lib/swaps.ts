@@ -35,7 +35,8 @@ export function findSwaps<Coin extends { contract: string }>(
   const days = new Map<string, { sales: Side<Coin>[]; purchases: Side<Coin>[] }>();
   for (const { coin, trades } of coins) {
     for (const trade of trades) {
-      if (trade.isReward || !(trade.paidUsd > 0)) continue;
+      // What was paid with or given away brought in no other coin.
+      if (trade.isReward || trade.spentAs || !(trade.paidUsd > 0)) continue;
       const day = days.get(trade.boughtOn) ?? { sales: [], purchases: [] };
       (trade.kind === "SELL" ? day.sales : day.purchases).push({ coin, trade });
       days.set(trade.boughtOn, day);

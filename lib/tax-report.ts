@@ -17,6 +17,8 @@ export interface SoldLot<Coin> {
   place?: string;
   /** Where they were bought, when that was somewhere else. They must have been moved. */
   movedFrom?: string;
+  /** They were given away, where a gift isn't like any other sale. */
+  isGift?: boolean;
   /** Nobody wrote that move down. Folioheron only concludes it from the sale. */
   isAssumed?: boolean;
   /** Which of the UK's rules the cost comes from. */
@@ -123,7 +125,17 @@ export const matchSales = <Coin>(
   trades: Purchase[],
   moves: Move[] = [],
   method: LotMethod | "first" = "first"
-) => walk(coin, trades, moves, method).sold;
+) => walk(coin, trades, moves, method).sold.filter((lot) => isTaxed(lot, method));
+
+/**
+ * Giving coins away isn't a sale in these countries, though the coins are gone. Spain does tax what
+ * they gained, and leaves out a loss (articles 34 and 33.5.c of its income tax law). For Canada, the
+ * UK and Brazil, which count at an average, a gift is a sale like any other, as it is in Australia.
+ */
+const isTaxed = (lot: SoldLot<unknown>, method: LotMethod | "first") =>
+  !lot.isGift ||
+  method === "australia" ||
+  (method === "spain" && (lot.gainUsd === null || lot.gainUsd > 0));
 
 /** Coins that were bought together and weren't sold yet, with what each of them cost. */
 export interface OpenLot {
@@ -174,6 +186,7 @@ function openBook<Coin>(coin: Coin, moves: Move[], method: LotMethod | "first") 
     const place = trade.place ?? undefined;
     const soldOn = trade.boughtOn;
     const parts: SoldLot<Coin>[] = [];
+    const gift = trade.spentAs === "gift" && { isGift: true };
     let rest = trade.amount;
     const isApart = place !== undefined && soldOn >= apartSince(method);
     const nextLot = () =>
@@ -192,6 +205,7 @@ function openBook<Coin>(coin: Coin, moves: Move[], method: LotMethod | "first") 
         costUsd: cents(amount * lot.each),
         gainUsd: null,
         isLong: isLongTerm(lot.boughtOn, soldOn, method),
+        ...gift,
         ...(place && { place }),
         ...(place && lot.origin && !samePlace(lot.origin, place) && { movedFrom: lot.origin }),
         ...(place && lot.place && !samePlace(lot.place, place) && { isAssumed: true }),
@@ -203,7 +217,15 @@ function openBook<Coin>(coin: Coin, moves: Move[], method: LotMethod | "first") 
     if (rest > 0 && !isSpeck(rest, trade.amount)) {
       const receivedUsd = cents(rest * each);
       const unknown = { boughtOn: null, costUsd: null, gainUsd: null, isLong: null };
-      parts.push({ coin, amount: rest, soldOn, receivedUsd, ...unknown, ...(place && { place }) });
+      parts.push({
+        coin,
+        amount: rest,
+        soldOn,
+        receivedUsd,
+        ...unknown,
+        ...gift,
+        ...(place && { place }),
+      });
     }
     // The lines of a sale have to add up to what it brought in, to the cent.
     const last = parts[parts.length - 1];
@@ -252,7 +274,7 @@ export function matchPortugal<Coin extends { contract: string }>(coins: CoinBook
   const lots = new Map(
     [...books].map(([contract, book]) => [contract, book.lots().map(toOpenLot)])
   );
-  return { sold, swaps, lots };
+  return { sold: sold.filter((lot) => isTaxed(lot, "portugal")), swaps, lots };
 }
 
 /**
@@ -546,6 +568,7 @@ export const TAX_NOTES = [
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
   "Rewards and staking usually count as income in the year they came in, for what they were worth that day. That is also what they cost when you sell them.",
   "Which box to tick on Form 8949 depends on whether you got a Form 1099-DA from your exchange. Compare the amounts with that form.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. A large gift can need a Form 709.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -555,6 +578,7 @@ export const AVERAGE_NOTES = [
   "Canada also doesn't count a loss right away when you buy the same coin within 30 days before or after the sale. Folioheron lists such sales, but still counts the loss in full.",
   "Years run from January to December. A few countries have a tax year of their own.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Giving coins away counts as a sale in Canada too, for what they were worth that day. A gift to your husband or wife can be different.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -565,6 +589,7 @@ export const UK_NOTES = [
   "For 2026/27 the first £3,000 of all your gains together is tax-free. You may have to report what you sold even when you owe nothing, so check gov.uk.",
   "A loss only counts once you report it to HMRC. You have up to four years after the end of the tax year for that.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Giving coins away counts as a sale too, for what they were worth that day. A gift to your husband, wife, civil partner or a charity doesn't, so leave those out.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -576,6 +601,7 @@ export const GERMANY_NOTES = [
   "A loss comes off gains of the same kind only, of this year or another. For that it has to be in your tax return.",
   "The finance ministry proposed in September 2026 to tax coins bought from 2027 on however long you keep them. That wasn't law at the end of December 2026, so check it before you sell.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale in Germany. Gift tax is something else, and can apply to a large gift.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -587,6 +613,7 @@ export const AUSTRALIA_NOTES = [
   "From July 1, 2027 the discount makes way for one that follows inflation, with a tax of at least 30% on such gains. What coins gained before that day still gets the old discount. This report doesn't know those new rules yet.",
   "The ATO can refuse a loss when you sell a coin and soon buy it back only for the tax.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Giving coins away counts as a sale too, for what they were worth that day.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -598,6 +625,7 @@ export const SPAIN_NOTES = [
   "Staking counts as savings income in the year it came in. Coins someone gave you for free count apart from that.",
   "If your coins at foreign exchanges were worth more than €50,000 at the end of the year, you may have to report them on form 721.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Giving coins away counts when they had gained, for what they were worth that day. A loss on a gift doesn't count, so it isn't here.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -618,6 +646,7 @@ export const FRANCE_NOTES = [
   "A loss only comes off gains of the same year. What is left is lost.",
   "The gains go on form 2086, line by line, and the result on form 2042 C. Accounts at foreign exchanges go on form 3916-bis.",
   "What your coins were worth goes by their price around noon on the day of the sale.",
+  "Giving coins away isn't taxed as a sale. Those coins do take their part of what everything cost with them. Gift tax is something else.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -630,6 +659,7 @@ export const PORTUGAL_NOTES = [
   "Losses come off gains of the same year. What is left only counts in the next five years if you choose to have them taxed like your other income.",
   "The 365 days don't help when the exchange or the buyer is in a country without a tax agreement with Portugal.",
   "Staking paid in coins is usually only taxed when you sell those. Here they cost what they were worth on the day they came in, so ask how to report them.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. Stamp duty can apply to whoever gets them.",
   "This is a record to help you, not tax advice.",
 ];
 
@@ -640,6 +670,7 @@ export const BRAZIL_NOTES = [
   "A loss doesn't come off gains, so each sale that made something counts in full.",
   "All of this is for coins at an exchange in Brazil or in your own wallet. For coins at an exchange abroad there is no R$35,000: their gains are taxed at 15% once a year, after losses abroad.",
   "Swapping one coin for another, or paying with one, counts as a sale too. It is only here if you wrote it down or imported it as one.",
+  "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.",
   "This is a record to help you, not tax advice.",
 ];
 

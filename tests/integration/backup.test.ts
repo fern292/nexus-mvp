@@ -128,6 +128,7 @@ it("refuses files that are damaged or from somewhere else, and changes nothing",
     amount: 1,
     paidUsd: 2,
     isReward: false,
+    spentAs: null,
     place: null,
     portfolio: 0,
   };

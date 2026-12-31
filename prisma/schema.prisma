@@ -456,6 +456,8 @@ model Purchase {
   currency    String?
   // Coins that came in as a reward, for example from staking. They cost what they were worth that day.
   isReward    Boolean    @default(false)
+  // For a sale that brought in no money: "paid" for something with the coins, or a "gift".
+  spentAs     String?
   // The wallet or exchange it happened in, in their own words. US taxes are worked out for each.
   place       String?
   createdAt   DateTime   @default(now())

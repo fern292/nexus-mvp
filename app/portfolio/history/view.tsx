@@ -23,7 +23,7 @@ const STEP = 50;
 
 function TradeRow({ trade }: { trade: Trade }) {
   const tr = useTr();
-  const { coin, kind, isReward, boughtOn, amount, gainUsd, place } = trade;
+  const { coin, kind, isReward, spentAs, boughtOn, amount, gainUsd, place } = trade;
   const isSale = kind === "SELL";
   return (
     <li className="flex items-center gap-3 border-t border-line py-3 text-[0.9375rem] first:border-t-0">
@@ -38,7 +38,15 @@ function TradeRow({ trade }: { trade: Trade }) {
         <p className="text-sm tabular-nums text-mute">
           {tr(
             "{0} {1} {2} on {3}",
-            isSale ? tr("Sold") : isReward ? tr("Received") : tr("Bought"),
+            spentAs === "gift"
+              ? tr("Gave away")
+              : spentAs
+                ? tr("Spent")
+                : isSale
+                  ? tr("Sold")
+                  : isReward
+                    ? tr("Received")
+                    : tr("Bought"),
             tr.amount(amount),
             coin.symbol,
             tr.day(boughtOn)
@@ -49,7 +57,8 @@ function TradeRow({ trade }: { trade: Trade }) {
       <div className="shrink-0 text-right">
         <p className="font-medium tabular-nums">{paidText(tr, trade)}</p>
         {isReward && <p className="text-sm text-mute">{tr("reward")}</p>}
-        {isSale && (
+        {spentAs === "gift" && <p className="text-sm text-mute">{tr("gift")}</p>}
+        {isSale && spentAs !== "gift" && (
           <p className="text-sm">
             {gainUsd === null ? (
               <span className="text-mute">{tr("cost unknown")}</span>

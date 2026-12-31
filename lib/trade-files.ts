@@ -1,3 +1,5 @@
+import type { SpentAs } from "@/lib/spent";
+
 /**
  * Reading purchases and sales out of the files that exchanges let people download. This runs in
  * the browser: such a file often has a name and addresses in it, and those have no business on
@@ -7,6 +9,8 @@ export interface FoundTrade {
   kind: "BUY" | "SELL";
   /** Came in as a reward, for example from staking. */
   isReward?: true;
+  /** Paid with or given away, instead of sold for money. */
+  spentAs?: SpentAs;
   /** A day, as 2026-03-14. */
   day: string;
   symbol: string;
@@ -562,7 +566,10 @@ const cryptoCom: Format = {
           if (isMoney(symbol) && isMoney(other)) notes.leave("dollar");
           else addSwap(notes, day, own, { symbol: other, amount: got! }, usd);
         } else if (isMoney(symbol)) notes.leave("dollar");
-        else notes.add({ kind: isOut ? "SELL" : "BUY", day, ...own, usd });
+        else {
+          const spent = isOut && isSpent.test(kind) && ({ spentAs: "paid" } as const);
+          notes.add({ kind: isOut ? "SELL" : "BUY", ...spent, day, ...own, usd });
+        }
       } else notes.leave(kind === "" || /transfer|deposit|withdraw/.test(kind) ? "moved" : "other");
     }
   },
@@ -827,7 +834,12 @@ const plain: Format = {
   read(rows, notes, { decimalComma }) {
     for (const cell of rows) {
       const type = cell("type", "side", "kind") ?? "";
-      const isSale = /\b(sell|sold|sale)\b/i.test(type);
+      const spentAs = /\b(spent|spend)\b/i.test(type)
+        ? "paid"
+        : /\bgave away\b/i.test(type)
+          ? "gift"
+          : null;
+      const isSale = spentAs !== null || /\b(sell|sold|sale)\b/i.test(type);
       const isReward = !isSale && /\b(rewards?|staking|interest|airdrop)\b/i.test(type);
       if (!isSale && !isReward && !/\b(buy|bought|purchase)\b/i.test(type)) {
         notes.leave("other");
@@ -847,6 +859,7 @@ const plain: Format = {
       notes.add({
         kind,
         ...(isReward ? { isReward } : {}),
+        ...(spentAs ? { spentAs } : {}),
         day,
         symbol,
         amount,

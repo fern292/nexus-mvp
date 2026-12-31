@@ -10,6 +10,7 @@ import { api } from "@/lib/client-api";
 import { DOLLARS } from "@/lib/currency";
 import { formatUsd } from "@/lib/format";
 import type { Purchase } from "@/lib/position";
+import { type SpentAs, tradeVerb } from "@/lib/spent";
 import { readNumber } from "@/lib/typed-number";
 
 /** Today where the visitor is, as 2026-03-14. */
@@ -44,6 +45,7 @@ export function PurchaseFields({
   onDay,
   isSale = false,
   isReward = false,
+  spentAs = null,
   isOptional = false,
 }: {
   symbol: string;
@@ -60,12 +62,15 @@ export function PurchaseFields({
   isSale?: boolean;
   /** Nothing was paid, but what they were worth counts. */
   isReward?: boolean;
+  /** For a sale that brought in no money. What they were worth counts here too. */
+  spentAs?: SpentAs | null;
   /** Both can be left out, but not one of them. */
   isOptional?: boolean;
 }) {
   const tr = useTr();
   const id = useId();
   const { paid, setPaid, currency, setCurrency, choices } = payment;
+  const isWorth = isReward || spentAs !== null;
   const isDollars = currency === DOLLARS.code;
   const path = `/api/market/coins/${encodeURIComponent(coinKey)}/price?day=${day}${isDollars ? "" : `&currency=${currency}`}`;
   const price = useQuery({
@@ -89,11 +94,7 @@ export function PurchaseFields({
     <>
       <div>
         <label htmlFor={`${id}-day`} className={label}>
-          {tr(
-            "When did you {0} it?{1}",
-            isSale ? tr("sell") : isReward ? tr("get") : tr("buy"),
-            note
-          )}
+          {tr("When did you {0} it?{1}", tr(tradeVerb({ isSale, isReward, spentAs })), note)}
         </label>
         <input
           id={`${id}-day`}
@@ -108,7 +109,7 @@ export function PurchaseFields({
       </div>
       <div>
         <label htmlFor={`${id}-paid`} className={label}>
-          {isReward
+          {isWorth
             ? choices.length > 1
               ? tr("What was it worth that day?")
               : tr("What was it worth that day, in dollars?")
@@ -123,7 +124,7 @@ export function PurchaseFields({
         <div className="flex gap-2">
           <input
             id={`${id}-paid`}
-            placeholder={isSale || isReward ? tr("Like 250") : tr("Like 250, or 0 if it was free")}
+            placeholder={isSale || isWorth ? tr("Like 250") : tr("Like 250, or 0 if it was free")}
             inputMode="decimal"
             autoComplete="off"
             required={isNeeded}
@@ -170,13 +171,18 @@ export function PurchaseFields({
           <p className="mt-2 text-sm text-mute">{tr("Nobody recorded its price that day.")}</p>
         )}
       </div>
-      {day !== "" && day <= today() && count > 0 && paidUsd > 0 && !isReward && (
-        <BuyBackNote
-          contract={contract}
-          trade={{ kind: isSale ? "SELL" : "BUY", boughtOn: day, amount: count, paidUsd }}
-          replaces={replaces}
-        />
-      )}
+      {day !== "" &&
+        day <= today() &&
+        count > 0 &&
+        paidUsd > 0 &&
+        !isReward &&
+        spentAs !== "gift" && (
+          <BuyBackNote
+            contract={contract}
+            trade={{ kind: isSale ? "SELL" : "BUY", boughtOn: day, amount: count, paidUsd }}
+            replaces={replaces}
+          />
+        )}
     </>
   );
 }

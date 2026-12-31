@@ -1,3 +1,4 @@
+import { readSpentAs, type SpentAs } from "@/lib/spent";
 import { ApiError } from "@/lib/api";
 import { coinsBySymbol, nameCoins, type NamedCoin } from "@/lib/coin-names";
 import { priceKey } from "@/lib/market";
@@ -15,6 +16,7 @@ import type { FoundMove } from "@/lib/trade-files";
 interface Trade {
   kind: "BUY" | "SELL";
   isReward: boolean;
+  spentAs: SpentAs | null;
   day: Date;
   symbol: string;
   contract: string | null;
@@ -51,10 +53,8 @@ export interface ImportAnswer {
 
 /** A trade as the browser read it. Null when it makes no sense. */
 function parseTrade(input: unknown): Trade | null {
-  const { kind, isReward, day, symbol, contract, amount, usd, place } = (input ?? {}) as Record<
-    string,
-    unknown
-  >;
+  const { kind, isReward, spentAs, day, symbol, contract, amount, usd, place } = (input ??
+    {}) as Record<string, unknown>;
   if (kind !== "BUY" && kind !== "SELL") return null;
   if (typeof symbol !== "string" || symbol === "" || symbol.length > 40) return null;
   if (typeof amount !== "number" || !(amount > 0 && amount < 1e15)) return null;
@@ -64,6 +64,7 @@ function parseTrade(input: unknown): Trade | null {
     return {
       kind,
       isReward: kind === "BUY" && isReward === true,
+      spentAs: readSpentAs(spentAs, kind),
       day: parseDay(day),
       symbol,
       contract: key,
@@ -192,7 +193,7 @@ export async function importTrades(
   const prices = await readPrices(fresh.filter((t) => t.usd === null));
   const coins = new Map<string, ImportedCoin>();
   const unpriced = new Set<string>();
-  const data = fresh.flatMap(({ coin, kind, isReward, day, amount, usd, place: own }) => {
+  const data = fresh.flatMap(({ coin, kind, isReward, spentAs, day, amount, usd, place: own }) => {
     const price = prices.get(`${day.getTime()}|${coin.contract}`);
     const paidUsd = usd ?? (price === undefined ? null : price * amount);
     if (paidUsd === null) {
@@ -212,7 +213,7 @@ export async function importTrades(
     else sum.sales++;
     if (usd === null) sum.estimated++;
     coins.set(contract, sum);
-    const trade = { kind, isReward, boughtOn: day, amount, paidUsd, place: own ?? place };
+    const trade = { kind, isReward, spentAs, boughtOn: day, amount, paidUsd, place: own ?? place };
     return [{ userId: user.id, contract, ...trade }];
   });
   if (existing.length + data.length > MAX_PURCHASES) {

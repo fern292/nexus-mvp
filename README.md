@@ -106,6 +106,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   price index, through FRED, with the same key as the S&P 500).
 - **Where are my coins kept?** `/portfolio/where-kept` asks for each wallet and portfolio whether an exchange has the keys, an app or a device,
   and shows what would be gone if one exchange failed.
+- **What did I spend?** `/portfolio/spent` lists coins someone paid with or gave away, with what they were worth then and would be now
+  (`lib/spent.ts`). A sale says which it was. Paying counts as a sale in every tax report. A gift only does in the UK, Canada, Australia
+  and Brazil, and in Spain when it had gained.
 - **A sheet for the family:** `/portfolio/family-sheet` writes down what someone has and where, to print and keep with their papers, with advice
   for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
   anything that looks like a key or a recovery phrase is refused.

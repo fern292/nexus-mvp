@@ -28,6 +28,7 @@ import {
   taxYearOf,
 } from "@/lib/tax-report";
 import { assetsIn, withLock } from "@/lib/scope";
+import { readSpentAs } from "@/lib/spent";
 import { readNumber } from "@/lib/typed-number";
 
 export const MAX_PURCHASES = 6000;
@@ -86,7 +87,7 @@ async function rateOn(currency: string, day: Date): Promise<number> {
 }
 
 /**
- * A purchase or sale as someone typed it: { boughtOn, amount, paid, currency?, kind?, place? }.
+ * A purchase or sale as someone typed it: { boughtOn, amount, paid, currency?, kind?, spentAs?, place? }.
  * Everything is counted in dollars, so another currency is turned into them at the rate of its day.
  * A paidUsd does for paid, and is always in dollars.
  */
@@ -113,7 +114,8 @@ export async function readPurchase(body: Record<string, unknown>) {
   const paidUsd = isOther ? paid / (await rateOn(currency, boughtOn)) : paid;
   if (paidUsd >= MAX_USD) throw new ApiError(400, "That is too much. Check what you typed.");
   const typed = { paid: isOther ? paid : null, currency: isOther ? currency : null };
-  return { kind, boughtOn, amount, paidUsd, ...typed, isReward, place };
+  const spentAs = readSpentAs(body.spentAs, kind);
+  return { kind, boughtOn, amount, paidUsd, ...typed, isReward, spentAs, place };
 }
 
 export type Row = {
@@ -125,6 +127,7 @@ export type Row = {
   paid: number | null;
   currency: string | null;
   isReward: boolean;
+  spentAs: string | null;
   place: string | null;
   portfolioId: string | null;
 };
@@ -137,6 +140,7 @@ export const toPurchase = ({
   paid,
   currency,
   isReward,
+  spentAs,
   place,
   portfolioId,
 }: Row): Purchase => ({
@@ -148,6 +152,7 @@ export const toPurchase = ({
   paid,
   currency,
   isReward,
+  spentAs: readSpentAs(spentAs, kind),
   place,
   portfolioId,
 });
@@ -290,7 +295,7 @@ export async function countMissing(userId: string, contract: string, target: unk
 /** A purchase or sale with its coin. */
 export interface Trade extends Purchase {
   coin: NamedCoin;
-  /** What a sale brought in above what those coins cost. Null when nobody knows, or for a purchase. */
+  /** What a sale brought in above what those coins cost. Null when nobody knows, or for a purchase or gift. */
   gainUsd: number | null;
 }
 

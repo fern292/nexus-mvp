@@ -4020,4 +4020,58 @@ export const es: Words = {
   "What you bought, when, and what you paid": "Qué compraste, cuándo y cuánto pagaste",
   "Without what you paid, you can't show what you gained, and you may pay too much. Folioheron can keep this list for you.":
     "Sin lo que pagaste no puedes demostrar cuánto ganaste, y quizá pagues de más. Folioheron puede llevar esta lista por ti.",
+  "What did I spend?": "¿Cuánto gasté?",
+  "Coins you paid with or gave away, and what they'd be worth now.":
+    "Las monedas con las que pagaste o que regalaste, y cuánto valdrían ahora.",
+  "What happened to them?": "¿Qué pasó con ellas?",
+  "I paid for something with them": "Pagué algo con ellas",
+  "I gave them away": "Las regalé",
+  spend: "gastaste",
+  give: "regalaste",
+  Spent: "Gastaste",
+  "Gave away": "Regalaste",
+  gift: "regalo",
+  "{0} {1} {2}, worth {3}": "{0} {1} {2}, con un valor de {3}",
+  "Paid with coins": "Pagado con monedas",
+  "Given away": "Regalado",
+  Altogether: "En total",
+  "Those coins would be worth the same today.": "Esas monedas valdrían lo mismo hoy.",
+  "Those coins would be worth {0} today, {1} more.": "Esas monedas valdrían {0} hoy, {1} más.",
+  "Those coins would be worth {0} today, {1} less.": "Esas monedas valdrían {0} hoy, {1} menos.",
+  "Coins without a price today aren't in that.": "Las monedas sin precio hoy no están incluidas.",
+  "Gain when you spent them:": "Ganancia al gastarlas:",
+  "{0} today": "{0} hoy",
+  "By year": "Por año",
+  "Everything you spent": "Todo lo que gastaste",
+  "Add another one": "Agregar otro",
+  "Nothing here yet": "Todavía no hay nada",
+  "Open the coin in your <0>portfolio</0>, choose Add a sale, and say that you paid with the coins or gave them away. If you wrote it down as a sale before, choose Edit next to it.":
+    "Abre la moneda en tu <0>portafolio</0>, elige Agregar una venta e indica que pagaste con las monedas o que las regalaste. Si ya la habías anotado como venta, elige Editar a su lado.",
+  "Do I owe tax on this?": "¿Tengo que pagar impuestos por esto?",
+  "Paying with coins counts as selling them in most countries, for what they were worth that day. So a coffee can have a small gain or loss.":
+    "En la mayoría de los países, pagar con monedas cuenta como venderlas, por lo que valían ese día. Así que un café puede tener una pequeña ganancia o pérdida.",
+  "Giving coins away isn't a sale in the United States, Germany, France and Portugal. In the United Kingdom, Canada, Australia and Brazil it usually is. Spain taxes the gain, but ignores a loss.":
+    "Regalar monedas no es una venta en Estados Unidos, Alemania, Francia y Portugal. En el Reino Unido, Canadá, Australia y Brasil normalmente sí lo es. España grava la ganancia, pero no tiene en cuenta una pérdida.",
+  "Gifts to a husband, wife or charity often have rules of their own, and there can be a gift tax too.":
+    "Los regalos a un marido, una esposa o una organización benéfica suelen tener sus propias reglas, y también puede haber un impuesto sobre donaciones.",
+  "The <0>tax report</0> follows these rules for the country you choose.":
+    "El <0>informe de impuestos</0> sigue estas reglas para el país que elijas.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. A large gift can need a Form 709.":
+    "Las monedas que marcaste como regaladas no están en este informe, porque un regalo no es una venta. Un regalo grande puede requerir el formulario 709.",
+  "Giving coins away counts as a sale in Canada too, for what they were worth that day. A gift to your husband or wife can be different.":
+    "En Canadá, regalar monedas también cuenta como una venta, por lo que valían ese día. Un regalo a tu marido o esposa puede ser distinto.",
+  "Giving coins away counts as a sale too, for what they were worth that day. A gift to your husband, wife, civil partner or a charity doesn't, so leave those out.":
+    "Regalar monedas también cuenta como una venta, por lo que valían ese día. Un regalo a tu marido, esposa, pareja de hecho registrada o a una organización benéfica no cuenta, así que déjalos fuera.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale in Germany. Gift tax is something else, and can apply to a large gift.":
+    "Las monedas que marcaste como regaladas no están en este informe, porque en Alemania un regalo no es una venta. El impuesto sobre donaciones es otra cosa, y puede aplicarse a un regalo grande.",
+  "Giving coins away counts as a sale too, for what they were worth that day.":
+    "Regalar monedas también cuenta como una venta, por lo que valían ese día.",
+  "Giving coins away counts when they had gained, for what they were worth that day. A loss on a gift doesn't count, so it isn't here.":
+    "Regalar monedas cuenta cuando habían ganado valor, por lo que valían ese día. Una pérdida en un regalo no cuenta, así que no aparece aquí.",
+  "Giving coins away isn't taxed as a sale. Those coins do take their part of what everything cost with them. Gift tax is something else.":
+    "Regalar monedas no tributa como una venta. Esas monedas sí se llevan su parte de lo que costó todo. El impuesto sobre donaciones es otra cosa.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. Stamp duty can apply to whoever gets them.":
+    "Las monedas que marcaste como regaladas no están en este informe, porque un regalo no es una venta. A quien las recibe se le puede aplicar el impuesto del timbre.",
+  "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.":
+    "Regalar monedas también cuenta como una venta, por lo que valían ese día. Si el regalo se declara por lo que te costaron las monedas, puede que no haya ganancia, así que pregunta cómo declararlo.",
 };

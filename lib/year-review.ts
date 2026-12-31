@@ -52,7 +52,7 @@ function addUpByCoin(entries: CoinSum[]): CoinSum[] {
 /** What someone bought, sold and earned in a year, from everything they ever wrote down. */
 export function reviewYear(trades: Trade[], year: number): YearReview {
   const own = trades.filter((t) => yearOf(t) === year);
-  const sales = own.filter((t) => t.kind === "SELL");
+  const sales = own.filter((t) => t.kind === "SELL" && t.spentAs !== "gift");
   const rewards = own.filter((t) => t.isReward);
   const purchases = own.filter((t) => t.kind === "BUY" && !t.isReward);
   const sum = (list: Trade[]) => list.reduce((total, t) => total + t.paidUsd, 0);

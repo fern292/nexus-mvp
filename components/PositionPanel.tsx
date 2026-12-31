@@ -1,5 +1,7 @@
 "use client";
 
+import { Select } from "@/components/PortfolioPicker";
+import { readSpentAs, SPENT_AS, type SpentAs, tradeVerb } from "@/lib/spent";
 import Link from "next/link";
 import { HideButton } from "@/components/HideAmounts";
 import { useTr } from "@/components/Language";
@@ -152,6 +154,7 @@ function PurchaseForm({
   const [amount, setAmount] = useState(String(purchase?.amount ?? (suggested || "")));
   const payment = usePayment(purchase);
   const [isReward, setIsReward] = useState(purchase?.isReward ?? false);
+  const [spentAs, setSpentAs] = useState<SpentAs | null>(purchase?.spentAs ?? null);
   const [place, setPlace] = useState(purchase?.place ?? "");
   const [choice, setChoice] = useState<string | null>(null);
 
@@ -187,6 +190,7 @@ function PurchaseForm({
     amount,
     ...payment.typed,
     isReward,
+    spentAs,
     place,
   };
   const save = useMutation({
@@ -213,6 +217,29 @@ function PurchaseForm({
       }}
       className="space-y-5"
     >
+      {isSale && (
+        <div>
+          <label
+            htmlFor={`${id}-spent`}
+            className="mb-2 block text-[0.9375rem] font-medium text-soft"
+          >
+            {tr("What happened to them?")}
+          </label>
+          <Select
+            id={`${id}-spent`}
+            value={spentAs ?? ""}
+            onChange={(e) => setSpentAs(readSpentAs(e.target.value, "SELL"))}
+            className="w-full"
+          >
+            <option value="">{tr("I sold them")}</option>
+            {Object.entries(SPENT_AS).map(([as, name]) => (
+              <option key={as} value={as}>
+                {tr(name)}
+              </option>
+            ))}
+          </Select>
+        </div>
+      )}
       <div>
         <label
           htmlFor={`${id}-amount`}
@@ -221,7 +248,7 @@ function PurchaseForm({
           {tr(
             "How much {0} did you {1}?",
             coin.symbol,
-            isSale ? tr("sell") : isReward ? tr("get") : tr("buy")
+            tr(tradeVerb({ isSale, isReward, spentAs }))
           )}
         </label>
         <input
@@ -246,6 +273,7 @@ function PurchaseForm({
         onDay={setDay}
         isSale={isSale}
         isReward={isReward}
+        spentAs={spentAs}
       />
       <PlaceField
         usual={purchase ? countedIn : nameOf(target)}
@@ -294,7 +322,13 @@ function PurchaseForm({
       {error && <Notice tone="error">{tr.any(errorMessage(error))}</Notice>}
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={busy || !portfolios} className={primaryButton}>
-          {save.isPending ? tr("Saving...") : isSale ? tr("Save sale") : tr("Save purchase")}
+          {save.isPending
+            ? tr("Saving...")
+            : spentAs
+              ? tr("Save")
+              : isSale
+                ? tr("Save sale")
+                : tr("Save purchase")}
         </button>
         {purchase && (
           <button
@@ -543,8 +577,14 @@ export function PositionPanel({
                     </p>
                     <p className="text-sm tabular-nums text-mute">
                       {tr(
-                        "{0} {1} {2} for {3}",
-                        isSale ? tr("Sold") : tr("Bought"),
+                        p.spentAs ? "{0} {1} {2}, worth {3}" : "{0} {1} {2} for {3}",
+                        p.spentAs === "gift"
+                          ? tr("Gave away")
+                          : p.spentAs
+                            ? tr("Spent")
+                            : isSale
+                              ? tr("Sold")
+                              : tr("Bought"),
                         tr.amount(p.amount),
                         coin.symbol,
                         paidText(tr, p)
@@ -556,7 +596,9 @@ export function PositionPanel({
                   </div>
                   <div className="flex shrink-0 items-center gap-4">
                     <div className="text-right">
-                      {isSale ? (
+                      {p.spentAs === "gift" ? (
+                        <p className="text-sm text-mute">{tr("gift")}</p>
+                      ) : isSale ? (
                         <>
                           <p className="font-medium">
                             <Change percent={made} text={made === null ? "—" : tr.gain(made)} />

@@ -5,6 +5,7 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
+import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { CONVERTER } from "@/lib/convert";
@@ -245,6 +246,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: INFLATION,
         name: "Did I beat inflation?",
         about: "Whether your coins grew faster than prices in the shops.",
+      },
+      {
+        href: SPENT,
+        name: "What did I spend?",
+        about: "Coins you paid with or gave away, and what they'd be worth now.",
       },
       {
         href: SELL_PLAN,

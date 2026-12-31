@@ -26,6 +26,7 @@ import { isCoinKey, SOLANA } from "@/lib/networks";
 import { isFollowFrom } from "@/lib/famous";
 import { famousOwner } from "@/lib/famous-list";
 import { MAX_NOTES, parseNote } from "@/lib/notes";
+import { readSpentAs, type SpentAs } from "@/lib/spent";
 import { prisma } from "@/lib/prisma";
 import { MAX_PURCHASES, parseDay, parsePlace } from "@/lib/purchases";
 import { runAfter } from "@/lib/run-after";
@@ -83,6 +84,8 @@ interface Backup {
     paid: number | null;
     currency: string | null;
     isReward: boolean;
+    /** Older files don't say when coins were paid with or given away. */
+    spentAs: SpentAs | null;
     place: string | null;
     portfolio: number | null;
   }>;
@@ -255,6 +258,7 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
       paid: t.paid,
       currency: t.currency,
       isReward: t.isReward,
+      spentAs: readSpentAs(t.spentAs, t.kind),
       place: t.place,
       portfolio: placeOf(t.portfolioId),
     })),
@@ -468,6 +472,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
         paid: isTyped ? paid : null,
         currency: isTyped ? currency : null,
         isReward: kind === "BUY" && t.isReward === true,
+        spentAs: readSpentAs(t.spentAs, kind),
         place: parsePlace(t.place) ?? null,
         portfolio: placeOf(t.portfolio),
       };

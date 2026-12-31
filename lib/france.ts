@@ -69,18 +69,20 @@ export function matchFrance<Coin extends { contract: string }>(
     const cost = worth > 0 ? paid * Math.min(1, trade.paidUsd / worth) : 0;
     const receivedUsd = cents(trade.paidUsd);
     const costUsd = cents(cost);
-    sold.push({
-      coin,
-      amount: trade.amount,
-      boughtOn: null,
-      soldOn: day,
-      receivedUsd,
-      costUsd,
-      gainUsd: cents(receivedUsd - costUsd),
-      isLong: null,
-      ...(trade.place && { place: trade.place }),
-      whole: { worth: cents(worth), paid: cents(paid), unpriced, isShort },
-    });
+    // A gift isn't taxed, but it takes its part of what everything cost with it all the same.
+    if (trade.spentAs !== "gift")
+      sold.push({
+        coin,
+        amount: trade.amount,
+        boughtOn: null,
+        soldOn: day,
+        receivedUsd,
+        costUsd,
+        gainUsd: cents(receivedUsd - costUsd),
+        isLong: null,
+        ...(trade.place && { place: trade.place }),
+        whole: { worth: cents(worth), paid: cents(paid), unpriced, isShort },
+      });
     paid -= cost;
     add(coin, -trade.amount);
   }

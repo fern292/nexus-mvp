@@ -4076,4 +4076,61 @@ export const fr: Words = {
   "What you bought, when, and what you paid": "Ce que vous avez acheté, quand et à quel prix",
   "Without what you paid, you can't show what you gained, and you may pay too much. Folioheron can keep this list for you.":
     "Sans ce que vous avez payé, vous ne pouvez pas montrer votre gain, et vous risquez de payer trop. Folioheron peut tenir cette liste pour vous.",
+  "What did I spend?": "Qu'ai-je dépensé ?",
+  "Coins you paid with or gave away, and what they'd be worth now.":
+    "Les cryptos avec lesquelles vous avez payé ou que vous avez données, et ce qu'elles vaudraient maintenant.",
+  "What happened to them?": "Que sont-elles devenues ?",
+  "I paid for something with them": "J'ai payé quelque chose avec",
+  "I gave them away": "Je les ai données",
+  spend: "dépensé",
+  give: "donné",
+  Spent: "Dépensé",
+  "Gave away": "Donné",
+  gift: "cadeau",
+  "{0} {1} {2}, worth {3}": "{0} : {1} {2}, d'une valeur de {3}",
+  "Paid with coins": "Payé en cryptos",
+  "Given away": "Donné",
+  Altogether: "En tout",
+  "Those coins would be worth the same today.": "Ces cryptos vaudraient la même chose aujourd'hui.",
+  "Those coins would be worth {0} today, {1} more.":
+    "Ces cryptos vaudraient {0} aujourd'hui, soit {1} de plus.",
+  "Those coins would be worth {0} today, {1} less.":
+    "Ces cryptos vaudraient {0} aujourd'hui, soit {1} de moins.",
+  "Coins without a price today aren't in that.":
+    "Les cryptos sans prix aujourd'hui ne sont pas comptées.",
+  "Gain when you spent them:": "Gain au moment de les dépenser :",
+  "{0} today": "{0} aujourd'hui",
+  "By year": "Par année",
+  "Everything you spent": "Tout ce que vous avez dépensé",
+  "Add another one": "En ajouter un autre",
+  "Nothing here yet": "Rien pour l'instant",
+  "Open the coin in your <0>portfolio</0>, choose Add a sale, and say that you paid with the coins or gave them away. If you wrote it down as a sale before, choose Edit next to it.":
+    "Ouvrez la crypto dans votre <0>portfolio</0>, choisissez Ajouter une vente, et indiquez que vous avez payé avec ou que vous l'avez donnée. Si vous l'aviez déjà notée comme une vente, choisissez Modifier à côté.",
+  "Do I owe tax on this?": "Dois-je payer un impôt là-dessus ?",
+  "Paying with coins counts as selling them in most countries, for what they were worth that day. So a coffee can have a small gain or loss.":
+    "Dans la plupart des pays, payer en cryptos revient à les vendre, à leur valeur du jour. Un café peut donc entraîner un petit gain ou une petite perte.",
+  "Giving coins away isn't a sale in the United States, Germany, France and Portugal. In the United Kingdom, Canada, Australia and Brazil it usually is. Spain taxes the gain, but ignores a loss.":
+    "Donner des cryptos n'est pas une vente aux États-Unis, en Allemagne, en France et au Portugal. Au Royaume-Uni, au Canada, en Australie et au Brésil, c'en est généralement une. L'Espagne taxe le gain, mais ignore une perte.",
+  "Gifts to a husband, wife or charity often have rules of their own, and there can be a gift tax too.":
+    "Les dons à un époux, une épouse ou une association ont souvent leurs propres règles, et il peut aussi y avoir des droits de donation.",
+  "The <0>tax report</0> follows these rules for the country you choose.":
+    "Le <0>rapport fiscal</0> suit ces règles pour le pays que vous choisissez.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. A large gift can need a Form 709.":
+    "Les cryptos que vous avez marquées comme données ne sont pas dans ce rapport, car un don n'est pas une vente. Un don important peut nécessiter le formulaire 709.",
+  "Giving coins away counts as a sale in Canada too, for what they were worth that day. A gift to your husband or wife can be different.":
+    "Au Canada, donner des cryptos compte aussi comme une vente, à leur valeur du jour. Un don à votre époux ou épouse peut être traité autrement.",
+  "Giving coins away counts as a sale too, for what they were worth that day. A gift to your husband, wife, civil partner or a charity doesn't, so leave those out.":
+    "Donner des cryptos compte aussi comme une vente, à leur valeur du jour. Un don à votre époux, épouse, partenaire civil ou à une association n'en est pas une, alors ne les comptez pas.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale in Germany. Gift tax is something else, and can apply to a large gift.":
+    "Les cryptos que vous avez marquées comme données ne sont pas dans ce rapport, car en Allemagne un don n'est pas une vente. Les droits de donation sont autre chose, et peuvent s'appliquer à un don important.",
+  "Giving coins away counts as a sale too, for what they were worth that day.":
+    "Donner des cryptos compte aussi comme une vente, à leur valeur du jour.",
+  "Giving coins away counts when they had gained, for what they were worth that day. A loss on a gift doesn't count, so it isn't here.":
+    "Donner des cryptos compte quand elles avaient pris de la valeur, à leur valeur du jour. Une perte sur un don ne compte pas, elle n'est donc pas ici.",
+  "Giving coins away isn't taxed as a sale. Those coins do take their part of what everything cost with them. Gift tax is something else.":
+    "Donner des cryptos n'est pas taxé comme une vente. Ces cryptos emportent toutefois leur part du prix total d'acquisition. Les droits de donation sont autre chose.",
+  "Coins you marked as given away aren't in this report, as a gift isn't a sale. Stamp duty can apply to whoever gets them.":
+    "Les cryptos que vous avez marquées comme données ne sont pas dans ce rapport, car un don n'est pas une vente. La personne qui les reçoit peut devoir un droit de timbre.",
+  "Giving coins away counts as a sale too, for what they were worth that day. When a gift is declared at what the coins cost you there may be no gain, so ask how to report it.":
+    "Donner des cryptos compte aussi comme une vente, à leur valeur du jour. Si le don est déclaré au prix que les cryptos vous ont coûté, il peut n'y avoir aucun gain, alors demandez comment le déclarer.",
 };

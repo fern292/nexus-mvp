@@ -1,3 +1,4 @@
+import { nameTrade } from "@/lib/spent";
 import { countBrazil } from "@/lib/brazil";
 import { countFrance } from "@/lib/france";
 import writeExcelFile from "write-excel-file/node";
@@ -146,17 +147,17 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
           "Where",
           "Contract"
         ),
-        ...trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place }) => [
-          date(boughtOn, "yyyy-mm-dd"),
-          text(kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy"),
-          text(coin.symbol),
-          text(coin.name),
-          number(amount, COINS),
-          number(paidUsd, DOLLARS),
-          number(paidUsd / amount, PRICE),
-          number(gainUsd, DOLLARS),
-          text(place ?? ""),
-          text(coin.contract),
+        ...trades.map((t) => [
+          date(t.boughtOn, "yyyy-mm-dd"),
+          text(nameTrade(t)),
+          text(t.coin.symbol),
+          text(t.coin.name),
+          number(t.amount, COINS),
+          number(t.paidUsd, DOLLARS),
+          number(t.paidUsd / t.amount, PRICE),
+          number(t.gainUsd, DOLLARS),
+          text(t.place ?? ""),
+          text(t.coin.contract),
         ]),
       ],
     },

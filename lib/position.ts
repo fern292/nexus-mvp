@@ -1,3 +1,5 @@
+import type { SpentAs } from "@/lib/spent";
+
 /** One time someone bought or sold a coin. */
 export interface Purchase {
   id: string;
@@ -12,6 +14,8 @@ export interface Purchase {
   currency?: string | null;
   /** Came in as a reward, for example from staking. What was paid is what it was worth then. */
   isReward?: boolean;
+  /** For a sale: they were paid with or given away. What was received is what they were worth. */
+  spentAs?: SpentAs | null;
   /** The wallet or exchange it happened in, when that is known. */
   place?: string | null;
   /** The portfolio kept by hand whose amount it changed, if any. */
@@ -40,7 +44,7 @@ export interface Position {
   gainUsd: number | null;
   /** Null without a price, and for coins that cost nothing. */
   gainPercent: number | null;
-  /** What sales brought in above what those coins cost. Null when nothing was sold. */
+  /** What sales brought in above what those coins cost, without gifts. Null when nothing was sold. */
   takenUsd: number | null;
   /** The same for each sale, by its id. Null when nobody knows what the coins had cost. */
   sales: Map<string, number | null>;
@@ -84,7 +88,10 @@ export function measurePosition(
     const known = Math.min(trade.amount, amount);
     const costOfThese = known > 0 ? (cost * known) / amount : 0;
     const received = (trade.paidUsd * known) / trade.amount;
-    sales.set(trade.id, known > 0 ? received - costOfThese : null);
+    // Nobody gains by giving something away.
+    if (trade.spentAs !== "gift") {
+      sales.set(trade.id, known > 0 ? received - costOfThese : null);
+    }
     if (!isSpeck(trade.amount - known, trade.amount)) unexplainedSales += trade.amount - known;
     if (isSpeck(amount - known, amount)) amount = cost = 0;
     else {

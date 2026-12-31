@@ -1,4 +1,5 @@
 import type { Trade } from "@/lib/purchases";
+import { nameTrade } from "@/lib/spent";
 
 /** The heads of the table of purchases and sales. An import reads the same ones. */
 const HEADS = [
@@ -31,18 +32,21 @@ function cell(value: string | number | null): string {
 
 /** Purchases and sales as a plain file, which can be imported again. */
 export function writeCsv(trades: Trade[]): string {
-  const rows = trades.map(({ coin, kind, isReward, boughtOn, amount, paidUsd, gainUsd, place }) => [
-    boughtOn,
-    kind === "SELL" ? "Sell" : isReward ? "Reward" : "Buy",
-    coin.symbol || coin.name,
-    amount,
-    paidUsd,
-    coin.name,
-    paidUsd / amount,
-    gainUsd,
-    coin.contract,
-    place ?? null,
-  ]);
+  const rows = trades.map((trade) => {
+    const { coin, boughtOn, amount, paidUsd, gainUsd, place } = trade;
+    return [
+      boughtOn,
+      nameTrade(trade),
+      coin.symbol || coin.name,
+      amount,
+      paidUsd,
+      coin.name,
+      paidUsd / amount,
+      gainUsd,
+      coin.contract,
+      place ?? null,
+    ];
+  });
   // The mark in front tells Excel that names can have any letter in them.
   return `\uFEFF${[HEADS, ...rows].map((row) => row.map(cell).join(",")).join("\r\n")}\r\n`;
 }
@@ -59,8 +63,8 @@ export interface YearOfSales {
 /** What sales brought in, by year, the latest first. */
 export function salesByYear(trades: Trade[]): YearOfSales[] {
   const years = new Map<number, YearOfSales>();
-  for (const { kind, boughtOn, paidUsd, gainUsd } of trades) {
-    if (kind !== "SELL") continue;
+  for (const { kind, spentAs, boughtOn, paidUsd, gainUsd } of trades) {
+    if (kind !== "SELL" || spentAs === "gift") continue;
     const year = Number(boughtOn.slice(0, 4));
     const sum = years.get(year) ?? { year, sales: 0, receivedUsd: 0, gainUsd: 0, unknown: 0 };
     sum.sales++;

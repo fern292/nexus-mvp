@@ -2031,6 +2031,40 @@ test("someone can say where their coins are kept", async ({ page }, { project })
   await shot(page, "where-kept", project.name);
 });
 
+test("someone can say that they paid with coins or gave them away", async ({ page }, {
+  project,
+}) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "What did I spend?" }).click();
+  await expect(page.getByRole("heading", { name: "Nothing here yet" })).toBeVisible();
+
+  const add = async (what: string, verb: string, worth: string) => {
+    await page.goto("/portfolio/native");
+    await page.getByRole("button", { name: "Add a sale" }).click();
+    const form = page.getByRole("dialog");
+    await form.getByLabel("What happened to them?").selectOption(what);
+    await form.getByLabel(`How much ETH did you ${verb}?`).fill("0.01");
+    await form.getByLabel(`When did you ${verb} it?`).fill("2025-12-01");
+    await form.getByLabel(/^What was it worth that day/).fill(worth);
+    await form.getByRole("button", { name: "Save", exact: true }).click();
+    await expect(form).toBeHidden();
+  };
+  await add("I paid for something with them", "spend", "25");
+  await expect(page.getByText(/^Spent 0.01 ETH, worth \$25.00/)).toBeVisible();
+  await add("I gave them away", "give", "30");
+  await expect(page.getByText(/^Gave away 0.01 ETH, worth \$30.00/)).toBeVisible();
+
+  await page.goto("/portfolio/spent");
+  const totals = page.getByRole("region", { name: "Altogether" });
+  await expect(totals.getByText("$25.00", { exact: true })).toBeVisible();
+  await expect(totals.getByText("$30.00", { exact: true })).toBeVisible();
+  await expect(totals.getByText(/^Those coins would be worth /)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "spent", project.name);
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2207,6 +2241,7 @@ for (const pages of [
     "portfolio/year",
     "portfolio/checkup",
     "portfolio/where-kept",
+    "portfolio/spent",
   ],
   [
     "portfolio/family-sheet",

@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
+import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { TOOLS } from "@/lib/tools";
@@ -78,6 +79,7 @@ const PAGES = new Set([
   SELL_PLAN,
   LOAN_WATCH,
   INFLATION,
+  SPENT,
   WHERE_KEPT,
   "/portfolio/compare",
   "/portfolio/fees",
