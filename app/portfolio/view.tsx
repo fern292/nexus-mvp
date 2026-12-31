@@ -6,6 +6,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { LOAN_WATCH } from "@/lib/loan";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { ACCOUNTANT } from "@/lib/accountant-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
@@ -249,6 +250,9 @@ export function PortfolioView() {
             </Link>
             <Link href={SET_ASIDE} className={`${linkClass} -my-2 py-2`}>
               {tr("Money to set aside for taxes")}
+            </Link>
+            <Link href={ACCOUNTANT} className={`${linkClass} -my-2 py-2`}>
+              {tr("A folder for your accountant")}
             </Link>
             <Link href={SPENT} className={`${linkClass} -my-2 py-2`}>
               {tr("What did I spend?")}

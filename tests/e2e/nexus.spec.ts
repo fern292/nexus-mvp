@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { strFromU8, unzipSync } from "fflate";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import writeExcelFile from "write-excel-file/node";
@@ -2167,6 +2169,32 @@ test("someone sees how much to set aside for taxes", async ({ page }, { project 
   await expect(year.getByText(/^€[\d,]+\.\d\d$/).first()).toBeVisible();
 });
 
+test("someone downloads a folder for their accountant", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio/taxes");
+  await page.getByRole("link", { name: "A folder for your accountant" }).click();
+  const button = page.getByRole("link", { name: /^Download the folder for \d{4}$/ });
+  await expect(button).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "accountant", project.name);
+  const waiting = page.waitForEvent("download");
+  await button.click();
+  const file = await waiting;
+  expect(file.suggestedFilename()).toMatch(/^folioheron-for-accountant-\d{4}\.zip$/);
+
+  // The page in it opens on its own, without a connection.
+  const files = unzipSync(readFileSync(await file.path()));
+  await page.context().setOffline(true);
+  await page.setContent(strFromU8(files["1-read-me-first.html"]));
+  await expect(
+    page.getByRole("heading", { name: /^Crypto records for the tax year/ })
+  ).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What is missing" })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "accountant-page", project.name);
+});
+
 test("anyone can practice with pretend money", async ({ page }, { project }) => {
   await page.goto("/market/practice");
   const total = page.getByRole("region", { name: "Your practice total" });
@@ -2391,6 +2419,7 @@ for (const pages of [
     "portfolio/loans",
     "portfolio/fixing",
     "portfolio/set-aside",
+    "portfolio/accountant",
     "portfolio/inflation",
     "portfolio/targets",
     "portfolio/compare",

@@ -4216,4 +4216,62 @@ export const es: Words = {
     "No hay precio para esta moneda ahora mismo. Inténtalo de nuevo en un minuto.",
   "Your practice coins and trades go away, and you get {0} of pretend money again. Your real coins stay as they are.":
     "Tus monedas y operaciones de práctica se borran, y vuelves a tener {0} de mentira. Tus monedas reales se quedan como están.",
+  "A folder for your accountant": "Una carpeta para tu contador",
+  "Your tax report and all records in one download.":
+    "Tu informe fiscal y todos tus registros en una sola descarga.",
+  "One download with everything they need for a tax year.":
+    "Una sola descarga con todo lo que necesita para un año fiscal.",
+  "Where do you pay taxes?": "¿Dónde pagas impuestos?",
+  "Nothing to hand over yet": "Todavía no hay nada que entregar",
+  "You have no sales or rewards written down, so there is nothing to report. Come back after your first sale.":
+    "No tienes ventas ni recompensas anotadas, así que no hay nada que declarar. Vuelve después de tu primera venta.",
+  "One thing in your records needs fixing first, or the report may be wrong. <0>See what</0>":
+    "Primero hay que corregir una cosa en tus registros, o el informe puede estar mal. <0>Ver qué</0>",
+  "Some things in your records need fixing first, or the report may be wrong. <0>See what</0>":
+    "Primero hay que corregir algunas cosas en tus registros, o el informe puede estar mal. <0>Ver qué</0>",
+  "What is in this folder": "Qué hay en esta carpeta",
+  "A page to read first, with the totals, how they were worked out and what is missing.":
+    "Una página para leer primero, con los totales, cómo se calcularon y qué falta.",
+  "The tax report for Excel, with each sale and reward of that year.":
+    "El informe fiscal para Excel, con cada venta y recompensa de ese año.",
+  "Every purchase, sale and move of all years for Excel.":
+    "Todas las compras, ventas y traslados de todos los años para Excel.",
+  "Download the folder for {0}": "Descargar la carpeta de {0}",
+  "Before you send it": "Antes de enviarla",
+  "It is a zip file. Open it and look through it yourself first. Your accountant can open it the same way.":
+    "Es un archivo zip. Ábrelo y revísalo tú primero. Tu contador puede abrirlo de la misma forma.",
+  "What you have now isn't in it, and neither are your name or email address. It does show what you paid and received, and the names you gave your wallets.":
+    "No incluye lo que tienes ahora, ni tu nombre ni tu correo. Sí muestra lo que pagaste y recibiste, y los nombres que diste a tus billeteras.",
+  "Email isn't private. If your accountant has a safe place to upload files, use that.":
+    "El correo no es privado. Si tu contador tiene un lugar seguro para subir archivos, úsalo.",
+  "Nobody needs your recovery phrase or passwords to do your taxes. Never give them away.":
+    "Nadie necesita tu frase de recuperación ni tus contraseñas para hacer tus impuestos. Nunca las des.",
+  "{0}: some of what there is now has no purchase written down.":
+    "{0}: parte de lo que hay ahora no tiene una compra anotada.",
+  "{0}: {1} more was sold than bought before it, so the gain can look too high.":
+    "{0}: se vendió {1} más de lo comprado antes, así que la ganancia puede parecer demasiado alta.",
+  "{0}: the purchases and sales leave {1} more than there is.":
+    "{0}: las compras y ventas dejan {1} más de lo que hay.",
+  "{0}: {1} is written down as bought for nothing.": "{0}: {1} figura como comprado gratis.",
+  "Crypto records for the tax year {0}": "Registros de criptomonedas del año fiscal {0}",
+  "Made with Folioheron on {0}.": "Hecho con Folioheron el {0}.",
+  "All amounts are in US dollars.": "Todas las cantidades están en dólares estadounidenses.",
+  "Received for what was sold": "Recibido por lo vendido",
+  "What that had cost": "Lo que eso había costado",
+  "This is before any allowance, exemption or discount.":
+    "Esto es antes de cualquier mínimo exento, exención o descuento.",
+  "The cost isn't known for some of what was sold, so it isn't in the gain.":
+    "No se conoce el costo de parte de lo vendido, así que no está en la ganancia.",
+  "The sales and rewards of this tax year, line by line.":
+    "Las ventas y recompensas de este año fiscal, línea por línea.",
+  "Every purchase, sale and move of all years, in US dollars, to check the report against.":
+    "Todas las compras, ventas y traslados de todos los años, en dólares, para comprobar el informe.",
+  "The headings in both files are in English.":
+    "Los encabezados de ambos archivos están en inglés.",
+  "What is missing": "Qué falta",
+  "Folioheron found nothing missing in the records it has.":
+    "Folioheron no encontró nada que falte en los registros que tiene.",
+  "Wallets and exchanges that were never added to Folioheron aren't in here.":
+    "Las billeteras y plataformas que nunca se agregaron a Folioheron no están aquí.",
+  "How this was worked out": "Cómo se calculó esto",
 };

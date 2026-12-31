@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { strFromU8, unzipSync } from "fflate";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prisma } from "@/lib/prisma";
 import { createUser, DEMO_ADDRESS, fake, LINK, setUpTestWorld } from "../support/setup";
@@ -652,6 +653,33 @@ describe("purchases", () => {
 
     session.user = { id: (await createUser(FRIEND)).id, isDemo: false };
     expect(readTradeFile(await (await download(request("/?as=csv"))).text()).trades).toEqual([]);
+  });
+
+  it("go to an accountant in one file, without what someone has now", async () => {
+    await answer(buy(request("/", { ...first, amount: "10", paidUsd: "50" })), 201);
+    const sale = { ...first, kind: "SELL", boughtOn: "2025-01-01", amount: "4", paidUsd: "30" };
+    await answer(buy(request("/", sale)), 201);
+    const folder = await download(request("/?as=accountant&year=2025&method=first"));
+    expect(folder.status).toBe(200);
+    expect(folder.headers.get("content-type")).toBe("application/zip");
+    expect(folder.headers.get("content-disposition")).toContain("for-accountant-2025.zip");
+    const files = unzipSync(new Uint8Array(await folder.arrayBuffer()));
+    expect(Object.keys(files)).toEqual([
+      "1-read-me-first.html",
+      "2-folioheron-us-taxes-2025.xlsx",
+      "3-all-purchases-and-sales.xlsx",
+    ]);
+    const readme = strFromU8(files["1-read-me-first.html"]);
+    expect(readme).toContain("Crypto records for the tax year 2025");
+    // 4 of the 10 had cost $20, and brought in $30.
+    for (const amount of ["$30.00", "$20.00", "+$10.00"]) expect(readme).toContain(amount);
+    const book = strFromU8(unzipSync(files["3-all-purchases-and-sales.xlsx"])["xl/workbook.xml"]);
+    expect(book).toContain("Purchases and sales");
+    expect(book).not.toContain("Holdings");
+
+    const uk = await download(request("/?as=accountant&year=2024&method=uk"));
+    expect(uk.status).toBe(200);
+    expect(uk.headers.get("content-disposition")).toContain("for-accountant-2024-25.zip");
   });
 
   it("are compared with the same dollars in Bitcoin, Ethereum and shares", async () => {

@@ -38,6 +38,7 @@ const PAGES = [
     "portfolio/spent",
     "portfolio/fixing",
     "portfolio/set-aside",
+    "portfolio/accountant",
   ],
   [
     "portfolio/checkup",

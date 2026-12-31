@@ -37,6 +37,7 @@ import {
   SWAP_NOTE,
   type TaxMethod,
 } from "@/lib/tax-report";
+import { ACCOUNTANT } from "@/lib/accountant-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { useTaxMethod } from "@/lib/use-tax-method";
 
@@ -901,6 +902,9 @@ export function TaxView() {
         </Link>
         <Link href={SET_ASIDE} className={linkClass}>
           {tr("How much should I set aside?")}
+        </Link>
+        <Link href={ACCOUNTANT} className={linkClass}>
+          {tr("A folder for your accountant")}
         </Link>
         {report && report.years.length > 0 && (
           <a

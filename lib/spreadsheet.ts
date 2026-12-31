@@ -85,51 +85,57 @@ async function listHoldings(userId: string) {
   });
 }
 
+const holdingSheet = (holdings: Awaited<ReturnType<typeof listHoldings>>) => ({
+  sheet: "Holdings",
+  stickyRowsCount: 1,
+  columns: widths(26, 10, 22, 18, 16, 16, 16, 16, 10, 48),
+  data: [
+    head(
+      "Name",
+      "Coin",
+      "Where",
+      "Amount",
+      "Price (USD)",
+      "Value (USD)",
+      "Cost (USD)",
+      "Gain (USD)",
+      "Gain %",
+      "Contract"
+    ),
+    ...holdings.map(({ gain, ...h }) => [
+      text(h.name),
+      text(h.symbol),
+      text(h.place),
+      number(h.amount, COINS),
+      number(h.priceUsd, PRICE),
+      number(h.valueUsd, DOLLARS),
+      number(gain && gain.costUsd, DOLLARS),
+      number(gain && gain.gainUsd, DOLLARS),
+      number(gain && gain.gainPercent !== null ? gain.gainPercent / 100 : null, "0.00%"),
+      text(h.contract),
+    ]),
+  ],
+});
+
 /** Everything someone has, bought and sold, as an Excel file. */
 export async function writeSpreadsheet(userId: string): Promise<Buffer> {
-  const [holdings, trades, moves] = await Promise.all([
-    listHoldings(userId),
-    listTrades(userId),
-    listMoves(userId),
-  ]);
+  const [holdings, sheets] = await Promise.all([listHoldings(userId), tradeSheets(userId)]);
+  return writeExcelFile([holdingSheet(holdings), ...sheets]).toBuffer();
+}
+
+/** The same without what someone has now, which is nobody else's business. */
+export const writeTrades = async (userId: string): Promise<Buffer> =>
+  writeExcelFile(await tradeSheets(userId)).toBuffer();
+
+async function tradeSheets(userId: string) {
+  const [trades, moves] = await Promise.all([listTrades(userId), listMoves(userId)]);
   const notes = [
     "Gains use the average price of all the coins you had of that kind when you sold.",
     "Some countries want another method for taxes. For the United States, Folioheron has a tax report of its own.",
     "A sale only counts towards the gain as far as the purchases before it are written down.",
     "This is a record to help you, not tax advice.",
   ];
-  return writeExcelFile([
-    {
-      sheet: "Holdings",
-      stickyRowsCount: 1,
-      columns: widths(26, 10, 22, 18, 16, 16, 16, 16, 10, 48),
-      data: [
-        head(
-          "Name",
-          "Coin",
-          "Where",
-          "Amount",
-          "Price (USD)",
-          "Value (USD)",
-          "Cost (USD)",
-          "Gain (USD)",
-          "Gain %",
-          "Contract"
-        ),
-        ...holdings.map(({ gain, ...h }) => [
-          text(h.name),
-          text(h.symbol),
-          text(h.place),
-          number(h.amount, COINS),
-          number(h.priceUsd, PRICE),
-          number(h.valueUsd, DOLLARS),
-          number(gain && gain.costUsd, DOLLARS),
-          number(gain && gain.gainUsd, DOLLARS),
-          number(gain && gain.gainPercent !== null ? gain.gainPercent / 100 : null, "0.00%"),
-          text(h.contract),
-        ]),
-      ],
-    },
+  return [
     {
       sheet: "Purchases and sales",
       stickyRowsCount: 1,
@@ -198,7 +204,7 @@ export async function writeSpreadsheet(userId: string): Promise<Buffer> {
         ...notes.map((note) => [text(note)]),
       ],
     },
-  ]).toBuffer();
+  ];
 }
 
 /** What came in as rewards, on a sheet of its own when there were any. */

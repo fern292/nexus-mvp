@@ -6,6 +6,7 @@ import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { ACCOUNTANT } from "@/lib/accountant-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
@@ -299,6 +300,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: "/portfolio/taxes",
         name: "Tax report",
         about: "Your sales of a year, ready for your tax return.",
+      },
+      {
+        href: ACCOUNTANT,
+        name: "A folder for your accountant",
+        about: "Your tax report and all records in one download.",
       },
       {
         href: "/portfolio/history",

@@ -110,6 +110,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   (`lib/last-visit.ts`). When someone was here is only kept in their own browser.
 - **Money to set aside for taxes:** `/portfolio/set-aside` estimates what the sales and rewards of this and the last tax year may cost, by the rules
   of the tax report (`lib/set-aside.ts`). People type their own tax rate, which only their browser keeps.
+- **A folder for your accountant:** `/portfolio/accountant` downloads a zip with the tax report of a year, all purchases and sales, and a page
+  that explains them and says what is missing (`lib/write-folder.ts`). What someone has now isn't in it.
 - **What needs fixing?** `/portfolio/fixing` lists what is missing in someone's records or doesn't add up, such as coins without a purchase
   (`lib/gaps.ts`), each with a button that leads to where it is put right.
 - **What did I spend?** `/portfolio/spent` lists coins someone paid with or gave away, with what they were worth then and would be now
