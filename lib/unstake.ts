@@ -6,7 +6,7 @@ export interface Unstaking {
   id: string;
   /** A name, which is the same in every language. */
   name: string;
-  tone: "good" | "careful" | "stop";
+  tone: "good" | "careful";
   /** In English, which is also the key of each translation. */
   wait: string;
   text: string;
@@ -17,7 +17,7 @@ export const UNSTAKING: Unstaking[] = [
   {
     id: "eth",
     name: "Ethereum (ETH)",
-    tone: "stop",
+    tone: "careful",
     wait: "From a few days to several weeks",
     text: "Everyone who wants out waits in one line. At the end of December 2026 it took about four weeks, and it was only a few days in some months before.",
     source: "https://www.validatorqueue.com/",
@@ -49,7 +49,7 @@ export const UNSTAKING: Unstaking[] = [
   {
     id: "atom",
     name: "Cosmos (ATOM)",
-    tone: "stop",
+    tone: "careful",
     wait: "21 days",
     text: "You earn nothing during that time, and can't sell either.",
     source: "https://docs.cosmos.network/hub/latest/delegators/delegator-faq",
@@ -57,7 +57,7 @@ export const UNSTAKING: Unstaking[] = [
   {
     id: "avax",
     name: "Avalanche (AVAX)",
-    tone: "stop",
+    tone: "careful",
     wait: "Until the day you chose",
     text: "You pick the end when you start, between two weeks and a year. There is no way out before.",
     source: "https://build.avax.network/docs/primary-network/validate/how-to-stake",
