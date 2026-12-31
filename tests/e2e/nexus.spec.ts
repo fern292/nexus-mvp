@@ -3139,6 +3139,29 @@ test("anyone sees when a lender would sell their coins", async ({ page }, { proj
   await expect(page.getByText(/^Type a number in every field/)).toBeVisible();
 });
 
+test("anyone checks whether an offer is a scam", async ({ page }, { project }) => {
+  const sent: string[] = [];
+  await page.goto("/market/scam-check");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer.getByRole("heading", { name: "Tick everything that fits" })).toBeVisible();
+  page.on("request", (r) => sent.push(r.postData() ?? ""));
+  await page.getByLabel("I have to decide quickly").check();
+  await expect(answer.getByRole("heading", { name: "Be careful" })).toBeVisible();
+  await page.getByLabel("It comes from someone I only know online").check();
+  await expect(answer.getByRole("heading", { name: "This looks like a scam" })).toBeVisible();
+  await page.getByLabel(/^Someone asks for my recovery phrase/).check();
+  await expect(answer.getByRole("heading", { name: /^Stop\. This is almost/ })).toBeVisible();
+  if (project.name === "phone") {
+    await page.getByRole("link", { name: /See why$/ }).click();
+    await expect(answer.getByRole("heading")).toBeInViewport();
+  }
+  await expectNoSidewaysScroll(page);
+  await shot(page, "scam-check", project.name);
+  expect(sent.join()).not.toMatch(/hurry|stranger|phrase/);
+  await answer.getByRole("button", { name: "Start again" }).click();
+  await expect(page.getByRole("checkbox", { checked: true })).toHaveCount(0);
+});
+
 test("anyone finds a tool among all of them", async ({ page }, { project }) => {
   await page.goto("/");
   await page.getByRole("main").getByRole("link", { name: "All tools" }).click();

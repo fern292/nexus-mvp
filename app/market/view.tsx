@@ -39,6 +39,7 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
 import { LOAN } from "@/lib/loan";
 import { MONTHS } from "@/lib/months";
+import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
@@ -146,6 +147,7 @@ const MORE = [
   [RECORDS, "How far from their record?"],
   [COINS_TO_COME, "Which coins have many more to come?"],
   [HOW_BUMPY, "How bumpy is a coin?"],
+  [SCAM_CHECK, "Is this a crypto scam?"],
   [CHECK_ADDRESS, "Check an address before you send"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

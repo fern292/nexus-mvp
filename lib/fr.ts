@@ -3624,4 +3624,90 @@ export const fr: Words = {
   "{0} of all {1} isn't made yet.": "{0} de tout {1} n'est pas encore créé.",
   "When new coins reach the market faster than people buy them, the price tends to fall.":
     "Quand de nouvelles cryptos arrivent sur le marché plus vite que les gens n'en achètent, le prix a tendance à baisser.",
+  "Is this a crypto scam?": "Est-ce une arnaque crypto ?",
+  "Got a message, a call or an offer about crypto that you aren't sure about? Tick what fits, and see right away whether it looks like a scam and what to do now.":
+    "Vous avez reçu un message, un appel ou une offre sur la crypto et vous avez un doute ? Cochez ce qui correspond et voyez tout de suite si cela ressemble à une arnaque et quoi faire.",
+  "For a message, a call, a website or an offer you aren't sure about":
+    "Pour un message, un appel, un site ou une offre qui vous fait douter",
+  "Tick what fits a message, call or offer, and see whether to stay away.":
+    "Cochez ce qui correspond à un message, un appel ou une offre et voyez s'il faut vous en éloigner.",
+  "What fits?": "Qu'est-ce qui correspond ?",
+  "What you tick stays on this device.": "Ce que vous cochez reste sur cet appareil.",
+  "Start again": "Recommencer",
+  "Stop. This is almost certainly a scam": "Stop. C'est presque certainement une arnaque",
+  "Don't pay, don't answer and don't click on anything. This is why:":
+    "Ne payez pas, ne répondez pas et ne cliquez sur rien. Voici pourquoi :",
+  "This looks like a scam": "Cela ressemble à une arnaque",
+  "Several signs come together here. Don't do anything until you talked with someone you trust.":
+    "Plusieurs signes se réunissent ici. Ne faites rien avant d'en avoir parlé à une personne de confiance.",
+  "Be careful": "Soyez prudent",
+  "This can be innocent, but many scams start this way.":
+    "Cela peut être anodin, mais beaucoup d'arnaques commencent ainsi.",
+  "Tick everything that fits": "Cochez tout ce qui correspond",
+  "If nothing does, that is a good sign but no proof. If something feels wrong, wait and ask someone you trust.":
+    "Si rien ne correspond, c'est bon signe, mais pas une preuve. Si quelque chose vous gêne, attendez et demandez à une personne de confiance.",
+  "If you already paid or shared something": "Si vous avez déjà payé ou partagé quelque chose",
+  "Stop paying, also when they say that one last payment frees your money.":
+    "Arrêtez de payer, même si l'on vous dit qu'un dernier paiement débloquera votre argent.",
+  "If someone has your recovery phrase, move what is left to a new wallet with a new phrase right away.":
+    "Si quelqu'un a votre phrase de récupération, déplacez tout de suite ce qui reste vers un nouveau portefeuille avec une nouvelle phrase.",
+  "Call your bank and your exchange. A payment that hasn't gone through yet can sometimes be stopped.":
+    "Appelez votre banque et votre plateforme. Un paiement qui n'est pas encore passé peut parfois être arrêté.",
+  "Keep the messages and addresses, and report it to the police. It happens to careful people too.":
+    "Gardez les messages et les adresses, et signalez-le à la police. Cela arrive aussi aux personnes prudentes.",
+  "Someone asks for my recovery phrase, my secret key or a code I got":
+    "Quelqu'un me demande ma phrase de récupération, ma clé secrète ou un code que j'ai reçu",
+  "Whoever has these can take everything. No company, wallet maker or helper ever needs them.":
+    "Celui qui les a peut tout prendre. Aucune entreprise, aucun fabricant de portefeuille ni assistant n'en a jamais besoin.",
+  "I have to send coins first, and will get more back":
+    "Je dois d'abord envoyer des cryptos, et j'en recevrai davantage",
+  "Nobody gives away money like this. What you send is gone, and nothing comes back.":
+    "Personne ne donne de l'argent ainsi. Ce que vous envoyez est perdu, et rien ne revient.",
+  "A profit is promised, or they say I can't lose":
+    "On promet un gain, ou on dit que je ne peux pas perdre",
+  "Prices go up and down, and nobody can promise a profit. Only scams do.":
+    "Les prix montent et descendent, et personne ne peut promettre un gain. Seules les arnaques le font.",
+  "I have to pay a fee or a tax before I can take my money out":
+    "Je dois payer des frais ou une taxe avant de pouvoir retirer mon argent",
+  "The money on the screen isn't real. After this fee there is always another one.":
+    "L'argent affiché à l'écran n'est pas réel. Après ces frais, il y en a toujours d'autres.",
+  "They say my account is in danger, and I must move my coins or let them see my screen":
+    "On me dit que mon compte est en danger et que je dois déplacer mes cryptos ou partager mon écran",
+  "A real bank, exchange or police officer never asks for this. Hang up, and call the number on their own website.":
+    "Une vraie banque, plateforme ou un vrai policier ne demande jamais cela. Raccrochez et appelez le numéro indiqué sur leur propre site.",
+  "They offer to get back coins I lost, for a fee":
+    "On propose de récupérer des cryptos que j'ai perdues, contre des frais",
+  "This is a second scam, aimed at people who were robbed before. Nobody can undo a crypto payment.":
+    "C'est une deuxième arnaque, qui vise des personnes déjà volées. Personne ne peut annuler un paiement en crypto.",
+  "I have to pay a fine, a bill or bail with crypto, or at a crypto machine":
+    "Je dois payer une amende, une facture ou une caution en crypto, ou à un distributeur crypto",
+  "No tax office, court, police or power company asks for crypto.":
+    "Aucun service des impôts, tribunal, policier ou fournisseur d'électricité ne demande de crypto.",
+  "It comes from someone I only know online":
+    "Cela vient de quelqu'un que je ne connais qu'en ligne",
+  "Many scammers chat kindly for weeks or months before they bring up money.":
+    "Beaucoup d'escrocs discutent gentiment pendant des semaines ou des mois avant de parler d'argent.",
+  "I have to decide quickly": "Je dois décider vite",
+  "Hurry keeps you from asking someone else. A good offer is still there tomorrow.":
+    "La précipitation vous empêche de demander conseil. Une bonne offre sera encore là demain.",
+  "They tell me not to talk about it with my family or bank":
+    "On me dit de ne pas en parler à ma famille ni à ma banque",
+  "Whoever asks this knows that others would see through it.":
+    "Celui qui demande cela sait que d'autres verraient clair dans son jeu.",
+  "A famous person or a company seems to recommend it":
+    "Une célébrité ou une entreprise semble le recommander",
+  "Faces, voices and whole videos are easy to fake, and so are accounts with many followers.":
+    "Les visages, les voix et des vidéos entières sont faciles à truquer, tout comme les comptes très suivis.",
+  "It came with a link, a file or a QR code I didn't ask for":
+    "C'est arrivé avec un lien, un fichier ou un QR code que je n'ai pas demandé",
+  "It can lead to a copy of a real website that takes what you type. Type the address yourself instead.":
+    "Cela peut mener à une copie d'un vrai site qui vole ce que vous tapez. Tapez plutôt l'adresse vous-même.",
+  "I won something, or coins I never bought showed up":
+    "J'ai gagné quelque chose, ou des cryptos que je n'ai jamais achetées sont apparues",
+  "It is bait. Whatever you do to collect it can give them your coins.":
+    "C'est un appât. Ce que vous faites pour le récupérer peut leur donner vos cryptos.",
+  "It is an easy job that is paid in crypto": "C'est un travail facile payé en crypto",
+  "First you are paid a little, and then you have to put in money of your own.":
+    "On vous paie d'abord un peu, puis vous devez mettre votre propre argent.",
+  "See why": "Voir pourquoi",
 };

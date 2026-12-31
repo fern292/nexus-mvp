@@ -4,8 +4,8 @@ import { notFound } from "next/navigation";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass } from "@/components/styles";
 import { PageHeader } from "@/components/ui";
-import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
+import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
 import { NETWORK_FEES } from "@/lib/fee-list";
 import { STABLECOINS } from "@/lib/stable-list";
@@ -21,8 +21,8 @@ const NOW: Record<string, { href: string; label: string }> = {
     label: "What does it cost to send right now?",
   },
   "how-to-spot-a-crypto-scam": {
-    href: CHECK_ADDRESS,
-    label: "Check an address before you send",
+    href: SCAM_CHECK,
+    label: "Is this a crypto scam?",
   },
   "what-is-bitcoin": { href: HALVING, label: "When is the next Bitcoin halving?" },
   "what-is-staking": { href: STAKING, label: "Staking calculator" },

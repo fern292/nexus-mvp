@@ -46,8 +46,11 @@ describe("looking for one", () => {
   });
 
   it("does without accents, and knows English next to another language", () => {
-    expect(names("estafa direccion", "es")).toEqual(["Check an address before you send"]);
-    expect(names("scam", "es")).toEqual(["Check an address before you send"]);
+    expect(names("equivocada direccion", "es")).toEqual(["Check an address before you send"]);
+    expect(names("scam", "es")).toEqual([
+      "Is this a crypto scam?",
+      "Check an address before you send",
+    ]);
     expect(names("impots", "fr")).toContain("Tax report");
   });
 });

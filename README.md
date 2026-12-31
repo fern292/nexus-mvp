@@ -168,6 +168,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   `lib/halving.ts` has the arithmetic, and the newest block is read every ten minutes while someone looks.
 - **How bumpy is a coin?** `/market/how-bumpy` has the best and worst day of any coin in the last year, its deepest fall, and how much
   it moves on a usual day next to Bitcoin. It goes by one price a day. `/market/how-bumpy/solana` is about Solana.
+- **Is this a scam?** `/market/scam-check` has a list of signs to tick for a message, call or offer (`lib/scam-signs.ts`). One sure sign is enough for
+  "stop", and two of the others for "this looks like a scam". What someone ticks never leaves the browser.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of
   someone's own wallets, the contract of a token or one nobody has the key to, and compares two addresses letter by letter. It warns about
   one that only begins and ends like a known one. `lib/read-address.ts` does all of it in the browser, and the address is never sent.

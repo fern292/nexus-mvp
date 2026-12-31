@@ -16,6 +16,7 @@ import { HOW_BUMPY } from "@/lib/bumps";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { HALVING } from "@/lib/halving";
 import { MONTHS } from "@/lib/months";
+import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
@@ -60,6 +61,7 @@ const PAGES = new Set([
   LOAN,
   HOW_BUMPY,
   CHECK_ADDRESS,
+  SCAM_CHECK,
   "/portfolio",
   CHECKUP,
   CRASHES,

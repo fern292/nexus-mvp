@@ -14,6 +14,7 @@ import { COINS_TO_COME } from "@/lib/supply-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
+import { SCAM_CHECK } from "@/lib/scam-signs";
 import { STAKING } from "@/lib/staking";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
@@ -49,6 +50,7 @@ const PAGES = [
   MONTHS,
   HOW_BUMPY,
   CHECK_ADDRESS,
+  SCAM_CHECK,
   "/market/famous-wallets",
   "/market/big-moves",
   "/guides",
