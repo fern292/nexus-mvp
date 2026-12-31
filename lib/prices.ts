@@ -1,3 +1,4 @@
+import { fetchKept } from "@/lib/fetch-kept";
 import type { Range } from "@/lib/history";
 import { owedCoin } from "@/lib/networks";
 import { NATIVE } from "@/lib/tokens";
@@ -26,11 +27,7 @@ const toCoin = (contract: string) =>
       : `ethereum:${contract.toLowerCase()}`;
 
 async function getJson<T>(path: string, maxAgeSeconds = 60): Promise<T> {
-  const res = await fetch(`${baseUrl()}${path}`, {
-    headers: { Accept: "application/json" },
-    next: { revalidate: maxAgeSeconds },
-    signal: AbortSignal.timeout(8_000),
-  });
+  const res = await fetchKept(`${baseUrl()}${path}`, maxAgeSeconds, { Accept: "application/json" });
   if (!res.ok) throw new Error(`Price API answered HTTP ${res.status}`);
   return (await res.json()) as T;
 }

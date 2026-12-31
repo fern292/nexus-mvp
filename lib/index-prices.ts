@@ -1,3 +1,5 @@
+import { fetchKept } from "@/lib/fetch-kept";
+
 const baseUrl = () => process.env.INDEX_API_URL || "https://api.stlouisfed.org";
 const DAY_MS = 24 * 60 * 60 * 1000;
 /** Shares aren't traded in weekends and on holidays. Longer than this without a price is a gap. */
@@ -44,10 +46,8 @@ async function askFor(series: string): Promise<Observation[]> {
     file_type: "json",
     api_key: process.env.FRED_API_KEY ?? "",
   });
-  const res = await fetch(`${baseUrl()}/fred/series/observations?${params}`, {
-    next: { revalidate: 6 * 60 * 60 },
-    signal: AbortSignal.timeout(20_000),
-  });
+  const url = `${baseUrl()}/fred/series/observations?${params}`;
+  const res = await fetchKept(url, 6 * 60 * 60, {}, 20_000);
   if (!res.ok) throw new Error(`The index service answered HTTP ${res.status}`);
   return (await res.json()).observations ?? [];
 }
