@@ -2660,6 +2660,9 @@ test("a visitor sees who may take coins out of a wallet", async ({ page }, { pro
   // All wallets on one page.
   await page.getByRole("link", { name: "Which apps can still move my coins?" }).click();
   await expect(page.getByText("3 permissions are worth a look.")).toBeVisible();
+  // Also when nothing was looked up before, where each wallet waits for the one above it.
+  await page.reload();
+  await expect(page.getByText("3 permissions are worth a look.")).toBeVisible();
   await expect(page.getByText("A personal address may take your coins.")).toBeVisible();
   await expect(page.getByText("Folioheron found nobody")).toBeVisible();
   await expectNoSidewaysScroll(page);

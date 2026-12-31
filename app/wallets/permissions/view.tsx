@@ -13,16 +13,14 @@ import { askPermissions, isUrgent, isWhole } from "@/lib/permission-notes";
 function Wallets({ wallets }: { wallets: Wallet[] }) {
   const tr = useTr();
   const queryClient = useQueryClient();
+  const isAnswered = (id: string) =>
+    (queryClient.getQueryState(askPermissions(id).queryKey)?.status ?? "pending") !== "pending";
   const answers = useQueries({
+    // One after the other, as each asks every network about everything that wallet did. Not
+    // "enabled" as a function: the next one would never notice that its turn has come.
     queries: wallets.map(({ id }, i) => ({
       ...askPermissions(id),
-      // One after the other, as each asks every network about everything that wallet did.
-      enabled: () => {
-        const before = wallets[i - 1];
-        if (!before) return true;
-        const { queryKey } = askPermissions(before.id);
-        return (queryClient.getQueryState(queryKey)?.status ?? "pending") !== "pending";
-      },
+      enabled: i === 0 || isAnswered(wallets[i - 1].id),
     })),
   });
   const done = answers.filter((a) => !a.isPending).length;
