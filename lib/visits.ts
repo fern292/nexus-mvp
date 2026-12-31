@@ -10,6 +10,7 @@ import { marketCoins } from "@/lib/market-data";
 import { prisma } from "@/lib/prisma";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
+import { SELL_PLAN } from "@/lib/sell-plan";
 import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
 import { HOW_BUMPY } from "@/lib/bumps";
@@ -66,6 +67,7 @@ const PAGES = new Set([
   CHECKUP,
   CRASHES,
   TIMING,
+  SELL_PLAN,
   "/portfolio/compare",
   "/portfolio/fees",
   "/portfolio/history",

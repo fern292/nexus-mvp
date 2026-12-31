@@ -64,7 +64,10 @@ it("brings everything back as it was, also in another demo", async () => {
   const plan = { contract: LINK, name: "Chainlink", usd: 50, every: "month" };
   const startsAt = new Date("2026-01-31T09:00:00Z");
   await prisma.buyingPlan.create({ data: { ...plan, userId: id, startsAt, nextAt: startsAt } });
+  const step = { contract: LINK, name: "Chainlink", symbol: "LINK", price: 90, amount: 2 };
+  await prisma.sellStep.create({ data: { ...step, userId: id, toldAt: startsAt } });
   const backup = await backUp();
+  expect(backup.sells).toEqual([{ ...step, toldAt: startsAt.toISOString() }]);
   expect(backup.moves).toHaveLength(1);
   expect(backup.plans).toEqual([{ ...plan, startsAt: startsAt.toISOString() }]);
   expect(backup.goal).toMatchObject({ isReached: false });
@@ -92,9 +95,10 @@ it("brings everything back as it was, also in another demo", async () => {
     walletHistory: undefined,
     goal: undefined,
     plans: undefined,
+    sells: undefined,
   };
   expect((await post(old, true)).status).toBe(200);
-  expect(await backUp()).toMatchObject({ moves: [], goal: null, plans: [] });
+  expect(await backUp()).toMatchObject({ moves: [], goal: null, plans: [], sells: [] });
 
   await openDemo(OTHER);
   expect((await post(backup, true)).status).toBe(200);
@@ -137,6 +141,8 @@ it("refuses files that are damaged or from somewhere else, and changes nothing",
       ...own,
       plans: [{ contract: LINK, name: "", usd: 5, every: "week", startsAt: "0001-01-01" }],
     },
+    { ...own, sells: [{ contract: LINK, name: "", symbol: "", price: 0, amount: 1 }] },
+    { ...own, sells: [{ contract: LINK, name: "", symbol: "", price: 1, amount: 1, toldAt: 5 }] },
     { ...own, trades: [{ ...trade, portfolio: 7 }] },
     { ...own, trades: [{ ...trade, contract: "../../evil" }] },
     { ...own, trades: [{ ...trade, amount: -1 }] },

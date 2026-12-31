@@ -1952,6 +1952,36 @@ test("someone can see what buying regularly would have made", async ({ page }, {
   await expect(page.getByText("$100.00 of Chainlink, every month")).toHaveCount(0);
 });
 
+test("someone can plan at which prices to sell", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Selling plan" }).click();
+  await expect(page.getByRole("heading", { name: "Selling plan", level: 1 })).toBeVisible();
+  await page
+    .getByRole("combobox", { name: "Coin", exact: true })
+    .selectOption({ label: "Chainlink" });
+  const price = page.getByLabel("Sell at, in US dollars");
+  await price.fill("0.01");
+  await expect(page.getByText(/^Choose a price above/)).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add", exact: true })).toBeDisabled();
+  await price.fill("5,000");
+  await expect(page.getByText(/^That is .* LINK, for .* at that price\.$/)).toBeVisible();
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const coin = page.getByRole("region", { name: "Chainlink" });
+  await expect(coin.getByText("At $5,000.00")).toBeVisible();
+  await price.fill("9000");
+  await page.getByLabel("How much of it, in %").fill("80");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(coin.getByText(/^Together this is more Chainlink than you have/)).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "sell-plan", project.name);
+  await coin.getByRole("button", { name: "Remove the price $9,000.00 for Chainlink" }).click();
+  await expect(
+    coin.getByText(/^If every price is reached, you get .* You keep .* LINK\.$/)
+  ).toBeVisible();
+});
+
 test("someone can compare two coins", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2115,6 +2145,7 @@ for (const pages of [
     "portfolio/family-sheet",
     "portfolio/crash",
     "portfolio/timing",
+    "portfolio/sell-plan",
     "portfolio/targets",
     "portfolio/compare",
     "wallets",

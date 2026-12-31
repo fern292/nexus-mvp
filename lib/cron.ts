@@ -11,6 +11,7 @@ import { getMarket, refreshTotals, save } from "@/lib/market-data";
 import { sendDueNews } from "@/lib/newsletter";
 import { sendNoteReminders } from "@/lib/notes";
 import { sendPlanReminders } from "@/lib/plans";
+import { tellSellSteps } from "@/lib/sell-steps";
 import { refreshPrices, syncWallet } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
 import { deleteOldProblems } from "@/lib/problems";
@@ -137,6 +138,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     summariesSent,
     driftAlertsSent,
     plansSent,
+    stepsTold,
     notesSent,
     rewardsAdded,
     swapsAdded,
@@ -154,6 +156,10 @@ export async function runScheduledCheck(): Promise<CronResult> {
     }),
     sendPlanReminders().catch((err) => {
       logError("[cron] Reminders failed:", err);
+      return 0;
+    }),
+    tellSellSteps().catch((err) => {
+      logError("[cron] Selling plans failed:", err);
       return 0;
     }),
     sendNoteReminders().catch((err) => {
@@ -193,7 +199,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
     alerts,
     summariesSent,
     driftAlertsSent,
-    remindersSent: plansSent + notesSent,
+    remindersSent: plansSent + stepsTold + notesSent,
     rewardsAdded,
     swapsAdded,
     newsSent,

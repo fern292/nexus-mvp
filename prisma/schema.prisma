@@ -47,6 +47,7 @@ model User {
   pushDevices   PushDevice[]
   targets       Target[]
   buyingPlans   BuyingPlan[]
+  sellSteps     SellStep[]
   notes         Note[]
 
   newsDeliveries NewsDelivery[]
@@ -80,6 +81,26 @@ model BuyingPlan {
 
   @@index([userId])
   @@index([nextAt])
+}
+
+// A price at which someone wants to sell some of a coin. Folioheron tells them, and never sells.
+model SellStep {
+  id       String    @id @default(cuid())
+  userId   String
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  contract String
+  name     String
+  symbol   String
+  // In dollars, and how many coins.
+  price    Float
+  amount   Float
+  // When its owner was told that the price was reached, which happens once.
+  toldAt   DateTime?
+
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([toldAt])
 }
 
 // A named portfolio. By hand, it holds the tokens and amounts someone typed in, whatever their

@@ -105,6 +105,9 @@ async function createOwner() {
       nextAt: new Date("2030-01-01"),
     },
   });
+  const step = await prisma.sellStep.create({
+    data: { userId, contract: LINK, name: SECRET, symbol: SECRET, price: 900, amount: 1 },
+  });
   await prisma.note.create({ data: { userId, contract: LINK, text: SECRET } });
   return {
     userId,
@@ -117,6 +120,7 @@ async function createOwner() {
       purchases: purchase.id,
       moves: move.id,
       plans: plan.id,
+      "sell-steps": step.id,
     } as Record<string, string>,
   };
 }
@@ -135,6 +139,7 @@ const everythingOf = async (userId: string) =>
         moves: true,
         notes: true,
         buyingPlans: true,
+        sellSteps: true,
         targets: true,
         marketPicks: true,
         pushDevices: true,

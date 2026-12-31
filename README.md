@@ -98,6 +98,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   between Bitcoin's highest and lowest day (`lib/crash-list.ts`). One without a price back then is counted like Ethereum, and the page says so.
 - **Did I buy at a good time?** `/portfolio/timing` puts each purchase between the lowest and highest price its coin had in that calendar year
   (`lib/buy-timing.ts`). The average counts larger purchases for more. Rewards, gifts and stablecoins aren't in it.
+- **Selling plan:** `/portfolio/sell-plan` keeps the prices at which someone wants to sell some of a coin, says what all of it would bring in, and tells them
+  once when a price is reached (`lib/sell-steps.ts`). It never sells anything.
 - **A sheet for the family:** `/portfolio/family-sheet` writes down what someone has and where, to print and keep with their papers, with advice
   for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
   anything that looks like a key or a recovery phrase is refused.

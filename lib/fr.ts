@@ -1526,8 +1526,8 @@ export const fr: Words = {
   Worth: "Vaut",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Du {0} à maintenant, {1} ont été payés, et sont devenus {2}. Le moins que cela ait valu est {3}, le plus {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
-    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, portefeuilles célèbres que vous suivez, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre objectif et la répartition voulue.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, your goal and the mix you want.":
+    "Ce que vous saisissez vous-même : portefeuilles à suivre, portfolios, achats, ventes et déplacements, alertes, cryptos favorites, portefeuilles célèbres que vous suivez, notes sur des cryptos et quand vous les rappeler, rappels d'achat, votre plan de vente, votre objectif et la répartition voulue.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Vous vouliez un rappel chaque semaine. Folioheron n'achète jamais rien de lui-même.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -3710,4 +3710,42 @@ export const fr: Words = {
   "First you are paid a little, and then you have to put in money of your own.":
     "On vous paie d'abord un peu, puis vous devez mettre votre propre argent.",
   "See why": "Voir pourquoi",
+  "Selling plan": "Plan de vente",
+  "{0} from now": "{0} par rapport à maintenant",
+  Add: "Ajouter",
+  "Add a coin to your portfolio first. Then you can plan at which prices to sell some.":
+    "Ajoutez d'abord une crypto à votre portfolio. Vous pourrez ensuite prévoir à quels prix en vendre une partie.",
+  "Add a price": "Ajouter un prix",
+  "At {0}": "À {0}",
+  "Choose a price above {0}, what it costs now":
+    "Choisissez un prix supérieur à {0}, son prix actuel",
+  "Enter a share from 1 to 100": "Indiquez un pourcentage de 1 à 100",
+  "How much of it, in %": "Quelle part, en %",
+  "If every price is reached, you get {0}.": "Si tous les prix sont atteints, vous recevez {0}.",
+  "It costs {0} now.": "Prix actuel : {0}.",
+  "Prices are checked every 15 minutes, so a short jump in between can be missed.":
+    "Les prix sont vérifiés toutes les 15 minutes : une brève hausse entre-temps peut passer inaperçue.",
+  "Reached on {0}": "Atteint le {0}",
+  "Remove the price {0} for {1}": "Retirer le prix {0} pour {1}",
+  "See what a sale would cost": "Voir ce que coûterait une vente",
+  "Sell {0} {1} for {2}": "Vendre {0} {1} pour {2}",
+  "Sell at, in US dollars": "Vendre à, en dollars",
+  "Selling can mean paying tax.": "Une vente peut entraîner un impôt.",
+  "That is {0} {1}, for {2} at that price.": "Cela fait {0} {1}, pour {2} à ce prix.",
+  "Together this is more {0} than you have. Remove a price, or sell less at one.":
+    "Au total, cela fait plus de {0} que vous n'en avez. Retirez un prix, ou vendez-en moins à l'un d'eux.",
+  "Write down at which prices you want to sell some, and hear when one is reached.":
+    "Notez à quels prix vous voulez en vendre une partie, et soyez prévenu quand l'un d'eux est atteint.",
+  "You hear about each price once, in <0>Alerts</0> and on devices with alerts on. Folioheron never sells anything by itself.":
+    "Vous êtes prévenu une fois pour chaque prix, dans <0>Alertes</0> et sur les appareils où les alertes sont activées. Folioheron ne vend jamais rien de lui-même.",
+  "You keep {0} {1}.": "Vous gardez {0} {1}.",
+  "Enter a price above zero": "Indiquez un prix supérieur à zéro",
+  "Enter how much you want to sell": "Indiquez combien vous voulez vendre",
+  "Choose a coin you have": "Choisissez une crypto que vous avez",
+  "Choose a price above what the coin costs now":
+    "Choisissez un prix supérieur au prix actuel de la crypto",
+  "You can have up to {0} steps": "Vous pouvez avoir jusqu'à {0} prix",
+  "{0} reached {1}": "{0} a atteint {1}",
+  "Your plan was to sell {0} at this price. Folioheron never sells anything by itself.":
+    "Votre plan était de vendre {0} à ce prix. Folioheron ne vend jamais rien de lui-même.",
 };

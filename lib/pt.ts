@@ -1499,8 +1499,8 @@ export const pt: Words = {
   Worth: "Vale",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "De {0} até agora, foram pagos {1}, que viraram {2}. O mínimo que valeu é {3}, e o máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your goal and the mix you want.":
-    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, carteiras famosas que você segue, notas sobre moedas e quando lembrar você delas, lembretes de compra, seu objetivo e a composição desejada.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, your goal and the mix you want.":
+    "O que você mesmo coloca: carteiras a seguir, portfólios, compras, vendas e movimentos, alertas, moedas com estrela, carteiras famosas que você segue, notas sobre moedas e quando lembrar você delas, lembretes de compra, seu plano de venda, seu objetivo e a composição desejada.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Você pediu um lembrete toda semana. O Folioheron nunca compra nada sozinho.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -3659,4 +3659,41 @@ export const pt: Words = {
   "First you are paid a little, and then you have to put in money of your own.":
     "Primeiro pagam um pouco, e depois você precisa colocar dinheiro seu.",
   "See why": "Ver por quê",
+  "Selling plan": "Plano de venda",
+  "{0} from now": "{0} em relação a agora",
+  Add: "Adicionar",
+  "Add a coin to your portfolio first. Then you can plan at which prices to sell some.":
+    "Adicione primeiro uma moeda ao seu portfólio. Depois você pode planejar a que preços vender uma parte.",
+  "Add a price": "Adicione um preço",
+  "At {0}": "A {0}",
+  "Choose a price above {0}, what it costs now": "Escolha um preço acima de {0}, o que custa agora",
+  "Enter a share from 1 to 100": "Digite uma porcentagem de 1 a 100",
+  "How much of it, in %": "Quanto dela, em %",
+  "If every price is reached, you get {0}.": "Se todos os preços forem atingidos, você recebe {0}.",
+  "It costs {0} now.": "Agora custa {0}.",
+  "Prices are checked every 15 minutes, so a short jump in between can be missed.":
+    "Os preços são verificados a cada 15 minutos, então uma alta rápida nesse intervalo pode passar despercebida.",
+  "Reached on {0}": "Atingido em {0}",
+  "Remove the price {0} for {1}": "Remover o preço {0} de {1}",
+  "See what a sale would cost": "Veja quanto custaria uma venda",
+  "Sell {0} {1} for {2}": "Vender {0} {1} por {2}",
+  "Sell at, in US dollars": "Vender a, em dólares",
+  "Selling can mean paying tax.": "Ao vender, pode ser preciso pagar imposto.",
+  "That is {0} {1}, for {2} at that price.": "São {0} {1}, por {2} a esse preço.",
+  "Together this is more {0} than you have. Remove a price, or sell less at one.":
+    "No total é mais {0} do que você tem. Remova um preço ou venda menos em algum.",
+  "Write down at which prices you want to sell some, and hear when one is reached.":
+    "Anote a que preços você quer vender uma parte e saiba quando um for atingido.",
+  "You hear about each price once, in <0>Alerts</0> and on devices with alerts on. Folioheron never sells anything by itself.":
+    "Avisamos uma vez sobre cada preço, em <0>Alertas</0> e nos aparelhos com alertas ativados. O Folioheron nunca vende nada por conta própria.",
+  "You keep {0} {1}.": "Você fica com {0} {1}.",
+  "Enter a price above zero": "Digite um preço maior que zero",
+  "Enter how much you want to sell": "Digite quanto você quer vender",
+  "Choose a coin you have": "Escolha uma moeda que você tenha",
+  "Choose a price above what the coin costs now":
+    "Escolha um preço acima do que a moeda custa agora",
+  "You can have up to {0} steps": "Você pode ter até {0} preços",
+  "{0} reached {1}": "{0} chegou a {1}",
+  "Your plan was to sell {0} at this price. Folioheron never sells anything by itself.":
+    "Seu plano era vender {0} a este preço. O Folioheron nunca vende nada por conta própria.",
 };
