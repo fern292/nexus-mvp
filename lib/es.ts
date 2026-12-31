@@ -1499,8 +1499,8 @@ export const es: Words = {
   Worth: "Valor",
   "From {0} until now, {1} was paid, and it became worth {2}. The lowest it was worth is {3}, the highest {4}.":
     "Desde {0} hasta ahora se pagaron {1}, que llegaron a valer {2}. Lo mínimo que valió fue {3} y lo máximo {4}.",
-  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, loans to watch, your goal and the mix you want.":
-    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, billeteras famosas que sigues, notas sobre monedas y cuándo recordártelas, recordatorios de compra, tu plan de venta, préstamos que vigilar, tu meta y el reparto que quieres.",
+  "What you put in yourself: wallets to follow, portfolios, purchases, sales and moves, alerts, starred coins, famous wallets you follow, notes about coins and when to remind you of them, reminders to buy, your selling plan, loans to watch, where your coins are kept, your goal and the mix you want.":
+    "Lo que tú pones: billeteras que sigues, portafolios, compras, ventas y movimientos, alertas, monedas con estrella, billeteras famosas que sigues, notas sobre monedas y cuándo recordártelas, recordatorios de compra, tu plan de venta, préstamos que vigilar, dónde guardas tus monedas, tu meta y el reparto que quieres.",
   "You wanted to be reminded every week. Folioheron never buys anything by itself.":
     "Querías que te lo recordara cada semana. Folioheron nunca compra nada por su cuenta.",
   "You wanted to be reminded every two weeks. Folioheron never buys anything by itself.":
@@ -3831,4 +3831,99 @@ export const es: Words = {
   "The next Bitcoin halving, more or less": "El próximo halving de Bitcoin, más o menos",
   "From then on, half as many new bitcoins are made. The day moves as blocks come faster or slower.":
     "Desde entonces se crea la mitad de bitcoins nuevos. El día cambia según los bloques lleguen más rápido o más despacio.",
+  "Where are my coins kept?": "¿Dónde están guardadas mis monedas?",
+  "How much is at exchanges, and what you'd lose if one failed.":
+    "Cuánto tienes en plataformas y qué perderías si una quebrara.",
+  "At an exchange": "En una plataforma",
+  "In a wallet app of my own": "En una app de billetera mía",
+  "On a device of my own, such as a Ledger": "En un dispositivo mío, como un Ledger",
+  "Under {0}": "Menos del {0}",
+  "At exchanges": "En plataformas",
+  "In your own wallet apps": "En tus apps de billetera",
+  "On your own devices": "En tus dispositivos",
+  "Not said yet": "Aún sin indicar",
+  "Say below where each is kept": "Indica abajo dónde se guarda cada una",
+  "{0} of what you have is at exchanges": "{0} de lo que tienes está en plataformas",
+  "Nothing at an exchange so far": "Por ahora, nada en una plataforma",
+  "Nothing at an exchange. You have the keys to all of it.":
+    "Nada en una plataforma. Tú tienes las claves de todo.",
+  "If an exchange failed": "Si una plataforma quebrara",
+  "{0}: you could lose {1}, or {2} of what you have.":
+    "{0}: podrías perder {1}, es decir, {2} de lo que tienes.",
+  "Where {0} is kept": "Dónde se guarda {0}",
+  "There are no coins here yet. Add a wallet or a coin first.":
+    "Aún no hay monedas aquí. Añade primero una billetera o una moneda.",
+  "Your wallets and portfolios": "Tus billeteras y portafolios",
+  "At an exchange, the exchange has the keys. If it fails or closes your account, getting your coins back can take years, and some people get only part of them.":
+    "En una plataforma, la plataforma tiene las claves. Si quiebra o cierra tu cuenta, recuperar tus monedas puede llevar años, y algunas personas solo recuperan una parte.",
+  "In a wallet of your own nobody can stop you, but nobody can help you either. Whoever loses the recovery phrase loses the coins.":
+    "En una billetera tuya nadie puede detenerte, pero tampoco nadie puede ayudarte. Quien pierde la frase de recuperación pierde las monedas.",
+  "Coins at two exchanges in one portfolio count as one. Make a portfolio for each, with the name of the exchange, to see them apart.":
+    "Las monedas de dos plataformas en un mismo portafolio cuentan como una sola. Crea un portafolio para cada una, con el nombre de la plataforma, para verlas por separado.",
+  "Crypto safety checklist": "Lista de seguridad cripto",
+  "Are your coins safe? Thirteen simple steps against theft and loss, for coins at an exchange and in a wallet of your own, with how to do each. Tick what you have done.":
+    "¿Están seguras tus monedas? Trece pasos sencillos contra el robo y la pérdida, para monedas en una plataforma y en una billetera tuya, con cómo hacer cada uno. Marca lo que ya hiciste.",
+  "Simple steps so that nobody can take your coins, and you can't lose them":
+    "Pasos sencillos para que nadie te quite tus monedas y no puedas perderlas",
+  "Simple steps against theft and loss, to tick when they're done.":
+    "Pasos sencillos contra el robo y la pérdida, para marcar cuando estén hechos.",
+  "How far you are": "Cómo vas",
+  "{0} of {1} done": "{0} de {1} hechos",
+  "All done. Well protected!": "Todo hecho. ¡Bien protegido!",
+  "Next: {0}": "Lo siguiente: {0}",
+  "Look at this list again once a year, and when you get a new phone or computer.":
+    "Vuelve a mirar esta lista una vez al año y cuando tengas un teléfono u ordenador nuevo.",
+  "What you tick stays on this device. Nobody else can see it.":
+    "Lo que marcas se queda en este dispositivo. Nadie más puede verlo.",
+  "For everyone": "Para todos",
+  "If you have coins at an exchange": "Si tienes monedas en una plataforma",
+  "If you have a wallet of your own": "Si tienes una billetera propia",
+  "My email has a password I use nowhere else, and two-step login":
+    "Mi correo tiene una contraseña que no uso en ningún otro sitio y verificación en dos pasos",
+  "Whoever gets into your email can ask for new passwords everywhere else. You find two-step login in the security settings of your email.":
+    "Quien entra en tu correo puede pedir contraseñas nuevas en todos los demás sitios. La verificación en dos pasos está en los ajustes de seguridad de tu correo.",
+  "A password manager remembers my passwords": "Un gestor de contraseñas recuerda mis contraseñas",
+  "It makes a long password for each website, and you only have to remember one. It also doesn't fill in a password on a fake website.":
+    "Crea una contraseña larga para cada sitio, y tú solo tienes que recordar una. Además, no la rellena en un sitio falso.",
+  "My phone and computer update themselves": "Mi teléfono y mi ordenador se actualizan solos",
+  "Updates close the holes that thieves use. Switch on automatic updates in the settings.":
+    "Las actualizaciones cierran los huecos que usan los ladrones. Activa las actualizaciones automáticas en los ajustes.",
+  "I never give anyone a code, a password or my screen":
+    "Nunca doy a nadie un código, una contraseña ni acceso a mi pantalla",
+  "No real company calls to ask for these. Hang up, and call the number on their own website.":
+    "Ninguna empresa real llama para pedirlos. Cuelga y llama al número de su propia web.",
+  "Logging in takes a second step from an app or a key":
+    "Para entrar hace falta un segundo paso con una app o una llave",
+  "Codes by text message are better than nothing, but thieves can take over a phone number. An app such as Google Authenticator or a passkey is safer.":
+    "Los códigos por SMS son mejores que nada, pero los ladrones pueden apoderarse de un número de teléfono. Una app como Google Authenticator o una llave de acceso es más segura.",
+  "Coins can only be sent to addresses I approved":
+    "Las monedas solo se pueden enviar a direcciones que aprobé",
+  "Many exchanges have a list of allowed addresses, often with a day of waiting for new ones. That gives you time if someone gets in.":
+    "Muchas plataformas tienen una lista de direcciones permitidas, a menudo con un día de espera para las nuevas. Eso te da tiempo si alguien entra.",
+  "I open the exchange from a bookmark or its own app":
+    "Abro la plataforma desde un marcador o su propia app",
+  "Fake websites buy ads above the real one in search results. Save the right address once, and always use that.":
+    "Los sitios falsos compran anuncios por encima del verdadero en los buscadores. Guarda una vez la dirección correcta y usa siempre esa.",
+  "My recovery phrase is on paper or metal, not on a phone or computer":
+    "Mi frase de recuperación está en papel o metal, no en un teléfono ni un ordenador",
+  "A photo or a file can be copied without you noticing. If yours was ever in one, make a new wallet and move your coins there.":
+    "Una foto o un archivo se pueden copiar sin que te des cuenta. Si la tuya estuvo alguna vez en uno, crea una billetera nueva y lleva allí tus monedas.",
+  "A second copy of it is in another safe place": "Hay una segunda copia en otro lugar seguro",
+  "A fire or a flood can take one of them. Choose a place only you or someone you fully trust can get to.":
+    "Un incendio o una inundación puede llevarse una. Elige un lugar al que solo llegues tú o alguien de total confianza.",
+  "Larger amounts are on a device made for it":
+    "Las cantidades grandes están en un dispositivo hecho para eso",
+  "A Ledger, Trezor or similar device keeps the keys away from the internet. Buy it from its maker, never second-hand.":
+    "Un Ledger, Trezor o similar mantiene las claves lejos de internet. Cómpralo a su fabricante, nunca de segunda mano.",
+  "I check the whole address and send a small amount first":
+    "Compruebo la dirección completa y envío primero una cantidad pequeña",
+  "A payment can't be undone. Thieves send you tiny amounts from addresses that look like yours, hoping you copy the wrong one.":
+    "Un pago no se puede deshacer. Los ladrones te envían cantidades mínimas desde direcciones parecidas a la tuya, esperando que copies la equivocada.",
+  "I took back old permissions": "Retiré los permisos antiguos",
+  "Websites you used once may still be allowed to take coins from your wallet. Wallets in Folioheron shows them for each wallet.":
+    "Los sitios que usaste una vez quizá aún puedan sacar monedas de tu billetera. En Billeteras, Folioheron los muestra para cada una.",
+  "Someone I trust knows how to find everything": "Alguien de confianza sabe cómo encontrarlo todo",
+  "Without that, the coins can be lost to your family. Say where things are, not what the phrase is.":
+    "Sin eso, tu familia puede perder las monedas. Di dónde están las cosas, no cuál es la frase.",
+  "Your wallets": "Tus billeteras",
 };

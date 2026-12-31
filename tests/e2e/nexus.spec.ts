@@ -2011,6 +2011,26 @@ test("someone can have a loan watched", async ({ page }, { project }) => {
   await expect(loan).toHaveCount(0);
 });
 
+test("someone can say where their coins are kept", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Where are my coins kept?" }).click();
+  await expect(page.getByRole("heading", { name: "Say below where each is kept" })).toBeVisible();
+  await page
+    .getByLabel(/^Where .* is kept$/)
+    .first()
+    .selectOption({ label: "At an exchange" });
+  await expect(
+    page.getByRole("heading", { name: /of what you have is at exchanges$/ })
+  ).toBeVisible();
+  await expect(page.getByText(/: you could lose \$/)).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel(/^Where .* is kept$/).first()).toHaveValue("exchange");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "where-kept", project.name);
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2186,6 +2206,7 @@ for (const pages of [
     "portfolio/losses",
     "portfolio/year",
     "portfolio/checkup",
+    "portfolio/where-kept",
   ],
   [
     "portfolio/family-sheet",
@@ -3229,6 +3250,27 @@ test("anyone sees which days are coming up", async ({ page }, { project }) => {
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Add these to my calendar" }).click();
   expect((await saved).suggestedFilename()).toBe("crypto-calendar.ics");
+});
+
+test("anyone ticks off what keeps their coins safe", async ({ page }, { project }) => {
+  const sent: string[] = [];
+  await page.goto("/market/safety-checklist");
+  const progress = page.getByRole("region", { name: "How far you are" });
+  await expect(progress.getByRole("heading", { name: "0 of 13 done" })).toBeVisible();
+  page.on("request", (r) => sent.push(r.postData() ?? ""));
+  await page.getByLabel(/^My email has a password I use nowhere else/).check();
+  await expect(progress.getByRole("heading", { name: "1 of 13 done" })).toBeVisible();
+  await expect(progress.getByText("Next: A password manager remembers my passwords")).toBeVisible();
+  expect(sent.join()).not.toContain("email");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "safety-checklist", project.name);
+  // It is still there the next time.
+  await page.reload();
+  await expect(page.getByLabel(/^My email has a password I use nowhere else/)).toBeChecked();
+  for (const box of await page.getByRole("checkbox").all()) await box.check();
+  await expect(progress.getByRole("heading", { name: "All done. Well protected!" })).toBeVisible();
+  await progress.getByRole("button", { name: "Start again" }).click();
+  await expect(progress.getByRole("heading", { name: "0 of 13 done" })).toBeVisible();
 });
 
 test("anyone checks whether an offer is a scam", async ({ page }, { project }) => {

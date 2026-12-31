@@ -104,6 +104,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   there (`lib/loan-watch.ts`). When the price recovers, the next fall warns again.
 - **Did I beat inflation?** `/portfolio/inflation` puts what was made on every purchase next to how much prices in American shops rose since (the consumer
   price index, through FRED, with the same key as the S&P 500).
+- **Where are my coins kept?** `/portfolio/where-kept` asks for each wallet and portfolio whether an exchange has the keys, an app or a device,
+  and shows what would be gone if one exchange failed.
 - **A sheet for the family:** `/portfolio/family-sheet` writes down what someone has and where, to print and keep with their papers, with advice
   for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
   anything that looks like a key or a recovery phrase is refused.
@@ -178,6 +180,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   The days are typed in by hand in `lib/calendar.ts` from the official calendars, and run until the end of 2027.
 - **Is this a scam?** `/market/scam-check` has a list of signs to tick for a message, call or offer (`lib/scam-signs.ts`). One sure sign is enough for
   "stop", and two of the others for "this looks like a scam". What someone ticks never leaves the browser.
+- **Safety checklist:** `/market/safety-checklist` has thirteen steps against theft and loss (`lib/safety-steps.ts`). What someone ticks is only kept in
+  their browser, as a list of who still has gaps is of use to nobody but a thief.
 - **Check an address:** `/market/check-address` says which network a pasted address belongs to, whether it was mistyped, whether it is one of
   someone's own wallets, the contract of a token or one nobody has the key to, and compares two addresses letter by letter. It warns about
   one that only begins and ends like a known one. `lib/read-address.ts` does all of it in the browser, and the address is never sent.

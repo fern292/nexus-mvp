@@ -5,6 +5,7 @@ import { CHECK_ADDRESS } from "@/lib/check-address";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
+import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { CONVERTER } from "@/lib/convert";
 import { CRASHES } from "@/lib/crash-list";
@@ -21,6 +22,7 @@ import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { CALENDAR } from "@/lib/calendar";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { COINS_TO_COME } from "@/lib/supply-list";
 import { WORD_LIST } from "@/lib/word-list";
@@ -165,6 +167,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "Tick what fits a message, call or offer, and see whether to stay away.",
       },
       {
+        href: SAFETY,
+        name: "Crypto safety checklist",
+        about: "Simple steps against theft and loss, to tick when they're done.",
+      },
+      {
         href: CHECK_ADDRESS,
         name: "Check an address before you send",
         about: "Typing mistakes, the wrong network, and signs of a scam.",
@@ -212,6 +219,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: CHECKUP,
         name: "Portfolio checkup",
         about: "What stands out about your coins, in plain words.",
+      },
+      {
+        href: WHERE_KEPT,
+        name: "Where are my coins kept?",
+        about: "How much is at exchanges, and what you'd lose if one failed.",
       },
       {
         href: CRASHES,

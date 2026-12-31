@@ -137,6 +137,8 @@ model Portfolio {
   name     String
   // Only ever on while the portfolio has a wallet.
   isSynced Boolean @default(false)
+  // Who has the keys, see lib/where-kept.ts. Empty until they say so.
+  keeper   String?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -176,6 +178,8 @@ model Wallet {
   ensName       String?
   label         String?
   connectorType String?
+  // Who has the keys, as in a portfolio.
+  keeper        String?
 
   syncStartedAt DateTime? // claimed at the start of a sync, so two never overlap
   lastSyncedAt  DateTime? // last sync that finished
@@ -606,7 +610,7 @@ model Target {
 // refused.
 model Note {
   userId   String
-  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
   contract String
   text     String
   /// Empty again once the reminder went out

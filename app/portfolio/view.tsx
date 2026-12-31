@@ -5,6 +5,7 @@ import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { LOAN_WATCH } from "@/lib/loan";
 import { INFLATION } from "@/lib/inflation";
+import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { CRASHES } from "@/lib/crash-list";
 import { HideButton } from "@/components/HideAmounts";
@@ -224,6 +225,9 @@ export function PortfolioView() {
           <div className="flex flex-wrap gap-x-5">
             <Link href={CHECKUP} className={`${linkClass} -my-2 py-2`}>
               {tr("Portfolio checkup")}
+            </Link>
+            <Link href={WHERE_KEPT} className={`${linkClass} -my-2 py-2`}>
+              {tr("Where are my coins kept?")}
             </Link>
             <Link href={CRASHES} className={`${linkClass} -my-2 py-2`}>
               {tr("What if a crash came?")}

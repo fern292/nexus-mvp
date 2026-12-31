@@ -16,6 +16,7 @@ import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { CALENDAR } from "@/lib/calendar";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { COMMON_COINS, COMMON_CURRENCIES, CONVERTER, pairPath } from "@/lib/convert";
 import { FAMOUS } from "@/lib/famous-list";
@@ -52,6 +53,7 @@ const PAGES = [
   HOW_BUMPY,
   CHECK_ADDRESS,
   SCAM_CHECK,
+  SAFETY,
   CALENDAR,
   "/market/famous-wallets",
   "/market/big-moves",

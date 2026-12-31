@@ -208,6 +208,7 @@ async function joinWallets(tx: Tx, to: string, from: string): Promise<number> {
       data: {
         portfolios: { connect: wallet.portfolios },
         label: same.label ?? wallet.label,
+        keeper: same.keeper ?? wallet.keeper,
         rewardsUntil: same.rewardsUntil ?? wallet.rewardsUntil,
         swapsUntil: same.swapsUntil ?? wallet.swapsUntil,
       },

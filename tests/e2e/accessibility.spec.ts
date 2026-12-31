@@ -28,7 +28,14 @@ test("the front page works with a screen reader", async ({ page }) => {
 // In parts of a few pages, as GitHub's computers need up to two seconds for each and a test has thirty.
 const PAGES = [
   ["", "dashboard", "portfolio", "portfolio/native", "portfolio/history"],
-  ["portfolio/taxes", "portfolio/targets", "portfolio/nfts", "portfolio/fees", "portfolio/losses"],
+  [
+    "portfolio/taxes",
+    "portfolio/targets",
+    "portfolio/nfts",
+    "portfolio/fees",
+    "portfolio/losses",
+    "portfolio/where-kept",
+  ],
   [
     "portfolio/checkup",
     "portfolio/crash",
@@ -64,6 +71,7 @@ const PAGES = [
     "market/fees",
     "market/stablecoins",
     "market/records",
+    "market/safety-checklist",
   ],
   [
     "market/check-address",

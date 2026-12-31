@@ -68,7 +68,11 @@ it("brings everything back as it was, also in another demo", async () => {
   await prisma.sellStep.create({ data: { ...step, userId: id, toldAt: startsAt } });
   const loan = { contract: LINK, name: "Chainlink", symbol: "LINK", coins: 9, amount: 20 };
   await prisma.watchedLoan.create({ data: { ...loan, limit: 80, warnAt: 30, userId: id } });
+  await prisma.wallet.updateMany({ where: { userId: id }, data: { keeper: "device" } });
+  await prisma.portfolio.updateMany({ where: { userId: id }, data: { keeper: "exchange" } });
   const backup = await backUp();
+  expect(backup.wallets[0].keeper).toBe("device");
+  expect(backup.portfolios[0].keeper).toBe("exchange");
   expect(backup.loans).toEqual([{ ...loan, limit: 80, warnAt: 30 }]);
   expect(backup.sells).toEqual([{ ...step, toldAt: startsAt.toISOString() }]);
   expect(backup.moves).toHaveLength(1);

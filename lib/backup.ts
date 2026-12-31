@@ -33,8 +33,10 @@ import { withLock } from "@/lib/scope";
 import { MAX_PORTFOLIOS, MAX_WALLETS, parsePortfolioName } from "@/lib/tracking";
 import { MAX_TYPED_TOKENS } from "@/lib/typed-amounts";
 import { watchWallets } from "@/lib/wallet-events";
+import { isKeeper, type Keeper } from "@/lib/where-kept";
 
 const VERSION = 1;
+const keeperOf = (value: unknown): Keeper | null => (isKeeper(value) ? value : null);
 const MAX_PICKS = 250;
 const MAX_TARGETS = 200;
 const MAX_POINTS = 15_000;
@@ -49,6 +51,8 @@ interface Backup {
   portfolios: Array<{
     name: string;
     isSynced: boolean;
+    /** Who has the keys. Older files don't say. */
+    keeper: Keeper | null;
     wallets: string[];
     tokens: Array<{
       contract: string;
@@ -63,6 +67,7 @@ interface Backup {
     label: string | null;
     ensName: string | null;
     isPrimary: boolean;
+    keeper: Keeper | null;
     /** Whether staking rewards are written down by themselves. */
     addsRewards: boolean;
     /** Whether swaps are. */
@@ -211,9 +216,10 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
     version: VERSION,
     madeAt: new Date().toISOString(),
     isDemo,
-    portfolios: portfolios.map(({ name, isSynced, wallets, assets }) => ({
+    portfolios: portfolios.map(({ name, isSynced, keeper, wallets, assets }) => ({
       name,
       isSynced,
+      keeper: keeperOf(keeper),
       wallets: wallets.map((w) => w.address).sort(),
       tokens: assets.map(({ contract, symbol, name, decimals, balance }) => ({
         contract,
@@ -223,14 +229,17 @@ export async function makeBackup({ id: userId, isDemo }: CurrentUser): Promise<B
         balance,
       })),
     })),
-    wallets: wallets.map(({ address, label, ensName, isPrimary, rewardsUntil, swapsUntil }) => ({
-      address,
-      label,
-      ensName,
-      isPrimary,
-      addsRewards: rewardsUntil !== null,
-      writesSwaps: swapsUntil !== null,
-    })),
+    wallets: wallets.map(
+      ({ address, label, ensName, isPrimary, keeper, rewardsUntil, swapsUntil }) => ({
+        address,
+        label,
+        ensName,
+        isPrimary,
+        keeper: keeperOf(keeper),
+        addsRewards: rewardsUntil !== null,
+        writesSwaps: swapsUntil !== null,
+      })
+    ),
     trades: trades.map((t) => ({
       contract: t.contract,
       kind: t.kind,
@@ -385,6 +394,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       label: maybe(w.label, (v) => text(v, 40)) || null,
       ensName: maybe(w.ensName, (v) => text(v, 255)) || null,
       isPrimary: w.isPrimary === true,
+      keeper: keeperOf(w.keeper),
       addsRewards: w.addsRewards === true,
       writesSwaps: w.writesSwaps === true,
     })),
@@ -399,6 +409,7 @@ export function readBackup(input: unknown, user: CurrentUser): Backup {
       return {
         name: parsePortfolioName(p.name),
         isSynced: p.isSynced === true && own.length > 0,
+        keeper: keeperOf(p.keeper),
         wallets: own,
         tokens: unique(
           list(p.tokens, MAX_TYPED_TOKENS).map((t) => {
@@ -609,7 +620,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     const made: Array<{ id: string; address: string }> = [];
     for (const [
       i,
-      { address, label, ensName, addsRewards, writesSwaps },
+      { address, label, ensName, keeper, addsRewards, writesSwaps },
     ] of backup.wallets.entries()) {
       const now = addressNow(address);
       made.push(
@@ -620,6 +631,7 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
             label,
             ensName,
             isPrimary: now === ownAddress,
+            keeper,
             createdAt: inOrder(i),
             rewardsUntil: addsRewards && placeOf(now) === SOLANA ? rewardsFromNow() : null,
             swapsUntil: writesSwaps && hasSwaps(now) ? swapsFromNow() : null,
@@ -630,13 +642,14 @@ export async function restoreBackup(user: CurrentUser, backup: Backup): Promise<
     }
     const walletIds = new Map(made.map((w) => [w.address, w.id]));
     const portfolioIds: string[] = [];
-    for (const [i, { name, isSynced, wallets, tokens }] of backup.portfolios.entries()) {
+    for (const [i, { name, isSynced, keeper, wallets, tokens }] of backup.portfolios.entries()) {
       const connect = wallets.map((address) => ({ id: walletIds.get(addressNow(address))! }));
       const { id } = await tx.portfolio.create({
         data: {
           userId,
           name,
           isSynced,
+          keeper,
           createdAt: inOrder(i),
           wallets: { connect },
           assets: { create: tokens },

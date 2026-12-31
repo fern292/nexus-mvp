@@ -11,6 +11,7 @@ import { prisma } from "@/lib/prisma";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
+import { WHERE_KEPT } from "@/lib/where-kept";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { TOOLS } from "@/lib/tools";
 import { WORD_LIST } from "@/lib/word-list";
@@ -20,6 +21,7 @@ import { HALVING } from "@/lib/halving";
 import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
 import { SCAM_CHECK } from "@/lib/scam-signs";
+import { SAFETY } from "@/lib/safety-steps";
 import { STAKING } from "@/lib/staking";
 import { MOOD } from "@/lib/mood";
 import { NETWORK_FEES } from "@/lib/fee-list";
@@ -65,6 +67,7 @@ const PAGES = new Set([
   HOW_BUMPY,
   CHECK_ADDRESS,
   SCAM_CHECK,
+  SAFETY,
   CALENDAR,
   "/portfolio",
   CHECKUP,
@@ -73,6 +76,7 @@ const PAGES = new Set([
   SELL_PLAN,
   LOAN_WATCH,
   INFLATION,
+  WHERE_KEPT,
   "/portfolio/compare",
   "/portfolio/fees",
   "/portfolio/history",
