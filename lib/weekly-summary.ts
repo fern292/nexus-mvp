@@ -83,8 +83,11 @@ export function parseZone(value: unknown): string {
   }
 }
 
-/** Work out someone's week. Null when they have nothing with a known price. */
-async function readWeek(userId: string) {
+/** What someone's coins are worth, and what the same coins were worth at a moment before. */
+export async function readMoved(
+  userId: string,
+  at: Date
+): Promise<Array<Moved & { contract: string }>> {
   await refreshPrices(userId);
   const assets = await prisma.asset.findMany({
     where: { AND: [assetsIn({ userId }), { balance: { not: "0" }, priceUsd: { not: null } }] },
@@ -102,30 +105,29 @@ async function readWeek(userId: string) {
     coin.amount += (owed ? -1 : 1) * toAmount(balance, decimals);
     coins.set(key, coin);
   }
-  // The price around noon is asked for, so half a day earlier is exactly a week ago.
+  // The price around noon is asked for, so half a day earlier is that moment.
   const step = 10 * 60 * 1000;
-  const then = new Date(Math.floor(Date.now() / step) * step - 7.5 * DAY_MS);
+  const then = new Date(Math.floor(at.getTime() / step) * step - DAY_MS / 2);
   const contracts = [...coins.keys()];
   const before = new Map<string, number>();
   for (let i = 0; i < contracts.length; i += COINS_PER_REQUEST) {
     const some = await getPricesOn(contracts.slice(i, i + COINS_PER_REQUEST), then);
     for (const [contract, usd] of some) before.set(contract, usd);
   }
-  return describeWeek(
-    [...coins].map(([contract, { name, amount, priceUsd }]) => {
-      const old = before.get(contract);
-      return {
-        name,
-        nowUsd: amount * priceUsd,
-        beforeUsd: old === undefined ? null : amount * old,
-      };
-    })
-  );
+  return [...coins].map(([contract, { name, amount, priceUsd }]) => {
+    const old = before.get(contract);
+    return {
+      contract,
+      name,
+      nowUsd: amount * priceUsd,
+      beforeUsd: old === undefined ? null : amount * old,
+    };
+  });
 }
 
 /** Send someone their week, in the app and on their devices. False when there is none to tell. */
 export async function sendSummary(userId: string): Promise<boolean> {
-  const week = await readWeek(userId);
+  const week = describeWeek(await readMoved(userId, new Date(Date.now() - 7 * DAY_MS)));
   if (!week) return false;
   await notify({ userId, path: "/dashboard", ...week });
   return true;

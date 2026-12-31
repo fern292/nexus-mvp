@@ -8,6 +8,7 @@ import { HoldingsTable, NoHoldings } from "@/components/HoldingsTable";
 import { Icon, type IconName } from "@/components/icons";
 import { LatestAlert, MoversPanel, PortfolioList, ValueHero } from "@/components/Overview";
 import { PortfolioPicker } from "@/components/PortfolioPicker";
+import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { SyncButton, useSync } from "@/components/SyncButton";
 import { linkClass, Notice, PageHeader, Panel, Skeleton } from "@/components/ui";
 import { useApi, type AssetPage, type Slice, type Summary } from "@/lib/client-api";
@@ -117,6 +118,7 @@ export function DashboardView() {
         <SyncButton sync={sync} syncing={syncing} />
       </PageHeader>
       {notice}
+      <SinceLastVisit />
       <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(0,1fr)]">
         <ValueHero />
         <MoversPanel />

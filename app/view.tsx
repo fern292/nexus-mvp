@@ -10,6 +10,7 @@ import { Icon } from "@/components/icons";
 import { Landing } from "@/components/Landing";
 import { LatestAlert, MoversList, PortfolioList, ValueHero } from "@/components/Overview";
 import { PortfolioPicker } from "@/components/PortfolioPicker";
+import { SinceLastVisit } from "@/components/SinceLastVisit";
 import { StartGuide } from "@/components/StartGuide";
 import { SyncButton, useSync } from "@/components/SyncButton";
 import {
@@ -112,6 +113,7 @@ function Home() {
       </PageHeader>
       {notice}
       {error && <Notice tone="error">{tr.any(error.message)}</Notice>}
+      <SinceLastVisit />
       {hasTokens ? (
         <div className="grid gap-5 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-8">
           <div className="space-y-5">

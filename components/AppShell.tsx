@@ -18,6 +18,7 @@ import { FeedbackButton } from "@/components/FeedbackButton";
 import { Mark } from "@/components/icons";
 import { Live } from "@/components/Live";
 import { ExtraLink, Nav } from "@/components/Nav";
+import { VisitClock } from "@/components/SinceLastVisit";
 import { AccountMenu } from "@/components/SignIn";
 import { Tour } from "@/components/Tour";
 import { api, errorMessage } from "@/lib/client-api";
@@ -179,6 +180,7 @@ export function AppShell({
         <PerAccount>
           <ErrorBoundary>
             <Live />
+            <VisitClock />
             <CountPage />
             <Arrivals>
               <Tour>

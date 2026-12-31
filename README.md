@@ -106,6 +106,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   price index, through FRED, with the same key as the S&P 500).
 - **Where are my coins kept?** `/portfolio/where-kept` asks for each wallet and portfolio whether an exchange has the keys, an app or a device,
   and shows what would be gone if one exchange failed.
+- **Since your last visit:** after four hours away, the start page and the dashboard say what moved, what arrived and which alerts went off
+  (`lib/last-visit.ts`). When someone was here is only kept in their own browser.
 - **What needs fixing?** `/portfolio/fixing` lists what is missing in someone's records or doesn't add up, such as coins without a purchase
   (`lib/gaps.ts`), each with a button that leads to where it is put right.
 - **What did I spend?** `/portfolio/spent` lists coins someone paid with or gave away, with what they were worth then and would be now

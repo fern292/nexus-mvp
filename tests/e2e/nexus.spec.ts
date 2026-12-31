@@ -2100,6 +2100,39 @@ test("someone finds what is missing in their records and puts it right", async (
   await expect(sold).toHaveCount(0);
 });
 
+test("someone who was away sees what happened since", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  const news = page.getByRole("region", { name: "Since your last visit" });
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(news).toHaveCount(0);
+  await page.getByRole("button", { name: "a few coins" }).click();
+  await expect(page.getByRole("status", { name: "Coins that arrived" })).toContainText("+");
+
+  // As if that was three days ago.
+  await page.evaluate(() => {
+    const key = "nexus:last-visit";
+    const visit = JSON.parse(localStorage.getItem(key)!);
+    localStorage.setItem(key, JSON.stringify({ ...visit, last: visit.last - 3 * 86_400_000 }));
+  });
+  await page.goto("/dashboard");
+  await expect(news.getByText("You were last here 3d ago.")).toBeVisible();
+  await expect(news.getByRole("heading", { name: "What moved" })).toBeVisible();
+  await expect(news.getByText(/^\+[\d.]+ /).first()).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "since-visit", project.name);
+
+  // It stays while they look around, until they put it away.
+  await page.goto("/");
+  await expect(news).toBeVisible();
+  await news.getByRole("button", { name: "Hide this" }).click();
+  await expect(news).toHaveCount(0);
+  await page.goto("/dashboard");
+  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(news).toHaveCount(0);
+});
+
 test("someone can see whether they beat inflation", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);

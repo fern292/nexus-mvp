@@ -4172,4 +4172,13 @@ export const fr: Words = {
   "Now that is {0}.": "Actuellement : {0}.",
   "Not sure when you bought something? The history in your exchange or wallet app says so, and Folioheron suggests that day's price.":
     "Vous ne savez plus quand vous avez acheté ? L'historique de votre plateforme ou de votre portefeuille le dit, et Folioheron propose le prix de ce jour-là.",
+  "Since your last visit": "Depuis votre dernière visite",
+  "You were last here {0}.": "Votre dernière visite remonte à : {0}.",
+  "What moved": "Ce qui a bougé",
+  "No coin moved much.": "Aucune crypto n'a beaucoup bougé.",
+  "What arrived": "Ce qui est arrivé",
+  "No coins arrived.": "Aucune crypto n'est arrivée.",
+  "Your alerts": "Vos alertes",
+  "None went off.": "Aucune ne s'est déclenchée.",
+  "See all {0}": "Voir les {0}",
 };
