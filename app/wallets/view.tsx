@@ -8,10 +8,13 @@ import { WalletSwitches } from "@/components/WalletSwitches";
 import { ImportTrades } from "@/components/ImportTrades";
 import { AddWalletForm } from "@/components/AddWallet";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { Select } from "@/components/PortfolioPicker";
+import { ALL_PERMISSIONS } from "@/lib/permissions-page";
 import { useSync } from "@/components/SyncButton";
 import {
   cardClass,
+  linkClass,
   dangerButton,
   Notice,
   PageHeader,
@@ -226,6 +229,11 @@ export function WalletsView() {
         title={tr("Wallets")}
         subtitle={tr("The real wallets your portfolios can sync with")}
       >
+        {data?.data.some((w) => w.hasPermissions) && (
+          <Link href={ALL_PERMISSIONS} className={linkClass}>
+            {tr("Which apps can still move my coins?")}
+          </Link>
+        )}
         <HideButton />
       </PageHeader>
       <AddWallet />

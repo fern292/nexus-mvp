@@ -114,6 +114,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   that explains them and says what is missing (`lib/write-folder.ts`). What someone has now isn't in it.
 - **What needs fixing?** `/portfolio/fixing` lists what is missing in someone's records or doesn't add up, such as coins without a purchase
   (`lib/gaps.ts`), each with a button that leads to where it is put right.
+- **What if I had never sold?** `/portfolio/never-sold` puts what was sold next to what those coins would be worth today (`lib/never-sold.ts`).
+  What someone paid with or gave away isn't in it.
+- **What have my coins earned?** `/portfolio/earned` adds up rewards and staking by month, year and coin (`lib/earned.ts`).
+- **Do my coins move together?** `/portfolio/together` compares how the ten largest coins moved from day to day over three months, two by two
+  (`lib/together.ts`). Stablecoins don't count.
 - **What did I spend?** `/portfolio/spent` lists coins someone paid with or gave away, with what they were worth then and would be now
   (`lib/spent.ts`). A sale says which it was. Paying counts as a sale in every tax report. A gift only does in the UK, Canada, Australia
   and Brazil, and in Spain when it had gained.
@@ -255,6 +260,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Permissions:** under each wallet on Ethereum and its networks, which apps may still take coins
   out of it, how much that is, and whether one of them is a person and not an app, which is what a
   trick looks like. Canceling is done at Revoke.cash, as Folioheron never moves or changes anything.
+  `/wallets/permissions` goes through all wallets, one after the other.
 - **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
   of your own, and a Help page that explains wallets, the words Folioheron uses and how to stay safe in
   plain language. The tour can be taken again from there. People who came with an email address and
@@ -280,6 +286,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   file for each language, and `lib/word-list.ts` says which labels on the coin and comparison pages lead to a word. The words
   Help explains to someone new are in `lib/help-words.ts`, and those with an `id` are in the list too.
 - **Learn crypto in 10 minutes:** `/guides/learn-crypto` has six lessons for complete beginners with a question each (`lib/lessons.ts`). What someone answers stays on the page.
+- **A short crypto quiz:** `/guides/quiz` asks ten questions, one at a time, and explains each answer (`lib/quiz.ts`). Nothing someone answers is kept.
 - **Short guides:** `/guides` explains Bitcoin, stablecoins, wallets, market cap, network fees, scams, taxes, staking and price charts in
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
   `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule

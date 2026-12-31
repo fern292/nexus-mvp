@@ -7,6 +7,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
 import { ACCOUNTANT } from "@/lib/accountant-page";
+import { ALL_PERMISSIONS } from "@/lib/permissions-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
@@ -26,6 +27,10 @@ import { RECORDS } from "@/lib/record-list";
 import { STABLECOINS } from "@/lib/stable-list";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
+import { QUIZ } from "@/lib/quiz";
+import { NEVER_SOLD } from "@/lib/never-sold";
+import { TOGETHER } from "@/lib/together";
+import { EARNED } from "@/lib/earned";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
@@ -210,6 +215,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "Six short lessons for complete beginners, with one question each",
       },
       {
+        href: QUIZ,
+        name: "A short crypto quiz",
+        about: "Ten questions, with a plain explanation after each one",
+      },
+      {
         href: "/guides",
         name: "Short guides",
         about: "Crypto in plain words, about two minutes each",
@@ -277,6 +287,21 @@ export const TOOL_GROUPS: ToolGroup[] = [
         about: "Save a loan and get a warning before the lender would sell your coins.",
       },
       {
+        href: NEVER_SOLD,
+        name: "What if I had never sold?",
+        about: "What your sold coins would be worth now.",
+      },
+      {
+        href: TOGETHER,
+        name: "Do my coins move together?",
+        about: "Whether your coins really spread your risk.",
+      },
+      {
+        href: EARNED,
+        name: "What have my coins earned?",
+        about: "Your rewards and staking, by month and by coin.",
+      },
+      {
         href: "/portfolio/compare",
         name: "Compare with Bitcoin",
         about: "Whether you'd have done better just holding Bitcoin.",
@@ -330,6 +355,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: "/portfolio/fees",
         name: "Fees paid",
         about: "What sending and swapping cost you.",
+      },
+      {
+        href: ALL_PERMISSIONS,
+        name: "Which apps can still move my coins?",
+        about: "Permissions your wallets gave, and which of them to cancel.",
       },
       {
         href: FAMILY_SHEET,

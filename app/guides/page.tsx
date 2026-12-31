@@ -5,6 +5,7 @@ import { PageHeader } from "@/components/ui";
 import { GENERAL_GUIDES, type GuideId, guidesIn } from "@/lib/guides";
 import { TAX_GUIDES } from "@/lib/guides/tax-guides";
 import { LEARN } from "@/lib/lessons";
+import { QUIZ } from "@/lib/quiz";
 import { WORD_LIST } from "@/lib/word-list";
 import { getLanguage, getTr, publicPage } from "@/lib/language-server";
 
@@ -48,6 +49,15 @@ export default async function GuidesPage() {
         <h2 className="text-xl font-medium">{tr("Learn crypto in 10 minutes")}</h2>
         <p className="mt-1.5 text-base text-soft">
           {tr("Six short lessons for complete beginners, with one question each")}
+        </p>
+      </Link>
+      <Link
+        href={QUIZ}
+        className={`${cardClass} block p-5 ring-1 ring-inset ring-transparent hover:ring-edge sm:p-6`}
+      >
+        <h2 className="text-xl font-medium">{tr("A short crypto quiz")}</h2>
+        <p className="mt-1.5 text-base text-soft">
+          {tr("Ten questions, with a plain explanation after each one")}
         </p>
       </Link>
       <Link

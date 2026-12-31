@@ -2195,6 +2195,54 @@ test("someone downloads a folder for their accountant", async ({ page }, { proje
   await shot(page, "accountant-page", project.name);
 });
 
+test("someone looks back at what they sold, earned and spread", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  for (const [path, title, name] of [
+    ["never-sold", "What if I had never sold?", "never-sold"],
+    ["earned", "What have my coins earned?", "earned"],
+    ["together", "Do my coins move together?", "together"],
+  ]) {
+    await page.goto("/portfolio");
+    await page.getByRole("link", { name: title }).click();
+    await expect(page).toHaveURL(new RegExp(`/portfolio/${path}$`));
+    const main = page.getByRole("region", { name: /^(Altogether|In short)$/ });
+    await expect(main).toBeVisible();
+    await expectNoSidewaysScroll(page);
+    await shot(page, name, project.name);
+  }
+  await expect(page.getByText(/^Went the same way on \d+ of \d+ days/).first()).toBeVisible();
+});
+
+test("anyone can take the quiz", async ({ page }, { project }) => {
+  await page.goto("/guides");
+  await page.getByRole("link", { name: /^A short crypto quiz/ }).click();
+  const heading = page.getByRole("heading", { level: 2 });
+  await expect(page.getByText("Question 1 of 10")).toBeVisible();
+  await page.getByRole("button", { name: "Your bank" }).click();
+  await expect(page.getByText("Not quite.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Only whoever has that address/ })).toBeDisabled();
+  await page.getByRole("button", { name: "Next question" }).click();
+  await expect(page.getByText("Question 2 of 10")).toBeVisible();
+  await expect(heading).toBeFocused();
+  await page.getByRole("button", { name: /^On paper/ }).click();
+  await expect(page.getByText("That's right.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "quiz", project.name);
+  for (let i = 3; i <= 10; i++) {
+    await page.getByRole("button", { name: "Next question" }).click();
+    await expect(page.getByText(`Question ${i} of 10`)).toBeVisible();
+    await page.getByRole("main").getByRole("listitem").getByRole("button").first().click();
+  }
+  await page.getByRole("button", { name: "See your result" }).click();
+  // The first answer is right in three of the questions, of which one was the second.
+  await expect(heading).toHaveText("3 of 10 questions right");
+  await expectNoSidewaysScroll(page);
+  await shot(page, "quiz-result", project.name);
+  await page.getByRole("button", { name: "Do it again" }).click();
+  await expect(page.getByText("Question 1 of 10")).toBeVisible();
+});
+
 test("anyone can practice with pretend money", async ({ page }, { project }) => {
   await page.goto("/market/practice");
   const total = page.getByRole("region", { name: "Your practice total" });
@@ -2419,11 +2467,17 @@ for (const pages of [
     "portfolio/loans",
     "portfolio/fixing",
     "portfolio/set-aside",
-    "portfolio/accountant",
     "portfolio/inflation",
     "portfolio/targets",
     "portfolio/compare",
+  ],
+  [
+    "portfolio/accountant",
+    "portfolio/never-sold",
+    "portfolio/earned",
+    "portfolio/together",
     "wallets",
+    "wallets/permissions",
     "alerts",
   ],
 ]) {
@@ -2602,6 +2656,14 @@ test("a visitor sees who may take coins out of a wallet", async ({ page }, { pro
   const savings = page.getByRole("listitem").filter({ hasText: "Demo savings" });
   await savings.getByRole("button", { name: "Permissions" }).click();
   await expect(savings.getByText("Folioheron found nobody")).toBeVisible();
+
+  // All wallets on one page.
+  await page.getByRole("link", { name: "Which apps can still move my coins?" }).click();
+  await expect(page.getByText("3 permissions are worth a look.")).toBeVisible();
+  await expect(page.getByText("A personal address may take your coins.")).toBeVisible();
+  await expect(page.getByText("Folioheron found nobody")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "all-permissions", project.name);
 });
 
 test("a visitor sees what one wallet was worth over time", async ({ page }, { project }) => {

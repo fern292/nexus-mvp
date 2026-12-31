@@ -1,10 +1,12 @@
 "use client";
 
+import { useQuery } from "@tanstack/react-query";
 import { useTr } from "@/components/Language";
 import { COVER } from "@/lib/hidden";
 import { linkClass, Notice, secondaryButton } from "@/components/ui";
-import { useApi } from "@/lib/client-api";
+import { errorMessage } from "@/lib/client-api";
 import { formatAddress } from "@/lib/format";
+import { askPermissions, isUrgent } from "@/lib/permission-notes";
 import type { Permission, Permissions as Found } from "@/lib/permissions";
 
 /** Where the owner of a wallet can cancel what it allowed on one network. */
@@ -70,8 +72,8 @@ function Row({ permission, address }: { permission: Permission; address: string 
 /** Who may take coins out of a wallet without asking again. */
 export function Permissions({ id, address }: { id: string; address: string }) {
   const tr = useTr();
-  const { data, error } = useApi<{ data: Found }>(`/api/wallets/${id}/permissions`);
-  if (error && !data) return <Notice tone="error">{tr.any(error.message)}</Notice>;
+  const { data, error } = useQuery(askPermissions(id));
+  if (error && !data) return <Notice tone="error">{tr.any(errorMessage(error))}</Notice>;
   if (!data) {
     return (
       <p role="status" className="text-[0.9375rem] text-soft">
@@ -79,10 +81,23 @@ export function Permissions({ id, address }: { id: string; address: string }) {
       </p>
     );
   }
-  const { permissions, since, unread, isExample } = data.data;
-  const [urgent, rest] = [true, false].map((isUrgent) =>
-    permissions.filter((p) => (p.atRiskUsd > 0 || p.isPerson || p.isCollection) === isUrgent)
-  );
+  return <PermissionList found={data.data} address={address} />;
+}
+
+/** The permissions of one wallet. The short one leaves out what the page around it explains. */
+export function PermissionList({
+  found,
+  address,
+  isShort = false,
+}: {
+  found: Found;
+  address: string;
+  isShort?: boolean;
+}) {
+  const tr = useTr();
+  const { permissions, since, unread, isExample } = found;
+  const urgent = permissions.filter(isUrgent);
+  const rest = permissions.filter((p) => !isUrgent(p));
   const list = (some: Permission[]) => (
     <ul className="divide-y divide-line">
       {some.map((p) => (
@@ -96,11 +111,13 @@ export function Permissions({ id, address }: { id: string; address: string }) {
   );
   return (
     <section aria-label={tr("Permissions")} className="space-y-3">
-      <p className="text-[0.9375rem] text-soft">
-        {tr(
-          "To swap or lend a coin, an app asks your wallet for permission to take it. That permission stays after you're done, so if the app is broken into, or was a trick, your coins can be taken later."
-        )}
-      </p>
+      {!isShort && (
+        <p className="text-[0.9375rem] text-soft">
+          {tr(
+            "To swap or lend a coin, an app asks your wallet for permission to take it. That permission stays after you're done, so if the app is broken into, or was a trick, your coins can be taken later."
+          )}
+        </p>
+      )}
       {isExample && permissions.length > 0 && (
         <Notice tone="warning">
           {tr(
@@ -132,7 +149,7 @@ export function Permissions({ id, address }: { id: string; address: string }) {
           )}
         </>
       )}
-      {permissions.length > 0 && !isExample && (
+      {permissions.length > 0 && !isExample && !isShort && (
         <p className="text-sm text-mute">
           {tr(
             "“Cancel it” opens Revoke.cash, a well-known site that isn't part of Folioheron. Connect this wallet there and press “Revoke”. The network asks a small fee. Folioheron can't do it for you, because it never moves or changes anything."

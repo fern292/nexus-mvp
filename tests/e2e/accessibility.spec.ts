@@ -36,9 +36,14 @@ const PAGES = [
     "portfolio/losses",
     "portfolio/where-kept",
     "portfolio/spent",
+  ],
+  [
     "portfolio/fixing",
     "portfolio/set-aside",
     "portfolio/accountant",
+    "portfolio/never-sold",
+    "portfolio/earned",
+    "portfolio/together",
   ],
   [
     "portfolio/checkup",
@@ -78,6 +83,7 @@ const PAGES = [
     "market/safety-checklist",
     "market/practice",
     "guides/learn-crypto",
+    "guides/quiz",
   ],
   [
     "market/check-address",
@@ -100,6 +106,7 @@ const PAGES = [
     "guides/crypto-taxes-in-spain",
     "alerts",
     "wallets",
+    "wallets/permissions",
     "settings",
     "help",
   ],

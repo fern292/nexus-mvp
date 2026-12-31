@@ -7,6 +7,7 @@ import { useTr } from "@/components/Language";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass, PageHeader, primaryButton } from "@/components/ui";
 import { LEARN, type Lesson, LESSONS } from "@/lib/lessons";
+import { QUIZ } from "@/lib/quiz";
 import { SAFETY } from "@/lib/safety-steps";
 import { WORD_LIST } from "@/lib/word-list";
 
@@ -108,6 +109,9 @@ export function LearnView() {
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-base">
           <Link href="/" className={primaryButton}>
             {tr("Look at the demo")}
+          </Link>
+          <Link href={QUIZ} className={linkClass}>
+            {tr("A short crypto quiz")}
           </Link>
           <Link href={SAFETY} className={linkClass}>
             {tr("Crypto safety checklist")}

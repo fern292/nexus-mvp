@@ -6,6 +6,9 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { LOAN_WATCH } from "@/lib/loan";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
+import { NEVER_SOLD } from "@/lib/never-sold";
+import { EARNED } from "@/lib/earned";
+import { TOGETHER } from "@/lib/together";
 import { ACCOUNTANT } from "@/lib/accountant-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
@@ -256,6 +259,15 @@ export function PortfolioView() {
             </Link>
             <Link href={SPENT} className={`${linkClass} -my-2 py-2`}>
               {tr("What did I spend?")}
+            </Link>
+            <Link href={NEVER_SOLD} className={`${linkClass} -my-2 py-2`}>
+              {tr("What if I had never sold?")}
+            </Link>
+            <Link href={EARNED} className={`${linkClass} -my-2 py-2`}>
+              {tr("What have my coins earned?")}
+            </Link>
+            <Link href={TOGETHER} className={`${linkClass} -my-2 py-2`}>
+              {tr("Do my coins move together?")}
             </Link>
             <Link href={INFLATION} className={`${linkClass} -my-2 py-2`}>
               {tr("Did I beat inflation?")}

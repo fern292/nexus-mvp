@@ -13,6 +13,7 @@ import { CHECKUP } from "@/lib/checkup-notes";
 import { INFLATION } from "@/lib/inflation";
 import { FIXING } from "@/lib/gaps";
 import { ACCOUNTANT } from "@/lib/accountant-page";
+import { ALL_PERMISSIONS } from "@/lib/permissions-page";
 import { SET_ASIDE } from "@/lib/set-aside";
 import { SPENT } from "@/lib/spent";
 import { WHERE_KEPT } from "@/lib/where-kept";
@@ -25,6 +26,10 @@ import { HALVING } from "@/lib/halving";
 import { MONTHS } from "@/lib/months";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
+import { QUIZ } from "@/lib/quiz";
+import { NEVER_SOLD } from "@/lib/never-sold";
+import { TOGETHER } from "@/lib/together";
+import { EARNED } from "@/lib/earned";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
@@ -49,6 +54,7 @@ const PAGES = new Set([
   "/dashboard",
   "/guides",
   LEARN,
+  QUIZ,
   WORD_LIST,
   "/help",
   "/market",
@@ -85,6 +91,9 @@ const PAGES = new Set([
   LOAN_WATCH,
   INFLATION,
   SPENT,
+  NEVER_SOLD,
+  EARNED,
+  TOGETHER,
   FIXING,
   SET_ASIDE,
   ACCOUNTANT,
@@ -105,6 +114,7 @@ const PAGES = new Set([
   "/shared",
   TOOLS,
   "/wallets",
+  ALL_PERMISSIONS,
   ...GUIDES.map((id) => `/guides/${id}`),
 ]);
 

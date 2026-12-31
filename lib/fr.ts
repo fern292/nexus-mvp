@@ -4332,4 +4332,205 @@ export const fr: Words = {
   "Wallets and exchanges that were never added to Folioheron aren't in here.":
     "Les portefeuilles et plateformes jamais ajoutés à Folioheron n'y sont pas.",
   "How this was worked out": "Comment cela a été calculé",
+  "A short crypto quiz": "Un petit quiz crypto",
+  "Ten questions, with a plain explanation after each one":
+    "Dix questions, avec une explication simple après chacune",
+  "What if I had never sold?": "Et si je n'avais jamais vendu ?",
+  "What have my coins earned?": "Qu'ont rapporté mes cryptos ?",
+  "Do my coins move together?": "Mes cryptos évoluent-elles ensemble ?",
+  "Which apps can still move my coins?":
+    "Quelles applications peuvent encore déplacer mes cryptos ?",
+  "Ten questions about crypto for beginners, with a plain explanation after each answer: wallets, scams, fees, stablecoins and taxes. Free, without an account.":
+    "Dix questions sur la crypto pour débutants, avec une explication simple après chaque réponse : portefeuilles, arnaques, frais, stablecoins et impôts. Gratuit et sans compte.",
+  Right: "Bonne réponse",
+  "Your answer": "Votre réponse",
+  "Your result": "Votre résultat",
+  "Good to read again": "Bon à relire",
+  "Do it again": "Recommencer",
+  "Question {0} of {1}": "Question {0} sur {1}",
+  "Not quite.": "Pas tout à fait.",
+  "Next question": "Question suivante",
+  "See your result": "Voir votre résultat",
+  "When it came in": "À son arrivée",
+  "A month, over the last {0}": "Par mois, sur les {0} derniers",
+  "The first reward came in on {0}.": "La première récompense est arrivée le {0}.",
+  "The last {0} months": "Les {0} derniers mois",
+  "{0} {1}, in one reward": "{0} {1}, en une récompense",
+  "{0} {1}, in {2} rewards": "{0} {1}, en {2} récompenses",
+  "Your rewards and staking, by month and by coin.":
+    "Vos récompenses et votre staking, par mois et par crypto.",
+  "You have no rewards written down yet.": "Vous n'avez encore noté aucune récompense.",
+  "To write one down, open the coin in your portfolio, choose Add a purchase and say that it was a reward. Files from exchanges bring theirs along.":
+    "Pour en noter une, ouvrez la crypto dans votre portfolio, choisissez Ajouter un achat et indiquez que c'était une récompense. Les fichiers des plateformes apportent déjà les leurs.",
+  "Some coins, such as stETH, grow by themselves in your wallet. That isn't here, as nothing says when it came in.":
+    "Certaines cryptos, comme stETH, augmentent toutes seules dans votre portefeuille. Cela n'apparaît pas ici, car rien n'indique quand c'est arrivé.",
+  "In many countries a reward counts as income on the day you get it, for what it was worth then.":
+    "Dans de nombreux pays, une récompense compte comme un revenu le jour où vous la recevez, pour ce qu'elle valait alors.",
+  "You received": "Vous avez reçu",
+  "They'd be worth now": "Elles vaudraient maintenant",
+  "It made no difference.": "Cela n'a rien changé.",
+  "Selling was the better choice.": "Vendre était le meilleur choix.",
+  "Keeping them would have been better.": "Il aurait mieux valu les garder.",
+  "The coins you sold would be worth {0} more today.":
+    "Les cryptos que vous avez vendues vaudraient aujourd'hui {0} de plus.",
+  "The coins you sold would be worth {0} less today.":
+    "Les cryptos que vous avez vendues vaudraient aujourd'hui {0} de moins.",
+  "That one sale turned out well.": "Cette seule vente a été une bonne décision.",
+  "{0} of {1} sales turned out better than keeping the coins.":
+    "{0} ventes sur {1} ont donné un meilleur résultat que garder les cryptos.",
+  "With them you would have {0} in coins now, and not {1}.":
+    "Avec elles, vous auriez maintenant {0} en cryptos, et non {1}.",
+  "Sold {0} {1} for {2}": "{0} {1} vendus pour {2}",
+  "Good that you sold": "Vous avez bien fait de vendre",
+  "Keeping would have been better": "Il aurait mieux valu garder",
+  "About the same": "À peu près pareil",
+  "Each sale": "Chaque vente",
+  "{0} {1} on {2}": "{0} {1} le {2}",
+  "There is no price for it today.": "Il n'y a pas de prix pour elle aujourd'hui.",
+  "What the coins you sold would be worth if you had kept them.":
+    "Ce que vaudraient les cryptos que vous avez vendues si vous les aviez gardées.",
+  "What your sold coins would be worth now.":
+    "Ce que vaudraient maintenant les cryptos que vous avez vendues.",
+  "You have no sales written down, so you kept everything.":
+    "Vous n'avez noté aucune vente : vous avez donc tout gardé.",
+  "What this leaves out": "Ce que cela ne compte pas",
+  "What you did with the money. If you bought another coin with it, that one may have done better or worse.":
+    "Ce que vous avez fait de l'argent. Si vous avez acheté une autre crypto avec, elle a pu faire mieux ou moins bien.",
+  "Coins you paid with or gave away. Those are under What did I spend?, as you got something else for them.":
+    "Les cryptos avec lesquelles vous avez payé ou que vous avez données. Elles sont dans Qu'ai-je dépensé ?, car vous ne les avez pas échangées contre de l'argent.",
+  "Looking back is easy. Nobody knew the price of today when you sold, and it says nothing about what comes next.":
+    "Après coup, c'est facile. Personne ne connaissait le prix d'aujourd'hui quand vous avez vendu, et cela ne dit rien de la suite.",
+  "Your coins move almost as one.": "Vos cryptos évoluent presque comme une seule.",
+  "Your coins mostly move together.": "Vos cryptos évoluent ensemble la plupart du temps.",
+  "Your coins move together a little.": "Vos cryptos évoluent un peu ensemble.",
+  "Your coins go their own way.": "Vos cryptos suivent chacune leur propre chemin.",
+  "Having several of them hardly spreads your risk. When one falls, expect the others to fall too.":
+    "En avoir plusieurs ne répartit presque pas votre risque. Quand l'une baisse, attendez-vous à ce que les autres baissent aussi.",
+  "They spread your risk less than it looks. On a bad day most of them fall.":
+    "Elles répartissent votre risque moins qu'il n'y paraît. Un mauvais jour, la plupart baissent.",
+  "They spread your risk somewhat, but don't count on it. In a crash nearly all coins fall.":
+    "Elles répartissent un peu votre risque, mais n'y comptez pas trop. Lors d'un krach, presque toutes les cryptos baissent.",
+  "That spreads your risk, for now. In a crash nearly all coins still fall together.":
+    "Cela répartit votre risque, pour l'instant. Lors d'un krach, presque toutes les cryptos baissent quand même ensemble.",
+  "Almost as one": "Presque comme une seule",
+  "Mostly together": "Le plus souvent ensemble",
+  "A little": "Un peu",
+  "Its own way": "À sa façon",
+  "On their worst day of the last {0}, {1}, {2} of these {3} coins fell.":
+    "Lors de leur pire jour sur les {0} derniers, le {1}, {2} de ces {3} cryptos ont baissé.",
+  "{0}% of what you have is in stablecoins. They stay close to $1, so they do soften a fall.":
+    "{0}% de ce que vous avez est en stablecoins. Elles restent proches de $1, elles amortissent donc bien une baisse.",
+  "You have no stablecoins, which would soften a fall.":
+    "Vous n'avez pas de stablecoins, qui amortiraient une baisse.",
+  "{0} and {1}": "{0} et {1}",
+  "Went the same way on {0} of {1} days": "Sont allées dans le même sens {0} jours sur {1}",
+  "Each coin next to the others": "Chaque crypto à côté des autres",
+  "The most alike": "Les plus semblables",
+  "Two by two": "Deux par deux",
+  "The least alike": "Les moins semblables",
+  "Whether your coins spread your risk, or all fall at once.":
+    "Si vos cryptos répartissent votre risque ou baissent toutes en même temps.",
+  "Whether your coins really spread your risk.":
+    "Si vos cryptos répartissent vraiment votre risque.",
+  "This needs at least two coins with a known price over the last months. Stablecoins don't count.":
+    "Il faut au moins deux cryptos dont le prix est connu sur les derniers mois. Les stablecoins ne comptent pas.",
+  "Folioheron compares how the prices of your {0} largest coins changed from day to day over the last {1} days. Coins you have more of count for more.":
+    "Folioheron compare l'évolution des prix de vos {0} plus grosses cryptos d'un jour à l'autre sur les {1} derniers jours. Celles que vous avez le plus comptent davantage.",
+  "The next months can be different. This isn't advice to buy or sell.":
+    "Les prochains mois peuvent être différents. Ce n'est pas un conseil d'achat ou de vente.",
+  "Looking at wallet {0} of {1}. Each can take half a minute.":
+    "Examen du portefeuille {0} sur {1}. Chacun peut prendre une demi-minute.",
+  "None of your wallets could be read just now.":
+    "Aucun de vos portefeuilles n'a pu être lu pour l'instant.",
+  "Nobody can take anything out of your wallets right now.":
+    "Personne ne peut rien retirer de vos portefeuilles pour l'instant.",
+  "One permission is worth a look.": "Une autorisation mérite votre attention.",
+  "{0} permissions are worth a look.": "{0} autorisations méritent votre attention.",
+  "A personal address may take your coins. Apps don't work like that, but thieves do. Look at that one first.":
+    "Une adresse personnelle peut prendre vos cryptos. Les applications ne fonctionnent pas ainsi, mais les voleurs si. Regardez celle-là en premier.",
+  "This one is next.": "C'est le suivant.",
+  "Permissions your wallets gave, and which of them to cancel.":
+    "Les autorisations données par vos portefeuilles, et celles à annuler.",
+  "You have no wallet on Ethereum or a network like it. Only those can give such permissions, so there is nothing to check.":
+    "Vous n'avez aucun portefeuille sur Ethereum ou un réseau semblable. Seuls ceux-là peuvent donner ces autorisations, il n'y a donc rien à vérifier.",
+  "What is a permission?": "Qu'est-ce qu'une autorisation ?",
+  "Cancel what you no longer use. If you need the app again, it simply asks again.":
+    "Annulez ce que vous n'utilisez plus. Si vous avez encore besoin de l'application, elle vous redemandera simplement.",
+  "Permissions that were given by only signing a message can be missing here, and so can those on Solana.":
+    "Les autorisations données en signant simplement un message peuvent manquer ici, tout comme celles sur Solana.",
+  "You sent coins to the wrong address. Who can get them back?":
+    "Vous avez envoyé des cryptos à la mauvaise adresse. Qui peut les récupérer ?",
+  "Your bank": "Votre banque",
+  "The maker of your wallet app": "Le créateur de votre application de portefeuille",
+  "Only whoever has that address": "Seulement la personne qui possède cette adresse",
+  "Nobody else can undo a payment. So send a small amount first, and compare the address before you send the rest.":
+    "Personne d'autre ne peut annuler un paiement. Envoyez donc d'abord un petit montant, et comparez l'adresse avant d'envoyer le reste.",
+  "Where is the best place for your recovery phrase?":
+    "Quel est le meilleur endroit pour votre phrase de récupération ?",
+  "On paper, in a safe place at home": "Sur papier, dans un endroit sûr chez vous",
+  "In a photo on your phone": "Dans une photo sur votre téléphone",
+  "In an email to yourself": "Dans un e-mail à vous-même",
+  "Photos and emails are copied to the internet, where someone can find them. Paper can't be broken into from far away.":
+    "Les photos et les e-mails sont copiés sur internet, où quelqu'un peut les trouver. Le papier ne se pirate pas à distance.",
+  "A coin that always goes up slowly": "Une crypto qui monte toujours lentement",
+  "A coin that is meant to stay at $1": "Une crypto conçue pour rester à $1",
+  "A coin from a government": "Une monnaie d'un État",
+  "One stablecoin should always be worth about one dollar. Most hold to that, but some have lost it, and a few never came back.":
+    "Une stablecoin devrait toujours valoir environ un dollar. La plupart s'y tiennent, mais certaines ont décroché, et quelques-unes ne sont jamais revenues.",
+  "Your coin fell by 50%. How much must it rise to be back where it was?":
+    "Votre crypto a baissé de 50%. De combien doit-elle monter pour revenir où elle était ?",
+  "From $100 to $50 is half off. From $50 back to $100 is double. That is why a deep fall takes so long to make up.":
+    "De $100 à $50, c'est la moitié. De $50 à $100, c'est le double. C'est pourquoi une forte baisse est si longue à rattraper.",
+  "One coin costs $0.01 and another costs $1,000. Which one is cheaper?":
+    "Une crypto coûte $0.01 et une autre $1,000. Laquelle est la moins chère ?",
+  "The one at $0.01": "Celle à $0.01",
+  "You can't tell from the price alone": "Le prix seul ne permet pas de le dire",
+  "The one at $1,000, as it is worth more": "Celle à $1,000, car elle vaut plus",
+  "It depends on how many coins there are. A trillion coins at one cent are worth 10 billion dollars together, and need a lot of money to rise.":
+    "Cela dépend du nombre de cryptos qui existent. Mille milliards d'unités à un centime valent ensemble 10 milliards de dollars, et il faut beaucoup d'argent pour les faire monter.",
+  "Someone from “support” writes to you first and wants to share your screen. What do you do?":
+    "Quelqu'un du « support » vous écrit en premier et veut que vous partagiez votre écran. Que faites-vous ?",
+  "Stop, and look up the company's real website yourself":
+    "M'arrêter et chercher moi-même le vrai site de l'entreprise",
+  "Let them help, but watch closely": "Laisser faire, mais en regardant de près",
+  "Give them only your password": "Donner seulement mon mot de passe",
+  "A real helpdesk doesn't write to you first. With your screen, a thief can see everything they need.":
+    "Un vrai service d'aide ne vous écrit pas en premier. Avec votre écran, un voleur voit tout ce qu'il lui faut.",
+  "What is a network fee?": "Que sont les frais de réseau ?",
+  "A tax for the government": "Un impôt pour l'État",
+  "What Folioheron asks": "Ce que demande Folioheron",
+  "What you pay the network for handling your payment":
+    "Ce que vous payez au réseau pour traiter votre paiement",
+  "It goes to the computers that keep the list. It is higher when many people send at the same time, so waiting can save money.":
+    "Ils vont aux ordinateurs qui tiennent la liste des paiements. Ils sont plus élevés quand beaucoup de gens envoient en même temps, donc attendre peut faire économiser.",
+  "You swap Bitcoin for Ethereum and never touch dollars. Can there be tax?":
+    "Vous échangez du Bitcoin contre de l'Ethereum sans passer par des dollars. Peut-il y avoir un impôt ?",
+  "Yes, in many countries a swap counts as a sale":
+    "Oui, dans de nombreux pays un échange compte comme une vente",
+  "No, only dollars are taxed": "Non, seuls les dollars sont imposés",
+  "Only if you lose money": "Seulement si vous perdez de l'argent",
+  "In the United States and many other countries you sold the Bitcoin that day, for what it was worth. So write swaps down too.":
+    "Aux États-Unis et dans beaucoup d'autres pays, vous avez vendu le Bitcoin ce jour-là, pour ce qu'il valait. Notez donc aussi les échanges.",
+  "You have ten different coins. Is your risk well spread?":
+    "Vous avez dix cryptos différentes. Votre risque est-il bien réparti ?",
+  "Yes, ten is plenty": "Oui, dix suffisent largement",
+  "Not really, as most coins fall together":
+    "Pas vraiment, car la plupart des cryptos baissent ensemble",
+  "Yes, if they are all small coins": "Oui, si ce sont toutes de petites cryptos",
+  "On a bad day for Bitcoin nearly every other coin falls too, and small ones often fall more.":
+    "Un mauvais jour pour le Bitcoin, presque toutes les autres cryptos baissent aussi, et les petites souvent davantage.",
+  "A website promises 2% profit every day, guaranteed. What does that tell you?":
+    "Un site promet 2% de gain chaque jour, garanti. Qu'est-ce que cela vous dit ?",
+  "That they are good at trading": "Qu'ils sont doués pour le trading",
+  "That you should start small": "Qu'il faut commencer petit",
+  "That it is a scam": "Que c'est une arnaque",
+  "2% a day would turn $1,000 into more than a million within a year. Nobody can guarantee a profit, and whoever says so is lying.":
+    "2% par jour transformeraient $1,000 en plus d'un million en un an. Personne ne peut garantir un gain, et quiconque le prétend ment.",
+  "All of them right. You know your way around!": "Tout est juste. Vous vous y connaissez !",
+  "Well done. You know most of what matters.": "Bravo. Vous savez presque tout ce qui compte.",
+  "A good start. The lessons fill in the rest.": "Un bon début. Les leçons complètent le reste.",
+  "Now you know where to begin. The lessons explain it all from the start.":
+    "Vous savez maintenant par où commencer. Les leçons expliquent tout depuis le début.",
+  "Nothing stands out so far, but not everything could be read.":
+    "Rien de particulier pour l'instant, mais tout n'a pas pu être lu.",
 };

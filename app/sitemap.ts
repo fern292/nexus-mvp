@@ -16,6 +16,7 @@ import { PRICE_BOX } from "@/lib/price-box";
 import { PROFIT } from "@/lib/profit";
 import { CALENDAR } from "@/lib/calendar";
 import { LEARN } from "@/lib/lessons";
+import { QUIZ } from "@/lib/quiz";
 import { SCAM_CHECK } from "@/lib/scam-signs";
 import { PRACTICE } from "@/lib/practice";
 import { SAFETY } from "@/lib/safety-steps";
@@ -62,6 +63,7 @@ const PAGES = [
   "/market/big-moves",
   "/guides",
   LEARN,
+  QUIZ,
   WORD_LIST,
   "/help",
   "/privacy",
