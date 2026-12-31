@@ -656,6 +656,15 @@ export function createFakeEthereum() {
     }
     if (pathname === "/fred/series/observations") {
       if (!url.searchParams.get("api_key")) return send(400, {});
+      if (url.searchParams.get("series_id") === "CPIAUCNS") {
+        // Prices in the shops rose by a tenth at the start of 2025. One month is missing.
+        const months = ["2015-01", "2024-12", "2025-01", "2025-09", "2025-10", "2025-11"];
+        const observations = months.map((month) => ({
+          date: `${month}-01`,
+          value: month === "2025-10" ? "." : month < "2025" ? "300" : "330",
+        }));
+        return state.pricesDown ? send(503, {}) : send(200, { observations });
+      }
       // It doubled at the start of 2025.
       const closes = {
         "2024-02-28": "3000",

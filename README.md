@@ -102,6 +102,8 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   once when a price is reached (`lib/sell-steps.ts`). It never sells anything.
 - **Loan watch:** `/portfolio/loans` keeps loans against coins and warns once when the price comes close to where the lender sells, and again when it gets
   there (`lib/loan-watch.ts`). When the price recovers, the next fall warns again.
+- **Did I beat inflation?** `/portfolio/inflation` puts what was made on every purchase next to how much prices in American shops rose since (the consumer
+  price index, through FRED, with the same key as the S&P 500).
 - **A sheet for the family:** `/portfolio/family-sheet` writes down what someone has and where, to print and keep with their papers, with advice
   for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
   anything that looks like a key or a recovery phrase is refused.

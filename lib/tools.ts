@@ -4,6 +4,7 @@ import { BUYING_REGULARLY } from "@/lib/buying-regularly";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { TIMING } from "@/lib/buy-timing";
 import { CHECKUP } from "@/lib/checkup-notes";
+import { INFLATION } from "@/lib/inflation";
 import { SELL_PLAN } from "@/lib/sell-plan";
 import { CONVERTER } from "@/lib/convert";
 import { CRASHES } from "@/lib/crash-list";
@@ -215,6 +216,11 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: TIMING,
         name: "Did I buy at a good time?",
         about: "Each purchase next to the lowest and highest price of that year.",
+      },
+      {
+        href: INFLATION,
+        name: "Did I beat inflation?",
+        about: "Whether your coins grew faster than prices in the shops.",
       },
       {
         href: SELL_PLAN,

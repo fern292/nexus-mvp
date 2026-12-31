@@ -3,7 +3,7 @@ import { compareCoin, type ComparisonReport, type Rival, RIVALS } from "@/lib/co
 import { ApiError } from "@/lib/api";
 import { logError } from "@/lib/log";
 import { toAmount } from "@/lib/format";
-import { getSp500 } from "@/lib/index-prices";
+import { getShopPrices, getSp500 } from "@/lib/index-prices";
 import { refreshPrices } from "@/lib/portfolio";
 import { getDailyPrices, getPrices } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
@@ -12,8 +12,12 @@ import { assetsIn } from "@/lib/scope";
 
 const COINS = { bitcoin: "coingecko:bitcoin", ethereum: "native" };
 
+/** Prices in the shops can be put next to someone's coins as well, as if they had bought those. */
+type Measure = Rival | "inflation";
+
 /** What the rival cost on each of these days, and costs now. */
-async function readRival(rival: Rival, days: string[]) {
+async function readRival(rival: Measure, days: string[]) {
+  if (rival === "inflation") return getShopPrices();
   if (rival === "sp500") return getSp500();
   const contract = COINS[rival];
   const [daily, now] = await Promise.all([
@@ -27,7 +31,7 @@ async function readRival(rival: Rival, days: string[]) {
 /** How everything someone bought did next to a rival. Null when no purchase is written down. */
 export async function comparePortfolio(
   userId: string,
-  rival: Rival
+  rival: Measure
 ): Promise<ComparisonReport | null> {
   const byContract = await groupPurchases(userId);
   const days = [...byContract.values()].flat().map((t) => t.boughtOn);
@@ -45,13 +49,18 @@ export async function comparePortfolio(
     logError("[compare] Failed:", err);
     throw new ApiError(
       502,
-      `What ${RIVALS[rival]} did can't be read just now. Try again in a minute.`
+      rival === "inflation"
+        ? "Prices in the shops can't be read just now. Try again in a minute."
+        : `What ${RIVALS[rival]} did can't be read just now. Try again in a minute.`
     );
   });
 
   const today = new Date().toISOString().slice(0, 10);
   // The same coin someone has was priced a little earlier, and mustn't seem to beat itself.
-  const own = rival === "sp500" ? null : assets.find((a) => a.contract === COINS[rival]);
+  const own =
+    rival === "sp500" || rival === "inflation"
+      ? null
+      : assets.find((a) => a.contract === COINS[rival]);
   const now = own?.priceUsd ?? other.now;
   const prices = { now, on: (day: string) => other.on(day) ?? (day >= today ? now : null) };
   const report: ComparisonReport = {

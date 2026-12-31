@@ -38,10 +38,9 @@ export function readIndex(observations: Observation[]): IndexPrices | null {
   };
 }
 
-/** The S&P 500 at the end of each day, for the last ten years. Needs a key, see `sp500Enabled`. */
-export async function getSp500(): Promise<IndexPrices> {
+async function askFor(series: string): Promise<Observation[]> {
   const params = new URLSearchParams({
-    series_id: "SP500",
+    series_id: series,
     file_type: "json",
     api_key: process.env.FRED_API_KEY ?? "",
   });
@@ -50,7 +49,40 @@ export async function getSp500(): Promise<IndexPrices> {
     signal: AbortSignal.timeout(20_000),
   });
   if (!res.ok) throw new Error(`The index service answered HTTP ${res.status}`);
-  const index = readIndex((await res.json()).observations ?? []);
+  return (await res.json()).observations ?? [];
+}
+
+/** The S&P 500 at the end of each day, for the last ten years. Needs a key, see `sp500Enabled`. */
+export async function getSp500(): Promise<IndexPrices> {
+  const index = readIndex(await askFor("SP500"));
   if (!index) throw new Error("The index service sent no numbers");
   return index;
+}
+
+export interface ShopPrices extends IndexPrices {
+  /** The last month there is a number for, as its first day. */
+  month: string;
+}
+
+/** Read what a month's shopping cost. The number of a month stands for all its days. */
+export function readShopPrices(observations: Observation[]): ShopPrices | null {
+  // A month can be missing: nobody counted in October 2025, as the government was closed.
+  const months = observations
+    .filter(({ value }) => Number(value) > 0)
+    .map(({ date, value }) => ({ date, value: Number(value) }))
+    .sort((a, b) => (a.date < b.date ? -1 : 1));
+  const last = months.at(-1);
+  if (!last) return null;
+  return {
+    now: last.value,
+    month: last.date,
+    on: (day) => months.findLast(({ date }) => date <= day)?.value ?? null,
+  };
+}
+
+/** What Americans pay for what they usually buy, each month. Needs the same key. */
+export async function getShopPrices(): Promise<ShopPrices> {
+  const prices = readShopPrices(await askFor("CPIAUCNS"));
+  if (!prices) throw new Error("The index service sent no numbers");
+  return prices;
 }

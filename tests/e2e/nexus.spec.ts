@@ -2011,6 +2011,23 @@ test("someone can have a loan watched", async ({ page }, { project }) => {
   await expect(loan).toHaveCount(0);
 });
 
+test("someone can see whether they beat inflation", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/portfolio");
+  await page.getByRole("link", { name: "Did I beat inflation?" }).click();
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer.getByRole("heading", { name: /beat inflation|not so far/ })).toBeVisible();
+  await expect(answer.getByText("Keeping up with prices took")).toBeVisible();
+  // The shops' prices haven't moved since the demo's purchases, so it took nothing at all.
+  await expect(answer.getByText("$0.00", { exact: true })).toBeVisible();
+  await expect(
+    page.getByText(/^These are prices in American shops, up to November 2025/)
+  ).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "inflation", project.name);
+});
+
 test("someone can compare two coins", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
@@ -2176,6 +2193,7 @@ for (const pages of [
     "portfolio/timing",
     "portfolio/sell-plan",
     "portfolio/loans",
+    "portfolio/inflation",
     "portfolio/targets",
     "portfolio/compare",
     "wallets",

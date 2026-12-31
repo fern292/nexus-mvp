@@ -3739,4 +3739,33 @@ export const pt: Words = {
     "{0} está a {1}. Pelo que você salvou, o credor vende a {2}. Fale com ele imediatamente.",
   "If {0} falls another {1}%, to {2}, the lender sells your coins. Paying some back or adding coins gives you more room.":
     "Se {0} cair mais {1}%, até {2}, o credor vende suas moedas. Pagar uma parte ou adicionar moedas dá mais margem.",
+  "Did I beat inflation?": "Eu ganhei da inflação?",
+  "For each purchase, Folioheron looks at how much prices rose since that month. Your coins had to grow by as much, or your money buys less than before.":
+    "Para cada compra, o Folioheron vê quanto os preços subiram desde aquele mês. Suas moedas precisavam crescer o mesmo tanto, ou seu dinheiro compra menos que antes.",
+  "How far each coin is ahead of rising prices, or behind.":
+    "Quanto cada moeda está à frente da alta dos preços, ou atrás.",
+  "Keeping up with prices took": "Para acompanhar os preços era preciso",
+  "No, not so far": "Não, por enquanto não",
+  "Prices in the shops since {0}": "Preços nas lojas desde {0}",
+  "Rewards and staking cost you nothing, so all they are worth counts as a gain here.":
+    "Recompensas e staking não custaram nada, então tudo o que valem conta aqui como ganho.",
+  "Taxes aren't taken off. They can be owed on gains that only kept up with prices.":
+    "Os impostos não são descontados. Eles podem ser devidos até sobre ganhos que só acompanharam os preços.",
+  "The numbers are the consumer price index of the U.S. Bureau of Labor Statistics, through the Federal Reserve Bank of St. Louis. Folioheron uses the FRED® API but is not endorsed or certified by that bank.":
+    "Os números são o índice de preços ao consumidor do Departamento de Estatísticas do Trabalho dos EUA, por meio do Federal Reserve Bank of St. Louis. O Folioheron usa a API FRED®, mas não é endossado nem certificado por esse banco.",
+  "There is nothing to compare yet. Write down what you bought, and for how much.":
+    "Ainda não há nada para comparar. Anote o que você comprou e por quanto.",
+  "These are prices in American shops, up to {0}. In other countries they rose more or less.":
+    "São os preços das lojas dos Estados Unidos, até {0}. Em outros países eles subiram mais ou menos.",
+  "What cost $100 back then costs {0} now.": "O que custava $100 naquela época agora custa {0}.",
+  "Whether your coins grew faster than prices in the shops.":
+    "Se suas moedas cresceram mais rápido que os preços nas lojas.",
+  "Yes, you beat inflation": "Sim, você ganhou da inflação",
+  "You are {0} short of what it took to keep up with prices.":
+    "Faltam {0} para você ter acompanhado os preços.",
+  "You made {0} more than it took to keep up with prices.":
+    "Você ganhou {0} a mais do que era preciso para acompanhar os preços.",
+  "Your coins made": "Suas moedas renderam",
+  "Prices in the shops can't be read just now. Try again in a minute.":
+    "Não foi possível ler os preços das lojas agora. Tente de novo em um minuto.",
 };
