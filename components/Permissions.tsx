@@ -84,7 +84,10 @@ export function Permissions({ id, address }: { id: string; address: string }) {
   return <PermissionList found={data.data} address={address} />;
 }
 
-/** The permissions of one wallet. The short one leaves out what the page around it explains. */
+/**
+ * The permissions of one wallet. The short one leaves out what the page around it explains, and its
+ * name, as there are several on that page, each below the name of its wallet.
+ */
 export function PermissionList({
   found,
   address,
@@ -110,7 +113,7 @@ export function PermissionList({
     </ul>
   );
   return (
-    <section aria-label={tr("Permissions")} className="space-y-3">
+    <section aria-label={isShort ? undefined : tr("Permissions")} className="space-y-3">
       {!isShort && (
         <p className="text-[0.9375rem] text-soft">
           {tr(
