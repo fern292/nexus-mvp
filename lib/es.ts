@@ -5436,4 +5436,308 @@ export const es: Words = {
   "an address of the first kind": "una dirección del primer tipo",
   "less than a cent": "menos de un centavo",
   "not on our list of checked coins": "no está en nuestra lista de monedas revisadas",
+  "Could I sell all of it?": "¿Podría venderlo todo?",
+  "How much you have, next to how much is traded in a day.":
+    "Cuánto tienes, comparado con lo que se negocia en un día.",
+  "Is this coin still alive?": "¿Sigue viva esta moneda?",
+  "Signs that a coin was given up by its makers and buyers.":
+    "Señales de que sus creadores y compradores abandonaron una moneda.",
+  "What is my wallet asking me?": "¿Qué me está pidiendo mi billetera?",
+  "What Connect, Sign and Approve mean, and when to say no.":
+    "Qué significan Conectar, Firmar y Aprobar, y cuándo decir que no.",
+  "Is this free coin real?": "¿Es real esta moneda gratis?",
+  "Gifts, prizes and coins that show up on their own.":
+    "Regalos, premios y monedas que aparecen solas.",
+  "Would my backup work?": "¿Funcionaría mi copia de seguridad?",
+  "Test your recovery phrase before you need it.":
+    "Prueba tu frase de recuperación antes de necesitarla.",
+  "This alone can't move your coins": "Esto por sí solo no puede mover tus monedas",
+  "Read it closely, as this can cost you coins":
+    "Léelo con atención, porque puede costarte monedas",
+  "Never do this": "Nunca hagas esto",
+  "Connect this website, or: Connect account": "Conectar este sitio web, o: Conectar cuenta",
+  "The website gets to see your address, and with it everything you have there.":
+    "El sitio web ve tu dirección y, con ella, todo lo que tienes ahí.",
+  "You opened the website yourself, and want to use it with your wallet.":
+    "Abriste el sitio web tú mismo y quieres usarlo con tu billetera.",
+  "You came through an ad, a message or a link from a stranger. What follows after connecting is often the trap.":
+    "Llegaste por un anuncio, un mensaje o un enlace de un desconocido. La trampa suele ser lo que viene después de conectar.",
+  "Sign this message, with a text I can read": "Firmar este mensaje, con un texto que puedo leer",
+  "You prove that the address is yours, as with a signature. Websites use it to sign you in.":
+    "Demuestras que la dirección es tuya, como con una firma. Los sitios web lo usan para que inicies sesión.",
+  "The text says that it is for signing in, and names the website you are on.":
+    "El texto dice que es para iniciar sesión y nombra el sitio web en el que estás.",
+  "It names another website, or talks about coins, amounts, a permit or an order.":
+    "Nombra otro sitio web, o habla de monedas, cantidades, un permiso o una orden.",
+  "Sign something with the words Permit, Spender, Order or Value":
+    "Firmar algo con las palabras Permit, Spender, Order o Value",
+  "It looks like signing in, costs no fee, and still allows someone to take coins of yours, now or later.":
+    "Parece un inicio de sesión, no cobra comisión y aun así permite que alguien tome monedas tuyas, ahora o más tarde.",
+  "You are just swapping or selling something there yourself, and the coin and the amount are right.":
+    "Tú mismo estás cambiando o vendiendo algo ahí en este momento, y la moneda y la cantidad son correctas.",
+  "You only wanted to sign in or collect something. Then it is a trap.":
+    "Solo querías iniciar sesión o recoger algo. Entonces es una trampa.",
+  "Approve, Spending cap or Permission to use my coins":
+    "Aprobar, límite de gasto o permiso para usar mis monedas",
+  "The app may take that coin out of your wallet up to the amount shown, also later, until you take it back.":
+    "La aplicación puede sacar esa moneda de tu billetera hasta la cantidad que se muestra, también más adelante, hasta que le quites el permiso.",
+  "You know the app and need it for a swap. Change the amount to what you use now, instead of unlimited.":
+    "Conoces la aplicación y la necesitas para un cambio. Pon la cantidad que usas ahora, en lugar de ilimitada.",
+  "You don't know the app, or it is about all of your collectibles.":
+    "No conoces la aplicación, o se trata de todos tus coleccionables.",
+  "Confirm a transaction": "Confirmar una transacción",
+  "Something leaves your wallet, and nobody can undo it. Most wallets show what goes out and what comes in.":
+    "Algo sale de tu billetera y nadie puede deshacerlo. La mayoría de las billeteras muestran qué sale y qué entra.",
+  "Only what you expect goes out, and the address is right.":
+    "Solo sale lo que esperas, y la dirección es correcta.",
+  "More goes out than comes in, or it was only supposed to be a check, an update or a gift.":
+    "Sale más de lo que entra, o solo debía ser una comprobación, una actualización o un regalo.",
+  "Add or switch to another network": "Agregar otra red o cambiar a ella",
+  "Your wallet looks at another network. Your coins stay where they are.":
+    "Tu billetera mira otra red. Tus monedas se quedan donde están.",
+  "It is a well-known network, such as Base, Arbitrum or Polygon, and you want to use it.":
+    "Es una red conocida, como Base, Arbitrum o Polygon, y quieres usarla.",
+  "You never heard of the network. A made-up one can show you coins that don't exist.":
+    "Nunca oíste hablar de la red. Una inventada puede mostrarte monedas que no existen.",
+  "Add a coin to my list": "Agregar una moneda a mi lista",
+  "Your wallet shows that coin from now on. You don't get any by it.":
+    "Tu billetera muestra esa moneda a partir de ahora. No recibes ninguna por ello.",
+  "You own the coin, and took it from the website of its makers.":
+    "Tienes esa moneda, y la tomaste del sitio web de sus creadores.",
+  "Someone tells you that it is worth a lot. Anyone can make a coin with any name.":
+    "Alguien te dice que vale mucho. Cualquiera puede crear una moneda con cualquier nombre.",
+  "Sign something that is only numbers and letters": "Firmar algo que solo son números y letras",
+  "Nobody can see from it what you agree to. It can be anything, also giving away all you have.":
+    "Nadie puede ver ahí qué estás aceptando. Puede ser cualquier cosa, incluso entregar todo lo que tienes.",
+  "Hardly ever. If you have to, use a wallet with little in it.":
+    "Casi nunca. Si tienes que hacerlo, usa una billetera con poco dentro.",
+  "Nearly always. A good app shows you in words what you sign.":
+    "Casi siempre. Una buena aplicación te muestra con palabras lo que firmas.",
+  "Type in my recovery phrase or secret key": "Escribir mi frase de recuperación o clave secreta",
+  "Whoever has these words has your coins. A wallet only asks for them when you set it up on a new device.":
+    "Quien tiene estas palabras tiene tus monedas. Una billetera solo las pide cuando la configuras en un dispositivo nuevo.",
+  "Any website, form, chat or person that asks. Also when it looks like your wallet, says that it has to be checked, or wants to help you.":
+    "Cualquier sitio web, formulario, chat o persona que las pida. También si parece tu billetera, dice que hay que comprobarla o quiere ayudarte.",
+  "This can be real": "Esto puede ser real",
+  "Most likely bait": "Lo más probable es que sea un cebo",
+  "This is a scam": "Esto es una estafa",
+  "Coins or pictures I never bought showed up in my wallet":
+    "En mi billetera aparecieron monedas o imágenes que nunca compré",
+  "Anyone can send anything to your address. Having them there is harmless. Trying to sell or collect them is what costs people their coins.":
+    "Cualquiera puede enviar cualquier cosa a tu dirección. Tenerlas ahí no hace daño. Lo que le cuesta las monedas a la gente es intentar venderlas o cobrarlas.",
+  "Leave them alone, and hide them in your wallet if it can do that.":
+    "Déjalas en paz, y ocúltalas en tu billetera si lo permite.",
+  "Never open a website that is named in the coin or in the picture.":
+    "Nunca abras un sitio web que aparezca en el nombre de la moneda o en la imagen.",
+  "Don't trust the value your wallet shows. The makers can make up a price, and stop everyone else from selling.":
+    "No confíes en el valor que muestra tu billetera. Los creadores pueden inventar un precio e impedir que los demás vendan.",
+  "A website says I can claim free coins": "Un sitio web dice que puedo recoger monedas gratis",
+  "Real projects do give coins to people who used them early, but there are far more copies of such websites than real ones.":
+    "Hay proyectos reales que dan monedas a quienes los usaron pronto, pero hay muchas más copias de esos sitios web que sitios reales.",
+  "Go to the project's own website by typing its address, and look for the news there. If it isn't there, it isn't real.":
+    "Ve al sitio web del proyecto escribiendo su dirección, y busca ahí la noticia. Si no está, no es real.",
+  "Collecting should only cost the usual network fee. Nobody needs a permission to take your coins to give you some.":
+    "Recogerlas solo debería costar la comisión normal de la red. Nadie necesita permiso para tomar tus monedas si quiere darte algunas.",
+  "If you still want to, use a new wallet with nothing else in it.":
+    "Si aun así quieres hacerlo, usa una billetera nueva sin nada más dentro.",
+  "I have to send coins first, and get back more":
+    "Primero tengo que enviar monedas, y me devuelven más",
+  "Nobody gives away money like this, also no famous person or company. What you send is gone.":
+    "Nadie regala dinero así, tampoco una persona o empresa famosa. Lo que envías se pierde.",
+  "Don't send anything. The comments and payments of others below it are made up as well.":
+    "No envíes nada. Los comentarios y pagos de otros que aparecen debajo también son inventados.",
+  "Videos and voices of famous people are easy to fake, and accounts get stolen.":
+    "Los videos y las voces de famosos son fáciles de falsificar, y las cuentas se roban.",
+  "I need to type in my recovery phrase to collect it":
+    "Tengo que escribir mi frase de recuperación para recogerlas",
+  "Those words are only for opening your own wallet. With them, they take everything.":
+    "Esas palabras solo sirven para abrir tu propia billetera. Con ellas, se llevan todo.",
+  "Close the page. If you already typed them in, move your coins to a new wallet right now.":
+    "Cierra la página. Si ya las escribiste, mueve tus monedas a una billetera nueva ahora mismo.",
+  "Someone wrote to me that I won or was chosen": "Alguien me escribió que gané o fui elegido",
+  "You can't win something you never took part in. Real projects don't write to people first.":
+    "No puedes ganar algo en lo que nunca participaste. Los proyectos reales no escriben primero a la gente.",
+  "Don't answer, and don't click on the link. Block the sender.":
+    "No respondas ni hagas clic en el enlace. Bloquea a quien lo envía.",
+  "A person who offers to help you collect it belongs to the scam.":
+    "Quien se ofrece a ayudarte a recogerlo forma parte de la estafa.",
+  "My exchange gives me some for signing up or learning":
+    "Mi plataforma me da algunas por registrarme o aprender",
+  "Well-known exchanges do this. It is advertising, and usually worth a few dollars.":
+    "Las plataformas conocidas hacen esto. Es publicidad, y suele valer unos pocos dólares.",
+  "Look it up in the exchange's own app, and not through a link in a message.":
+    "Búscalo en la propia aplicación de la plataforma, y no por el enlace de un mensaje.",
+  "Read what you have to do for it, such as trading a lot or leaving money there for months.":
+    "Lee qué tienes que hacer a cambio, como negociar mucho o dejar dinero ahí durante meses.",
+  "In many countries, such coins count as income for your taxes.":
+    "En muchos países, estas monedas cuentan como ingresos para tus impuestos.",
+  "A project I used a lot gives coins to its users":
+    "Un proyecto que usé mucho da monedas a sus usuarios",
+  "This is called an airdrop, and some were worth a lot. Scammers know the date as well as you do.":
+    "Esto se llama airdrop, y algunos valieron mucho. Los estafadores conocen la fecha tan bien como tú.",
+  "Only use the link on the project's own website. Copies appear within hours, also as ads in search results.":
+    "Usa solo el enlace del propio sitio web del proyecto. Las copias aparecen en pocas horas, también como anuncios en los buscadores.",
+  "Read what your wallet asks before you confirm. To collect, you never have to allow anyone to take your coins.":
+    "Lee lo que pide tu billetera antes de confirmar. Para recogerlas, nunca tienes que permitir que alguien tome tus monedas.",
+  "Afterwards, look at which apps can still move your coins.":
+    "Después, mira qué aplicaciones pueden mover todavía tus monedas.",
+  "A Ledger": "Una Ledger",
+  "On your computer or phone, open Ledger Wallet, go to My Ledger and install the app “Recovery Check” on the device.":
+    "En tu computadora o teléfono, abre Ledger Wallet, ve a My Ledger e instala la aplicación “Recovery Check” en el dispositivo.",
+  "Open that app on the device itself, and enter your words there with its own buttons or screen.":
+    "Abre esa aplicación en el propio dispositivo, y escribe tus palabras ahí con sus botones o su pantalla.",
+  "It should say that the phrase is correct. Then you can remove the app again.":
+    "Debería decir que la frase es correcta. Después puedes quitar la aplicación.",
+  "A Trezor": "Una Trezor",
+  "Open Trezor Suite, go to the settings of your device, and choose “Check backup”.":
+    "Abre Trezor Suite, ve a los ajustes de tu dispositivo y elige “Check backup”.",
+  "Follow what the device shows. On newer ones you enter the words on the device itself. The Model One asks for them on the computer in a mixed-up order, so use only the real Trezor Suite.":
+    "Sigue lo que muestra el dispositivo. En los más nuevos, escribes las palabras en el propio dispositivo. La Model One las pide en la computadora en orden mezclado, así que usa solo la Trezor Suite auténtica.",
+  "The device tells you whether they match. Nothing on it is changed.":
+    "El dispositivo te dice si coinciden. No se cambia nada en él.",
+  "A BitBox": "Una BitBox",
+  "With a memory card: put it into the BitBox, open the BitBoxApp, go to Manage device and Manage backups, and choose “Check backup”.":
+    "Con una tarjeta de memoria: ponla en la BitBox, abre la BitBoxApp, ve a Manage device y Manage backups, y elige “Check backup”.",
+  "With words on paper: choose “Show recovery words” there, and compare every word on the device with your paper. Do it alone, away from cameras.":
+    "Con palabras en papel: elige ahí “Show recovery words” y compara cada palabra del dispositivo con tu papel. Hazlo a solas, lejos de las cámaras.",
+  "An app on my phone or computer, such as MetaMask or Phantom":
+    "Una aplicación en mi teléfono o computadora, como MetaMask o Phantom",
+  "Best is to test it while there is little in the wallet. Write down the first and last six characters of your address.":
+    "Lo mejor es probarlo mientras hay poco en la billetera. Anota los seis primeros y los seis últimos caracteres de tu dirección.",
+  "Take a second phone or computer of your own that you trust. Install the same app from the link on the maker's website.":
+    "Toma un segundo teléfono o computadora tuyo en el que confíes. Instala la misma aplicación desde el enlace del sitio web de su fabricante.",
+  "Choose there to use an existing wallet, and type the words from your paper, not from the first device.":
+    "Elige ahí usar una billetera existente, y escribe las palabras de tu papel, no las del primer dispositivo.",
+  "If the same address shows up, your backup works. Then remove the wallet from the second device again.":
+    "Si aparece la misma dirección, tu copia funciona. Después, quita la billetera del segundo dispositivo.",
+  "Without a second device, compare the paper with the words the app shows in its settings, letter by letter. Don't remove the wallet to try it out.":
+    "Sin un segundo dispositivo, compara el papel con las palabras que la aplicación muestra en sus ajustes, letra por letra. No quites la billetera para probarlo.",
+  "Cards or an app without words, such as Tangem or Zengo":
+    "Tarjetas o una aplicación sin palabras, como Tangem o Zengo",
+  "With cards: hold each of them to your phone, one after the other. Every one should open the same wallet.":
+    "Con tarjetas: acerca cada una a tu teléfono, una tras otra. Todas deberían abrir la misma billetera.",
+  "Keep them in different places, so that a fire or a thief can't take all of them.":
+    "Guárdalas en lugares distintos, para que un incendio o un ladrón no se las lleve todas.",
+  "With an app: look in its settings whether each part of the backup is set up, and whether you still get into the email it uses.":
+    "Con una aplicación: mira en sus ajustes si cada parte de la copia está configurada, y si todavía puedes entrar al correo que usa.",
+  "I have my coins at an exchange": "Tengo mis monedas en una plataforma",
+  "There are no words for that. What you need is your password and the second step of the login.":
+    "Ahí no hay palabras. Lo que necesitas es tu contraseña y el segundo paso para iniciar sesión.",
+  "Look for the backup codes for the second step in the security settings, and keep them on paper. Without them, a lost phone can lock you out for weeks.":
+    "Busca los códigos de respaldo del segundo paso en los ajustes de seguridad, y guárdalos en papel. Sin ellos, perder el teléfono puede dejarte fuera durante semanas.",
+  "Make sure that you still get into the email address the account belongs to.":
+    "Asegúrate de que todavía puedes entrar al correo al que pertenece la cuenta.",
+  "Never type the words into a website, a form or a chat. There is no website that can check them for you.":
+    "Nunca escribas las palabras en un sitio web, un formulario o un chat. No hay ningún sitio web que pueda comprobarlas por ti.",
+  "No photo, no scan, no printer and no cloud. Only paper or metal.":
+    "Ni foto, ni escáner, ni impresora, ni nube. Solo papel o metal.",
+  "If one word is missing or can't be read, make a new wallet while the old one still works, and send everything there.":
+    "Si falta una palabra o no se puede leer, crea una billetera nueva mientras la anterior todavía funciona, y envía todo ahí.",
+  "Keep a second copy in another place, and test again once a year, or after moving house.":
+    "Guarda una segunda copia en otro lugar, y vuelve a probarla una vez al año o después de una mudanza.",
+  "With an extra password on top of the words, write that down as well, but keep it somewhere else. Without it, the words open another, empty wallet.":
+    "Si usas una contraseña adicional además de las palabras, anótala también, pero guárdala en otro lugar. Sin ella, las palabras abren otra billetera, vacía.",
+  "Fine when": "Está bien si",
+  "Say no when": "Di que no si",
+  "Read what a message means before you confirm it":
+    "Lee qué significa un mensaje antes de confirmarlo",
+  "What does it say?": "¿Qué dice?",
+  "If you aren't sure, say no. Nothing is lost by it, and you can always do it again later. A website that hurries you is a reason to leave.":
+    "Si no estás seguro, di que no. No pierdes nada, y siempre puedes hacerlo más tarde. Que un sitio web te meta prisa es razón para irte.",
+  "What does this wallet message mean?": "¿Qué significa este mensaje de la billetera?",
+  "Connect, Sign, Approve or Permit: pick what your crypto wallet shows, and read what it means, when to say yes and when to say no.":
+    "Conectar, Firmar, Aprobar o Permit: elige lo que muestra tu billetera cripto, y lee qué significa, cuándo decir que sí y cuándo decir que no.",
+  "Gifts, prizes and coins that show up on their own":
+    "Regalos, premios y monedas que aparecen solas",
+  "How did it come to you?": "¿Cómo te llegó?",
+  "Three things are never part of a real gift: sending coins first, typing in your recovery phrase, and having to hurry.":
+    "Tres cosas nunca forman parte de un regalo real: enviar monedas primero, escribir tu frase de recuperación y tener que darte prisa.",
+  "Are these free crypto coins real?": "¿Son reales estas monedas cripto gratis?",
+  "Coins that showed up in your wallet, a website to claim some, or a prize: see whether it can be real, and what to do.":
+    "Monedas que aparecieron en tu billetera, un sitio web para recoger algunas o un premio: mira si puede ser real y qué hacer.",
+  "Yes, easily": "Sí, fácilmente",
+  "So much of it is traded that nobody would notice.": "Se negocia tanto que nadie lo notaría.",
+  "Yes, but better in a few parts": "Sí, pero mejor en varias partes",
+  "All at once, you would likely get a little less than the price shown.":
+    "De una sola vez, probablemente recibirías un poco menos que el precio que se muestra.",
+  "Only slowly": "Solo poco a poco",
+  "All at once, you would push the price down, and get clearly less than it says.":
+    "De una sola vez, harías bajar el precio y recibirías claramente menos de lo que dice.",
+  Hardly: "Difícilmente",
+  "There may not be enough buyers. What your coins are worth on paper isn't what you would get.":
+    "Puede que no haya suficientes compradores. Lo que tus monedas valen en papel no es lo que recibirías.",
+  "Nobody knows": "Nadie lo sabe",
+  "The price of this coin or how much of it is traded isn't known, which is a warning sign by itself.":
+    "No se conoce el precio de esta moneda o cuánto se negocia, lo que ya es una señal de advertencia.",
+  "Yours are worth": "Las tuyas valen",
+  "Traded in a day": "Se negocia en un día",
+  "Yours are that much of it": "Las tuyas son esta parte de eso",
+  "To sell without being noticed": "Para vender sin que se note",
+  "More than 10 years": "Más de 10 años",
+  "Small coins can be hard to sell, whatever the price says":
+    "Las monedas pequeñas pueden ser difíciles de vender, diga lo que diga el precio",
+  "Your question": "Tu pregunta",
+  "How many you have": "Cuántas tienes",
+  "Enter how many you have, and the answer appears here.":
+    "Escribe cuántas tienes, y la respuesta aparece aquí.",
+  "This is a rule of thumb: selling up to 1% of what is traded in a day usually doesn't move the price.":
+    "Esto es una regla general: vender hasta el 1% de lo que se negocia en un día no suele mover el precio.",
+  "Some exchanges report more trading than there is, so for small coins it can be harder than it looks.":
+    "Algunas plataformas declaran más negociación de la que hay, así que con monedas pequeñas puede ser más difícil de lo que parece.",
+  "It counts all exchanges together. On yours alone there may be far fewer buyers, so try a small part first.":
+    "Cuenta todas las plataformas juntas. Solo en la tuya puede haber muchos menos compradores, así que prueba primero con una parte pequeña.",
+  "On bad days, everyone wants to sell at once, and buyers disappear just when you need them.":
+    "En los días malos, todos quieren vender a la vez, y los compradores desaparecen justo cuando los necesitas.",
+  "Could I sell all of my coins?": "¿Podría vender todas mis monedas?",
+  "Compare how much you have of a coin with how much of it is traded in a day. Small coins can be hard to sell without the price falling.":
+    "Compara cuánto tienes de una moneda con cuánto se negocia en un día. Las monedas pequeñas pueden ser difíciles de vender sin que baje el precio.",
+  "It looks alive": "Parece viva",
+  "People trade it, and there is little that speaks against it. That doesn't make it a good buy.":
+    "La gente la negocia, y hay poco que hable en su contra. Eso no la convierte en una buena compra.",
+  "There are warning signs": "Hay señales de advertencia",
+  "One of them alone means little. Together, they are a reason to look closer before you buy more.":
+    "Una sola significa poco. Juntas, son una razón para mirar mejor antes de comprar más.",
+  "Almost nobody trades it": "Casi nadie la negocia",
+  "It may have been given up. Even if it hasn't, it will be hard to find someone who buys yours.":
+    "Puede que la hayan abandonado. Y aunque no sea así, será difícil encontrar a alguien que compre las tuyas.",
+  "Too little is known about it": "Se sabe muy poco de ella",
+  "Nobody reports how much of it is traded, which is a warning sign by itself.":
+    "Nadie informa cuánto se negocia, lo que ya es una señal de advertencia.",
+  "{0}% below its record": "{0}% por debajo de su récord",
+  "The record was {0} on {1}. Many coins that fall by more than 90% never get back there.":
+    "El récord fue {0} el {1}. Muchas monedas que caen más del 90% nunca vuelven ahí.",
+  "{0} traded in a day": "{0} negociados en un día",
+  "There are buyers and sellers.": "Hay compradores y vendedores.",
+  "That is very little for all exchanges in the world together.":
+    "Eso es muy poco para todas las plataformas del mundo juntas.",
+  "All of them are worth {0}": "Todas juntas valen {0}",
+  "With a coin this small, a few people can move the price as they like.":
+    "Con una moneda tan pequeña, unas pocas personas pueden mover el precio como quieran.",
+  "It has a website": "Tiene un sitio web",
+  "No website is known": "No se conoce ningún sitio web",
+  "Look there for news from the last few months.": "Busca ahí noticias de los últimos meses.",
+  "Its code is public": "Su código es público",
+  "No public code is known": "No se conoce código público",
+  "There you can see when someone last worked on it.":
+    "Ahí puedes ver cuándo alguien trabajó en él por última vez.",
+  "So nobody outside can see whether anyone still works on it.":
+    "Así que nadie de fuera puede ver si alguien sigue trabajando en ella.",
+  "Look for yourself": "Compruébalo tú mismo",
+  "Is there anything new from the last three months? If the last news is from years ago, the people behind it have most likely left.":
+    "¿Hay algo nuevo de los últimos tres meses? Si la última noticia es de hace años, lo más probable es que sus creadores se hayan ido.",
+  "Signs that a coin was given up by its makers and buyers":
+    "Señales de que sus creadores y compradores abandonaron una moneda",
+  "Is this coin dead or alive?": "¿Está muerta o viva esta moneda?",
+  "See the signs that a crypto coin was given up: how much is traded, how far it fell from its record, and whether it still has a website and code.":
+    "Mira las señales de que una criptomoneda fue abandonada: cuánto se negocia, cuánto cayó desde su récord y si todavía tiene sitio web y código.",
+  "Test your recovery phrase before you need it":
+    "Prueba tu frase de recuperación antes de necesitarla",
+  "Never type your recovery phrase into a website, also not into this one. Folioheron never asks for it.":
+    "Nunca escribas tu frase de recuperación en un sitio web, tampoco en este. Folioheron nunca la pide.",
+  "Where are your coins?": "¿Dónde están tus monedas?",
+  "How to test it": "Cómo probarla",
+  "How {0} explains it": "Cómo lo explica {0}",
+  "How to test a crypto wallet backup": "Cómo probar la copia de seguridad de una billetera cripto",
+  "Find out whether your recovery phrase works before you need it, on a Ledger, Trezor, BitBox or a wallet app, without typing it into a website.":
+    "Averigua si tu frase de recuperación funciona antes de necesitarla, en una Ledger, Trezor, BitBox o una aplicación, sin escribirla en un sitio web.",
 };

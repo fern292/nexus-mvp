@@ -301,6 +301,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Move my coins off an exchange** `/market/move-off-exchange` is a checklist from the exchange to a wallet of your own, with a small test first.
 - **I sent coins to the wrong place** `/market/wrong-address` says for seven cases how likely it is to get them back, and whom to ask.
 - **I was scammed, what now?** `/market/scammed` lists what to do first, by what happened, and the official places to report it in twelve countries and the EU (`lib/scammed.ts`, checked by hand).
+- **What is my wallet asking me?** `/market/wallet-asks` explains nine messages of a wallet, such as Connect, Sign and Approve, and when to say no.
+- **Is this free coin real?** `/market/free-coins` tells gifts from bait, by how the coin came to someone.
+- **Could I sell all of it?** `/market/could-i-sell` compares an amount with what is traded in a day (`lib/sell-all.ts`). The amount stays in the browser. Signed in, it lists someone's own coins too.
+- **Is this coin still alive?** `/market/still-alive` looks at trading, size, the fall from the record, website and code (`lib/still-alive.ts`).
+- **Would my backup work?** `/market/test-my-backup` says how to test a recovery phrase, by kind of wallet. It has no field to type into. The makers' steps (`lib/backup-test.ts`) were checked by hand on the day the page shows.
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

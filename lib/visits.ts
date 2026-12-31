@@ -28,6 +28,11 @@ import { WHICH_WALLET } from "@/lib/which-wallet";
 import { MOVE_OFF } from "@/lib/move-off-exchange";
 import { WRONG_ADDRESS } from "@/lib/wrong-address";
 import { SCAMMED } from "@/lib/scammed";
+import { SELL_ALL } from "@/lib/sell-all";
+import { STILL_ALIVE } from "@/lib/still-alive";
+import { WALLET_ASKS } from "@/lib/wallet-asks";
+import { FREE_COIN } from "@/lib/free-coin";
+import { BACKUP_TEST } from "@/lib/backup-test";
 import { GET_PAID } from "@/lib/get-paid";
 import { HOW_MUCH } from "@/lib/how-much";
 import { CHILDREN } from "@/lib/children";
@@ -99,6 +104,11 @@ const PAGES = new Set([
   MOVE_OFF,
   WRONG_ADDRESS,
   SCAMMED,
+  SELL_ALL,
+  STILL_ALIVE,
+  WALLET_ASKS,
+  FREE_COIN,
+  BACKUP_TEST,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

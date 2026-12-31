@@ -1,6 +1,5 @@
 "use client";
 
-import { useQuery } from "@tanstack/react-query";
 import Link from "next/link";
 import { useId, useState } from "react";
 import { CoinField } from "@/components/AskFields";
@@ -9,22 +8,13 @@ import { useTr } from "@/components/Language";
 import { ShareLink } from "@/components/ShareLink";
 import { cardClass, linkClass, Notice, PageHeader, Skeleton } from "@/components/ui";
 import { ASKED_SMALLER, asLargeAs, largeAsPath, LARGEST_COIN } from "@/lib/as-large-as";
-import { api, errorMessage, type CoinPage, type MarketCoin } from "@/lib/client-api";
+import { errorMessage, type MarketCoin } from "@/lib/client-api";
 import { moneyAmounts } from "@/lib/convert";
 import { formatAmount, formatUsd } from "@/lib/format";
-import { every } from "@/lib/in-use";
-import { coinPath } from "@/lib/use-market";
+import { coinPath, useCoin } from "@/lib/use-market";
 
 /** One of the largest coins, to hold the asked one against. */
 type LargeCoin = Pick<MarketCoin, "id" | "contract" | "name" | "marketCap">;
-
-function useCoin(key: string) {
-  return useQuery({
-    queryKey: ["/api/market/coins", key],
-    queryFn: () => api<{ data: CoinPage }>(`/api/market/coins/${encodeURIComponent(key)}`),
-    refetchInterval: every(2 * 60_000),
-  });
-}
 
 /** How many times as much, such as 4.21 or 1,250. */
 const formatTimes = (times: number) =>

@@ -1,10 +1,11 @@
 "use client";
 
-import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useSession } from "next-auth/react";
 import { useMemo } from "react";
 import { type Alert, isAboutFee } from "@/lib/alert-text";
-import { api, useApi, type MarketCoin, type MarketPick } from "@/lib/client-api";
+import { api, useApi, type CoinPage, type MarketCoin, type MarketPick } from "@/lib/client-api";
+import { every } from "@/lib/in-use";
 
 export const PICKS = "/api/market/picks";
 
@@ -51,4 +52,13 @@ export function useMarketPicks() {
     remove,
     error: watch.error ?? remove.error,
   };
+}
+
+/** What is known about one coin now. */
+export function useCoin(key: string) {
+  return useQuery({
+    queryKey: ["/api/market/coins", key],
+    queryFn: () => api<{ data: CoinPage }>(`/api/market/coins/${encodeURIComponent(key)}`),
+    refetchInterval: every(2 * 60_000),
+  });
 }

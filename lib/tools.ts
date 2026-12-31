@@ -8,6 +8,11 @@ import { WHICH_WALLET } from "@/lib/which-wallet";
 import { MOVE_OFF } from "@/lib/move-off-exchange";
 import { WRONG_ADDRESS } from "@/lib/wrong-address";
 import { SCAMMED } from "@/lib/scammed";
+import { SELL_ALL } from "@/lib/sell-all";
+import { STILL_ALIVE } from "@/lib/still-alive";
+import { WALLET_ASKS } from "@/lib/wallet-asks";
+import { FREE_COIN } from "@/lib/free-coin";
+import { BACKUP_TEST } from "@/lib/backup-test";
 import { GET_PAID } from "@/lib/get-paid";
 import { HOW_MUCH } from "@/lib/how-much";
 import { CHILDREN } from "@/lib/children";
@@ -243,6 +248,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SCAM_CHECK,
         name: "Is this a crypto scam?",
         about: "Tick what fits a message, call or offer, and see whether to stay away.",
+      },
+      {
+        href: SELL_ALL,
+        name: "Could I sell all of it?",
+        about: "How much you have, next to how much is traded in a day.",
+      },
+      {
+        href: STILL_ALIVE,
+        name: "Is this coin still alive?",
+        about: "Signs that a coin was given up by its makers and buyers.",
+      },
+      {
+        href: WALLET_ASKS,
+        name: "What is my wallet asking me?",
+        about: "What Connect, Sign and Approve mean, and when to say no.",
+      },
+      {
+        href: FREE_COIN,
+        name: "Is this free coin real?",
+        about: "Gifts, prizes and coins that show up on their own.",
+      },
+      {
+        href: BACKUP_TEST,
+        name: "Would my backup work?",
+        about: "Test your recovery phrase before you need it.",
       },
       {
         href: SCAMMED,

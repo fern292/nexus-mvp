@@ -2703,6 +2703,7 @@ for (const pages of [
     "portfolio/buy-more",
     "portfolio/children",
     "market/live-off-coins",
+    "market/could-i-sell",
     "wallets",
     "wallets/permissions",
     "alerts",
@@ -4215,4 +4216,60 @@ test("coins in the wrong place, and what to do after a scam", async ({ page }, {
     "https://www.ic3.gov/"
   );
   await shot(page, "scammed", project.name);
+});
+
+test("what a wallet asks is explained, and free coins too", async ({ page }, { project }) => {
+  await page.goto("/market/wallet-asks");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("Approve, Spending cap or Permission to use my coins").check();
+  await expect(answer).toContainText("Read it closely, as this can cost you coins");
+  await expect(answer).toContainText("Fine when");
+  await shot(page, "wallet-asks", project.name);
+  await page.getByLabel("Type in my recovery phrase or secret key").check();
+  await expect(answer).toContainText("Never do this");
+  await expect(answer).not.toContainText("Fine when");
+
+  await page.getByRole("link", { name: "Is this free coin real?" }).click();
+  await page.getByLabel("I have to send coins first, and get back more").check();
+  await expect(answer).toContainText("This is a scam");
+  await shot(page, "free-coins", project.name);
+});
+
+test("someone sees whether they could sell all of a coin", async ({ page }, { project }) => {
+  await page.goto("/market/could-i-sell?coin=bitcoin");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("Yes, easily");
+  await page.getByLabel("How many you have").fill("10000000000");
+  await expect(answer).toContainText("Hardly");
+  expect(page.url()).not.toContain("10000000000");
+  await shot(page, "could-i-sell", project.name);
+  await page.getByRole("link", { name: "Is this coin still alive?" }).click();
+  await expect(answer.getByRole("heading", { name: "It looks alive" })).toBeVisible();
+  await expect(answer).toContainText("50% below its record");
+  await expect(answer).toContainText("No public code is known");
+  await shot(page, "still-alive", project.name);
+});
+
+test("their own coins fill in how many they have", async ({ page }, { project }) => {
+  await page.goto("/");
+  await openDemo(page);
+  await page.goto("/market/could-i-sell");
+  await page
+    .getByRole("button", { name: /^Ethereum/ })
+    .last()
+    .click();
+  await expect(page.getByLabel("How many you have")).not.toHaveValue(/^1?$/);
+  await expect(page).toHaveURL(/coin=ethereum/);
+  await shot(page, "could-i-sell-own", project.name);
+});
+
+test("a backup can be tested without typing the words anywhere", async ({ page }, { project }) => {
+  await page.goto("/market/test-my-backup");
+  await page.getByLabel("A Ledger").check();
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("Recovery Check");
+  await expect(answer.getByRole("link", { name: "How Ledger explains it" })).toBeVisible();
+  // There must be nothing to type them into.
+  await expect(page.locator("main").getByRole("textbox")).toHaveCount(0);
+  await shot(page, "test-my-backup", project.name);
 });
