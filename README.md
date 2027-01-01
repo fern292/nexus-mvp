@@ -360,9 +360,12 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   plain words, open to everyone. Nine more say how crypto is taxed in each country the tax report knows, such as
   `/guides/crypto-taxes-in-spain`. The texts are in `lib/guides/` and `lib/guides/taxes/`, one file for each language. When a tax rule
   changes, change it there and in the notes of `lib/tax-report.ts`, and the day it was checked in `app/guides/[id]/page.tsx`.
-- **Search engines:** the front page, Market Watch, every coin on the list, famous wallets, guides, Help and
-  Privacy can be found on Google and its like, listed in `/sitemap.xml`. Their content is already in
+- **Search engines:** the front page, Market Watch, every coin on the list, famous wallets, guides, Help,
+  Privacy and About can be found on Google and its like, listed in `/sitemap.xml`. Their content is already in
   what the server sends, so they also show sooner. Pages with someone's own things ask not to be listed.
+- **Core value:** "We help you see your crypto clearly, so you can decide with confidence." The sentence and the
+  three values behind it (clear, honest, safe) are in `lib/values.ts`, shown on the front page and on `/about`. Every
+  page has to live up to them.
 - **Privacy:** Folioheron never asks for a name or a phone number, and a page in plain
   words says what it does keep. Settings has a button that deletes an account with everything in it.
   Errors are logged without wallet addresses.

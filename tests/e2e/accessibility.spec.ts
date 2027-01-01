@@ -164,7 +164,7 @@ const PAGES = [
     "settings",
     "help",
   ],
-  ["guides", "guides/crypto-words", "guides/what-is-a-stablecoin", "privacy", "nowhere"],
+  ["guides", "guides/crypto-words", "guides/what-is-a-stablecoin", "privacy", "about", "nowhere"],
 ];
 const AT_ONCE = 7;
 const PARTS = PAGES.flatMap((pages) =>

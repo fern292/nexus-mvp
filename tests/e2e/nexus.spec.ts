@@ -10,6 +10,7 @@ import { expectNoSidewaysScroll, openDemo, shot, test } from "./helpers";
 import { es } from "@/lib/es";
 import { fr } from "@/lib/fr";
 import { pt } from "@/lib/pt";
+import { CORE_VALUE, VALUES } from "@/lib/values";
 import { OWNER_KEY } from "./owner.mjs";
 
 /** Give the page a browser wallet that behaves like MetaMask, lower-case addresses included. */
@@ -129,6 +130,15 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   });
   await shot(page, "landing-whole", project.name);
   await page.setViewportSize(screen);
+
+  await expect(page.getByRole("heading", { name: CORE_VALUE })).toBeVisible();
+  await page.getByRole("link", { name: "About", exact: true }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("About Folioheron");
+  for (const { title } of VALUES)
+    await expect(page.getByRole("heading", { name: title })).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "about", project.name);
+  await page.goto("/");
 
   await page.getByRole("button", { name: "Try the demo" }).click();
   const signing = page.getByRole("dialog", { name: "Try the demo" });

@@ -35,7 +35,7 @@ const GROUPS = [
   },
   {
     title: "Plan ahead",
-    about: "What to buy, when to sell, and what a crash would do",
+    about: "The mix you want, your selling plan, and what a crash would do",
     pages: [
       "/portfolio/targets",
       "/portfolio/plan",

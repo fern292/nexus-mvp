@@ -1,3 +1,4 @@
+import { ABOUT } from "@/lib/values";
 import { AS_LARGE_AS } from "@/lib/as-large-as";
 import { CONVERTER } from "@/lib/convert";
 import { CRASHES } from "@/lib/crash-list";
@@ -211,6 +212,7 @@ const PAGES = new Set([
   "/portfolio/taxes",
   "/portfolio/year",
   "/privacy",
+  ABOUT,
   "/settings",
   "/shared",
   TOOLS,

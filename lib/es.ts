@@ -8000,4 +8000,33 @@ export const es: Words = {
     "Gratis. Con tu correo electrónico o tu billetera.",
   "Check before you send or sign": "Comprueba antes de enviar o firmar",
   "Something went wrong?": "¿Algo salió mal?",
+  "We help you see your crypto clearly, so you can decide with confidence.":
+    "Te ayudamos a ver tus criptomonedas con claridad, para que decidas con confianza.",
+  Clear: "Claro",
+  Honest: "Honesto",
+  Safe: "Seguro",
+  "Plain words and simple pages that anyone can understand.":
+    "Palabras claras y páginas sencillas que cualquiera puede entender.",
+  "We show losses as plainly as gains, and never tell you what to buy.":
+    "Mostramos las pérdidas con la misma claridad que las ganancias, y nunca te decimos qué comprar.",
+  "We can look, but never move your coins. We don't ask for your name or phone number.":
+    "Podemos mirar, pero nunca mover tus monedas. No te pedimos tu nombre ni tu teléfono.",
+  About: "Acerca de",
+  "About Folioheron": "Acerca de Folioheron",
+  "Why Folioheron exists": "Por qué existe Folioheron",
+  "Crypto ends up in many places: a wallet here, an exchange there. That makes it hard to see what you have, what it cost and how it's doing. Folioheron puts it all on one page and explains it in plain words.":
+    "Las criptomonedas acaban en muchos sitios: una billetera aquí, una plataforma allá. Así es difícil ver qué tienes, cuánto te costó y cómo va. Folioheron lo reúne todo en una página y lo explica con palabras claras.",
+  "Where the name comes from": "De dónde viene el nombre",
+  "Folio is short for portfolio. A heron is a bird that stands still and watches before it moves. That's the idea: take a calm look first, then decide.":
+    "Folio viene de «portfolio», portafolio en inglés. «Heron» es la garza, un ave que se queda quieta y observa antes de moverse. Esa es la idea: primero mirar con calma y después decidir.",
+  "What Folioheron doesn't do": "Lo que Folioheron no hace",
+  "It doesn't sell coins or keep them for you.": "No vende monedas ni las guarda por ti.",
+  "It can't send, swap or spend anything in your wallet.":
+    "No puede enviar, cambiar ni gastar nada de tu billetera.",
+  "It doesn't give financial advice. What to buy or sell is up to you.":
+    "No da consejos financieros. Qué comprar o vender lo decides tú.",
+  "The mix you want, your selling plan, and what a crash would do":
+    "La mezcla que quieres, tu plan de venta y qué haría una caída fuerte",
+  "Chainlink fell 3.1% in a day": "Chainlink bajó un 3.1% en un día",
+  "Ethereum arrived in your wallet": "Llegó Ethereum a tu billetera",
 };

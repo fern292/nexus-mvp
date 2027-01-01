@@ -8100,4 +8100,34 @@ export const fr: Words = {
     "Gratuit. Avec votre adresse e-mail ou votre portefeuille.",
   "Check before you send or sign": "Vérifiez avant d'envoyer ou de signer",
   "Something went wrong?": "Un problème ?",
+  "We help you see your crypto clearly, so you can decide with confidence.":
+    "Nous vous aidons à voir clair dans vos cryptos, pour décider en toute confiance.",
+  Clear: "Clair",
+  Honest: "Honnête",
+  Safe: "Sûr",
+  "Plain words and simple pages that anyone can understand.":
+    "Des mots simples et des pages claires, que tout le monde peut comprendre.",
+  "We show losses as plainly as gains, and never tell you what to buy.":
+    "Nous montrons les pertes aussi clairement que les gains, et nous ne vous disons jamais quoi acheter.",
+  "We can look, but never move your coins. We don't ask for your name or phone number.":
+    "Nous pouvons regarder vos cryptos, mais jamais les déplacer. Nous ne demandons ni votre nom ni votre numéro de téléphone.",
+  About: "À propos",
+  "About Folioheron": "À propos de Folioheron",
+  "Why Folioheron exists": "Pourquoi Folioheron existe",
+  "Crypto ends up in many places: a wallet here, an exchange there. That makes it hard to see what you have, what it cost and how it's doing. Folioheron puts it all on one page and explains it in plain words.":
+    "Les cryptos finissent à plusieurs endroits : un portefeuille ici, une plateforme là. Il devient difficile de voir ce que vous avez, ce que cela a coûté et comment cela évolue. Folioheron réunit tout sur une seule page et l'explique avec des mots simples.",
+  "Where the name comes from": "D'où vient le nom",
+  "Folio is short for portfolio. A heron is a bird that stands still and watches before it moves. That's the idea: take a calm look first, then decide.":
+    "Folio vient de « portfolio ». « Heron », c'est le héron, un oiseau qui reste immobile et observe avant de bouger. C'est toute l'idée : regarder calmement d'abord, décider ensuite.",
+  "What Folioheron doesn't do": "Ce que Folioheron ne fait pas",
+  "It doesn't sell coins or keep them for you.":
+    "Il ne vend pas de cryptos et ne les garde pas pour vous.",
+  "It can't send, swap or spend anything in your wallet.":
+    "Il ne peut rien envoyer, échanger ni dépenser dans votre portefeuille.",
+  "It doesn't give financial advice. What to buy or sell is up to you.":
+    "Il ne donne pas de conseils financiers. C'est à vous de décider quoi acheter ou vendre.",
+  "The mix you want, your selling plan, and what a crash would do":
+    "La répartition que vous voulez, votre plan de vente et l'effet d'un krach",
+  "Chainlink fell 3.1% in a day": "Chainlink a baissé de 3.1 % en un jour",
+  "Ethereum arrived in your wallet": "De l'Ethereum est arrivé dans votre portefeuille",
 };

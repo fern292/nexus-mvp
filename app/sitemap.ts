@@ -1,3 +1,4 @@
+import { ABOUT } from "@/lib/values";
 import type { MetadataRoute } from "next";
 import { BUYING_REGULARLY, regularQuestion } from "@/lib/buying-regularly";
 import { AS_LARGE_AS, ASKED_SMALLER, largeAsPath } from "@/lib/as-large-as";
@@ -165,6 +166,7 @@ const PAGES = [
   WORD_LIST,
   "/help",
   "/privacy",
+  ABOUT,
 ];
 
 /** Every page that is open to all, for search engines. */

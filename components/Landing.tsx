@@ -9,6 +9,8 @@ import { SignInButton, DemoButton } from "@/components/SignIn";
 import { cardClass, Change, linkClass, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
 import { TOOLS } from "@/lib/tools";
+import { ABOUT, CORE_VALUE } from "@/lib/values";
+import { Values } from "@/components/Values";
 import { ACCOUNT_LOCKED } from "@/lib/account-locked";
 import { CHECK_ADDRESS } from "@/lib/check-address";
 import { CHECK_WEBSITE } from "@/lib/check-website";
@@ -130,9 +132,6 @@ function SmallPortfolio({ name, usd, isSynced }: { name: string; usd: number; is
   );
 }
 
-const READS = ["Balances of the wallets you name", "Prices, looked up without your address"];
-const NEVER = ["Moves or approves funds", "Asks for a recovery phrase"];
-
 // With the names that the pages have themselves.
 const CHECKS = [
   [CHECK_ADDRESS, "Check an address before you send"],
@@ -169,6 +168,15 @@ export function Landing() {
         </p>
       </div>
       <Preview />
+      <section aria-labelledby="core-value" className="mt-16 text-center lg:mt-24">
+        <h2
+          id="core-value"
+          className="mx-auto mb-8 max-w-3xl text-balance text-3xl font-medium leading-tight tracking-tight sm:text-4xl"
+        >
+          {tr(CORE_VALUE)}
+        </h2>
+        <Values heading="h3" />
+      </section>
       <ul className="mt-16 grid gap-4 sm:gap-5 lg:mt-24 lg:grid-cols-2">
         <Feature
           icon="stack"
@@ -176,11 +184,10 @@ export function Landing() {
           text={tr(
             "Keep several portfolios. Sync one with your wallets, or type in what you like."
           )}
-          className="lg:row-span-2"
         >
           <p className="text-[0.9375rem] font-medium text-mute">{tr("All portfolios")}</p>
           <Total value={TOTAL} className="mb-4 text-5xl" />
-          <div className="space-y-3">
+          <div className="grid gap-3 sm:grid-cols-2">
             <SmallPortfolio name={tr("My wallets")} usd={5899.6} isSynced />
             <SmallPortfolio name={tr("Long term")} usd={3897.6} isSynced={false} />
           </div>
@@ -192,33 +199,21 @@ export function Landing() {
             "Set a price, or a rise or drop in a day. Hear about it in the app, or on your phone while Folioheron is closed."
           )}
         >
-          <p className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium">
-            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
-            {tr("Enjin Coin is above $0.015")}
-          </p>
-        </Feature>
-        <Feature
-          icon="lock"
-          title={tr("Read-only by design")}
-          text={tr(
-            "Signing in is free and gives no access to your coins. Folioheron never asks to move your funds."
-          )}
-        >
-          <div className="grid gap-5 text-[0.9375rem] sm:grid-cols-2">
+          <ul className="space-y-3">
             {[
-              { heading: "Folioheron reads", list: READS },
-              { heading: "Folioheron never", list: NEVER },
-            ].map(({ heading, list }) => (
-              <div key={heading}>
-                <h3 className="font-semibold">{tr(heading)}</h3>
-                <ul className="mt-1 space-y-1 text-soft">
-                  {list.map((line) => (
-                    <li key={line}>{tr(line)}</li>
-                  ))}
-                </ul>
-              </div>
+              tr("Enjin Coin is above $0.015"),
+              tr("Chainlink fell 3.1% in a day"),
+              tr("Ethereum arrived in your wallet"),
+            ].map((alert) => (
+              <li
+                key={alert}
+                className="flex items-center gap-3 rounded-2xl bg-raised p-4 font-medium"
+              >
+                <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-accent" />
+                {alert}
+              </li>
             ))}
-          </div>
+          </ul>
         </Feature>
       </ul>
       <div className="mt-16 grid gap-4 sm:gap-5 md:grid-cols-2 lg:mt-24">
@@ -242,6 +237,7 @@ export function Landing() {
       </div>
       <p className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-line pt-6">
         {[
+          [ABOUT, "About"],
           ["/help", "Help"],
           ["/guides", "Short guides"],
           ["/market", "Market Watch"],
