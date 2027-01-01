@@ -8075,4 +8075,29 @@ export const fr: Words = {
   "An estimate without the fees of your exchange. Are your coins down? Enter 0.":
     "Une estimation sans les frais de votre plateforme. Vos cryptos ont baissé ? Entrez 0.",
   "Gone at once": "Perdu tout de suite",
+  Tools: "Outils",
+  "How am I doing?": "Où en suis-je ?",
+  "A checkup, your gains, and how you compare": "Un bilan, vos gains et des comparaisons",
+  "Plan ahead": "Prévoir la suite",
+  "What to buy, when to sell, and what a crash would do":
+    "Quoi acheter, quand vendre, et l'effet d'un krach",
+  "Taxes and records": "Impôts et justificatifs",
+  "Purchases, sales, fees and your tax report": "Achats, ventes, frais et votre rapport fiscal",
+  "Keep it in order": "Garder de l'ordre",
+  "Missing records, where coins are kept, notes and family":
+    "Données manquantes, lieux de garde, notes et famille",
+  "Do more with your portfolio": "Aller plus loin avec votre portfolio",
+  "Portfolio: everything you have": "Portfolio : tout ce que vous avez",
+  "The big number is what all your coins are worth together. Below it is each coin with its price and its value.":
+    "Le grand chiffre est la valeur de toutes vos cryptos réunies. En dessous, chaque crypto avec son prix et sa valeur.",
+  "Tools: for when you need them": "Outils : pour quand vous en avez besoin",
+  "Calculators, checks and help, sorted by what they are for. You don't need them every day.":
+    "Calculatrices, vérifications et aide, classées par usage. Vous n'en avez pas besoin tous les jours.",
+  "Every coin and wallet in one place, what you made or lost, and alerts that matter. Folioheron keeps watch and never touches your coins.":
+    "Toutes vos cryptos et vos portefeuilles au même endroit, vos gains et vos pertes, et des alertes utiles. Folioheron veille et ne touche jamais à vos cryptos.",
+  "Start my portfolio": "Créer mon portfolio",
+  "Free. With your email address or your wallet.":
+    "Gratuit. Avec votre adresse e-mail ou votre portefeuille.",
+  "Check before you send or sign": "Vérifiez avant d'envoyer ou de signer",
+  "Something went wrong?": "Un problème ?",
 };

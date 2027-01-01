@@ -91,6 +91,15 @@ async function swipe(page: Page, on: Locator, by: number) {
   await touch.detach();
 }
 
+/** Under the coins, in one of the groups that are closed at first. */
+async function openTool(page: Page, name: string) {
+  const group = page.locator("details", {
+    has: page.getByRole("link", { name, exact: true, includeHidden: true }),
+  });
+  await group.locator("summary").click();
+  await group.getByRole("link", { name, exact: true }).click();
+}
+
 /** Buttons on a wide screen, a list on a phone. */
 async function choosePortfolio(page: Page, name: string) {
   const tabs = page.getByRole("group", { name: "Choose a portfolio" });
@@ -113,11 +122,13 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   );
   await expectNoSidewaysScroll(page);
   await shot(page, "landing", project.name);
-  if (project.name === "desktop") {
-    await page.setViewportSize({ width: 1280, height: 2300 });
-    await shot(page, "landing-whole", project.name);
-    await page.setViewportSize({ width: 1280, height: 860 });
-  }
+  const screen = page.viewportSize()!;
+  await page.setViewportSize({
+    width: screen.width,
+    height: project.name === "phone" ? 4200 : 2500,
+  });
+  await shot(page, "landing-whole", project.name);
+  await page.setViewportSize(screen);
 
   await page.getByRole("button", { name: "Try the demo" }).click();
   const signing = page.getByRole("dialog", { name: "Try the demo" });
@@ -134,13 +145,13 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await openDemo(page);
   await expect(page.getByText("Total value")).toBeVisible();
   // Aave fell the most, so it is among what moved the total.
-  await expect(page.getByRole("listitem").filter({ hasText: "Aave" })).toContainText("-12.60%");
+  await expect(
+    page.getByRole("listitem").filter({ hasText: /^AAVE/, visible: true })
+  ).toContainText("-$92.45");
   await expect(page.locator(".recharts-area-curve")).toBeVisible();
   await expectNoSidewaysScroll(page);
   await shot(page, "home", project.name);
 
-  await page.goto("/dashboard");
-  await expect(page.locator(".recharts-area-curve")).toBeVisible();
   await expect(page.getByText("Recent activity")).toBeVisible();
   await expect(page.getByRole("button", { name: "One month" })).toHaveAttribute(
     "aria-pressed",
@@ -152,19 +163,24 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
     "true"
   );
   await page.getByRole("button", { name: "One month" }).click();
-  // Six price lines, on screens with room for them.
+  // A line for each price, on screens with room for them.
   await expect(page.getByRole("img", { name: /7 days/ })).toHaveCount(
-    project.name === "phone" ? 0 : 6
+    project.name === "phone" ? 0 : 10
   );
+  const size = page.viewportSize()!;
+  await page.setViewportSize({ width: size.width, height: project.name === "phone" ? 4200 : 2500 });
+  await shot(page, "portfolio-whole", project.name);
+  const taxes = page.locator("details", { hasText: "Taxes and records" });
+  await expect(taxes.getByRole("link", { name: "Tax report" })).toBeHidden();
+  await taxes.locator("summary").click();
+  await expect(taxes.getByRole("link", { name: "Tax report" })).toBeVisible();
   await expectNoSidewaysScroll(page);
-  await shot(page, "dashboard", project.name);
-  if (project.name === "desktop") {
-    await page.setViewportSize({ width: 1280, height: 1750 });
-    await shot(page, "dashboard-whole", project.name);
-    await page.setViewportSize({ width: 1280, height: 860 });
-  }
+  await shot(page, "portfolio-tools", project.name);
+  await page.setViewportSize(size);
 
-  await page.goto("/portfolio");
+  // The dashboard was a page of its own once. Notifications from then still lead somewhere.
+  await page.goto("/dashboard");
+  await expect(page).toHaveURL(/\/portfolio$/);
   // Ten coins, two of which are in two places, and the header.
   await expect(page.getByRole("row")).toHaveCount(11);
   await expect(page.getByRole("button", { name: /^My wallets .*Synced/ })).toBeVisible();
@@ -208,7 +224,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Turn sync off" }).click();
   await page.getByRole("button", { name: "Keep it by hand" }).click();
   await expect(page.getByRole("row", { name: /20,000 ENJ/ })).toBeVisible();
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(page.getByText("Long term, with amounts you typed in")).toBeVisible();
   await choosePortfolio(page, "All portfolios");
   await expect(page.getByText("Everything in your 2 portfolios")).toBeVisible();
@@ -298,7 +314,7 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
 
 test("someone without an account can look around", async ({ page }, { project }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "See the market" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Market Watch" }).click();
   await expect(page.getByRole("heading", { name: "Market Watch" })).toBeVisible();
   await expect(page.getByText("Look around freely")).toBeVisible();
   await expectNoSidewaysScroll(page);
@@ -693,7 +709,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Purchases and sales" }).click();
+  await openTool(page, "Purchases and sales");
   await expect(page.getByRole("heading", { name: "Purchases and sales", level: 1 })).toBeVisible();
   const list = page.getByRole("region", { name: "All purchases and sales" });
   await expect(list.getByRole("listitem").first()).toBeVisible();
@@ -853,7 +869,7 @@ test("a visitor imports what they bought from an exchange's file", async ({ page
   await expect(page.getByRole("heading", { name: "US tax report" })).toBeVisible();
 
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Compare with Bitcoin" }).click();
+  await openTool(page, "Compare with Bitcoin");
   await expect(page.getByText(/You did \$[\d,.]+ (better|worse) than Bitcoin/)).toBeVisible();
   // While the new numbers are on their way, the old ones mustn't stand under the new name.
   let answerNow = () => {};
@@ -1014,7 +1030,7 @@ test("a visitor lets their coins be checked", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Portfolio checkup" }).click();
+  await openTool(page, "Portfolio checkup");
   await expect(page.getByRole("heading", { name: "Portfolio checkup" })).toBeVisible();
   // Every coin here doubled on the same day.
   await expect(page.getByText(/^These usually rise and fall together: /)).toBeVisible();
@@ -1028,7 +1044,7 @@ test("a visitor says how much of each coin they want", async ({ page }, { projec
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Target mix" }).click();
+  await openTool(page, "Target mix");
   await page.getByRole("button", { name: "Start from what I have now" }).click();
   await expect(page.getByText("Together 100%.")).toBeVisible();
   const ether = page.getByLabel("Wanted share of Ethereum in percent");
@@ -1204,7 +1220,7 @@ test("a page that was left open hardly asks for anything", async ({ page }) => {
   await page.clock.install();
   await page.goto("/");
   await openDemo(page);
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await page.getByRole("heading", { level: 1 }).click();
   await page.waitForTimeout(2000);
   const asked: string[] = [];
@@ -1249,7 +1265,7 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
 
   const other = await context.newPage();
   await listenIn(other);
-  await other.goto("/dashboard");
+  await other.goto("/portfolio");
   await other.getByRole("heading", { level: 1 }).click();
   await page.waitForTimeout(3000);
   // Everything found by the first sync was there already.
@@ -1283,7 +1299,7 @@ test("trouble is said in words, with a way on", async ({ page }, { project }) =>
   await page.route("**/api/dashboard/**", (route) =>
     route.fulfill({ status: 500, json: { error: "Prices can't be read right now" } })
   );
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(page.getByRole("alert").filter({ hasText: "Prices can't" }).first()).toBeVisible({
     timeout: 15_000,
   });
@@ -1593,7 +1609,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   const words = `The chart is great. Could it show yearly totals? (${project.name})`;
   await page.goto("/");
   await openDemo(page);
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await page.getByRole("button", { name: "Give feedback" }).click();
   const form = page.getByRole("dialog", { name: "Your feedback" });
   await form.getByText("Good", { exact: true }).click();
@@ -1908,7 +1924,7 @@ test("someone can pick light, dark or what their device is set to", async ({ pag
 test("someone can set a goal and see how far along they are", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   const card = page.locator("section", { has: page.getByRole("heading", { name: "Your goal" }) });
   await expect(card.getByText(/to go\. If prices stayed as they are/)).toBeVisible();
   await expect(card.getByRole("progressbar")).toHaveAttribute("aria-valuenow", /^7\d$/);
@@ -1967,7 +1983,7 @@ test("someone can plan at which prices to sell", async ({ page }, { project }) =
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Selling plan" }).click();
+  await openTool(page, "Selling plan");
   await expect(page.getByRole("heading", { name: "Selling plan", level: 1 })).toBeVisible();
   await page
     .getByRole("combobox", { name: "Coin", exact: true })
@@ -2026,7 +2042,7 @@ test("someone can say where their coins are kept", async ({ page }, { project })
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Where are my coins kept?" }).click();
+  await openTool(page, "Where are my coins kept?");
   await expect(page.getByRole("heading", { name: "Say below where each is kept" })).toBeVisible();
   await page
     .getByLabel(/^Where .* is kept$/)
@@ -2048,7 +2064,7 @@ test("someone can say that they paid with coins or gave them away", async ({ pag
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "What did I spend?" }).click();
+  await openTool(page, "What did I spend?");
   await expect(page.getByRole("heading", { name: "Nothing here yet" })).toBeVisible();
 
   const add = async (what: string, verb: string, worth: string) => {
@@ -2092,7 +2108,7 @@ test("someone finds what is missing in their records and puts it right", async (
   await expect(form).toBeHidden();
 
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "What needs fixing?" }).click();
+  await openTool(page, "What needs fixing?");
   const sold = page.getByRole("listitem").filter({ hasText: "When did you buy the" });
   await expect(sold).toHaveCount(1);
   await expect(
@@ -2115,7 +2131,7 @@ test("someone who was away sees what happened since", async ({ page }, { project
   await page.goto("/");
   await openDemo(page);
   const news = page.getByRole("region", { name: "Since your last visit" });
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(news).toHaveCount(0);
   await page.getByRole("button", { name: "a few coins" }).click();
@@ -2127,7 +2143,7 @@ test("someone who was away sees what happened since", async ({ page }, { project
     const visit = JSON.parse(localStorage.getItem(key)!);
     localStorage.setItem(key, JSON.stringify({ ...visit, last: visit.last - 3 * 86_400_000 }));
   });
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(news.getByText("You were last here 3d ago.")).toBeVisible();
   await expect(news.getByRole("heading", { name: "What moved" })).toBeVisible();
   await expect(news.getByText(/^\+[\d.]+ /).first()).toBeVisible();
@@ -2139,7 +2155,7 @@ test("someone who was away sees what happened since", async ({ page }, { project
   await expect(news).toBeVisible();
   await news.getByRole("button", { name: "Hide this" }).click();
   await expect(news).toHaveCount(0);
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
   await expect(news).toHaveCount(0);
 });
@@ -2213,7 +2229,7 @@ test("someone looks back at what they sold, earned and spread", async ({ page },
     ["together", "Do my coins move together?", "together"],
   ]) {
     await page.goto("/portfolio");
-    await page.getByRole("link", { name: title }).click();
+    await openTool(page, title);
     await expect(page).toHaveURL(new RegExp(`/portfolio/${path}$`));
     const main = page.getByRole("region", { name: /^(Altogether|In short)$/ });
     await expect(main).toBeVisible();
@@ -2227,7 +2243,7 @@ test("someone sees what buying more would do", async ({ page }, { project }) => 
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "What if I buy more?" }).click();
+  await openTool(page, "What if I buy more?");
   const heading = page.getByRole("region", { name: "The answer" }).getByRole("heading");
   await expect(heading).toHaveText(/^Your new average price: \$[\d,.]+$/);
   const before = await heading.innerText();
@@ -2509,7 +2525,7 @@ test("someone can see whether they beat inflation", async ({ page }, { project }
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Did I beat inflation?" }).click();
+  await openTool(page, "Did I beat inflation?");
   const answer = page.getByRole("region", { name: "The answer" });
   await expect(answer.getByRole("heading", { name: /beat inflation|not so far/ })).toBeVisible();
   await expect(answer.getByText("Keeping up with prices took")).toBeVisible();
@@ -2625,7 +2641,7 @@ test("someone can see what they paid in fees", async ({ page }, { project }) => 
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Fees paid" }).click();
+  await openTool(page, "Fees paid");
   await expect(page.getByText("$78.13")).toBeVisible();
   await expect(page.getByText(/For 33 transactions/)).toBeVisible();
   const ethereum = page.getByRole("row", { name: /^Ethereum/ });
@@ -2640,7 +2656,7 @@ test("someone can look at their NFTs", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "NFTs" }).click();
+  await openTool(page, "NFTs");
   await expect(page.getByRole("heading", { name: "NFTs", level: 1 })).toBeVisible();
   const cat = page.getByRole("img", { name: "Sleepy Cat #7" });
   await cat.scrollIntoViewIfNeeded();
@@ -2712,7 +2728,7 @@ for (const pages of [
   test(`someone can cover their amounts: ${pages.join(", ")}`, async ({ page }, { project }) => {
     await page.goto("/");
     await openDemo(page);
-    await page.goto("/dashboard");
+    await page.goto("/portfolio");
     await expect(
       page
         .getByText(/^\$[\d,]+\.\d\d$/)
@@ -2751,7 +2767,7 @@ for (const pages of [
     }
     await page.goto("/settings");
     await page.getByRole("switch", { name: "Hide amounts" }).click();
-    await page.goto("/dashboard");
+    await page.goto("/portfolio");
     await expect(
       page
         .getByText(/^\$[\d,]+\.\d\d$/)
@@ -2786,7 +2802,7 @@ test("someone can see amounts in their own currency", async ({ page }, { project
   ).toBeVisible();
   await expect(page.locator("main").getByText("$")).toHaveCount(0);
   await expectNoSidewaysScroll(page);
-  await page.goto("/dashboard");
+  await page.goto("/portfolio");
   await expect(page.locator("main").getByText(/€/).filter({ visible: true }).first()).toBeVisible();
   // An alert watches a price in dollars, and says so.
   expect(await page.locator("main").getByText("$").allInnerTexts()).toEqual([
@@ -3071,7 +3087,7 @@ test("says which losses someone could use", async ({ page }, { project }) => {
   });
   expect(status).toBe(201);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Losses you could use" }).click();
+  await openTool(page, "Losses you could use");
   const total = page.getByText("Loss you could take today").locator("+ p");
   await expect(total).toHaveText(/^\$[\d,]+\.\d\d$/);
   const rows = page.getByRole("region", { name: "What you'd sell" }).getByRole("listitem");
@@ -3141,7 +3157,7 @@ test("says what selling today would do", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Open the demo" }).click();
   await page.getByRole("button", { name: "No, thanks" }).click();
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "What if I sold today?" }).click();
+  await openTool(page, "What if I sold today?");
   await expect(page.getByText("You'd get about")).toBeVisible();
   await expect(page.getByText(/become long-term on/).first()).toBeVisible();
   const rows = page.getByRole("region", { name: "By coin" }).getByRole("listitem");
@@ -3270,7 +3286,7 @@ test("a visitor looks back on a year", async ({ page }, { project }) => {
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Year in review" }).click();
+  await openTool(page, "Year in review");
   await expect(page.getByRole("heading", { name: "Year in review" })).toBeVisible();
   const years = page.getByRole("group", { name: "Year" });
   await expect(years.getByRole("button").first()).toHaveAttribute("aria-pressed", "true");
@@ -3672,7 +3688,7 @@ test("someone prints a sheet for their family", async ({ page }, { project }) =>
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "A sheet for your family" }).click();
+  await openTool(page, "A sheet for your family");
   const sheet = page.getByRole("article", { name: "The sheet" });
   await expect(sheet.getByText("Ethereum ETH").first()).toBeVisible();
   const field = page.getByLabel(/^How to get to/).first();
@@ -3717,7 +3733,7 @@ test("someone sees what past crashes would do to their coins", async ({ page }, 
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "What if a crash came?" }).click();
+  await openTool(page, "What if a crash came?");
   const crash = page.getByRole("region", { name: "The crash of 2022" });
   await expect(crash.getByText("-75.00%").first()).toBeVisible();
   await expect(crash.getByText("300.00%")).toBeVisible();
@@ -3736,7 +3752,7 @@ test("someone sees whether they bought at a good time", async ({ page }, { proje
   await page.goto("/");
   await openDemo(page);
   await page.goto("/portfolio");
-  await page.getByRole("link", { name: "Did I buy at a good time?" }).click();
+  await openTool(page, "Did I buy at a good time?");
   await expect(page.getByRole("region", { name: "In short" }).getByRole("heading")).toContainText(
     /bought/
   );

@@ -129,7 +129,7 @@ export async function readMoved(
 export async function sendSummary(userId: string): Promise<boolean> {
   const week = describeWeek(await readMoved(userId, new Date(Date.now() - 7 * DAY_MS)));
   if (!week) return false;
-  await notify({ userId, path: "/dashboard", ...week });
+  await notify({ userId, path: "/portfolio", ...week });
   return true;
 }
 

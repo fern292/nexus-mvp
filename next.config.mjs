@@ -7,8 +7,12 @@ const nextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   async redirects() {
-    // Where the comparison lived when it was with Bitcoin alone.
-    return [{ source: "/portfolio/bitcoin", destination: "/portfolio/compare", permanent: false }];
+    return [
+      // Where the comparison lived when it was with Bitcoin alone.
+      { source: "/portfolio/bitcoin", destination: "/portfolio/compare", permanent: false },
+      // A page of its own until January 2027. Older notifications still lead there.
+      { source: "/dashboard", destination: "/portfolio", permanent: false },
+    ];
   },
   async headers() {
     return [

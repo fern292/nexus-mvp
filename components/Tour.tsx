@@ -15,6 +15,7 @@ import {
 } from "react";
 import { Icon } from "@/components/icons";
 import { linkClass, primaryButton, secondaryButton } from "@/components/ui";
+import { TOOLS } from "@/lib/tools";
 
 // Offered once on each device: once in the demo, and once to someone with a wallet of their own.
 const key = (isDemo: boolean) => `nexus:tour:${isDemo ? "demo" : "account"}`;
@@ -54,15 +55,9 @@ interface Step {
 
 const steps = (isDemo: boolean, hasWallet: boolean): Step[] => [
   {
-    href: "/",
-    title: "Home: what it's all worth",
-    text: "The big number is the value of all your coins together, in dollars. It goes up and down as prices change.",
-    tip: "Green means up. Red means down.",
-  },
-  {
     href: "/portfolio",
-    title: "Portfolio: the coins you have",
-    text: "This is the full list of your coins, and what each one is worth now.",
+    title: "Portfolio: everything you have",
+    text: "The big number is what all your coins are worth together. Below it is each coin with its price and its value.",
     tip: "Press a coin's name to see when it was bought, what it cost, and whether it made or lost money.",
   },
   {
@@ -86,9 +81,9 @@ const steps = (isDemo: boolean, hasWallet: boolean): Step[] => [
     tip: "Folioheron can look, but it can never move or spend your coins.",
   },
   {
-    href: "/dashboard",
-    title: "Dashboard: the details",
-    text: "The same coins with more charts: how the value changed over time, and which coins make up most of it.",
+    href: TOOLS,
+    title: "Tools: for when you need them",
+    text: "Calculators, checks and help, sorted by what they are for. You don't need them every day.",
     tip: isDemo
       ? "That's everything. These coins are pretend, so press whatever you like."
       : "That's everything. You can take this tour again from the Help page.",

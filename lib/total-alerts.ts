@@ -85,7 +85,7 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
         }
         const type = alert.type as "TOTAL_DROP" | "TOTAL_RISE";
         const threshold = alert.threshold === null ? null : Number(alert.threshold);
-        await settle(alert, evaluateTotal(type, threshold, move), result, { path: "/dashboard" });
+        await settle(alert, evaluateTotal(type, threshold, move), result, { path: "/portfolio" });
       }
     } catch (err) {
       logError("[alerts] Total failed:", err);

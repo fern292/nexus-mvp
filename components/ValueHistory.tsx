@@ -16,15 +16,7 @@ export interface History {
 }
 
 /** The line itself, or why there is none yet. */
-export function HistoryChart({
-  history,
-  error,
-  compact = false,
-}: {
-  history?: History;
-  error: Error | null;
-  compact?: boolean;
-}) {
+export function HistoryChart({ history, error }: { history?: History; error: Error | null }) {
   const tr = useTr();
   if (error && !history) {
     return (
@@ -34,13 +26,11 @@ export function HistoryChart({
     );
   }
   if (!history) {
-    return (
-      <div className={`${compact ? "h-28" : "mx-2 h-60"} animate-pulse rounded-xl bg-raised`} />
-    );
+    return <div className="mx-2 h-60 animate-pulse rounded-xl bg-raised" />;
   }
   if (history.points.length < 2) {
     return (
-      <p className={`px-5 text-mute sm:px-6 ${compact ? "pb-6" : "py-16 text-center"}`}>
+      <p className="px-5 py-16 text-center text-mute sm:px-6">
         {tr(
           "No history yet. Folioheron records your value about once an hour while you use it, and the chart starts with the second point."
         )}
@@ -49,8 +39,8 @@ export function HistoryChart({
   }
   return (
     <>
-      <ValueChart points={history.points} range={history.range} compact={compact} />
-      {!compact && history.recordedSince && (
+      <ValueChart points={history.points} range={history.range} />
+      {history.recordedSince && (
         <p className="px-2 pt-2 text-sm text-mute">
           {tr(
             "Recorded since {0}. Longer views appear as the history grows.",

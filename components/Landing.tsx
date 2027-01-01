@@ -6,9 +6,17 @@ import { ValueChart, MoverBars } from "@/components/charts";
 import { Icon, TokenMark, type IconName } from "@/components/icons";
 import { SyncBadge } from "@/components/PortfolioPicker";
 import { SignInButton, DemoButton } from "@/components/SignIn";
-import { cardClass, Change, linkClass, quietButton, Total } from "@/components/ui";
+import { cardClass, Change, linkClass, Total } from "@/components/ui";
 import { formatUsd } from "@/lib/format";
 import { TOOLS } from "@/lib/tools";
+import { ACCOUNT_LOCKED } from "@/lib/account-locked";
+import { CHECK_ADDRESS } from "@/lib/check-address";
+import { CHECK_WEBSITE } from "@/lib/check-website";
+import { LOST_DEVICE } from "@/lib/lost-device";
+import { SCAM_CHECK } from "@/lib/scam-signs";
+import { SCAMMED } from "@/lib/scammed";
+import { STUCK_PAYMENT } from "@/lib/stuck-payment";
+import { TRANSACTION } from "@/lib/transaction";
 
 // Everything pictured here is made up, and the page says so.
 const TOKENS = [
@@ -125,6 +133,20 @@ function SmallPortfolio({ name, usd, isSynced }: { name: string; usd: number; is
 const READS = ["Balances of the wallets you name", "Prices, looked up without your address"];
 const NEVER = ["Moves or approves funds", "Asks for a recovery phrase"];
 
+// With the names that the pages have themselves.
+const CHECKS = [
+  [CHECK_ADDRESS, "Check an address before you send"],
+  [CHECK_WEBSITE, "Is this website real?"],
+  [TRANSACTION, "What is this transaction?"],
+  [SCAM_CHECK, "Is this a crypto scam?"],
+];
+const HELP = [
+  [STUCK_PAYMENT, "My payment is stuck"],
+  [ACCOUNT_LOCKED, "My exchange locked my account"],
+  [LOST_DEVICE, "My phone or wallet was lost or stolen"],
+  [SCAMMED, "I was scammed, what now?"],
+];
+
 export function Landing() {
   const tr = useTr();
   return (
@@ -135,33 +157,15 @@ export function Landing() {
         </h1>
         <p className="mx-auto mt-5 max-w-xl text-balance text-lg text-soft">
           {tr(
-            "Every coin in one place, alerts that matter, and clear answers in plain words. Folioheron keeps watch and never touches your coins."
+            "Every coin and wallet in one place, what you made or lost, and alerts that matter. Folioheron keeps watch and never touches your coins."
           )}
         </p>
         <div className="mt-8 flex flex-wrap items-start justify-center gap-3">
-          <SignInButton size="lg" />
+          <SignInButton size="lg" label={tr("Start my portfolio")} />
           <DemoButton />
-          <Link href="/market" className={`${quietButton} px-6 py-3 text-base`}>
-            {tr("See the market")}
-          </Link>
         </div>
-        <p className="mt-5 text-soft">
-          {tr("New to this?")}{" "}
-          <Link href="/help" className={linkClass}>
-            {tr("Start here, in plain words")}
-          </Link>
-          <span aria-hidden> · </span>
-          <Link href="/guides" className={linkClass}>
-            {tr("Short guides")}
-          </Link>
-          <span aria-hidden> · </span>
-          <Link href={TOOLS} className={linkClass}>
-            {tr("All tools")}
-          </Link>
-          <span aria-hidden> · </span>
-          <Link href="/privacy" className={linkClass}>
-            {tr("Privacy")}
-          </Link>
+        <p className="mt-4 text-[0.9375rem] text-mute">
+          {tr("Free. With your email address or your wallet.")}
         </p>
       </div>
       <Preview />
@@ -217,6 +221,38 @@ export function Landing() {
           </div>
         </Feature>
       </ul>
+      <div className="mt-16 grid gap-4 sm:gap-5 md:grid-cols-2 lg:mt-24">
+        {[
+          { title: tr("Check before you send or sign"), links: CHECKS },
+          { title: tr("Something went wrong?"), links: HELP },
+        ].map(({ title, links }) => (
+          <nav key={title} aria-label={title} className="px-1 sm:px-4">
+            <h2 className="text-xl font-medium">{title}</h2>
+            <ul className="mt-2 divide-y divide-line">
+              {links.map(([href, name]) => (
+                <li key={href}>
+                  <Link href={href} className={`${linkClass} block py-3`}>
+                    {tr(name)}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ))}
+      </div>
+      <p className="mt-12 flex flex-wrap justify-center gap-x-6 gap-y-2 border-t border-line pt-6">
+        {[
+          ["/help", "Help"],
+          ["/guides", "Short guides"],
+          ["/market", "Market Watch"],
+          [TOOLS, "All tools"],
+          ["/privacy", "Privacy"],
+        ].map(([href, name]) => (
+          <Link key={href} href={href} className={linkClass}>
+            {tr(name)}
+          </Link>
+        ))}
+      </p>
     </div>
   );
 }

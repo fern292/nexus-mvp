@@ -84,7 +84,7 @@ it("doesn't write down which coin someone has or added, or an address that isn't
 it("keeps nothing about who it was", async () => {
   const { id } = await createUser();
   session.user = { id, isDemo: false };
-  await open("/dashboard", true);
+  await open("/portfolio", true);
   // The day, the page and two numbers. Anything more here has to be on the privacy page too.
   expect(Object.keys(Prisma.PageCountScalarFieldEnum).sort()).toEqual([
     "day",

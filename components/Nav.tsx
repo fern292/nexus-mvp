@@ -6,14 +6,14 @@ import { usePathname } from "next/navigation";
 import { Icon, Mark, type IconName } from "@/components/icons";
 import { AccountMenu } from "@/components/SignIn";
 import { useApi } from "@/lib/client-api";
+import { TOOLS } from "@/lib/tools";
 
 const ITEMS: Array<{ href: string; label: string; icon: IconName }> = [
-  { href: "/", label: "Home", icon: "home" },
-  { href: "/dashboard", label: "Dashboard", icon: "chart" },
   { href: "/portfolio", label: "Portfolio", icon: "stack" },
   { href: "/market", label: "Market", icon: "market" },
   { href: "/alerts", label: "Alerts", icon: "bell" },
   { href: "/wallets", label: "Wallets", icon: "wallet" },
+  { href: TOOLS, label: "Tools", icon: "tools" },
 ];
 
 const EXTRAS = {
@@ -61,7 +61,11 @@ export function Nav() {
       <nav aria-label={tr("Pages")} className="lg:mt-7">
         <ul className="flex justify-around px-1 py-1.5 lg:flex-col lg:gap-2 lg:p-0">
           {ITEMS.map(({ href, label, icon }) => {
-            const isCurrent = pathname === href || pathname.startsWith(`${href}/`);
+            const isCurrent =
+              pathname === href ||
+              pathname.startsWith(`${href}/`) ||
+              // The first page of someone who is signed in is their portfolio.
+              (href === "/portfolio" && pathname === "/");
             return (
               <li key={href} className="min-w-0 flex-1">
                 <Link

@@ -455,7 +455,7 @@ export function SignInModal({
   );
 }
 
-export function SignInButton({ size = "md" }: { size?: "md" | "lg" }) {
+export function SignInButton({ size = "md", label }: { size?: "md" | "lg"; label?: string }) {
   const tr = useTr();
   const [open, setOpen] = useState(false);
   return (
@@ -464,7 +464,7 @@ export function SignInButton({ size = "md" }: { size?: "md" | "lg" }) {
         onClick={() => setOpen(true)}
         className={`${primaryButton} ${size === "lg" ? "px-6 py-3 text-base" : ""}`}
       >
-        {tr("Sign in")}
+        {label ?? tr("Sign in")}
       </button>
       {open && <SignInModal onClose={() => setOpen(false)} />}
     </>

@@ -7,8 +7,6 @@ import { useState } from "react";
 import { MoverBars } from "@/components/charts";
 import { HistoryChart, type History } from "@/components/ValueHistory";
 import { RangePicker } from "@/components/RangePicker";
-import { TokenMark } from "@/components/icons";
-import { PortfolioButton } from "@/components/PortfolioForms";
 import { cardClass, Change, linkClass, Notice, Panel, Skeleton, Total } from "@/components/ui";
 import { useApi, type Mover, type Summary } from "@/lib/client-api";
 import { formatPercent } from "@/lib/format";
@@ -16,7 +14,7 @@ import type { Range } from "@/lib/history";
 import { usePortfolio } from "@/lib/use-portfolio";
 
 /** The total, large, over how it got there. */
-export function ValueHero({ compact = false }: { compact?: boolean }) {
+export function ValueHero({ children }: { children?: React.ReactNode }) {
   const tr = useTr();
   const { portfolio, scoped } = usePortfolio();
   const [asked, setAsked] = useState<Range>("1M");
@@ -26,7 +24,7 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
   );
 
   return (
-    <section className={`${cardClass} overflow-hidden ${compact ? "" : "pb-3"}`}>
+    <section className={`${cardClass} overflow-hidden pb-3`}>
       <div className="flex flex-wrap items-start justify-between gap-4 p-5 pb-0 sm:px-6">
         <div>
           <div className="-my-1.5 flex items-center gap-1">
@@ -53,12 +51,13 @@ export function ValueHero({ compact = false }: { compact?: boolean }) {
             </>
           )}
         </div>
-        {!compact && history && (
+        {history && (
           <RangePicker ranges={history.ranges} chosen={history.range} onChoose={setAsked} />
         )}
       </div>
-      <div className={compact ? "mt-3" : "mt-4 px-3 sm:px-4"}>
-        <HistoryChart history={history} error={historyError} compact={compact} />
+      <div className="px-5 sm:px-6">{children}</div>
+      <div className="mt-4 px-3 sm:px-4">
+        <HistoryChart history={history} error={historyError} />
       </div>
     </section>
   );
@@ -91,73 +90,6 @@ export function MoversPanel() {
         </>
       )}
     </Panel>
-  );
-}
-
-/** The same news as a short list, for the home page. */
-export function MoversList() {
-  const tr = useTr();
-  const { data, error } = useMovers(5);
-  return (
-    <section>
-      <div className="mb-1 flex items-baseline justify-between">
-        <h2 className="text-lg font-semibold">{tr("What moved it today")}</h2>
-        <Link href="/dashboard" className={linkClass}>
-          {tr("See all")}
-        </Link>
-      </div>
-      {error && !data ? (
-        <Notice tone="error">{tr.any(error.message)}</Notice>
-      ) : !data ? (
-        <Skeleton className="h-72" />
-      ) : data.data.length === 0 ? (
-        <p className="py-4 text-mute">{tr(QUIET)}</p>
-      ) : (
-        <>
-          <ul className="divide-y divide-line">
-            {data.data.map((m) => (
-              <li key={m.contract} className="flex items-center gap-3 py-3">
-                <TokenMark contract={m.contract} />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-semibold">{m.name}</span>
-                  <span className="block text-sm text-mute">{m.symbol}</span>
-                </span>
-                <span className="text-right font-mono text-[0.9375rem] font-medium">
-                  <Change percent={m.change24h} text={tr.gain(m.gainUsd)} />
-                  <span className="block text-sm font-normal tabular-nums text-mute">
-                    {formatPercent(m.change24h)}
-                  </span>
-                </span>
-              </li>
-            ))}
-          </ul>
-          <p className="pt-2 text-sm text-mute">{tr(BASIS)}</p>
-        </>
-      )}
-    </section>
-  );
-}
-
-const MAX_SHOWN = 4;
-
-/** Every portfolio with what it is worth. Pressing one opens it on this page. */
-export function PortfolioList({ className = "" }: { className?: string }) {
-  const tr = useTr();
-  const { portfolios, portfolio, error } = usePortfolio();
-  if (error) return <Notice tone="error">{tr.any(error.message)}</Notice>;
-  if (!portfolios) return <Skeleton className="h-28" />;
-  if (portfolios.length < 2) return null;
-  return (
-    <div className={className}>
-      {portfolios.slice(0, MAX_SHOWN).map((p) => (
-        <PortfolioButton key={p.id} portfolio={p} isCurrent={p.id === portfolio?.id} />
-      ))}
-      {portfolios.length > MAX_SHOWN && (
-        <Link href="/portfolio" className={`${linkClass} self-center`}>
-          {tr("All {0} portfolios", portfolios.length)}
-        </Link>
-      )}
-    </div>
   );
 }
 

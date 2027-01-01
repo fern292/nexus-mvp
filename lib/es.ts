@@ -7975,4 +7975,29 @@ export const es: Words = {
   "An estimate without the fees of your exchange. Are your coins down? Enter 0.":
     "Una estimación sin las comisiones de tu plataforma. ¿Tus monedas han bajado? Escribe 0.",
   "Gone at once": "Se pierde de inmediato",
+  Tools: "Herramientas",
+  "How am I doing?": "¿Cómo me va?",
+  "A checkup, your gains, and how you compare": "Un chequeo, tus ganancias y cómo te comparas",
+  "Plan ahead": "Planificar",
+  "What to buy, when to sell, and what a crash would do":
+    "Qué comprar, cuándo vender y qué haría una caída",
+  "Taxes and records": "Impuestos y registros",
+  "Purchases, sales, fees and your tax report": "Compras, ventas, comisiones y tu informe fiscal",
+  "Keep it in order": "Mantenerlo en orden",
+  "Missing records, where coins are kept, notes and family":
+    "Registros que faltan, dónde están las monedas, notas y familia",
+  "Do more with your portfolio": "Haz más con tu portafolio",
+  "Portfolio: everything you have": "Portafolio: todo lo que tienes",
+  "The big number is what all your coins are worth together. Below it is each coin with its price and its value.":
+    "El número grande es lo que valen todas tus monedas juntas. Debajo está cada moneda con su precio y su valor.",
+  "Tools: for when you need them": "Herramientas: para cuando las necesites",
+  "Calculators, checks and help, sorted by what they are for. You don't need them every day.":
+    "Calculadoras, comprobaciones y ayuda, ordenadas por su uso. No las necesitas todos los días.",
+  "Every coin and wallet in one place, what you made or lost, and alerts that matter. Folioheron keeps watch and never touches your coins.":
+    "Todas tus monedas y billeteras en un solo lugar, lo que ganaste o perdiste y alertas que importan. Folioheron vigila y nunca toca tus monedas.",
+  "Start my portfolio": "Empezar mi portafolio",
+  "Free. With your email address or your wallet.":
+    "Gratis. Con tu correo electrónico o tu billetera.",
+  "Check before you send or sign": "Comprueba antes de enviar o firmar",
+  "Something went wrong?": "¿Algo salió mal?",
 };

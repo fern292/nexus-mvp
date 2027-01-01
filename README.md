@@ -5,7 +5,7 @@ Sign in with MetaMask and keep several portfolios: some synced with your real wa
 tokens and amounts you type in yourself. Get alerts in the app, or on your phone or computer while it is closed. Folioheron only
 reads balances: it never asks to move funds.
 
-![The dashboard, with sample data](docs/screenshots/desktop-dashboard.png)
+![The portfolio page, with sample data](docs/screenshots/desktop-portfolio.png)
 
 | All portfolios                                            | One kept by hand                                             |
 | --------------------------------------------------------- | ------------------------------------------------------------ |
@@ -128,13 +128,15 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
   for whoever never had a coin. They can add where the device or the papers are. That stays in the page, is never saved or sent, and
   anything that looks like a key or a recovery phrase is refused.
 - **A goal:** what all coins together should be worth, with a day to get there if someone wants one.
-  The dashboard shows how far along it is and what is missing each month at today's prices. One
+  The portfolio page shows how far along it is and what is missing each month at today's prices. One
   notification says when it is reached, within a day at the latest for whoever isn't looking.
 - **Buying regularly:** what buying a coin for the same amount every week, two weeks or month would have
   made over one to five years, next to spending it all on the first day. A reminder for such a plan
   comes at nine in the morning. Folioheron itself never buys anything.
-- **Dashboard:** value over a day, a week, a month or a year, which tokens moved it today, how it
-  splits by token and by wallet, and what changed recently.
+- **Portfolio:** one page with what everything is worth over a day, a week, a month or a year, what
+  was made or lost, which tokens moved it today, each coin, how it splits by token and by wallet, and
+  what changed recently. Everything else someone can do with their coins is under it in four groups
+  (`lib/portfolio-tools.ts`).
 - **Market Watch:** the thousand largest coins with their price, how it moved in an hour, a day and
   a week, market cap, volume and circulating supply. Above them are the size of the whole market
   and the day's top gainers and losers. Search and sort them, look at one
@@ -266,7 +268,7 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **First visit:** a short tour of the real pages, offered once in the demo and once with a wallet
   of your own, and a Help page that explains wallets, the words Folioheron uses and how to stay safe in
   plain language. The tour can be taken again from there. People who came with an email address and
-  have no wallet also get a short list of first steps on Home, which ticks itself off.
+  have no wallet also get a short list of first steps on the portfolio page, which ticks itself off.
 - **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
   to open Folioheron inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private

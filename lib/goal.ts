@@ -81,7 +81,7 @@ export async function checkGoal(userId: string, totalUsd: number): Promise<void>
   if (count === 0) return;
   await notify({
     userId,
-    path: "/dashboard",
+    path: "/portfolio",
     title: "You reached your goal",
     message: `Your coins are worth ${formatUsd(totalUsd)}, and your goal was ${formatUsd(user.goalUsd)}.`,
   });

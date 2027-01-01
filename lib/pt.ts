@@ -7971,4 +7971,28 @@ export const pt: Words = {
   "An estimate without the fees of your exchange. Are your coins down? Enter 0.":
     "Uma estimativa sem as taxas da sua corretora. Suas moedas caíram? Digite 0.",
   "Gone at once": "Perdido na hora",
+  Tools: "Ferramentas",
+  "How am I doing?": "Como estou indo?",
+  "A checkup, your gains, and how you compare": "Um check-up, seus ganhos e como você se compara",
+  "Plan ahead": "Planejar",
+  "What to buy, when to sell, and what a crash would do":
+    "O que comprar, quando vender e o que uma queda faria",
+  "Taxes and records": "Impostos e registros",
+  "Purchases, sales, fees and your tax report": "Compras, vendas, taxas e seu relatório fiscal",
+  "Keep it in order": "Manter em ordem",
+  "Missing records, where coins are kept, notes and family":
+    "Registros que faltam, onde estão as moedas, notas e família",
+  "Do more with your portfolio": "Faça mais com seu portfólio",
+  "Portfolio: everything you have": "Portfólio: tudo o que você tem",
+  "The big number is what all your coins are worth together. Below it is each coin with its price and its value.":
+    "O número grande é quanto valem todas as suas moedas juntas. Abaixo está cada moeda com seu preço e seu valor.",
+  "Tools: for when you need them": "Ferramentas: para quando você precisar",
+  "Calculators, checks and help, sorted by what they are for. You don't need them every day.":
+    "Calculadoras, verificações e ajuda, organizadas por uso. Você não precisa delas todo dia.",
+  "Every coin and wallet in one place, what you made or lost, and alerts that matter. Folioheron keeps watch and never touches your coins.":
+    "Todas as suas moedas e carteiras em um só lugar, o que você ganhou ou perdeu e alertas que importam. O Folioheron fica de olho e nunca toca nas suas moedas.",
+  "Start my portfolio": "Começar meu portfólio",
+  "Free. With your email address or your wallet.": "Grátis. Com seu e-mail ou sua carteira.",
+  "Check before you send or sign": "Verifique antes de enviar ou assinar",
+  "Something went wrong?": "Algo deu errado?",
 };

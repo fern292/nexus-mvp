@@ -102,7 +102,6 @@ export const VISIT_RANGES = [7, 30, 90];
 const PAGES = new Set([
   "/",
   "/alerts",
-  "/dashboard",
   "/guides",
   LEARN,
   QUIZ,

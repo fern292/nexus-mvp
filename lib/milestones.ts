@@ -61,6 +61,6 @@ export async function checkMilestone(
     data: { condition: { reached: passed }, ...(news && { triggeredAt: new Date() }) },
   });
   if (claim.count === 0 || !news) return;
-  await notify({ userId: alert.userId, alertId: alert.id, path: "/dashboard", ...news });
+  await notify({ userId: alert.userId, alertId: alert.id, path: "/portfolio", ...news });
   result.triggered.push({ alertId: alert.id, message: news.message });
 }
