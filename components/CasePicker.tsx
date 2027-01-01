@@ -12,10 +12,13 @@ import type { Case } from "@/lib/cases";
 export function CasePicker({
   question,
   cases,
+  label = "The answer",
   children,
 }: {
   question: string;
   cases: Case[];
+  /** What the answer is called, for a page with two such questions. */
+  label?: string;
   /** What everyone should know, below the answer. */
   children?: ReactNode;
 }) {
@@ -27,7 +30,7 @@ export function CasePicker({
       <PickOne question={question} options={cases} picked={picked} onPick={setPicked} />
       <div className="space-y-5 lg:sticky lg:top-6">
         <section
-          aria-label={tr("The answer")}
+          aria-label={tr(label)}
           aria-live="polite"
           className={`${cardClass} space-y-4 p-5 sm:p-6`}
         >

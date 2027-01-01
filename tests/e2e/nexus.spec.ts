@@ -4455,3 +4455,45 @@ test("coins in a retirement account", async ({ page }, { project }) => {
   await page.getByLabel(/^How far the price goes up a year/).fill("0");
   await expect(answer).toContainText("The account doesn't pay off with these numbers");
 });
+
+test("help with messages, tax letters and a bankrupt exchange", async ({ page }, { project }) => {
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.goto("/market/real-message");
+  await page.getByLabel("I should move my coins to a safe wallet").check();
+  await expect(answer).toContainText("That is always a scam");
+  await expect(answer.getByRole("link", { name: "How Kraken explains it" })).toBeVisible();
+  await shot(page, "real-message", project.name);
+  await page.goto("/market/tax-letter");
+  await page.getByLabel("US: Notice CP2000").check();
+  await expect(answer).toContainText("It is a proposal, not a bill");
+  await shot(page, "tax-letter", project.name);
+  await page.goto("/market/exchange-bankrupt");
+  await page.getByLabel("I have to claim my money").check();
+  await expect(answer).toContainText("Do it before the last day");
+  await expect(page.getByText("105% for most customers, by July 2026")).toBeVisible();
+  await shot(page, "exchange-bankrupt", project.name);
+});
+
+test("giving coins to a friend, and its taxes", async ({ page }, { project }) => {
+  await page.goto("/market/give-to-family");
+  await page.getByLabel("They are new to crypto").check();
+  await expect(page.getByRole("region", { name: "The answer" })).toContainText(
+    "Set it up together"
+  );
+  await page.getByLabel("United States").check();
+  await expect(page.getByRole("region", { name: "What it means for taxes" })).toContainText(
+    "$20,000 per person in 2027"
+  );
+  await shot(page, "give-to-family", project.name);
+});
+
+test("crypto payments in a shop", async ({ page }, { project }) => {
+  await page.goto("/market/take-crypto");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("Crypto saves you $21.50 a month");
+  await expect(answer).toContainText("$36.50");
+  await expect(answer).toContainText("falls by only 2.1%");
+  await shot(page, "take-crypto", project.name);
+  await page.getByLabel("Fee for a payment in crypto, in %").fill("5");
+  await expect(answer).toContainText("Crypto doesn't save you anything");
+});

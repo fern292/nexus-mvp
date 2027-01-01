@@ -7068,4 +7068,508 @@ export const pt: Words = {
     "Responda às perguntas, e aqui aparece o que fazer primeiro.",
   "Your answers stay on this page. Nobody else sees them.":
     "Suas respostas ficam nesta página. Ninguém mais as vê.",
+  "An email with a link or a button": "Um e-mail com um link ou um botão",
+  "Don't click, and look in the app instead": "Não clique, olhe no aplicativo",
+  "The name and even the address of the sender can be faked. If something is really wrong with your account, the app says so too.":
+    "O nome e até o endereço do remetente podem ser falsificados. Se houver mesmo algo errado com a sua conta, o aplicativo também avisa.",
+  "Close the email. Open the app, or type the address of your exchange yourself.":
+    "Feche o e-mail. Abra o aplicativo ou digite você mesmo o endereço da sua corretora.",
+  "Is there no message about it? Then the email was most likely fake.":
+    "Não há nenhuma mensagem sobre isso? Então o e-mail provavelmente era falso.",
+  "Look at the address behind the sender's name. One wrong letter is enough to know that it's fake. A right one proves nothing.":
+    "Olhe o endereço por trás do nome do remetente. Uma letra errada basta para saber que é falso. Um endereço certo não prova nada.",
+  "Forward it to your exchange, whose website says where to, and then delete it.":
+    "Encaminhe para a sua corretora, cujo site diz para onde, e depois apague.",
+  "A text message on my phone": "Uma mensagem de texto no meu celular",
+  "Treat it as fake": "Trate como falsa",
+  "A fake text can appear right below the real ones from your exchange, as phones sort them by the sender's name.":
+    "Uma mensagem falsa pode aparecer logo abaixo das verdadeiras da sua corretora, porque os celulares as agrupam pelo nome do remetente.",
+  "Don't tap the link, and don't call the number in it.":
+    "Não toque no link nem ligue para o número que aparece.",
+  "Did you get a code you didn't ask for? Someone may know your password. Open the app and change it.":
+    "Recebeu um código que não pediu? Alguém pode saber a sua senha. Abra o aplicativo e troque-a.",
+  "Never pass on a code, not even to someone who says they need it to stop a theft.":
+    "Nunca passe um código, nem para quem diz precisar dele para impedir um roubo.",
+  "Delete the text, and report it as junk.": "Apague a mensagem e denuncie como spam.",
+  "Someone is calling me": "Alguém está me ligando",
+  "Hang up now": "Desligue agora",
+  "The number on your screen can be faked. That they know your name, your address or your balance proves nothing, as such data has been stolen from exchanges before.":
+    "O número na tela pode ser falsificado. Saberem seu nome, seu endereço ou seu saldo não prova nada, pois esses dados já foram roubados de corretoras.",
+  "Hang up, even if they say that your money is being stolen right now. Rushing you is part of the trick.":
+    "Desligue, mesmo que digam que seu dinheiro está sendo roubado agora. Apressar você faz parte do truque.",
+  "Open the app yourself, and look whether anything has happened.":
+    "Abra você mesmo o aplicativo e veja se aconteceu algo.",
+  "If you want to talk to someone, start the call or chat from inside the app.":
+    "Se quiser falar com alguém, comece a ligação ou o chat dentro do aplicativo.",
+  "Never install a program for them, and never share your screen.":
+    "Nunca instale um programa a pedido deles nem compartilhe sua tela.",
+  "I should move my coins to a safe wallet":
+    "Pedem que eu mova minhas moedas para uma carteira segura",
+  "That is always a scam": "Isso é sempre um golpe",
+  "No exchange asks you to bring your coins to safety. The new wallet belongs to the scammer, even if you made it yourself with a recovery phrase they gave you.":
+    "Nenhuma corretora pede que você coloque suas moedas em segurança. A carteira nova é do golpista, mesmo que você a tenha criado com uma frase de recuperação que eles deram.",
+  "Don't send anything, and stop answering.": "Não envie nada e pare de responder.",
+  "Never use a recovery phrase that someone else gave you.":
+    "Nunca use uma frase de recuperação dada por outra pessoa.",
+  "Did you already send coins? Go on with the page below right away.":
+    "Já enviou moedas? Continue agora mesmo na página abaixo.",
+  "Someone from support wrote to me in a chat or on social media":
+    "Alguém do suporte me escreveu num chat ou nas redes sociais",
+  "Real support doesn't write to you first": "O suporte de verdade não escreve primeiro",
+  "Scammers watch for people who ask a question in public, and then answer as if they were the support.":
+    "Os golpistas procuram quem faz uma pergunta em público e respondem como se fossem o suporte.",
+  "Block the account, even if it has the right name and picture.":
+    "Bloqueie a conta, mesmo que tenha o nome e a imagem certos.",
+  "Ask for help only inside the app or on the exchange's own website.":
+    "Peça ajuda só no aplicativo ou no site da própria corretora.",
+  "Don't look for a support number with a search engine. Fake ones pay to be on top.":
+    "Não procure um número de suporte em um buscador. Os falsos pagam para aparecer no topo.",
+  "I already clicked, but didn't type anything": "Já cliquei, mas não digitei nada",
+  "Probably nothing happened yet": "Provavelmente ainda não aconteceu nada",
+  "Opening a page is rarely enough to steal something. What you do next matters.":
+    "Abrir uma página raramente basta para roubar algo. O que importa é o que você faz depois.",
+  "Close the page. Did it download something? Delete that without opening it.":
+    "Feche a página. Ela baixou algo? Apague sem abrir.",
+  "Update your phone or computer and its browser.":
+    "Atualize seu celular ou computador e o navegador.",
+  "Look in your exchange's app for sign-ins and devices you don't know.":
+    "Procure no aplicativo da sua corretora acessos e dispositivos que você não conhece.",
+  "Did you connect a wallet or approve something there? Go on with the page below.":
+    "Conectou uma carteira ou aprovou algo lá? Continue na página abaixo.",
+  "I already typed my password, a code or my recovery phrase":
+    "Já digitei minha senha, um código ou minha frase de recuperação",
+  "Act now, minutes count": "Aja agora, cada minuto conta",
+  "Whoever has them can get in at once. You may still be faster.":
+    "Quem os tem pode entrar na hora. Talvez você ainda seja mais rápido.",
+  "Was it a recovery phrase? Make a new wallet and send everything there, the most valuable coins first.":
+    "Era uma frase de recuperação? Crie uma carteira nova e envie tudo para lá, primeiro as moedas mais valiosas.",
+  "Was it a password? Change it in the exchange's own app, and then the one of your email.":
+    "Era uma senha? Troque-a no aplicativo da própria corretora e depois a do seu e-mail.",
+  "Sign out all other devices, and lock the account if the app offers it.":
+    "Saia de todos os outros dispositivos e bloqueie a conta se o aplicativo permitir.",
+  "Tell the exchange from inside the app. Ask it to stop all withdrawals.":
+    "Avise a corretora pelo aplicativo. Peça que ela suspenda todos os saques.",
+  "Your password, or a code from a text or an app":
+    "Sua senha, ou um código de uma mensagem ou de um aplicativo",
+  "Your recovery phrase, not even a part of it": "Sua frase de recuperação, nem mesmo uma parte",
+  "To send coins somewhere, to test or to protect them":
+    "Que você envie moedas para algum lugar, para testar ou para protegê-las",
+  "To install a program so that they can see or control your device":
+    "Que você instale um programa para que vejam ou controlem seu dispositivo",
+  "To keep the call secret from your family or your bank":
+    "Que você esconda a ligação da sua família ou do seu banco",
+  "Save your exchange's address as a bookmark, and only ever go there that way.":
+    "Salve o endereço da sua corretora nos favoritos e entre sempre por ali.",
+  "Sign in with a passkey where you can. It doesn't work on a fake website, even if you are fooled.":
+    "Entre com uma chave de acesso onde puder. Ela não funciona em um site falso, mesmo que enganem você.",
+  "Some exchanges let you choose a word that stands in each of their real emails. Turn that on.":
+    "Algumas corretoras deixam você escolher uma palavra que aparece em cada e-mail verdadeiro. Ative isso.",
+  "Use an email address for your exchange that nobody else knows.":
+    "Use para a sua corretora um endereço de e-mail que mais ninguém conheça.",
+  "It has a QR code, or came by email, text or phone":
+    "Tem um código QR, ou chegou por e-mail, mensagem ou telefone",
+  "It is most likely fake": "Provavelmente é falsa",
+  "In July 2026, the US tax office warned of fake paper letters that tell people to sign up for a “Digital Asset Compliance Portal”. There is no such thing.":
+    "Em julho de 2026, a Receita dos EUA alertou sobre cartas falsas em papel que mandam as pessoas se cadastrarem em um “Digital Asset Compliance Portal”. Isso não existe.",
+  "Don't scan the code, don't open the link, and don't call the number in it.":
+    "Não escaneie o código, não abra o link e não ligue para o número que aparece.",
+  "Type the address of your tax office yourself, and ask there whether the letter is real.":
+    "Digite você mesmo o endereço da sua Receita e pergunte lá se a carta é real.",
+  "No tax office ever needs your recovery phrase or the password of your exchange, or wants to be paid in crypto.":
+    "Nenhuma Receita precisa da sua frase de recuperação ou da senha da sua corretora, nem quer receber em criptomoedas.",
+  "Did you already type something there? Go on with the page below.":
+    "Já digitou algo lá? Continue na página abaixo.",
+  "US: Letter 6174 or 6174-A": "EUA: carta 6174 ou 6174-A",
+  "You don't have to answer, but do check": "Você não precisa responder, mas confira",
+  "The tax office knows that you had crypto, and reminds you of the rules. It isn't an audit. The number of the letter is in its bottom corner.":
+    "A Receita sabe que você teve criptomoedas e lembra as regras. Não é uma auditoria. O número da carta está no canto inferior.",
+  "Compare your tax returns of the past years with your sales, swaps and rewards.":
+    "Compare suas declarações dos últimos anos com suas vendas, trocas e recompensas.",
+  "Was everything in them? Keep the letter with your records, and you are done.":
+    "Estava tudo lá? Guarde a carta com seus registros e pronto.",
+  "Is something missing? Correct those returns now. That usually costs less than waiting until they find it.":
+    "Falta algo? Corrija essas declarações agora. Costuma custar menos do que esperar que descubram.",
+  "Write the number of the letter at the top of the first page of each corrected return.":
+    "Escreva o número da carta no alto da primeira página de cada declaração corrigida.",
+  "US: Letter 6173": "EUA: carta 6173",
+  "You have to answer by the date in it": "Você precisa responder até a data indicada",
+  "The tax office thinks that something is missing. If you don't answer, it may audit you, even if you did everything right.":
+    "A Receita acha que falta algo. Se você não responder, ela pode fazer uma auditoria, mesmo que esteja tudo certo.",
+  "Find the date after “respond by”, and write it in your calendar.":
+    "Procure a data depois de “respond by” e anote na sua agenda.",
+  "Is something missing in your returns? Send corrected ones, with “Letter 6173” at the top.":
+    "Falta algo nas suas declarações? Envie-as corrigidas, com “Letter 6173” no alto.",
+  "Was everything right? Then send a signed statement that explains it. You sign that it's true, so don't write it from memory.":
+    "Estava tudo certo? Então envie uma declaração assinada que explique isso. Você assina que é verdade, então não escreva de memória.",
+  "Do you need more time? Ask for 30 more days in writing, before the date is over.":
+    "Precisa de mais tempo? Peça mais 30 dias por escrito antes que a data passe.",
+  "Get help from a tax advisor before you sign, above all if something was missing.":
+    "Peça ajuda a um consultor tributário antes de assinar, principalmente se faltava algo.",
+  "US: Notice CP2000": "EUA: aviso CP2000",
+  "It is a proposal, not a bill": "É uma proposta, não uma cobrança",
+  "What your exchange reported doesn't match your tax return. Often the exchange didn't say what you paid, and then the whole sale looks like a gain.":
+    "O que sua corretora informou não bate com a sua declaração. Muitas vezes ela não disse quanto você pagou, e então a venda inteira parece lucro.",
+  "Look for the date by which you have to answer. It is usually 30 days away.":
+    "Procure a data limite para responder. Costuma ser em 30 dias.",
+  "Look up what you paid for each coin on the list, and when.":
+    "Veja quanto você pagou por cada moeda da lista, e quando.",
+  "Is their amount too high? Say that you disagree, and send a list of your purchases and sales along.":
+    "O valor deles é alto demais? Diga que não concorda e envie junto uma lista das suas compras e vendas.",
+  "Is it right? Sign and send it back. You can pay in parts if you ask for it.":
+    "Está certo? Assine e devolva. Você pode pagar em parcelas se pedir.",
+  "Don't let the date pass. After it, the proposal becomes a real bill.":
+    "Não deixe a data passar. Depois dela, a proposta vira uma cobrança de verdade.",
+  "A bill, a last warning or an audit": "Uma cobrança, um último aviso ou uma auditoria",
+  "Get help this week": "Procure ajuda esta semana",
+  "Now there are dates that can't be moved, and rights you lose once they are over. This isn't the time to do it alone.":
+    "Agora há datas que não mudam, e direitos que você perde depois delas. Não é hora de fazer isso sem ajuda.",
+  "Look for the date, and for what you can still do until then.":
+    "Procure a data e o que você ainda pode fazer até lá.",
+  "Call a tax advisor or tax lawyer who knows crypto, and send them the letter at once.":
+    "Ligue para um consultor ou advogado tributário que entenda de criptomoedas e envie a carta na hora.",
+  "Can't you afford one? In the US, Low Income Taxpayer Clinics help for little or nothing.":
+    "Não pode pagar? Nos EUA, as Low Income Taxpayer Clinics ajudam por pouco ou nada.",
+  "Don't ignore it. Interest grows, and later they can take money from your account.":
+    "Não ignore. Os juros crescem, e depois podem tirar dinheiro da sua conta.",
+  "Say nothing that isn't true, and don't delete any records.":
+    "Não diga nada que não seja verdade e não apague nenhum registro.",
+  "UK: a letter from HMRC about crypto": "Reino Unido: uma carta do HMRC sobre criptomoedas",
+  "It asks you to check, and doesn't mean that you owe something":
+    "Ela pede que você confira, e não significa que deva algo",
+  "HMRC sends such letters to people who may have left something out. From 2027, it also gets data directly from exchanges.":
+    "O HMRC envia essas cartas a quem talvez tenha deixado algo de fora. A partir de 2027, também recebe dados direto das corretoras.",
+  "Look at your sales, swaps, payments and gifts of the years in the letter.":
+    "Veja suas vendas, trocas, pagamentos e presentes dos anos citados na carta.",
+  "Were your gains below the limit, and nothing is missing? Keep the letter and your numbers.":
+    "Seus ganhos ficaram abaixo do limite e não falta nada? Guarde a carta e seus números.",
+  "Is something missing? Report it yourself through the disclosure service for crypto. Penalties are usually lower if you come first.":
+    "Falta algo? Informe você mesmo pelo serviço do HMRC para criptomoedas. As multas costumam ser menores para quem se antecipa.",
+  "Is there a date in the letter? Then answer before it, even if you owe nothing.":
+    "Há uma data na carta? Então responda antes dela, mesmo que não deva nada.",
+  "A letter in another country": "Uma carta em outro país",
+  "Three things count everywhere": "Três coisas contam em todo lugar",
+  "Is it real, does it want an answer, and until when? More and more countries get the data of exchanges, so such letters are normal by now.":
+    "Ela é real, pede resposta, e até quando? Cada vez mais países recebem os dados das corretoras, então essas cartas já são normais.",
+  "Look up the number of your tax office yourself, and ask whether the letter is real.":
+    "Procure você mesmo o número da sua Receita e pergunte se a carta é real.",
+  "Write down the date by which you have to answer, and which years it's about.":
+    "Anote a data limite para responder e de quais anos se trata.",
+  "Check those years. If something is missing, ask a tax advisor how to correct it yourself before they do.":
+    "Confira esses anos. Se faltar algo, pergunte a um consultor tributário como corrigir antes que eles o façam.",
+  "Answer in writing, and keep a copy and the proof that you sent it.":
+    "Responda por escrito e guarde uma cópia e a prova de que enviou.",
+  "The whole letter, with its envelope": "A carta inteira, com o envelope",
+  "Your tax returns of the years it's about": "Suas declarações dos anos em questão",
+  "The full history from every exchange you used, also from those you left long ago":
+    "O histórico completo de cada corretora que você usou, também das que deixou há muito tempo",
+  "The addresses of your own wallets, so that moving coins between them doesn't look like a sale":
+    "Os endereços das suas próprias carteiras, para que mover moedas entre elas não pareça uma venda",
+  "What you paid for each coin, and when": "Quanto você pagou por cada moeda, e quando",
+  "Forms your exchange sent you, such as the 1099-DA in the US":
+    "Formulários que sua corretora enviou, como o 1099-DA nos EUA",
+  "You didn't report crypto for several years, or left it out on purpose. Talk to a tax lawyer first, and not to the tax office.":
+    "Você não declarou criptomoedas por vários anos, ou deixou de fora de propósito. Fale primeiro com um advogado tributário, e não com a Receita.",
+  "The amount is more than you could pay.": "O valor é mais do que você poderia pagar.",
+  "The letter speaks of an audit, a court or a penalty.":
+    "A carta fala de auditoria, tribunal ou multa.",
+  "You can't find out any more what you paid for your coins.":
+    "Você não consegue mais descobrir quanto pagou pelas suas moedas.",
+  "It just stopped paying out": "Ela acabou de parar de pagar",
+  "Save your proof today": "Guarde suas provas hoje",
+  "The website may be gone tomorrow. What you can show later decides how easily you get your share.":
+    "O site pode sumir amanhã. O que você puder mostrar depois decide com que facilidade receberá sua parte.",
+  "Take pictures of your balance for each coin, with the date, and download your full history.":
+    "Tire capturas do saldo de cada moeda, com a data, e baixe seu histórico completo.",
+  "Save emails about your account, and the bank statements of what you paid in.":
+    "Guarde os e-mails sobre sua conta e os extratos bancários do que você depositou.",
+  "Try to take your coins out once, but don't pay anyone for it.":
+    "Tente sacar suas moedas uma vez, mas não pague ninguém por isso.",
+  "Don't send new money there, even if they promise to open again.":
+    "Não envie dinheiro novo para lá, mesmo que prometam reabrir.",
+  "Look up who is in charge now: a court, or someone it named. Only what they write counts.":
+    "Descubra quem está no comando agora: um tribunal, ou alguém nomeado por ele. Só vale o que eles escrevem.",
+  "I have to claim my money": "Tenho que pedir meu dinheiro de volta",
+  "Do it before the last day": "Faça antes do último dia",
+  "Whoever claims too late often gets nothing. Claiming itself costs nothing, and you don't need a lawyer for a normal account.":
+    "Quem pede tarde demais muitas vezes não recebe nada. O pedido em si é gratuito, e para uma conta normal você não precisa de advogado.",
+  "Find the official page through the website of the court, or through the company's own address that you typed yourself.":
+    "Encontre a página oficial pelo site do tribunal, ou pelo endereço da própria empresa digitado por você.",
+  "Look whether your claim is already listed, and whether the amount is right.":
+    "Veja se o seu crédito já está na lista e se o valor está certo.",
+  "If it's missing or wrong, send the form called proof of claim, with your pictures and your history.":
+    "Se faltar ou estiver errado, envie o formulário chamado “proof of claim”, com suas capturas e seu histórico.",
+  "Keep the confirmation with its number.": "Guarde a confirmação com o número.",
+  "Tell them if your email or address changes. Many people miss their payment because of that.":
+    "Avise se o seu e-mail ou endereço mudar. Muita gente perde o pagamento por causa disso.",
+  "I claimed, and now I'm waiting": "Já fiz o pedido e agora espero",
+  "Patience, but don't miss a step": "Paciência, mas não perca nenhuma etapa",
+  "It usually takes years, and the money comes in several parts. Before the first one, you have to show who you are.":
+    "Costuma levar anos, e o dinheiro vem em várias partes. Antes da primeira, você precisa provar quem é.",
+  "Sign in to the official page every few months, and look for open tasks.":
+    "Entre na página oficial a cada poucos meses e procure tarefas pendentes.",
+  "Most ask for your ID, a tax form and an account where the money should go.":
+    "A maioria pede seu documento, um formulário de impostos e uma conta para receber o dinheiro.",
+  "Each of these has a last day. Write it in your calendar.":
+    "Cada uma tem um último dia. Anote na sua agenda.",
+  "Keep a list of every payment you get, as you need it for your taxes.":
+    "Faça uma lista de cada pagamento que receber, pois precisará dela para os impostos.",
+  "I missed the last day": "Perdi o último dia",
+  "Ask anyway, and do it now": "Pergunte mesmo assim, e agora",
+  "It's hard, but courts sometimes accept a late claim if there is a good reason.":
+    "É difícil, mas às vezes os tribunais aceitam um pedido atrasado se houver um bom motivo.",
+  "Write to the official address the same day, and say why you are late.":
+    "Escreva para o endereço oficial no mesmo dia e diga por que está atrasado.",
+  "Look whether your claim was listed without you. Then you may not have needed to do anything.":
+    "Veja se o seu crédito foi incluído sem você. Então talvez nem precisasse fazer nada.",
+  "With a larger amount, ask a lawyer for bankruptcies what it would cost to try.":
+    "Com um valor maior, pergunte a um advogado de falências quanto custaria tentar.",
+  "Ask a tax advisor whether you can count the loss in your tax return.":
+    "Pergunte a um consultor tributário se você pode incluir a perda na sua declaração.",
+  "Someone wants to buy my claim": "Alguém quer comprar o meu crédito",
+  "That can be real, but is often too cheap": "Pode ser real, mas muitas vezes pagam pouco demais",
+  "Some companies pay at once, and get your share later. People who sold their FTX claims early got a small part of what was paid out in the end.":
+    "Algumas empresas pagam na hora e recebem a sua parte depois. Quem vendeu cedo seus créditos da FTX recebeu uma pequena parte do que foi pago no fim.",
+  "Look up first how much is expected to come back. It's in the papers of the court.":
+    "Veja primeiro quanto se espera que volte. Está nos documentos do tribunal.",
+  "Get offers from several buyers, and never pay one of them anything.":
+    "Peça ofertas a vários compradores e nunca pague nada a nenhum deles.",
+  "Read what happens if your claim is cut later. Some contracts make you pay the money back.":
+    "Leia o que acontece se o seu crédito for reduzido depois. Alguns contratos obrigam você a devolver o dinheiro.",
+  "Ask a lawyer to read the contract if it's a larger amount.":
+    "Se for um valor maior, peça a um advogado que leia o contrato.",
+  "Someone says they can get my money back faster":
+    "Alguém diz que pode recuperar meu dinheiro mais rápido",
+  "Lists of customers were stolen after several bankruptcies. Scammers know your name, and how much you lost.":
+    "Listas de clientes foram roubadas depois de várias falências. Os golpistas sabem seu nome e quanto você perdeu.",
+  "Never pay a fee or a tax in advance to get your money.":
+    "Nunca pague uma taxa ou um imposto adiantado para receber seu dinheiro.",
+  "Never connect a wallet to get a payment. FTX, for one, says that it will never ask for that.":
+    "Nunca conecte uma carteira para receber um pagamento. A FTX, por exemplo, diz que nunca pedirá isso.",
+  "Never type your recovery phrase anywhere.":
+    "Nunca digite sua frase de recuperação em lugar nenhum.",
+  "Don't use the link in the message. Go to the official page the way you always do.":
+    "Não use o link da mensagem. Vá à página oficial como sempre.",
+  "105% for most customers, by July 2026": "105% para a maioria dos clientes, até julho de 2026",
+  "About 72% for most customers, by early 2026":
+    "Cerca de 72% para a maioria dos clientes, até o início de 2026",
+  "A part of the coins themselves, over ten years later. Some people are still waiting.":
+    "Uma parte das próprias moedas, mais de dez anos depois. Algumas pessoas ainda esperam.",
+  "Your claim is usually in money, by the price on the day it failed. If the coins go up later, you get nothing of that.":
+    "Seu crédito costuma ser em dinheiro, pelo preço do dia da quebra. Se as moedas subirem depois, você não recebe nada disso.",
+  "So 105% can still be less than the coins would be worth today.":
+    "Por isso, 105% ainda pode ser menos do que as moedas valeriam hoje.",
+  "It matters where your coins were. Those in an account that paid interest usually belonged to the company.":
+    "Importa onde estavam suas moedas. As de uma conta que pagava juros geralmente pertenciam à empresa.",
+  "Coins in a wallet of your own aren't part of it at all.":
+    "Moedas em uma carteira sua não fazem parte disso.",
+  "They already have a wallet or an account at an exchange":
+    "Já tem uma carteira ou uma conta em uma corretora",
+  "Send the coins there": "Envie as moedas para lá",
+  "This is the easiest way, and it only costs the network fee.":
+    "É a forma mais fácil, e só custa a taxa da rede.",
+  "Let them send you their address, and ask which coin and which network it is for.":
+    "Peça o endereço dela e pergunte para qual moeda e qual rede ele serve.",
+  "Confirm the first and last characters by phone.":
+    "Confirme por telefone os primeiros e os últimos caracteres.",
+  "Send a small amount first. Send the rest once they can see it.":
+    "Envie primeiro um valor pequeno. Envie o resto quando ela o vir.",
+  "They are new to crypto": "As criptomoedas são novidade para essa pessoa",
+  "Set it up together, and let them keep the keys":
+    "Preparem juntos e deixe que ela guarde as chaves",
+  "A gift they can't open later is lost. Take half an hour for it.":
+    "Um presente que ela não consegue abrir depois está perdido. Reserve meia hora.",
+  "Install a well-known wallet on their phone together, from the official app store.":
+    "Instalem juntos uma carteira conhecida no celular dela, pela loja oficial de aplicativos.",
+  "Let them write down the recovery phrase themselves, on paper. You shouldn't see it or keep it.":
+    "Deixe que ela anote a frase de recuperação no papel. Você não deve ver nem guardar a frase.",
+  "Send a small amount, and let them send a bit of it back to you as practice.":
+    "Envie um valor pequeno e peça que ela devolva um pouco para praticar.",
+  "Show them the two rules: never tell anyone the phrase, and never hurry.":
+    "Ensine as duas regras: nunca contar a frase a ninguém e nunca ter pressa.",
+  "They don't want to deal with wallets": "Não quer lidar com carteiras",
+  "Give money, or help them buy a fund": "Dê dinheiro, ou ajude a comprar um fundo",
+  "With money, they can buy coins at their own exchange or shares of a Bitcoin fund at their bank or broker.":
+    "Com o dinheiro, ela pode comprar moedas na própria corretora, ou cotas de um fundo de Bitcoin no banco ou na corretora de valores.",
+  "Giving money causes no tax on a gain, unless you have to sell coins for it.":
+    "Dar dinheiro não gera imposto sobre ganho, a não ser que você precise vender moedas para isso.",
+  "They then have a purchase price of their own, which makes their taxes easy.":
+    "Assim ela tem um preço de compra próprio, o que facilita os impostos.",
+  "Don't give them the login to your own account. Many exchanges lock it for that.":
+    "Não dê o acesso da sua própria conta. Muitas corretoras a bloqueiam por isso.",
+  "I want something to hand over": "Quero algo para entregar em mãos",
+  "A hardware wallet is fine, a paper with a key isn't":
+    "Uma carteira física serve, um papel com uma chave não",
+  "Whoever has seen a key can take the coins at any time, also years later.":
+    "Quem viu uma chave pode levar as moedas a qualquer momento, mesmo anos depois.",
+  "Buy the device new from its maker, and leave it closed. They should set it up themselves.":
+    "Compre o aparelho novo do fabricante e deixe-o fechado. Quem recebe deve configurá-lo.",
+  "Send the coins afterwards, once they have an address.":
+    "Envie as moedas depois, quando ela tiver um endereço.",
+  "Don't buy coins with a key already inside from a stranger.":
+    "Não compre de um estranho moedas físicas que já vêm com uma chave dentro.",
+  "Gift cards of an exchange are fine, but look at the fee and the last day first.":
+    "Cartões-presente de uma corretora servem, mas veja antes a taxa e a validade.",
+  "Usually no tax for either of you": "Normalmente sem imposto para nenhum dos dois",
+  "Giving isn't selling. You only have to report it above $20,000 per person in 2027, and $19,000 in 2026. Even then, you almost never pay.":
+    "Dar não é vender. Você só precisa declarar acima de $20,000 por pessoa em 2027, e de $19,000 em 2026. Mesmo assim, quase nunca paga.",
+  "Tell them what you paid and when, as they take over both. They pay tax on the whole gain when they sell.":
+    "Diga quanto você pagou e quando, pois ela assume as duas coisas. Pagará imposto sobre o ganho inteiro quando vender.",
+  "Write down what the coins were worth on the day you gave them.":
+    "Anote quanto as moedas valiam no dia em que você as deu.",
+  "Above the limit, send Form 709 with your tax return.":
+    "Acima do limite, envie o formulário 709 com a sua declaração.",
+  "Are the coins worth less than you paid? Sell them yourself and give the money, or your loss is gone for taxes.":
+    "As moedas valem menos do que você pagou? Venda-as você mesmo e dê o dinheiro, ou sua perda deixa de contar para o imposto.",
+  "It counts as if you had sold": "Conta como se você tivesse vendido",
+  "You may have to pay tax on your gain, although you got nothing for it. A gift to your husband, wife or civil partner is free of it.":
+    "Você pode ter que pagar imposto sobre o ganho, embora não tenha recebido nada. Um presente ao cônjuge ou parceiro registrado é isento.",
+  "Your gain is what the coins are worth that day, less what you paid.":
+    "Seu ganho é o que as moedas valem nesse dia menos o que você pagou.",
+  "Together with your other gains, up to £3,000 a year is free.":
+    "Junto com seus outros ganhos, até £3,000 por ano são isentos.",
+  "Write down the worth in pounds on that day. It's also their purchase price.":
+    "Anote o valor em libras nesse dia. É também o preço de compra de quem recebe.",
+  "With large gifts, inheritance tax can come in if you die within seven years.":
+    "Com presentes grandes, pode haver imposto sobre herança se você morrer em até sete anos.",
+  "Canada or Australia": "Canadá ou Austrália",
+  "You pay tax on your gain up to that day, although you got nothing for it. They pay nothing when they get the coins.":
+    "Você paga imposto sobre o ganho até esse dia, embora não tenha recebido nada. Quem recebe as moedas não paga nada nesse momento.",
+  "Write down what the coins are worth on that day. It's also their purchase price.":
+    "Anote quanto as moedas valem nesse dia. É também o preço de compra de quem recebe.",
+  "In Canada, a gift to your husband, wife or partner usually isn't taxed right away.":
+    "No Canadá, um presente ao cônjuge ou parceiro normalmente não é tributado na hora.",
+  "In Australia, that only holds after a separation.":
+    "Na Austrália, isso só vale depois de uma separação.",
+  "Giving money instead avoids this, unless you have to sell coins for it.":
+    "Dar dinheiro evita isso, a não ser que você precise vender moedas para isso.",
+  "Free up to a limit that depends on who it is": "Isento até um limite que depende de quem é",
+  "Within ten years, €500,000 are free for your husband or wife, €400,000 for a child, and €20,000 for a friend.":
+    "Em dez anos, €500,000 são isentos para o cônjuge, €400,000 para um filho e €20,000 para um amigo.",
+  "Giving isn't selling, so you don't pay income tax on your gain.":
+    "Dar não é vender, então você não paga imposto de renda sobre o ganho.",
+  "They take over your purchase day and price. For coins you had for more than a year, they can usually sell without tax.":
+    "Quem recebe assume sua data e seu preço de compra. Moedas que você teve por mais de um ano normalmente podem ser vendidas sem imposto.",
+  "Gifts have to be reported to the tax office within three months, also below the limit.":
+    "Presentes devem ser informados à Receita em até três meses, mesmo abaixo do limite.",
+  "Write down in two sentences who gave what to whom, and when.":
+    "Escreva em duas frases quem deu o quê a quem, e quando.",
+  "Ask two questions before you give": "Faça duas perguntas antes de dar",
+  "The rules differ a lot, and in some countries both of you can owe something.":
+    "As regras variam muito, e em alguns países os dois podem dever algo.",
+  "Does a gift count as a sale for you? In Spain, for example, you pay tax on your gain.":
+    "Um presente conta como uma venda para você? Na Espanha, por exemplo, você paga imposto sobre o ganho.",
+  "Do they have to pay tax on gifts? That often depends on how close you are. Friends usually pay the most.":
+    "Quem recebe precisa pagar imposto sobre o presente? Muitas vezes depende da proximidade. Amigos costumam pagar mais.",
+  "Is there a limit below which nobody has to do anything?":
+    "Há um limite abaixo do qual ninguém precisa fazer nada?",
+  "With small gifts it's rarely a problem. With larger ones, ask a tax advisor first.":
+    "Com presentes pequenos raramente há problema. Com os maiores, pergunte antes a um consultor tributário.",
+  "Nobody can undo it. Only give what you won't need again.":
+    "Ninguém pode desfazer. Dê só o que você não vai precisar de volta.",
+  "Write down the day, the coin, the number of coins, their worth, what you paid and when. Give them a copy.":
+    "Anote o dia, a moeda, a quantidade, o valor, quanto você pagou e quando. Dê uma cópia a quem recebe.",
+  "Record it here as given away, and not as sold. Then your tax report is right.":
+    "Registre aqui como dado, e não como vendido. Assim seu relatório de impostos fica certo.",
+  "Moving coins to a wallet that stays yours isn't a gift, also if someone else may look at it.":
+    "Mover moedas para uma carteira que continua sua não é um presente, mesmo que outra pessoa possa vê-la.",
+  "Did you meet them online, and they ask for coins? Then it isn't a gift but most likely a scam.":
+    "Conheceu a pessoa pela internet e ela pede moedas? Então não é um presente, e sim muito provavelmente um golpe.",
+  "1.5% for digital dollars. You get normal money. In the US, but not in New York.":
+    "1.5% por dólares digitais. Você recebe dinheiro normal. Nos EUA, mas não em Nova York.",
+  "1% for Bitcoin since January 1, 2027. You get dollars or Bitcoin. In the US, but not in New York.":
+    "1% por Bitcoin desde 1º de janeiro de 2027. Você recebe dólares ou Bitcoin. Nos EUA, mas não em Nova York.",
+  "1% to 2% and 25 cents, depending on how much you sell. Takes many coins, and pays out normal money.":
+    "De 1% a 2% e 25 centavos, conforme o quanto você vende. Aceita muitas moedas e paga em dinheiro normal.",
+  "Write your prices in your own currency. The number of coins is worked out when someone pays.":
+    "Coloque seus preços na sua moeda. A quantidade de criptomoedas é calculada quando alguém paga.",
+  "Let the service change everything into money at once. Then you never own a coin that can fall.":
+    "Deixe o serviço trocar tudo por dinheiro na hora. Assim você nunca tem uma moeda que possa cair.",
+  "Or take digital dollars only, such as USDC. They hardly move.":
+    "Ou aceite só dólares digitais, como USDC. Eles quase não se mexem.",
+  "Do you want to keep some coins? Decide on a fixed part, such as 10%, and change the rest.":
+    "Quer ficar com algumas moedas? Decida uma parte fixa, como 10%, e troque o resto.",
+  "A payment in crypto can't be called back. That protects you from fraud, but refunds are up to you.":
+    "Um pagamento em criptomoedas não pode ser estornado. Isso protege você de fraudes, mas os reembolsos ficam por sua conta.",
+  "Give refunds in the worth of that day in your currency, and say so in your terms.":
+    "Faça os reembolsos pelo valor daquele dia na sua moeda, e diga isso nos seus termos.",
+  "For taxes, it is a normal sale by its worth that day. Sales tax or VAT applies as well.":
+    "Para os impostos, é uma venda normal pelo valor daquele dia. O imposto sobre vendas também se aplica.",
+  "If you keep coins and their price changes, that is a gain or loss of its own.":
+    "Se você ficar com moedas e o preço mudar, isso é um ganho ou uma perda à parte.",
+  "Never hand over goods because of a picture of a payment. Look in your own app.":
+    "Nunca entregue produtos por causa da imagem de um pagamento. Veja no seu próprio aplicativo.",
+  "Did someone pay too much and wants the rest back? That is a known scam.":
+    "Alguém pagou a mais e quer a diferença de volta? É um golpe conhecido.",
+  "Without a service, you only pay network fees. But you do the prices, the records and the refunds yourself.":
+    "Sem um serviço, você só paga taxas de rede. Mas faz por conta própria os preços, os registros e os reembolsos.",
+  "Ask your customers first. If hardly anyone wants to pay that way, it isn't worth the work.":
+    "Pergunte antes aos seus clientes. Se quase ninguém quiser pagar assim, não vale o trabalho.",
+  "Is this message really from my exchange?": "Esta mensagem é mesmo da minha corretora?",
+  "How to tell a real email, text or call from a fake one, and what to do if you already clicked.":
+    "Como distinguir um e-mail, uma mensagem ou uma ligação real de uma falsa, e o que fazer se você já clicou.",
+  "Real or fake, and what to do if you already clicked":
+    "Real ou falsa, e o que fazer se você já clicou",
+  "What did you get?": "O que você recebeu?",
+  "What a real exchange never asks for": "O que uma corretora de verdade nunca pede",
+  "So that fake messages can't hurt you": "Para que mensagens falsas não prejudiquem você",
+  "I got a letter from the tax office about crypto":
+    "Recebi uma carta da Receita sobre criptomoedas",
+  "What the common letters mean, what to gather, and when to get help.":
+    "O que as cartas comuns significam, o que reunir e quando pedir ajuda.",
+  "What it means, what to gather, and when to get help":
+    "O que significa, o que reunir e quando pedir ajuda",
+  "Which letter is it?": "Qual é a carta?",
+  "What to gather": "O que reunir",
+  "When to get help": "Quando pedir ajuda",
+  "My exchange went bankrupt": "Minha corretora faliu",
+  "How to claim your money, what came back in other cases, and which scams follow.":
+    "Como pedir seu dinheiro de volta, o que voltou em outros casos e quais golpes vêm depois.",
+  "How to claim your money, and what usually comes back":
+    "Como pedir seu dinheiro de volta, e o que costuma voltar",
+  "Where do you stand?": "Em que ponto você está?",
+  "What came back in other cases": "O que voltou em outros casos",
+  "Measured by what the coins were worth on the day it failed":
+    "Medido pelo que as moedas valiam no dia da quebra",
+  "Why a high percentage can still be little": "Por que uma porcentagem alta ainda pode ser pouco",
+  "Give crypto to a friend or family member": "Dar criptomoedas a um amigo ou familiar",
+  "The easiest way to do it, and when it matters for taxes.":
+    "A forma mais fácil de fazer isso, e quando importa para os impostos.",
+  "The easiest way, and when it matters for taxes":
+    "A forma mais fácil, e quando importa para os impostos",
+  "Who is it for?": "Para quem é?",
+  "What it means for taxes": "O que significa para os impostos",
+  "Take crypto payments in my shop": "Aceitar pagamentos em criptomoedas na minha loja",
+  "What it costs compared with cards, and how to avoid price swings.":
+    "Quanto custa em comparação com cartões, e como evitar oscilações de preço.",
+  "Crypto saves you {0} a month": "As criptomoedas economizam {0} por mês",
+  "That is what you pay less in fees for the same sales.":
+    "É o que você paga a menos em taxas pelas mesmas vendas.",
+  "Crypto doesn't save you anything": "As criptomoedas não economizam nada",
+  "With these numbers, cards cost the same or less.":
+    "Com esses números, os cartões custam o mesmo ou menos.",
+  "Change the coins into money right away": "Troque as moedas por dinheiro na hora",
+  "If their price falls by only {0} before you do, what you saved is gone.":
+    "Se o preço cair só {0} antes disso, o que você economizou se perde.",
+  "Fees in a month": "Taxas em um mês",
+  "Paid by card": "Pago com cartão",
+  "Paid in crypto": "Pago em criptomoedas",
+  "What customers would pay in crypto in a month, in {0}":
+    "Quanto os clientes pagariam em criptomoedas em um mês, em {0}",
+  "What one customer usually pays, in {0}": "Quanto um cliente costuma pagar, em {0}",
+  "Your card fee, in %": "Sua taxa do cartão, em %",
+  "Fixed part of each card payment, in {0}": "Parte fixa de cada pagamento com cartão, em {0}",
+  "Fee for a payment in crypto, in %": "Taxa por um pagamento em criptomoedas, em %",
+  "What it costs next to cards, and how to avoid price swings":
+    "Quanto custa em comparação com cartões, e como evitar oscilações de preço",
+  "How to avoid price swings": "Como evitar oscilações de preço",
+  "Services that do it for you": "Serviços que fazem isso por você",
+  "We earn nothing from these links.": "Não ganhamos nada com estes links.",
+  "Real or fake emails, texts and calls, and what to do if you already clicked.":
+    "E-mails, mensagens e ligações reais ou falsas, e o que fazer se você já clicou.",
+  "What the letter means, what to gather, and when to get help.":
+    "O que a carta significa, o que reunir e quando pedir ajuda.",
+  "How to claim your money, and what came back in other cases.":
+    "Como pedir seu dinheiro de volta, e o que voltou em outros casos.",
+  "What it costs next to cards, and how to avoid price swings.":
+    "Quanto custa em comparação com cartões, e como evitar oscilações de preço.",
 };

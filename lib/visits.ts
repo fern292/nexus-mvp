@@ -47,6 +47,11 @@ import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
 import { RETIREMENT } from "@/lib/retirement";
 import { INSURED } from "@/lib/insured";
 import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
+import { REAL_MESSAGE } from "@/lib/real-message";
+import { TAX_LETTER } from "@/lib/tax-letter";
+import { BANKRUPT } from "@/lib/exchange-bankrupt";
+import { GIVE_FAMILY } from "@/lib/give-family";
+import { TAKE_CRYPTO } from "@/lib/take-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -147,6 +152,11 @@ const PAGES = new Set([
   RETIREMENT,
   INSURED,
   SECURE_ACCOUNTS,
+  REAL_MESSAGE,
+  TAX_LETTER,
+  BANKRUPT,
+  GIVE_FAMILY,
+  TAKE_CRYPTO,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

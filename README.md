@@ -326,6 +326,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **Crypto in a retirement account** `/market/retirement` compares coins of one's own, a fund and coins in a US retirement account (`lib/retirement.ts`, checked by hand). What is typed stays in the browser.
 - **Is my crypto insured?** `/market/is-it-insured` says what is and isn't covered at an exchange, in a wallet, by home insurance and at a broker (`lib/insured.ts`, checked by hand).
 - **Secure my accounts** `/market/secure-my-accounts` asks four questions and says which account to secure first (`lib/secure-accounts.ts`). The answers stay in the browser.
+- **Is this message really from my exchange?** `/market/real-message` tells real emails, texts and calls from fake ones, and says what to do after a click (`lib/real-message.ts`).
+- **I got a letter from the tax office about crypto** `/market/tax-letter` explains the common letters in the US and the UK, and what to gather (`lib/tax-letter.ts`).
+- **My exchange went bankrupt** `/market/exchange-bankrupt` says how to claim money, what came back elsewhere, and which scams follow (`lib/exchange-bankrupt.ts`).
+- **Give crypto to a friend or family member** `/market/give-to-family` shows ways to do it, and the taxes in some countries (`lib/give-family.ts`).
+- **Take crypto payments in my shop** `/market/take-crypto` compares the fees with those of cards (`lib/take-crypto.ts`). Nothing that is typed is sent.
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.

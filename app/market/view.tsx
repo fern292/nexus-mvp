@@ -61,6 +61,11 @@ import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
 import { RETIREMENT } from "@/lib/retirement";
 import { INSURED } from "@/lib/insured";
 import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
+import { REAL_MESSAGE } from "@/lib/real-message";
+import { TAX_LETTER } from "@/lib/tax-letter";
+import { BANKRUPT } from "@/lib/exchange-bankrupt";
+import { GIVE_FAMILY } from "@/lib/give-family";
+import { TAKE_CRYPTO } from "@/lib/take-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -232,6 +237,11 @@ const MORE = [
   [RETIREMENT, "Crypto in a retirement account"],
   [INSURED, "Is my crypto insured?"],
   [SECURE_ACCOUNTS, "Secure my accounts"],
+  [REAL_MESSAGE, "Is this message really from my exchange?"],
+  [TAX_LETTER, "I got a letter from the tax office about crypto"],
+  [BANKRUPT, "My exchange went bankrupt"],
+  [GIVE_FAMILY, "Give crypto to a friend or family member"],
+  [TAKE_CRYPTO, "Take crypto payments in my shop"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

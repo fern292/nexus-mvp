@@ -27,6 +27,11 @@ import { PAID_IN_CRYPTO } from "@/lib/paid-in-crypto";
 import { RETIREMENT } from "@/lib/retirement";
 import { INSURED } from "@/lib/insured";
 import { SECURE_ACCOUNTS } from "@/lib/secure-accounts";
+import { REAL_MESSAGE } from "@/lib/real-message";
+import { TAX_LETTER } from "@/lib/tax-letter";
+import { BANKRUPT } from "@/lib/exchange-bankrupt";
+import { GIVE_FAMILY } from "@/lib/give-family";
+import { TAKE_CRYPTO } from "@/lib/take-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -387,6 +392,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: SECURE_ACCOUNTS,
         name: "Secure my accounts",
         about: "Email, phone number, passwords and exchange, in the right order.",
+      },
+      {
+        href: REAL_MESSAGE,
+        name: "Is this message really from my exchange?",
+        about: "Real or fake emails, texts and calls, and what to do if you already clicked.",
+      },
+      {
+        href: TAX_LETTER,
+        name: "I got a letter from the tax office about crypto",
+        about: "What the letter means, what to gather, and when to get help.",
+      },
+      {
+        href: BANKRUPT,
+        name: "My exchange went bankrupt",
+        about: "How to claim your money, and what came back in other cases.",
+      },
+      {
+        href: GIVE_FAMILY,
+        name: "Give crypto to a friend or family member",
+        about: "The easiest way to do it, and when it matters for taxes.",
+      },
+      {
+        href: TAKE_CRYPTO,
+        name: "Take crypto payments in my shop",
+        about: "What it costs next to cards, and how to avoid price swings.",
       },
       {
         href: SCAMMED,
