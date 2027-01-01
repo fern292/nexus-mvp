@@ -443,7 +443,7 @@ test("a button pressed before the page is ready still works", async ({ page }) =
   });
   await page.goto("/", { waitUntil: "commit" });
   const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
-  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await expect(dialog).toHaveCount(0);
   letThrough();
   await expect(dialog).toBeVisible();
@@ -1072,7 +1072,7 @@ test("a visitor says how much of each coin they want", async ({ page }, { projec
 test("a MetaMask user signs in and sees their tokens", async ({ page }, { project }) => {
   await installWallet(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await shot(page, "connect", project.name);
   await page.getByRole("button", { name: /MetaMask/ }).click();
 
@@ -1082,7 +1082,7 @@ test("a MetaMask user signs in and sees their tokens", async ({ page }, { projec
   await page.getByRole("button", { name: "Sync my wallet" }).click();
 
   // 1.25 ETH at $1,600, 12,000 ENJ at $0.015 and 40 LINK at $8.
-  await expect(page.getByText("$2,500.00")).toBeVisible();
+  await expect(page.getByText("$2,500.00").first()).toBeVisible();
   await expect(page.getByRole("listitem").filter({ hasText: "Enjin Coin" })).toBeVisible();
   // One reading so far, and a chart needs two.
   await expect(page.getByText(/^No history yet/)).toBeVisible();
@@ -1197,10 +1197,10 @@ test("a visitor can try the coin sound and turn it off", async ({ page }, { proj
 test("a change shows up in another tab right away", async ({ page, context }) => {
   await installWallet(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await page.getByRole("button", { name: "Sync my wallet" }).click();
-  await expect(page.getByText("$2,500.00")).toBeVisible();
+  await expect(page.getByText("$2,500.00").first()).toBeVisible();
   await page.goto("/alerts");
   const other = await context.newPage();
   const connected = other.waitForResponse((r) => r.url().includes("/sse?"));
@@ -1258,10 +1258,10 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   const address = await installWallet(page);
   await listenIn(page);
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await page.getByRole("button", { name: "Sync my wallet" }).click();
-  await expect(page.getByText("$2,500.00")).toBeVisible();
+  await expect(page.getByText("$2,500.00").first()).toBeVisible();
 
   const other = await context.newPage();
   await listenIn(other);
@@ -1286,7 +1286,7 @@ test("coins that arrive are heard once, in whichever tab", async ({ page, contex
   expect([await lastSound(page), await lastSound(other)].sort()).toEqual(["many", "none"]);
   expect(here.vibrations + there.vibrations).toBe(project.name === "phone" ? 1 : 0);
   // The totals on the page follow by themselves.
-  await expect(page.getByText("$3,300.00")).toBeVisible();
+  await expect(page.getByText("$3,300.00").first()).toBeVisible();
 });
 
 test("trouble is said in words, with a way on", async ({ page }, { project }) => {
@@ -1310,7 +1310,7 @@ test("trouble is said in words, with a way on", async ({ page }, { project }) =>
 test("declining in the wallet asks once and says what happened", async ({ page }) => {
   await installWallet(page, { declines: true });
   await page.goto("/");
-  await page.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await page.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await page.getByRole("button", { name: /MetaMask/ }).click();
   await expect(page.getByText("You declined the request in your wallet.")).toBeVisible();
   await expect(page.getByRole("button", { name: /MetaMask/ })).toBeEnabled();
@@ -1318,7 +1318,7 @@ test("declining in the wallet asks once and says what happened", async ({ page }
 
 test("a first-time visitor is shown around", async ({ page }, { project }) => {
   await page.goto("/");
-  await page.getByRole("link", { name: "Start here, in plain words" }).click();
+  await page.getByRole("main").getByRole("link", { name: "Help", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "Help" })).toBeVisible();
   await expect(page.getByText("An app that keeps your coins")).toBeVisible();
   await expectNoSidewaysScroll(page);
@@ -1333,26 +1333,26 @@ test("a first-time visitor is shown around", async ({ page }, { project }) => {
   await shot(page, "tour-welcome", project.name);
   await page.getByRole("button", { name: "Show me around" }).click();
   const pages = [
-    [/^Home/, "/"],
     [/^Portfolio/, "/portfolio"],
     [/^Market/, "/market"],
     [/^Alerts/, "/alerts"],
     [/^Wallets/, "/wallets"],
-    [/^Dashboard/, "/dashboard"],
+    [/^Tools/, "/tools"],
   ] as const;
   for (const [i, [title, path]] of pages.entries()) {
     const card = page.getByRole("region", { name: title }).filter({ hasText: "Step" });
     await expect(card).toContainText(`Step ${i + 1} of ${pages.length}`);
     await expect(card.getByRole("heading")).toBeFocused();
-    await expect(page).toHaveURL(path);
+    // The test server answers six requests at a time, so a page can wait behind the market's logos.
+    await expect(page).toHaveURL(path, { timeout: 15_000 });
     await expectNoSidewaysScroll(page);
     if (i === 1) {
       await shot(page, "tour", project.name);
       await card.getByRole("button", { name: "Back" }).click();
-      await expect(page).toHaveURL("/");
-      const home = page.getByRole("region", { name: /^Home/ });
-      await home.getByRole("button", { name: "Next" }).click();
       await expect(page).toHaveURL("/portfolio");
+      const first = page.getByRole("region", { name: /^Portfolio/ });
+      await first.getByRole("button", { name: "Next" }).click();
+      await expect(page).toHaveURL("/market");
     }
     // The market page has a Next of its own, for its list.
     if (i < pages.length - 1) await card.getByRole("button", { name: "Next" }).click();
@@ -1366,7 +1366,7 @@ test("a first-time visitor is shown around", async ({ page }, { project }) => {
   await expect(page.getByRole("button", { name: "Show me around" })).toHaveCount(0);
   await page.goto("/help");
   await page.getByRole("button", { name: "Show me around" }).click();
-  await expect(page.getByText("Step 1 of 6")).toBeVisible();
+  await expect(page.getByText("Step 1 of 5")).toBeVisible();
 });
 
 test("signs in with a code from an email", async ({ page }, { project }) => {
@@ -1563,7 +1563,7 @@ test("everything can be reached from the keyboard", async ({ page }) => {
   await page.keyboard.press("Tab");
   await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();
 
-  const connect = page.getByRole("main").getByRole("button", { name: "Sign in", exact: true });
+  const connect = page.getByRole("main").getByRole("button", { name: "Start my portfolio" });
   await connect.focus();
   await page.keyboard.press("Enter");
   const dialog = page.getByRole("dialog", { name: "Sign in", exact: true });
@@ -1579,9 +1579,11 @@ test("everything can be reached from the keyboard", async ({ page }) => {
   await sign.focus();
   await page.keyboard.press("Enter");
   await expect(page.getByText("You're using a demo wallet")).toBeVisible();
-  await page.getByRole("link", { name: "Dashboard", exact: true }).focus();
+  await page.getByRole("link", { name: "Portfolio", exact: true }).focus();
   await page.keyboard.press("Enter");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Dashboard");
+  // The front page is the portfolio too, so the heading alone doesn't say the page has changed.
+  await expect(page).toHaveURL("/portfolio");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Portfolio");
   await page.getByRole("button", { name: "One week" }).focus();
   await page.keyboard.press("Space");
   await expect(page.getByRole("button", { name: "One week" })).toHaveAttribute(
@@ -1644,7 +1646,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   // As from a link that was shared. Where it was posted is counted, and then left out of the address.
   await owner.goto("/?via=whatsapp");
   await expect(owner).toHaveURL(/\/$/);
-  await owner.getByRole("main").getByRole("button", { name: "Sign in", exact: true }).click();
+  await owner.getByRole("main").getByRole("button", { name: "Start my portfolio" }).click();
   await owner.getByRole("button", { name: /MetaMask/ }).click();
   await expect(owner.getByRole("button", { name: "Sign out" })).toBeVisible();
   await owner.goto("/settings");
@@ -1658,7 +1660,7 @@ test("a visitor sends feedback, and only the owner reads it", async ({ page, bro
   await owner.getByRole("link", { name: "Read", exact: true }).click();
   const item = owner.getByRole("listitem").filter({ hasText: words });
   await expect(item).toContainText(
-    `Dashboard, on a ${project.name === "phone" ? "phone" : "computer"}`
+    `Portfolio, on a ${project.name === "phone" ? "phone" : "computer"}`
   );
   await expectNoSidewaysScroll(owner);
   await shot(owner, "feedback", project.name);
@@ -2132,7 +2134,7 @@ test("someone who was away sees what happened since", async ({ page }, { project
   await openDemo(page);
   const news = page.getByRole("region", { name: "Since your last visit" });
   await page.goto("/portfolio");
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio" })).toBeVisible();
   await expect(news).toHaveCount(0);
   await page.getByRole("button", { name: "a few coins" }).click();
   await expect(page.getByRole("status", { name: "Coins that arrived" })).toContainText("+");
@@ -2156,7 +2158,7 @@ test("someone who was away sees what happened since", async ({ page }, { project
   await news.getByRole("button", { name: "Hide this" }).click();
   await expect(news).toHaveCount(0);
   await page.goto("/portfolio");
-  await expect(page.getByRole("heading", { name: "Dashboard" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "Portfolio" })).toBeVisible();
   await expect(news).toHaveCount(0);
 });
 
@@ -2800,9 +2802,7 @@ test("someone can see amounts in their own currency", async ({ page }, { project
       .filter({ visible: true })
       .first()
   ).toBeVisible();
-  await expect(page.locator("main").getByText("$")).toHaveCount(0);
   await expectNoSidewaysScroll(page);
-  await page.goto("/portfolio");
   await expect(page.locator("main").getByText(/€/).filter({ visible: true }).first()).toBeVisible();
   // An alert watches a price in dollars, and says so.
   expect(await page.locator("main").getByText("$").allInnerTexts()).toEqual([

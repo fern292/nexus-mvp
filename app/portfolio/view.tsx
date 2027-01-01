@@ -155,6 +155,8 @@ export function PortfolioView() {
 
   const shown = portfolio ? [portfolio] : (portfolios ?? []);
   const hasTokens = !portfolios || shown.some((p) => p.tokenCount > 0);
+  // Nothing to list yet, and the page says how to begin instead.
+  const isStarting = !hasTokens && portfolio?.isSynced === false;
   const wallets = new Map(
     shown.filter((p) => p.isSynced).flatMap((p) => p.wallets.map((w) => [w.id, walletName(w)]))
   );
@@ -196,6 +198,7 @@ export function PortfolioView() {
       )}
       {portfolio ? (
         <>
+          {isStarting && <StartPortfolio key={`start-${portfolio.id}`} portfolio={portfolio} />}
           <PortfolioSettings
             key={portfolio.id}
             portfolio={portfolio}
@@ -203,100 +206,99 @@ export function PortfolioView() {
             sync={sync}
           />
           {!portfolio.isSynced && (
-            <>
-              {!hasTokens && <StartPortfolio key={portfolio.id} portfolio={portfolio} />}
-              <div id="add-token" className="scroll-mt-6">
-                <AddToken key={`add-${portfolio.id}`} portfolioId={portfolio.id} />
-              </div>
-            </>
+            <div id="add-token" className="scroll-mt-6">
+              <AddToken key={`add-${portfolio.id}`} portfolioId={portfolio.id} />
+            </div>
           )}
         </>
       ) : (
         portfolios && <PortfolioCards portfolios={portfolios} totalUsd={summary?.totalUsd} />
       )}
-      <section className={`${cardClass} space-y-4 p-4 sm:p-5`}>
-        <h2 className="font-semibold">{tr("Holdings")}</h2>
-        <div className="flex flex-col gap-3 sm:flex-row">
-          <input
-            type="search"
-            aria-label={tr("Search tokens")}
-            placeholder={tr("Filter this list by name, symbol or contract")}
-            value={search}
-            onChange={(e) => update(setSearch)(e.target.value)}
-            className={`${inputClass} sm:flex-1`}
-          />
-          <div className="flex gap-3">
-            {sources > 1 && (
+      {!isStarting && (
+        <section className={`${cardClass} space-y-4 p-4 sm:p-5`}>
+          <h2 className="font-semibold">{tr("Holdings")}</h2>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <input
+              type="search"
+              aria-label={tr("Search tokens")}
+              placeholder={tr("Filter this list by name, symbol or contract")}
+              value={search}
+              onChange={(e) => update(setSearch)(e.target.value)}
+              className={`${inputClass} sm:flex-1`}
+            />
+            <div className="flex gap-3">
+              {sources > 1 && (
+                <Select
+                  aria-label={tr("Where it is")}
+                  value={walletId}
+                  onChange={(e) => update(setWalletId)(e.target.value)}
+                  className="min-w-0 flex-1 sm:w-48 sm:flex-none"
+                >
+                  <option value="">{hasTyped ? tr("All sources") : tr("All wallets")}</option>
+                  {[...wallets].map(([id, name]) => (
+                    <option key={id} value={id}>
+                      {name}
+                    </option>
+                  ))}
+                  {hasTyped && <option value="typed">{tr("Added by hand")}</option>}
+                </Select>
+              )}
               <Select
-                aria-label={tr("Where it is")}
-                value={walletId}
-                onChange={(e) => update(setWalletId)(e.target.value)}
-                className="min-w-0 flex-1 sm:w-48 sm:flex-none"
+                aria-label={tr("Sort by")}
+                value={sort}
+                onChange={(e) => update(setSort)(e.target.value)}
+                className="min-w-0 flex-1 sm:w-56 sm:flex-none"
               >
-                <option value="">{hasTyped ? tr("All sources") : tr("All wallets")}</option>
-                {[...wallets].map(([id, name]) => (
-                  <option key={id} value={id}>
-                    {name}
+                {SORTS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {tr(s.label)}
                   </option>
                 ))}
-                {hasTyped && <option value="typed">{tr("Added by hand")}</option>}
               </Select>
-            )}
-            <Select
-              aria-label={tr("Sort by")}
-              value={sort}
-              onChange={(e) => update(setSort)(e.target.value)}
-              className="min-w-0 flex-1 sm:w-56 sm:flex-none"
-            >
-              {SORTS.map((s) => (
-                <option key={s.value} value={s.value}>
-                  {tr(s.label)}
-                </option>
-              ))}
-            </Select>
+            </div>
           </div>
-        </div>
-        {error && !data ? (
-          <Notice tone="error">{tr.any(error.message)}</Notice>
-        ) : !data ? (
-          <div className="h-96 animate-pulse rounded-xl bg-raised" />
-        ) : data.data.length === 0 && syncing ? (
-          <p className="flex items-center justify-center gap-3 p-10 text-soft">
-            <Spinner />
-            {tr("Reading your wallet...")}
-          </p>
-        ) : data.data.length === 0 ? (
-          <NoHoldings
-            filtered={Boolean(deferredSearch || walletId)}
-            isSynced={shown.some((p) => p.isSynced)}
-          />
-        ) : (
-          <HoldingsTable
-            assets={data.data}
-            totalUsd={summary?.totalUsd ?? 0}
-            editable={portfolio?.isSynced === false}
-          />
-        )}
-        {data && data.pagination.totalPages > 1 && (
-          <div className="flex items-center justify-center gap-3 pt-2 text-[0.9375rem] text-mute">
-            <button
-              onClick={() => setPage((p) => p - 1)}
-              disabled={page <= 1}
-              className={secondaryButton}
-            >
-              {tr("Previous")}
-            </button>
-            {tr("Page {0} of {1}", page, data.pagination.totalPages)}
-            <button
-              onClick={() => setPage((p) => p + 1)}
-              disabled={page >= data.pagination.totalPages}
-              className={secondaryButton}
-            >
-              {tr("Next")}
-            </button>
-          </div>
-        )}
-      </section>
+          {error && !data ? (
+            <Notice tone="error">{tr.any(error.message)}</Notice>
+          ) : !data ? (
+            <div className="h-96 animate-pulse rounded-xl bg-raised" />
+          ) : data.data.length === 0 && syncing ? (
+            <p className="flex items-center justify-center gap-3 p-10 text-soft">
+              <Spinner />
+              {tr("Reading your wallet...")}
+            </p>
+          ) : data.data.length === 0 ? (
+            <NoHoldings
+              filtered={Boolean(deferredSearch || walletId)}
+              isSynced={shown.some((p) => p.isSynced)}
+            />
+          ) : (
+            <HoldingsTable
+              assets={data.data}
+              totalUsd={summary?.totalUsd ?? 0}
+              editable={portfolio?.isSynced === false}
+            />
+          )}
+          {data && data.pagination.totalPages > 1 && (
+            <div className="flex items-center justify-center gap-3 pt-2 text-[0.9375rem] text-mute">
+              <button
+                onClick={() => setPage((p) => p - 1)}
+                disabled={page <= 1}
+                className={secondaryButton}
+              >
+                {tr("Previous")}
+              </button>
+              {tr("Page {0} of {1}", page, data.pagination.totalPages)}
+              <button
+                onClick={() => setPage((p) => p + 1)}
+                disabled={page >= data.pagination.totalPages}
+                className={secondaryButton}
+              >
+                {tr("Next")}
+              </button>
+            </div>
+          )}
+        </section>
+      )}
       {hasTokens && (
         <>
           <div className="xl:hidden">

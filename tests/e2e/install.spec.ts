@@ -59,5 +59,5 @@ test("the installed Folioheron says so when there is no internet", async ({
   await shot(page, "offline", info.project.name);
   await context.setOffline(false);
   await page.getByRole("link", { name: /Try again/ }).click();
-  await expect(page.getByRole("heading", { name: "Home", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Portfolio", level: 1 })).toBeVisible();
 });
