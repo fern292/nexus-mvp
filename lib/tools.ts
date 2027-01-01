@@ -32,6 +32,11 @@ import { TAX_LETTER } from "@/lib/tax-letter";
 import { BANKRUPT } from "@/lib/exchange-bankrupt";
 import { GIVE_FAMILY } from "@/lib/give-family";
 import { TAKE_CRYPTO } from "@/lib/take-crypto";
+import { TRUST_EXCHANGE } from "@/lib/trust-exchange";
+import { FAMILY_SCAM } from "@/lib/family-scam";
+import { BORROWED_TRADING } from "@/lib/borrowed-trading";
+import { ORDER_TYPES } from "@/lib/order-types";
+import { BUY_WITH_CRYPTO } from "@/lib/buy-with-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -417,6 +422,31 @@ export const TOOL_GROUPS: ToolGroup[] = [
         href: TAKE_CRYPTO,
         name: "Take crypto payments in my shop",
         about: "What it costs next to cards, and how to avoid price swings.",
+      },
+      {
+        href: TRUST_EXCHANGE,
+        name: "Can I trust this exchange?",
+        about: "What to check before you open an account or send money.",
+      },
+      {
+        href: FAMILY_SCAM,
+        name: "Someone in my family is being scammed",
+        about: "How to talk to them, and how to stop the next payment.",
+      },
+      {
+        href: BORROWED_TRADING,
+        name: "Trading with borrowed money",
+        about: "How small a move of the price takes everything you put in.",
+      },
+      {
+        href: ORDER_TYPES,
+        name: "Which kind of order should I use?",
+        about: "Buying right away, at a set price, or selling by itself if the price falls.",
+      },
+      {
+        href: BUY_WITH_CRYPTO,
+        name: "Buy a house or car with crypto",
+        about: "What the bank or seller wants to see, and what it means for taxes.",
       },
       {
         href: SCAMMED,

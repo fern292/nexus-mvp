@@ -34,6 +34,11 @@ import { TAX_LETTER } from "@/lib/tax-letter";
 import { BANKRUPT } from "@/lib/exchange-bankrupt";
 import { GIVE_FAMILY } from "@/lib/give-family";
 import { TAKE_CRYPTO } from "@/lib/take-crypto";
+import { TRUST_EXCHANGE } from "@/lib/trust-exchange";
+import { FAMILY_SCAM } from "@/lib/family-scam";
+import { BORROWED_TRADING } from "@/lib/borrowed-trading";
+import { ORDER_TYPES } from "@/lib/order-types";
+import { BUY_WITH_CRYPTO } from "@/lib/buy-with-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -138,6 +143,11 @@ const PAGES = [
   BANKRUPT,
   GIVE_FAMILY,
   TAKE_CRYPTO,
+  TRUST_EXCHANGE,
+  FAMILY_SCAM,
+  BORROWED_TRADING,
+  ORDER_TYPES,
+  BUY_WITH_CRYPTO,
   GET_PAID,
   HOW_MUCH,
   FUNDS_PAGE,

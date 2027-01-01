@@ -7668,4 +7668,411 @@ export const fr: Words = {
     "Comment réclamer votre argent, et ce qui est revenu dans d'autres cas.",
   "What it costs next to cards, and how to avoid price swings.":
     "Ce que cela coûte par rapport aux cartes, et comment éviter les variations de prix.",
+  "Someone I only know online told me about it":
+    "Quelqu'un que je ne connais qu'en ligne m'en a parlé",
+  "That is how most fake exchanges find their victims. They look real, and even show you a profit.":
+    "C'est ainsi que la plupart des fausses plateformes trouvent leurs victimes. Elles ont l'air vraies et vous montrent même un gain.",
+  "I have to pay a fee or a tax before I can take money out":
+    "Je dois payer des frais ou un impôt avant de pouvoir retirer de l'argent",
+  "A real exchange takes its fee from what you have there. This is always a scam.":
+    "Une vraie plateforme prend ses frais sur ce que vous y avez. C'est toujours une arnaque.",
+  "It promises a fixed profit, or that I can't lose":
+    "Elle promet un gain fixe, ou que je ne peux pas perdre",
+  "Nobody can promise that with crypto.": "Personne ne peut promettre cela avec les cryptos.",
+  "I have to install its app from a link, and not from the official app store":
+    "Je dois installer son application depuis un lien, et non depuis la boutique officielle",
+  "Such an app can show you any number it likes, and it can spy on your phone.":
+    "Une telle application peut afficher n'importe quel chiffre, et espionner votre téléphone.",
+  "An authority has warned about it": "Une autorité a publié une mise en garde à son sujet",
+  "Authorities only publish a warning once they have good reasons.":
+    "Les autorités ne publient une mise en garde que si elles ont de bonnes raisons.",
+  "I found it in my country's official register":
+    "Je l'ai trouvée dans le registre officiel de mon pays",
+  "Look up the company behind it in the register itself. What its own website says about a license proves nothing.":
+    "Cherchez dans le registre lui-même la société qui est derrière. Ce que son propre site dit d'une licence ne prouve rien.",
+  "I know which company runs it, and in which country":
+    "Je sais quelle société la gère, et dans quel pays",
+  "It has to be in its terms, with an address. If you can't find it, nobody is there to complain to.":
+    "Cela doit figurer dans ses conditions, avec une adresse. Si vous ne la trouvez pas, il n'y a personne à qui se plaindre.",
+  "It has been around for several years": "Elle existe depuis plusieurs années",
+  "Look for news about it from more than three years ago. Most fake exchanges only last some months.":
+    "Cherchez des articles à son sujet datant de plus de trois ans. La plupart des fausses plateformes ne durent que quelques mois.",
+  "I know what buying, selling and taking money out costs":
+    "Je sais ce que coûtent l'achat, la vente et le retrait d'argent",
+  "Look for the list of fees before you sign up. A missing one is a bad sign.":
+    "Cherchez la liste des frais avant de vous inscrire. Si elle manque, c'est mauvais signe.",
+  "It lets me sign in with an app or a passkey":
+    "Elle me permet de me connecter avec une application ou une clé d'accès",
+  "Codes by text message alone aren't enough to protect money.":
+    "Les codes par SMS ne suffisent pas à eux seuls pour protéger de l'argent.",
+  "I sent a small amount there and got it back":
+    "J'y ai envoyé un petit montant et je l'ai récupéré",
+  "Try it with a little money first, all the way back to your bank. It's no proof, as scammers pay out small amounts too.":
+    "Essayez d'abord avec peu d'argent, jusqu'au retour sur votre compte bancaire. Ce n'est pas une preuve, car les escrocs versent aussi de petits montants.",
+  "For the EU. Since July 2026, an exchange needs a license to serve people there.":
+    "Pour l'UE. Depuis juillet 2026, une plateforme a besoin d'un agrément pour y servir des clients.",
+  "For the UK. It also shows firms that used to be on the list, so look at the status.":
+    "Pour le Royaume-Uni. Il montre aussi des sociétés qui n'y sont plus inscrites, alors regardez le statut.",
+  "For the US. Being on it only means that the company signed up, not that someone checked it.":
+    "Pour les États-Unis. Y figurer signifie seulement que la société s'est inscrite, pas que quelqu'un l'a contrôlée.",
+  "Even a good exchange can fail or be robbed. Only keep there what you want to trade soon.":
+    "Même une bonne plateforme peut faire faillite ou être volée. N'y laissez que ce que vous voulez échanger bientôt.",
+  "“Proof of reserves” shows which coins it had on one day. It doesn't show what it owes.":
+    "La « preuve de réserves » montre quelles cryptos elle avait un jour donné. Elle ne montre pas ce qu'elle doit.",
+  "Stars in an app store and nice comments can be bought. Look for what people write about taking money out.":
+    "Les étoiles dans une boutique d'applications et les avis élogieux s'achètent. Cherchez ce que les gens écrivent sur les retraits d'argent.",
+  "Type the address yourself. Ads above the search results sometimes lead to copies.":
+    "Tapez l'adresse vous-même. Les annonces au-dessus des résultats de recherche mènent parfois à des copies.",
+  "They are about to pay, or are on the phone with them":
+    "La personne est sur le point de payer, ou au téléphone avec eux",
+  "Win time, even one hour": "Gagnez du temps, même une heure",
+  "Scammers live from hurry. Almost everyone sees more clearly after a break.":
+    "Les escrocs vivent de la précipitation. Presque tout le monde y voit plus clair après une pause.",
+  "Ask them to hang up and wait until you are there. Say that a real offer is still there tomorrow.":
+    "Demandez-lui de raccrocher et d'attendre votre arrivée. Dites qu'une vraie offre sera encore là demain.",
+  "Call their bank or exchange with them, at the number on the card or in the app.":
+    "Appelez ensemble sa banque ou sa plateforme, au numéro indiqué sur la carte ou dans l'application.",
+  "Did they let someone see their screen? Turn off the internet on that device.":
+    "A-t-elle laissé quelqu'un voir son écran ? Coupez Internet sur cet appareil.",
+  "Stay with them, in person or on the phone. The scammer will call again.":
+    "Restez avec elle, sur place ou au téléphone. L'escroc rappellera.",
+  "They don't believe me": "La personne ne me croit pas",
+  "Ask questions instead of arguing": "Posez des questions au lieu de vous disputer",
+  "Scammers warn them that the family won't understand. If you argue, you prove the scammer right.":
+    "Les escrocs la préviennent que la famille ne comprendra pas. Si vous vous disputez, vous donnez raison à l'escroc.",
+  "Ask calmly: how did you meet them? Have you ever met in person? Why does it have to be crypto?":
+    "Demandez calmement : comment les as-tu connus ? Les as-tu déjà vus en personne ? Pourquoi faut-il que ce soit en crypto ?",
+  "Suggest a test: let them take out a large part of the money. An excuse or a fee for it says everything.":
+    "Proposez un test : retirer une grande partie de l'argent. Une excuse ou des frais pour cela en disent long.",
+  "Show them a report about the same trick, and let them compare it themselves.":
+    "Montrez-lui un article sur la même ruse, et laissez-la comparer elle-même.",
+  "Let someone else say it too, such as their bank, a friend or the police.":
+    "Faites-le dire aussi par quelqu'un d'autre, comme sa banque, un ami ou la police.",
+  "Don't call them stupid, and don't threaten. They should be able to come to you later.":
+    "Pas d'insultes ni de menaces. La personne doit pouvoir revenir vers vous plus tard.",
+  "It is about love, or a friend from the internet":
+    "Il s'agit d'amour, ou d'un ami rencontré sur Internet",
+  "For them, it isn't about money": "Pour elle, il ne s'agit pas d'argent",
+  "They would lose someone they love. That hurts, also when the person never existed.":
+    "Elle perdrait quelqu'un qu'elle aime. Cela fait mal, même si cet être n'a jamais existé.",
+  "Take the feelings seriously. Don't laugh about them.":
+    "Prenez ses sentiments au sérieux. Ne vous en moquez pas.",
+  "Look up the pictures together with an image search.":
+    "Cherchez ensemble les photos avec une recherche par image.",
+  "Ask them to suggest a video call or a meeting, and to watch what happens.":
+    "Demandez-lui de proposer un appel vidéo ou une rencontre, et d'observer ce qui se passe.",
+  "Agree on one thing: no more money until the two have met in person.":
+    "Mettez-vous d'accord sur une chose : plus d'argent tant que les deux ne se sont pas vus en personne.",
+  "Spend more time together. Many scammers fill a gap.":
+    "Passez plus de temps ensemble. Beaucoup d'escrocs comblent un vide.",
+  "They already paid, and now they know it": "La personne a déjà payé, et maintenant elle le sait",
+  "First help, then ask": "Aidez d'abord, posez les questions ensuite",
+  "Most feel ashamed and would rather hide it. The first hours matter.":
+    "La plupart ont honte et préféreraient le cacher. Les premières heures comptent.",
+  "Say that it isn't their fault. These are professionals who do this all day.":
+    "Dites-lui que ce n'est pas sa faute. Ce sont des professionnels qui font cela toute la journée.",
+  "Call the bank and the exchange together. Some payments can still be stopped.":
+    "Appelez ensemble la banque et la plateforme. Certains paiements peuvent encore être arrêtés.",
+  "Save all messages, addresses and receipts before anyone deletes them.":
+    "Gardez tous les messages, adresses et reçus avant que quelqu'un ne les efface.",
+  "Report it to the police together.": "Portez plainte ensemble à la police.",
+  "Warn them: soon someone will offer to get the money back for a fee. That is the next scam.":
+    "Prévenez-la : bientôt, quelqu'un proposera de récupérer l'argent contre des frais. C'est l'arnaque suivante.",
+  "They keep paying, and I can't stop it":
+    "La personne continue de payer, et je n'arrive pas à l'arrêter",
+  "Bring in others": "Faites intervenir d'autres personnes",
+  "You can't simply lock an adult's account. But banks, the police and doctors can do things that you can't.":
+    "Vous ne pouvez pas simplement bloquer le compte d'un adulte. Mais les banques, la police et les médecins peuvent faire des choses que vous ne pouvez pas.",
+  "Tell their bank what you see. It may not tell you anything, but it can look closer and hold a payment.":
+    "Dites à sa banque ce que vous voyez. Elle ne pourra peut-être rien vous dire, mais elle peut surveiller de plus près et retenir un paiement.",
+  "Report the scam to the police yourself. You don't have to be the victim for that.":
+    "Signalez vous-même l'arnaque à la police. Il n'est pas nécessaire d'en être la victime.",
+  "In the US, Adult Protective Services help if an older person is being taken advantage of.":
+    "Aux États-Unis, les Adult Protective Services aident quand on profite d'une personne âgée.",
+  "Do they forget a lot lately? Talk to their doctor, and ask a lawyer about power of attorney.":
+    "Oublie-t-elle beaucoup de choses ces derniers temps ? Parlez à son médecin, et renseignez-vous auprès d'un avocat sur une procuration.",
+  "Don't lend them money for it, not even for a “last payment”.":
+    "Ne lui prêtez pas d'argent pour cela, pas même pour un « dernier paiement ».",
+  "Nothing has happened, and I want it to stay that way":
+    "Il ne s'est rien passé, et je veux que cela reste ainsi",
+  "Half an hour now saves a lot": "Une demi-heure maintenant évite bien des soucis",
+  "Talk about it as equals. Ask what strange messages they got, and tell them about yours.":
+    "Parlez-en d'égal à égal. Demandez-lui quels messages étranges elle a reçus, et racontez les vôtres.",
+  "Agree on a family word. Whoever calls in an emergency has to know it, as voices can be faked.":
+    "Convenez d'un mot de famille. Quiconque appelle en urgence doit le connaître, car les voix peuvent être imitées.",
+  "Agree on a rule: above a certain amount, they call you first, and you call them.":
+    "Convenez d'une règle : au-delà d'un certain montant, elle vous appelle d'abord, et vous faites de même.",
+  "Name a trusted contact at the bank or broker. It may call that person if something looks wrong.":
+    "Désignez une personne de confiance auprès de la banque ou du courtier. Ils peuvent l'appeler si quelque chose semble anormal.",
+  "Set up alerts for payments, and a daily limit for transfers.":
+    "Activez des alertes pour les paiements, et un plafond quotidien pour les virements.",
+  "“That sounds interesting. Can you show me?”": "« Ça a l'air intéressant. Tu me montres ? »",
+  "“I'd like to understand it. What happens if you take the money out?”":
+    "« J'aimerais comprendre. Que se passe-t-il si tu retires l'argent ? »",
+  "“I got such a message too. What would you have done?”":
+    "« J'ai aussi reçu un message comme ça. Qu'aurais-tu fait ? »",
+  "“Whatever happened, we'll solve it together.”":
+    "« Quoi qu'il se soit passé, on va régler ça ensemble. »",
+  "“How could you fall for that?”": "« Comment as-tu pu tomber dans le panneau ? »",
+  "“Give me your phone.”": "« Donne-moi ton téléphone. »",
+  "“I told you so.”": "« Je te l'avais bien dit. »",
+  "“You are never doing anything with money again.”": "« Tu ne t'occuperas plus jamais d'argent. »",
+  "I think the price goes up": "Je pense que le prix va monter",
+  "I think the price goes down": "Je pense que le prix va baisser",
+  "You can be right in the end and still lose everything, if the price goes the wrong way for a minute first.":
+    "Vous pouvez avoir raison à la fin et tout perdre quand même, si le prix va d'abord dans le mauvais sens pendant une minute.",
+  "It costs a fee every few hours for as long as you hold it. Over weeks, that can eat up your money without any move.":
+    "Cela coûte des frais toutes les quelques heures, tant que vous gardez la position. En quelques semaines, ils peuvent dévorer votre argent sans que le prix bouge.",
+  "The fee for buying and selling counts for the whole trade, and not only for your own money.":
+    "Les frais d'achat et de vente portent sur toute l'opération, et pas seulement sur votre propre argent.",
+  "With “cross margin”, the exchange takes the rest of your account too. With “isolated margin”, you only lose what you put into this trade.":
+    "Avec la « marge croisée », la plateforme prend aussi le reste de votre compte. Avec la « marge isolée », vous ne perdez que ce que vous avez mis dans cette opération.",
+  "The exchange usually sells by itself, and doesn't call you first.":
+    "La plateforme vend en général d'elle-même, sans vous appeler avant.",
+  "In some countries, such as the UK, this isn't allowed for private customers.":
+    "Dans certains pays, comme le Royaume-Uni, c'est interdit aux particuliers.",
+  "Use your own money only. Then a fall hurts, but nobody closes your trade.":
+    "N'utilisez que votre propre argent. Une baisse fait alors mal, mais personne ne ferme votre position.",
+  "Try it with pretend money first, for at least a month.":
+    "Essayez d'abord avec de l'argent fictif, pendant au moins un mois.",
+  "If you do it anyway, stay at 2 times or less, and only use money you can lose completely.":
+    "Si vous le faites quand même, restez à 2 fois ou moins, et n'utilisez que de l'argent que vous pouvez perdre entièrement.",
+  "Never put in more to save a trade that is going wrong.":
+    "N'ajoutez jamais d'argent pour sauver une opération qui tourne mal.",
+  "Does it feel like gambling, or do you hide it from others? Then stop, and talk to someone about it.":
+    "Cela ressemble à un jeu d'argent, ou vous le cachez aux autres ? Alors arrêtez, et parlez-en à quelqu'un.",
+  "Buy or sell right away": "Acheter ou vendre tout de suite",
+  "Use a market order": "Utilisez un ordre au marché",
+  "You take the best price there is at this moment. It's certain that it happens, but not at which price.":
+    "Vous prenez le meilleur prix du moment. Il est certain que l'opération se fait, mais pas à quel prix.",
+  "This is fine for large coins such as Bitcoin, and for normal amounts.":
+    "C'est très bien pour les grandes cryptos comme Bitcoin, et pour des montants normaux.",
+  "With a small coin or a large amount, the price can move against you while you buy.":
+    "Avec une petite crypto ou un gros montant, le prix peut bouger contre vous pendant l'achat.",
+  "Look at the price and the fee on the last screen before you confirm.":
+    "Regardez le prix et les frais sur le dernier écran avant de confirmer.",
+  "Buy cheaper or sell higher than today": "Acheter moins cher ou vendre plus cher qu'aujourd'hui",
+  "Use a limit order": "Utilisez un ordre à cours limité",
+  "You name your price. It's certain that you don't get a worse one, but not that it ever happens.":
+    "Vous fixez votre prix. Il est certain que vous n'en aurez pas de pire, mais pas que l'opération se fasse un jour.",
+  "Example: Bitcoin is at $50,000, and you want to buy at $45,000. The order waits until someone sells to you at that price.":
+    "Exemple : Bitcoin est à $50,000, et vous voulez acheter à $45,000. L'ordre attend que quelqu'un vous vende à ce prix.",
+  "If the price never gets there, nothing happens, and you pay nothing.":
+    "Si le prix n'y arrive jamais, il ne se passe rien et vous ne payez rien.",
+  "It can also happen in parts, if only a few coins are for sale at your price.":
+    "Cela peut aussi se faire par morceaux, si peu de cryptos sont en vente à votre prix.",
+  "Many exchanges take a lower fee for it.":
+    "Beaucoup de plateformes prennent des frais plus bas pour cela.",
+  "Look at your open orders from time to time. Forgotten ones still count months later.":
+    "Regardez vos ordres ouverts de temps en temps. Ceux qu'on oublie restent valables des mois plus tard.",
+  "Sell by itself if the price falls too far": "Vendre automatiquement si le prix baisse trop",
+  "Use a stop order, and know its limits": "Utilisez un ordre stop, et connaissez ses limites",
+  "It sells as soon as the price falls to the one you set. In a fast fall, you may get much less than that.":
+    "Il vend dès que le prix baisse jusqu'au seuil fixé. Lors d'une chute rapide, vous pouvez recevoir bien moins.",
+  "Example: Bitcoin is at $50,000, and your stop is at $42,000. Once it gets there, your coins are sold at the next price.":
+    "Exemple : Bitcoin est à $50,000, et votre stop à $42,000. Une fois ce seuil atteint, vos cryptos sont vendues au prix suivant.",
+  "Don't set it too close. Crypto often falls by 10% and comes back, and then you have sold for nothing.":
+    "Ne le mettez pas trop près. Les cryptos baissent souvent de 10% puis remontent, et vous aurez vendu pour rien.",
+  "It's a real sale, so it also counts for your taxes.":
+    "C'est une vraie vente, elle compte donc aussi pour vos impôts.",
+  "It only works for coins at the exchange, and not for those in your own wallet.":
+    "Cela ne marche que pour les cryptos sur la plateforme, et pas pour celles de votre propre portefeuille.",
+  "The same, but not below a certain price": "La même chose, mais pas en dessous d'un certain prix",
+  "Use a stop-limit order, but it may not sell at all":
+    "Utilisez un ordre stop-limite, mais il peut ne rien vendre du tout",
+  "It has two prices: one that starts the sale, and one you want at least. If the price falls past both, you keep the coins.":
+    "Il a deux prix : l'un déclenche la vente, l'autre est votre minimum. Si le prix tombe sous les deux, vous gardez les cryptos.",
+  "Example: start at $42,000, and sell for at least $41,000. If the price jumps to $39,000, nothing is sold.":
+    "Exemple : départ à $42,000, et vente à $41,000 au moins. Si le prix saute à $39,000, rien n'est vendu.",
+  "Leave enough room between the two.": "Laissez assez d'écart entre les deux.",
+  "Is it more important to get out than to get a good price? Then use a normal stop order.":
+    "Est-il plus important de sortir que d'avoir un bon prix ? Alors utilisez un ordre stop normal.",
+  "Take my profit, or limit my loss, whichever comes first":
+    "Prendre mon gain ou limiter ma perte, selon ce qui arrive en premier",
+  "Use a bracket order, if your exchange has it":
+    "Utilisez un ordre bracket, si votre plateforme le propose",
+  "It sets a higher and a lower price at once. When one of them happens, the other is taken away.":
+    "Il fixe à la fois un prix plus haut et un prix plus bas. Quand l'un est atteint, l'autre est annulé.",
+  "Other names for it are OCO, or take profit and stop loss.":
+    "On l'appelle aussi OCO, ou take profit et stop loss.",
+  "Without it, don't place two single orders for the same coins. Most exchanges don't allow it.":
+    "Sinon, ne placez pas deux ordres séparés pour les mêmes cryptos. La plupart des plateformes ne le permettent pas.",
+  "Decide on both prices before you buy, while you are calm.":
+    "Décidez des deux prix avant d'acheter, pendant que vous êtes au calme.",
+  "Buy a bit every week or month": "Acheter un peu chaque semaine ou chaque mois",
+  "Use a recurring order": "Utilisez un ordre récurrent",
+  "The exchange buys for the same amount each time. You don't have to guess the right day.":
+    "La plateforme achète chaque fois pour le même montant. Vous n'avez pas à deviner le bon jour.",
+  "Look at the fee first. For small amounts, it's often much higher than for a limit order.":
+    "Regardez d'abord les frais. Pour de petits montants, ils sont souvent bien plus élevés que pour un ordre à cours limité.",
+  "Make sure that there is enough money in the account.":
+    "Assurez-vous qu'il y a assez d'argent sur le compte.",
+  "Write down when you want to look at it again, so that it doesn't run on forever.":
+    "Notez quand vous voulez la revoir, pour qu'elle ne continue pas indéfiniment.",
+  "A zero too many. Read the amount and the price aloud before you confirm.":
+    "Un zéro de trop. Lisez à voix haute le montant et le prix avant de confirmer.",
+  "Buy and sell mixed up. The button usually has another color, but not everywhere.":
+    "Confondre acheter et vendre. Le bouton a en général une autre couleur, mais pas partout.",
+  "The amount in the wrong unit, such as 100 coins instead of 100 dollars.":
+    "Le montant dans la mauvaise unité, comme 100 jetons au lieu de 100 dollars.",
+  "A limit order to buy above today's price. It happens right away.":
+    "Un ordre d'achat à cours limité au-dessus du prix du jour. Il s'exécute tout de suite.",
+  "An order for more than you have, because you switched on borrowed money by mistake.":
+    "Un ordre pour plus que ce que vous avez, parce que vous avez activé l'argent emprunté par erreur.",
+  "A house, with a loan from the bank": "Une maison, avec un prêt de la banque",
+  "Sell early, and keep every paper": "Vendez tôt, et gardez chaque papier",
+  "In the US, most loans accept money from crypto for the down payment, but only once it's in dollars and you can show that the coins were yours.":
+    "Aux États-Unis, la plupart des prêts acceptent de l'argent issu de cryptos pour l'apport, mais seulement une fois en dollars et si vous pouvez prouver que les cryptos étaient à vous.",
+  "Ask the lender first what it wants to see, before you sell anything.":
+    "Avant de vendre quoi que ce soit, demandez au prêteur ce qu'il veut voir.",
+  "Move the dollars to your bank account well before the closing. A large sum that just came in raises questions.":
+    "Virez les dollars sur votre compte bancaire bien avant la signature. Une grosse somme qui vient d'arriver soulève des questions.",
+  "Keep the records from the purchase of the coins up to the money in your bank account.":
+    "Gardez les justificatifs, de l'achat des cryptos jusqu'à l'argent sur votre compte bancaire.",
+  "The first deposit with the offer, called earnest money, has to come from normal money.":
+    "Le premier dépôt joint à l'offre, appelé « earnest money », doit venir d'argent ordinaire.",
+  "Pay in crypto for your work? Most lenders don't count that as income.":
+    "Vous êtes payé en crypto pour votre travail ? La plupart des prêteurs ne le comptent pas comme un revenu.",
+  "A house, without a loan": "Une maison, sans prêt",
+  "The seller almost always wants normal money":
+    "Le vendeur veut presque toujours de l'argent ordinaire",
+  "Usually you sell the coins first. Some payment services do both in one step, but for taxes it's the same.":
+    "En général, vous vendez d'abord les cryptos. Certains services de paiement font les deux en une étape, mais pour les impôts, c'est pareil.",
+  "Ask the title company, notary or lawyer early whether the money may come from crypto, and what they need.":
+    "Demandez tôt à la société de titres, au notaire ou à l'avocat si l'argent peut venir de cryptos, et ce qu'il leur faut.",
+  "Have proof ready of where the coins came from. They have to ask because of money laundering.":
+    "Préparez la preuve de l'origine des cryptos. Ils doivent la demander à cause du blanchiment d'argent.",
+  "Sell enough at once, or the price may fall between the contract and the payment.":
+    "Vendez assez en une fois, sinon le prix peut baisser entre le contrat et le paiement.",
+  "Call the office at a number you know before you send money. Scammers send fake bank details by email.":
+    "Appelez le bureau à un numéro que vous connaissez avant d'envoyer de l'argent. Des escrocs envoient de fausses coordonnées bancaires par e-mail.",
+  "Never send coins to the seller directly without a neutral party in between.":
+    "N'envoyez jamais de cryptos directement au vendeur sans un tiers neutre entre vous.",
+  "A car from a dealer": "Une voiture chez un concessionnaire",
+  "Possible at some dealers, and easy with dollars everywhere":
+    "Possible chez certains concessionnaires, et facile en dollars partout",
+  "Dealers who take crypto nearly always use a payment service, which changes it into money at once.":
+    "Les concessionnaires qui acceptent les cryptos passent presque toujours par un service de paiement, qui les change aussitôt en argent.",
+  "Ask for the price in normal money, and how many coins that is, with all fees.":
+    "Demandez le prix en argent ordinaire, et combien de cryptos cela fait, tous frais compris.",
+  "Compare it with selling the coins yourself and paying by bank transfer.":
+    "Comparez avec la vente de vos cryptos par vous-même et un paiement par virement.",
+  "Bring your ID. They may ask where the coins come from.":
+    "Apportez une pièce d'identité. On peut vous demander d'où viennent les cryptos.",
+  "Get a receipt that says the day, the coin, the number and the worth in money.":
+    "Demandez un reçu avec le jour, la crypto, la quantité et la valeur en argent.",
+  "Ask what you get back if you return the car: coins or money.":
+    "Demandez ce qu'on vous rend si vous rapportez la voiture : des cryptos ou de l'argent.",
+  "A car or something else from a private person": "Une voiture ou autre chose chez un particulier",
+  "Be very careful with coins here": "Soyez très prudent avec les cryptos ici",
+  "A payment in crypto can't be undone, so scammers love to ask for it.":
+    "Un paiement en crypto ne peut pas être annulé, c'est pourquoi les escrocs adorent le demander.",
+  "Never pay before you have seen the car and its papers, not even a small part.":
+    "Ne payez jamais avant d'avoir vu la voiture et ses papiers, pas même une petite partie.",
+  "Does the seller only want crypto, and can't show you the car? That is a scam.":
+    "Le vendeur ne veut que des cryptos et ne peut pas vous montrer la voiture ? C'est une arnaque.",
+  "An escrow service that the seller picks is often fake. Pick one yourself.":
+    "Un service de séquestre choisi par le vendeur est souvent faux. Choisissez-en un vous-même.",
+  "It's safer to sell the coins and pay at the bank, with both of you there.":
+    "Il est plus sûr de vendre les cryptos et de payer à la banque, tous les deux sur place.",
+  "I want to keep my coins and borrow against them":
+    "Je veux garder mes cryptos et emprunter en les mettant en garantie",
+  "No sale and no tax, but a real danger": "Pas de vente ni d'impôt, mais un vrai danger",
+  "If the price falls too far, the lender sells your coins. Then you have the tax after all, and the loan for the rest.":
+    "Si le prix baisse trop, le prêteur vend vos cryptos. Vous avez alors l'impôt quand même, et le reste du prêt à rembourser.",
+  "Work out how far the price can fall until that happens.":
+    "Calculez de combien le prix peut baisser avant que cela n'arrive.",
+  "Only borrow as much as would survive a fall by half.":
+    "N'empruntez que ce qui résisterait à une baisse de moitié.",
+  "Ask where your coins are kept, and whether the lender may lend them on.":
+    "Demandez où vos cryptos sont gardées, et si le prêteur peut les prêter à d'autres.",
+  "Compare the interest with a normal loan.":
+    "Comparez les intérêts avec ceux d'un prêt ordinaire.",
+  "Paying with coins counts as selling them in most countries, also if you never see any money.":
+    "Dans la plupart des pays, payer en cryptos revient à les vendre, même si vous ne voyez jamais d'argent.",
+  "Put the tax into a separate account right away. It's often due months later.":
+    "Mettez l'impôt tout de suite sur un compte à part. Il est souvent dû des mois plus tard.",
+  "In the US, coins you had for more than a year are taxed less. Waiting a few weeks can save a lot.":
+    "Aux États-Unis, les cryptos détenues depuis plus d'un an sont moins taxées. Attendre quelques semaines peut faire économiser beaucoup.",
+  "Sell those coins first that went up the least, if your country lets you choose.":
+    "Vendez d'abord les cryptos qui ont le moins monté, si votre pays vous laisse choisir.",
+  "For a large amount, one hour with a tax advisor costs less than a mistake.":
+    "Pour un gros montant, une heure avec un conseiller fiscal coûte moins cher qu'une erreur.",
+  "Can I trust this exchange?": "Puis-je faire confiance à cette plateforme ?",
+  "What to check before you open an account or send money.":
+    "Ce qu'il faut vérifier avant d'ouvrir un compte ou d'envoyer de l'argent.",
+  "Don't send any money there": "N'y envoyez pas d'argent",
+  "One of these is enough. Real exchanges don't work like this.":
+    "Un seul de ces signes suffit. Les vraies plateformes ne fonctionnent pas ainsi.",
+  "That looks good": "Cela semble bon",
+  "You checked what can be checked. Still, only keep there what you want to trade soon.":
+    "Vous avez vérifié ce qui peut l'être. N'y laissez quand même que ce que vous voulez échanger bientôt.",
+  "Not yet": "Pas encore",
+  "Check what is missing below before you send more than a small amount.":
+    "Vérifiez ce qui manque ci-dessous avant d'envoyer plus qu'un petit montant.",
+  "Tick what you know for sure": "Cochez ce dont vous êtes sûr",
+  "What is left shows you what to check.": "Ce qui reste vous montre quoi vérifier.",
+  "What to check before you open an account or send money":
+    "Ce qu'il faut vérifier avant d'ouvrir un compte ou d'envoyer de l'argent",
+  "Is one of these true?": "L'une de ces choses est-elle vraie ?",
+  "What did you already check?": "Qu'avez-vous déjà vérifié ?",
+  "Official registers": "Registres officiels",
+  "Someone in my family is being scammed": "Quelqu'un de ma famille se fait arnaquer",
+  "How to talk to them, and how to stop the next payment.":
+    "Comment lui parler, et comment empêcher le prochain paiement.",
+  "How to talk to them, and how to stop the next payment":
+    "Comment lui parler, et comment empêcher le prochain paiement",
+  "What is going on?": "Que se passe-t-il ?",
+  "What helps": "Ce qui aide",
+  "What makes them shut down": "Ce qui la braque",
+  "Trading with borrowed money": "Trader avec de l'argent emprunté",
+  "How small a move of the price takes everything you put in.":
+    "À quel point un petit mouvement du prix emporte tout ce que vous avez mis.",
+  "The exchange would close this trade at once":
+    "La plateforme fermerait cette position tout de suite",
+  "If the price falls by {0}, your {1} are gone": "Si le prix baisse de {0}, vos {1} sont perdus",
+  "If the price rises by {0}, your {1} are gone": "Si le prix monte de {0}, vos {1} sont perdus",
+  "The exchange then closes the trade, even if the price comes back a minute later.":
+    "La plateforme ferme alors la position, même si le prix revient une minute plus tard.",
+  "What you really trade with": "Ce avec quoi vous tradez vraiment",
+  "Won or lost with each 1% the price moves": "Gagné ou perdu à chaque mouvement de 1% du prix",
+  "How far the price may move against you": "De combien le prix peut bouger contre vous",
+  "{0} times your money": "{0} fois votre argent",
+  "An estimate without fees. Your exchange shows the exact price before you confirm.":
+    "Une estimation sans les frais. Votre plateforme affiche le prix exact avant que vous ne confirmiez.",
+  "Also called leverage, margin or perpetual futures":
+    "Aussi appelé effet de levier, marge ou contrats perpétuels",
+  "Which kind of order should I use?": "Quel type d'ordre utiliser ?",
+  "Your own money in the trade, in {0}": "Votre propre argent dans l'opération, en {0}",
+  "How many times your money you trade with, such as 10 for 10x":
+    "Combien de fois votre argent vous tradez, comme 10 pour 10x",
+  "What the exchange wants left, in % (maintenance margin)":
+    "Ce que la plateforme veut qu'il reste, en % (marge de maintien)",
+  "Which way do you bet?": "Dans quel sens pariez-vous ?",
+  "What most people find out too late": "Ce que la plupart découvrent trop tard",
+  "Safer ways": "Des façons plus sûres",
+  "Buying right away, at a set price, or selling by itself if the price falls.":
+    "Acheter tout de suite, à un prix fixé, ou vendre automatiquement si le prix baisse.",
+  "Right away, at a price you set, or by itself if the price falls":
+    "Tout de suite, au prix que vous fixez, ou automatiquement si le prix baisse",
+  "Mistakes that cost the most": "Les erreurs qui coûtent le plus",
+  "You place orders at your exchange. Folioheron never buys or sells anything for you.":
+    "Vous passez vos ordres sur votre plateforme. Folioheron n'achète et ne vend jamais rien pour vous.",
+  "Buy a house or car with crypto": "Acheter une maison ou une voiture en crypto",
+  "What the bank or seller wants to see, and what it means for taxes.":
+    "Ce que la banque ou le vendeur veut voir, et ce que cela implique pour les impôts.",
+  "What the bank or seller wants to see, and what it means for taxes":
+    "Ce que la banque ou le vendeur veut voir, et ce que cela implique pour les impôts",
+  "What do you want to buy, and how?": "Que voulez-vous acheter, et comment ?",
+  "How much do I have to sell?": "Combien dois-je vendre ?",
+  "What you have to pay, in {0}": "Ce que vous devez payer, en {0}",
+  "Your tax on the gain, in %": "Votre impôt sur le gain, en %",
+  "What you have to sell": "Ce que vous devez vendre",
+  "Sell coins for {0}": "Vendez pour {0} de cryptos",
+  "No tax is due with these numbers.": "Avec ces chiffres, aucun impôt n'est dû.",
+  "Keep {0} of it for taxes, and pay with the rest.":
+    "Gardez-en {0} pour les impôts, et payez avec le reste.",
+  "An estimate without the fees of your exchange. Are your coins down? Enter 0.":
+    "Une estimation sans les frais de votre plateforme. Vos cryptos ont baissé ? Entrez 0.",
+  "Gone at once": "Perdu tout de suite",
 };

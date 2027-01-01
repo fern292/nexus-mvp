@@ -4497,3 +4497,56 @@ test("crypto payments in a shop", async ({ page }, { project }) => {
   await page.getByLabel("Fee for a payment in crypto, in %").fill("5");
   await expect(answer).toContainText("Crypto doesn't save you anything");
 });
+
+test("whether to trust an exchange", async ({ page }, { project }) => {
+  await page.goto("/market/trust-exchange");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.getByLabel("I found it in my country's official register").check();
+  await expect(answer).toContainText("Not yet");
+  await expect(answer).not.toContainText("What its own website says about a license");
+  await shot(page, "trust-exchange", project.name);
+  await page.getByLabel("I have to pay a fee or a tax before I can take money out").check();
+  await expect(answer).toContainText("Don't send any money there");
+  if (project.name === "phone") await expect(page.locator('a[href="#answer"]')).toBeInViewport();
+  await answer.getByRole("button", { name: "Start again" }).click();
+  await expect(answer).toContainText("Tick what you know for sure");
+});
+
+test("help for a family, and kinds of orders", async ({ page }, { project }) => {
+  const answer = page.getByRole("region", { name: "The answer" });
+  await page.goto("/market/family-scam");
+  await page.getByLabel("They don't believe me").check();
+  await expect(answer).toContainText("Ask questions instead of arguing");
+  await shot(page, "family-scam", project.name);
+  await page.goto("/market/order-types");
+  await page.getByLabel("Sell by itself if the price falls too far").check();
+  await expect(answer).toContainText("Use a stop order, and know its limits");
+  await shot(page, "order-types", project.name);
+});
+
+test("trading with borrowed money", async ({ page }, { project }) => {
+  await page.goto("/market/borrowed-trading");
+  const answer = page.getByRole("region", { name: "The answer" });
+  await expect(answer).toContainText("If the price falls by 9.1%, your $1,000.00 are gone");
+  await expect(answer).toContainText("$10,000.00");
+  await expect(answer).toContainText("Gone at once");
+  await shot(page, "borrowed-trading", project.name);
+  await page.getByLabel("I think the price goes down").check();
+  await expect(answer).toContainText("If the price rises by 8.9%");
+  await page.getByLabel(/^How many times your money/).fill("1");
+  await expect(answer).toBeHidden();
+});
+
+test("buying a house with crypto", async ({ page }, { project }) => {
+  await page.goto("/market/buy-with-crypto");
+  await page.getByLabel("A house, with a loan from the bank").check();
+  await expect(page.getByRole("region", { name: "The answer" })).toContainText(
+    "Sell early, and keep every paper"
+  );
+  const sell = page.getByRole("region", { name: "What you have to sell" });
+  await expect(sell).toContainText("Sell coins for $54,054.05");
+  await expect(sell).toContainText("Keep $4,054.05 of it for taxes");
+  await shot(page, "buy-with-crypto", project.name);
+  await page.getByLabel(/^How far your coins are up/).fill("0");
+  await expect(sell).toContainText("No tax is due with these numbers");
+});

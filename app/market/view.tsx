@@ -66,6 +66,11 @@ import { TAX_LETTER } from "@/lib/tax-letter";
 import { BANKRUPT } from "@/lib/exchange-bankrupt";
 import { GIVE_FAMILY } from "@/lib/give-family";
 import { TAKE_CRYPTO } from "@/lib/take-crypto";
+import { TRUST_EXCHANGE } from "@/lib/trust-exchange";
+import { FAMILY_SCAM } from "@/lib/family-scam";
+import { BORROWED_TRADING } from "@/lib/borrowed-trading";
+import { ORDER_TYPES } from "@/lib/order-types";
+import { BUY_WITH_CRYPTO } from "@/lib/buy-with-crypto";
 import { SELL_ALL } from "@/lib/sell-all";
 import { STILL_ALIVE } from "@/lib/still-alive";
 import { WALLET_ASKS } from "@/lib/wallet-asks";
@@ -242,6 +247,11 @@ const MORE = [
   [BANKRUPT, "My exchange went bankrupt"],
   [GIVE_FAMILY, "Give crypto to a friend or family member"],
   [TAKE_CRYPTO, "Take crypto payments in my shop"],
+  [TRUST_EXCHANGE, "Can I trust this exchange?"],
+  [FAMILY_SCAM, "Someone in my family is being scammed"],
+  [BORROWED_TRADING, "Trading with borrowed money"],
+  [ORDER_TYPES, "Which kind of order should I use?"],
+  [BUY_WITH_CRYPTO, "Buy a house or car with crypto"],
   [GET_PAID, "Get paid in crypto"],
   [NETWORK_FEES, "What does it cost to send right now?"],
   [STABLECOINS, "Are stablecoins at $1?"],

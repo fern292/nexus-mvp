@@ -331,6 +331,11 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **My exchange went bankrupt** `/market/exchange-bankrupt` says how to claim money, what came back elsewhere, and which scams follow (`lib/exchange-bankrupt.ts`).
 - **Give crypto to a friend or family member** `/market/give-to-family` shows ways to do it, and the taxes in some countries (`lib/give-family.ts`).
 - **Take crypto payments in my shop** `/market/take-crypto` compares the fees with those of cards (`lib/take-crypto.ts`). Nothing that is typed is sent.
+- **Can I trust this exchange?** `/market/trust-exchange` has signs to tick, and says what is still to check (`lib/trust-exchange.ts`). What is ticked stays in the browser.
+- **Someone in my family is being scammed** `/market/family-scam` says how to talk to them, and whom to bring in (`lib/family-scam.ts`).
+- **Trading with borrowed money** `/market/borrowed-trading` works out how small a move of the price takes everything (`lib/borrowed-trading.ts`).
+- **Which kind of order should I use?** `/market/order-types` explains each kind by what someone wants (`lib/order-types.ts`).
+- **Buy a house or car with crypto** `/market/buy-with-crypto` works out how much to sell with the tax, and what the bank or seller wants to see (`lib/buy-with-crypto.ts`).
 - **Is this website real?** `/market/check-website` compares a pasted link with the official addresses of well-known exchanges and
   wallets, and sees through lookalikes (`lib/check-website.ts`). It all happens in the browser, and the link is never opened. The
   addresses (`lib/official-sites.ts`) were checked by hand on the day the page shows, so go through them now and then.
