@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { ApiError } from "@/lib/api";
 import {
   buyingDays,
@@ -110,7 +111,7 @@ export async function addPlan(
 /** Remind people whose day has come. Returns how many reminders went out. */
 export async function sendPlanReminders(now = new Date()): Promise<number> {
   const due = await prisma.buyingPlan.findMany({
-    where: { nextAt: { lte: now }, user: { isDemo: false } },
+    where: { nextAt: { lte: now }, user: WATCHED_USER },
     orderBy: { nextAt: "asc" },
     take: MAX_PER_RUN,
   });

@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { ApiError } from "@/lib/api";
 import { formatPercent, formatUsd, toAmount } from "@/lib/format";
 import { notify } from "@/lib/notify";
@@ -137,11 +138,15 @@ export async function sendSummary(userId: string): Promise<boolean> {
 export async function sendDueSummaries(now = new Date()): Promise<number> {
   const waiting = await prisma.user.findMany({
     where: {
-      isDemo: false,
       summaryZone: { not: null },
-      OR: [
-        { summarySentAt: null },
-        { summarySentAt: { lt: new Date(now.getTime() - 4 * DAY_MS) } },
+      AND: [
+        WATCHED_USER,
+        {
+          OR: [
+            { summarySentAt: null },
+            { summarySentAt: { lt: new Date(now.getTime() - 4 * DAY_MS) } },
+          ],
+        },
       ],
     },
     select: { id: true, summaryZone: true, summarySentAt: true },

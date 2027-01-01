@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { BACK, type CheckResult, checkAlerts, DEFAULT_PERCENT, settle } from "@/lib/alert-checker";
 import { findCurrency } from "@/lib/exchange-rates";
 import { checkFees } from "@/lib/fee-alerts";
@@ -65,7 +66,7 @@ async function checkTotals(userId?: string): Promise<CheckResult> {
     where: {
       isActive: true,
       type: { in: ["TOTAL_DROP", "TOTAL_RISE", "TOTAL_ROUND"] },
-      ...(userId ? { userId } : { user: { isDemo: false } }),
+      ...(userId ? { userId } : { user: WATCHED_USER }),
     },
   });
   const result: CheckResult = { checked: 0, triggered: [], unknown: 0 };

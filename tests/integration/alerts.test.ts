@@ -149,7 +149,17 @@ describe("runScheduledCheck", () => {
 
     const oldDemo = await createDemoUser(DEMO_ADDRESS);
     const newDemo = await createDemoUser(DEMO_ADDRESS);
-    await prisma.user.update({ where: { id: oldDemo.id }, data: { createdAt: new Date(0) } });
+    const daysAgo = (days: number) => new Date(Date.now() - days * 24 * 60 * 60 * 1000);
+    await prisma.user.updateMany({
+      where: { id: oldDemo.id },
+      data: { createdAt: daysAgo(7.01) },
+    });
+    await prisma.user.updateMany({
+      where: { id: newDemo.id },
+      data: { createdAt: daysAgo(6.9) },
+    });
+    // From when a demo was there for a day, and nothing was kept about what it started with.
+    await prisma.user.create({ data: { isDemo: true, createdAt: daysAgo(1.1) } });
 
     const result = await runScheduledCheck();
     expect(result).toMatchObject({ walletsSynced: 1, walletsFailed: 0 });

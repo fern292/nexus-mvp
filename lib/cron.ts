@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { timingSafeEqual } from "node:crypto";
 import type { CheckResult } from "@/lib/alert-checker";
 import { checkEveryAlert } from "@/lib/total-alerts";
@@ -60,7 +61,7 @@ export interface CronResult {
 async function recordTypedPortfolios(since: Date) {
   const users = await prisma.user.findMany({
     where: {
-      isDemo: false,
+      ...WATCHED_USER,
       portfolios: { some: { isSynced: false, assets: { some: {} } } },
       snapshots: { none: { createdAt: { gt: since } } },
     },
@@ -96,7 +97,7 @@ export async function runScheduledCheck(): Promise<CronResult> {
   ];
   const wallets = await prisma.wallet.findMany({
     where: {
-      user: { isDemo: false },
+      user: WATCHED_USER,
       portfolios: { some: { isSynced: true } },
       OR: [
         { OR: olderThan(20) },

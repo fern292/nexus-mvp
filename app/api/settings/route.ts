@@ -25,7 +25,7 @@ export const PUT = withUser(async (user, request: NextRequest) => {
   const { wantsNews, alertEmails } = await readJson(request);
   const wants = wantsNews ?? alertEmails;
   if (typeof wants !== "boolean") throw new ApiError(400, "Say yes or no");
-  if (user.isDemo) throw new ApiError(403, "Not in the demo. It is deleted after a day.");
+  if (user.isDemo) throw new ApiError(403, "Add your email address to keep this demo first.");
   if (wantsNews === undefined) await wantAlertEmails(user.id, wants, await getLanguage());
   else await wantNews(user.id, wants);
   return NextResponse.json({ status: "saved" });

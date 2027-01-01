@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { ApiError } from "@/lib/api";
 import { nameCoins } from "@/lib/coin-names";
 import { logError } from "@/lib/log";
@@ -85,7 +86,7 @@ export async function saveNote(
  */
 export async function sendNoteReminders(now = new Date()): Promise<number> {
   const due = await prisma.note.findMany({
-    where: { remindAt: { lte: now }, user: { isDemo: false } },
+    where: { remindAt: { lte: now }, user: WATCHED_USER },
     orderBy: { remindAt: "asc" },
     take: MAX_PER_RUN,
   });

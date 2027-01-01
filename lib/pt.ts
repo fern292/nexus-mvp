@@ -390,8 +390,6 @@ export const pt: Words = {
   "A wallet address isn't a name, but anyone can look up what is in it. Someone who knows that an address is yours can do that without Folioheron too.":
     "O endereço de uma carteira não é um nome, mas qualquer pessoa pode ver o que há nela. Quem sabe que um endereço é seu pode fazer isso sem o Folioheron também.",
   "In the demo": "Na demonstração",
-  "The demo uses a pretend wallet, and everything in it is deleted after about a day. Feedback you send is kept without your name.":
-    "A demonstração usa uma carteira de mentira, e tudo nela é excluído depois de mais ou menos um dia. Os comentários que você envia são guardados sem o seu nome.",
   "Who else is involved": "Quem mais participa",
   "Delete everything": "Excluir tudo",
   "Sign in, open <0>Settings</0> and press “Delete my account and all data”. It happens right away and can't be undone. A safety copy of the database can still hold it for a short time after that. Your wallet and your coins aren't touched.":
@@ -858,8 +856,6 @@ export const pt: Words = {
     "As moedas são de mentira, então você não pode perder nem gastar dinheiro.",
   "Nothing to install. No name, email or password needed.":
     "Nada para instalar. Não precisa de nome, e-mail nem senha.",
-  "Press anything you like. The demo is deleted after a day.":
-    "Toque no que quiser. A demonstração é excluída depois de um dia.",
   "What happens when I open it?": "O que acontece quando eu abrir?",
   "With your own wallet, you'd be asked to approve the message below to sign in. The practice wallet does that for you.":
     "Com sua própria carteira, você teria que aprovar a mensagem abaixo para entrar. A carteira de prática faz isso por você.",
@@ -2051,7 +2047,6 @@ export const pt: Words = {
     "É sua única forma de entrar, então precisa ficar.",
   "That code isn't right. Try again.": "Esse código não está certo. Tente de novo.",
   "That signature wasn't accepted. Try again.": "Essa assinatura não foi aceita. Tente de novo.",
-  "Not in the demo. It is deleted after a day.": "Não na demo. Ela é apagada depois de um dia.",
   "Send me news from Folioheron.": "Quero receber novidades do Folioheron.",
   "News from Folioheron": "Novidades do Folioheron",
   "An email now and then about what's new. Every one has a link to stop them.":
@@ -8024,4 +8019,33 @@ export const pt: Words = {
     "A mistura que você quer, seu plano de venda e o que uma queda forte faria",
   "Chainlink fell 3.1% in a day": "Chainlink caiu 3.1% em um dia",
   "Ethereum arrived in your wallet": "Chegou Ethereum na sua carteira",
+  "This demo is yours for {0} more days. Add your email address to keep what you made.":
+    "Esta demonstração é sua por mais {0} dias. Adicione seu e-mail para manter o que você fez.",
+  "This demo ends within a day. Add your email address now to keep what you made.":
+    "Esta demonstração termina em menos de um dia. Adicione seu e-mail agora para manter o que você fez.",
+  "Keep my portfolio": "Manter meu portfólio",
+  "Keep your portfolio": "Mantenha seu portfólio",
+  "Add your email address and this demo becomes your own account, free. What you added stays. The pretend coins go, so you see only what is yours.":
+    "Adicione seu e-mail e esta demonstração vira sua própria conta, de graça. O que você adicionou fica. As moedas de mentira saem, para você ver só o que é seu.",
+  "Done. This is your own account now, with everything you added. The pretend coins are gone.":
+    "Pronto. Agora esta é a sua própria conta, com tudo o que você adicionou. As moedas de mentira saíram.",
+  "From then on, you sign in with your email address. No password to remember.":
+    "A partir daí, você entra com seu e-mail. Sem senha para lembrar.",
+  "Leave the demo?": "Sair da demonstração?",
+  "If you leave now, you can't come back to this demo, and what you added in it is lost.":
+    "Se você sair agora, não poderá voltar a esta demonstração, e o que você adicionou nela se perde.",
+  "Add your email address to keep it. That's free.":
+    "Adicione seu e-mail para manter tudo. É de graça.",
+  "Leave anyway": "Sair mesmo assim",
+  "Everything is open for a week. To keep what you made, add your email address before then.":
+    "Tudo fica aberto por uma semana. Para manter o que você fizer, adicione seu e-mail antes disso.",
+  "Free. Look around for a week without signing up, or start with your email address or wallet.":
+    "De graça. Experimente por uma semana sem se cadastrar, ou comece com seu e-mail ou sua carteira.",
+  "The demo uses a pretend wallet, and everything in it is deleted after a week. If you add your email address before then, it becomes your own account and the pretend coins go. Feedback you send is kept without your name.":
+    "A demonstração usa uma carteira de mentira, e tudo nela é apagado depois de uma semana. Se você adicionar seu e-mail antes disso, ela vira sua própria conta e as moedas de mentira saem. Os comentários que você envia são guardados sem o seu nome.",
+  "Add your email address to keep this demo first.":
+    "Primeiro adicione seu e-mail para manter esta demonstração.",
+  "This demo can't be kept. Open a new one first.":
+    "Esta demonstração não pode ser mantida. Abra uma nova primeiro.",
+  "Show my portfolio": "Ver meu portfólio",
 };

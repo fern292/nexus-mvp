@@ -317,7 +317,12 @@ test("a visitor can look around the demo", async ({ page }, { project }) => {
   await page.getByRole("button", { name: "Create alert" }).click();
   await expect(page.getByText("All your coins together pass a round number")).toBeVisible();
 
+  // Leaving asks first, as there is no way back to it.
   await page.getByRole("button", { name: "Leave demo" }).click();
+  const leaving = page.getByRole("dialog", { name: "Leave the demo?" });
+  await expectNoSidewaysScroll(page);
+  await shot(page, "leave-demo", project.name);
+  await leaving.getByRole("button", { name: "Leave anyway" }).click();
   await expect(page.getByText("Sign in to see this page")).toBeVisible();
   expect(problems).toEqual([]);
 });
@@ -1377,6 +1382,48 @@ test("a first-time visitor is shown around", async ({ page }, { project }) => {
   await page.goto("/help");
   await page.getByRole("button", { name: "Show me around" }).click();
   await expect(page.getByText("Step 1 of 5")).toBeVisible();
+});
+
+test("keeps a demo with an email address", async ({ page }, { project }) => {
+  const email = `keep-${project.name}-${Date.now()}@example.com`;
+  await page.goto("/");
+  await openDemo(page);
+  await expect(page.getByText("This demo is yours for 7 more days.")).toBeVisible();
+  await expectNoSidewaysScroll(page);
+  await shot(page, "demo-week", project.name);
+  // Something of their own, next to the samples
+  await page.goto("/market");
+  await page.getByLabel("Search coins").fill("kaspa");
+  const saved = page.waitForResponse((r) => r.request().method() !== "GET");
+  await page.getByRole("button", { name: "Watch Kaspa" }).click();
+  await saved;
+
+  await page.getByRole("button", { name: "Leave demo" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Keep my portfolio" }).click();
+  const dialog = page.getByRole("dialog", { name: "Keep your portfolio" });
+  await dialog.getByLabel("Your email address").fill(email);
+  await expectNoSidewaysScroll(page);
+  await shot(page, "keep-demo", project.name);
+  await dialog.getByRole("button", { name: "Email me a code" }).click();
+  await expect(dialog.getByText(`We sent a code to ${email}`)).toBeVisible();
+  const port = process.env.GIFT_PORT || 3199;
+  const sent = await page.request.get(
+    `http://127.0.0.1:${port}/emails/${encodeURIComponent(email)}`
+  );
+  await dialog.getByLabel("The 6 digits").fill((await sent.json()).text.slice(0, 6));
+  await dialog.getByRole("button", { name: "Add it" }).click();
+  await expect(dialog.getByText(/^Done\. This is your own account now/)).toBeVisible();
+  await shot(page, "kept-demo", project.name);
+  await dialog.getByRole("button", { name: "Show my portfolio" }).click();
+
+  await expect(page).toHaveURL("/");
+  await expect(page.getByRole("heading", { name: "Sync with a wallet" })).toBeVisible();
+  await expect(page.getByText("You're using a demo wallet")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Sign out" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Getting started" })).toContainText("1 of 4 done");
+  await page.goto("/settings");
+  const ways = page.locator("section", { hasText: "How you sign in" });
+  await expect(ways.getByText(email)).toBeVisible();
 });
 
 test("signs in with a code from an email", async ({ page }, { project }) => {

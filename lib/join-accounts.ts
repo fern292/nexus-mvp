@@ -1,9 +1,11 @@
+import { FIRST_PORTFOLIO } from "@/lib/config";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import type { Prisma } from "@prisma/client";
 import { MAX_ALERTS } from "@/lib/alert-input";
 import type { CurrentUser } from "@/lib/api";
 import { ApiError } from "@/lib/api-error";
 import type { JoinOffer } from "@/lib/client-api";
+import { keepDemo } from "@/lib/keep-demo";
 import { MAX_IMPORTED, MAX_WATCHED } from "@/lib/market";
 import { MAX_MOVES } from "@/lib/moves";
 import { MAX_NOTE_LENGTH } from "@/lib/note-text";
@@ -99,7 +101,7 @@ function readTicket(ticket: unknown) {
 export async function joinAccounts(user: CurrentUser, input: unknown): Promise<void> {
   const ticket = readTicket(input);
   const { to, from, kind, expires } = ticket;
-  if (user.isDemo || to !== user.id) throw new ApiError(400, EXPIRED);
+  if (to !== user.id) throw new ApiError(400, EXPIRED);
   await prisma.$transaction(
     async (tx) => {
       // Always in the same order, so that two joins can't wait for each other.
@@ -116,6 +118,10 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
         throw new ApiError(400, EXPIRED);
       }
 
+      // Only what the visitor made themselves comes along.
+      if (own.isDemo) await keepDemo(tx, to);
+      const kept = own.isDemo ? await tx.user.findUniqueOrThrow({ where: { id: to } }) : own;
+
       // Nobody who has a link should see more than what it was made for.
       await tx.portfolioShare.deleteMany({
         where: { OR: [{ userId: from }, { userId: to, portfolioId: null }] },
@@ -123,6 +129,18 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
       const shared = await joinWallets(tx, to, from);
       await joinTotals(tx, to, from, shared > 0);
       await joinPortfolios(tx, to, from);
+      // The empty one a demo without anything of its own is left with
+      if (own.isDemo && (await tx.portfolio.count({ where: { userId: to } })) > 1) {
+        await tx.portfolio.deleteMany({
+          where: {
+            userId: to,
+            name: FIRST_PORTFOLIO,
+            wallets: { none: {} },
+            assets: { none: {} },
+            purchases: { none: {} },
+          },
+        });
+      }
       await joinTrades(tx, to, from, shared > 0);
       await joinPicks(tx, to, from);
       await joinNotes(tx, to, from);
@@ -153,8 +171,8 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
 
       // First the old account goes, as no two can have the same way in.
       await tx.user.delete({ where: { id: from } });
-      const signInAddress = own.signInAddress ?? other.signInAddress;
-      const getsEmail = own.email === null && other.email !== null;
+      const signInAddress = kept.signInAddress ?? other.signInAddress;
+      const getsEmail = kept.email === null && other.email !== null;
       await tx.user.update({
         where: { id: to },
         data: {
@@ -164,11 +182,11 @@ export async function joinAccounts(user: CurrentUser, input: unknown): Promise<v
             newsSince: other.newsSince ?? (ticket.wantsNews ? new Date() : null),
             alertEmails: other.alertEmails,
           }),
-          ...(own.summaryZone === null && {
+          ...(kept.summaryZone === null && {
             summaryZone: other.summaryZone,
             summarySentAt: other.summarySentAt,
           }),
-          ...(own.goalUsd === null && {
+          ...(kept.goalUsd === null && {
             goalUsd: other.goalUsd,
             goalBy: other.goalBy,
             goalReachedAt: other.goalReachedAt,

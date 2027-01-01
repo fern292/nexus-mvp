@@ -1,5 +1,6 @@
 "use client";
 
+import { isDemoAvailable } from "@/lib/wallet";
 import { useTr } from "@/components/Language";
 import Link from "next/link";
 import { ValueChart, MoverBars } from "@/components/charts";
@@ -164,7 +165,11 @@ export function Landing() {
           <DemoButton />
         </div>
         <p className="mt-4 text-[0.9375rem] text-mute">
-          {tr("Free. With your email address or your wallet.")}
+          {isDemoAvailable
+            ? tr(
+                "Free. Look around for a week without signing up, or start with your email address or wallet."
+              )
+            : tr("Free. With your email address or your wallet.")}
         </p>
       </div>
       <Preview />

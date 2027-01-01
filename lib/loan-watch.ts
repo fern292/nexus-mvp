@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { ApiError } from "@/lib/api-error";
 import { nameCoins } from "@/lib/coin-names";
 import { formatUsd } from "@/lib/format";
@@ -79,7 +80,7 @@ export async function changeLoan(userId: string, id: string, input: Partial<Inpu
 
 /** Warn people whose lender could soon sell their coins. Returns how many warnings went out. */
 export async function warnAboutLoans(): Promise<number> {
-  const loans = await prisma.watchedLoan.findMany({ where: { user: { isDemo: false } } });
+  const loans = await prisma.watchedLoan.findMany({ where: { user: WATCHED_USER } });
   if (loans.length === 0) return 0;
   const prices = await getPrices([...new Set(loans.map((l) => l.contract))]);
   let told = 0;

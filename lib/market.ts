@@ -21,7 +21,6 @@ import { logError } from "@/lib/log";
 
 export const MAX_WATCHED = 200;
 export const MAX_IMPORTED = 50;
-const MAX_IMPORTED_DEMO = 5;
 
 /** A coin as the page lists it. One only Ethereum knows has no id, and gaps where data is. */
 export type ListedCoin = Omit<MarketCoin, "id" | "image"> & { id: string | null };
@@ -287,16 +286,15 @@ export async function importCoin(user: { id: string; isDemo: boolean }, input: u
   const looksLike = "looksLike" in rest ? rest.looksLike : undefined;
   const isUnlisted = !coinId && !("listed" in rest && rest.listed);
   if (!isTop) {
-    const max = user.isDemo ? MAX_IMPORTED_DEMO : MAX_IMPORTED;
     await withLock(user.id, async (tx) => {
       const key = { userId_contract: { userId: user.id, contract } };
       const existing = await tx.marketPick.findUnique({ where: key });
       if (existing?.isImported) return;
-      if ((await tx.marketPick.count({ where: { userId: user.id, isImported: true } })) >= max) {
-        throw new ApiError(
-          400,
-          `You can add up to ${max} coins${user.isDemo ? " in the demo" : ""}`
-        );
+      if (
+        (await tx.marketPick.count({ where: { userId: user.id, isImported: true } })) >=
+        MAX_IMPORTED
+      ) {
+        throw new ApiError(400, `You can add up to ${MAX_IMPORTED} coins`);
       }
       await tx.marketPick.upsert({
         where: key,

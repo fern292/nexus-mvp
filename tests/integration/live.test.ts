@@ -50,6 +50,7 @@ it("gives a pass that can only listen to one's own account, for an hour", async 
   );
   expect(params.get("channels")).toBe(`user:${userId}`);
 
+  await prisma.user.update({ where: { id: userId }, data: { isDemo: true } });
   session.user = { id: userId, isDemo: true };
   expect((await answer(getPass())).data).toBeNull();
   session.user = null;

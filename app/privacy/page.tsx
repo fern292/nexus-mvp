@@ -81,7 +81,7 @@ export default async function PrivacyPage() {
       <PlainSection id="demo" icon="talk" title={tr("In the demo")}>
         <p className="text-soft">
           {tr(
-            "The demo uses a pretend wallet, and everything in it is deleted after about a day. Feedback you send is kept without your name."
+            "The demo uses a pretend wallet, and everything in it is deleted after a week. If you add your email address before then, it becomes your own account and the pretend coins go. Feedback you send is kept without your name."
           )}
         </p>
       </PlainSection>

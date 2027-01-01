@@ -28,10 +28,12 @@ async function findUser(): Promise<{ user: CurrentUser | null; isGone: boolean }
   // The session outlives the account when a demo user is cleaned up.
   const known = await prisma.user.findUnique({
     where: { id: session.user.id },
-    select: { signInAddress: true },
+    select: { signInAddress: true, isDemo: true },
   });
   if (!known) return { user: null, isGone: true };
-  const { id, isDemo } = session.user;
+  const { id } = session.user;
+  // A demo can have become an account of its own, in another tab.
+  const isDemo = session.user.isDemo && known.isDemo;
   // The wallet of a demo is only in its session. Anyone else can add or remove one meanwhile.
   const address = isDemo ? session.user.address : known.signInAddress;
   return { user: { id, isDemo, address }, isGone: false };

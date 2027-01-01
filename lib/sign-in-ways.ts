@@ -3,8 +3,12 @@ import type { CurrentUser } from "@/lib/api";
 import type { JoinOffer } from "@/lib/client-api";
 import { checkCode, readEmail } from "@/lib/email-code";
 import { offerToJoin } from "@/lib/join-accounts";
+import { keepDemo } from "@/lib/keep-demo";
+import { takeSnapshot } from "@/lib/portfolio";
 import { prisma } from "@/lib/prisma";
+import { runAfter } from "@/lib/run-after";
 import { verifySignIn } from "@/lib/siwe";
+import { watchWallets } from "@/lib/wallet-events";
 
 /** What someone sends to show that an email address or a wallet is theirs. */
 export type Proof =
@@ -17,7 +21,13 @@ const TAKEN = {
 };
 
 function refuseDemo(user: CurrentUser) {
-  if (user.isDemo) throw new ApiError(403, "Not in the demo. It is deleted after a day.");
+  if (user.isDemo) throw new ApiError(403, "Add your email address to keep this demo first.");
+}
+
+/** What was waiting for a demo to become an account of its own. */
+export function startAnew(userId: string) {
+  runAfter(() => takeSnapshot(userId));
+  runAfter(watchWallets);
 }
 
 /**
@@ -29,7 +39,8 @@ export async function addWayIn(
   proof: Proof,
   wantsNews = false
 ): Promise<JoinOffer | null> {
-  refuseDemo(user);
+  // A wallet comes later. Until then the demo has a pretend one.
+  if (proof.kind === "wallet") refuseDemo(user);
   let data: { email: string } | { signInAddress: string };
   if (proof.kind === "email") {
     const email = readEmail(proof.email);
@@ -43,7 +54,15 @@ export async function addWayIn(
     data = { signInAddress: address };
   }
   try {
-    await prisma.user.update({ where: { id: user.id }, data });
+    await prisma.$transaction(
+      async (tx) => {
+        // First, as this fails when the address opens another account.
+        await tx.user.update({ where: { id: user.id }, data });
+        if (user.isDemo) await keepDemo(tx, user.id);
+      },
+      { maxWait: 10_000, timeout: 30_000 }
+    );
+    if (user.isDemo) startAnew(user.id);
     return null;
   } catch (err) {
     const isTaken = typeof err === "object" && err && "code" in err && err.code === "P2002";

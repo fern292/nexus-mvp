@@ -7,6 +7,8 @@ interface FolioheronUser {
   address: string | null;
   email: string | null;
   isDemo: boolean;
+  /** When a demo is deleted, in milliseconds. Empty for any other account. */
+  demoEnds?: number | null;
 }
 
 declare module "next-auth" {

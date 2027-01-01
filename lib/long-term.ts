@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { readWait, type WaitMethod } from "@/lib/alert-text";
 import type { CheckResult } from "@/lib/alert-checker";
 import { formatAmount } from "@/lib/format";
@@ -106,7 +107,7 @@ export async function checkLongTerm(userId?: string): Promise<CheckResult> {
   const started = Date.now();
   const today = new Date(started - (started % DAY_MS));
   const until = new Date(today.getTime() + NOTICE_DAYS * DAY_MS);
-  const who = userId ? { userId } : { user: { isDemo: false } };
+  const who = userId ? { userId } : { user: WATCHED_USER };
   const alerts = await prisma.alert.findMany({
     where: {
       ...who,

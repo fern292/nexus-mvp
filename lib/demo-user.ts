@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import type { Holding } from "@/lib/chain";
 import {
   DEMO_LONG_TERM,
@@ -11,18 +12,26 @@ import {
   demoToken,
   fallbackPrices,
 } from "@/lib/demo";
+import { DEMO_MS } from "@/lib/demo-week";
 import { formatUsd, toAmount } from "@/lib/format";
 import { goalColumns } from "@/lib/goal";
+import { alertKey, goalKey, tradeKey, type Samples } from "@/lib/keep-demo";
 import { getPrices, getPricesOn, type PriceMap } from "@/lib/prices";
 import { prisma } from "@/lib/prisma";
 import { logError } from "@/lib/log";
 
-const DEMO_TTL_MS = 24 * 60 * 60 * 1000;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 export async function deleteExpiredDemoUsers(): Promise<number> {
   const { count } = await prisma.user.deleteMany({
-    where: { isDemo: true, createdAt: { lt: new Date(Date.now() - DEMO_TTL_MS) } },
+    where: {
+      isDemo: true,
+      OR: [
+        { createdAt: { lt: new Date(Date.now() - DEMO_MS) } },
+        // From before January 2027, when a demo was there for a day.
+        { samples: { equals: Prisma.AnyNull }, createdAt: { lt: new Date(Date.now() - DAY_MS) } },
+      ],
+    },
   });
   return count;
 }
@@ -159,7 +168,7 @@ async function samplePurchases(prices: PriceMap, now: Date, typedId: string) {
 }
 
 /**
- * Give a visitor their own throwaway account, filled with sample portfolios, alerts and history.
+ * Give a visitor an account of their own for a week, filled with sample portfolios, alerts and history.
  * Everyone gets a separate one, so visitors can't see or undo each other's changes.
  */
 export async function createDemoUser(address: string): Promise<{ id: string }> {
@@ -240,27 +249,26 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
       createdAt: firedAt,
     },
   });
-  await prisma.alert.createMany({
-    data: [
-      // Already true, so the visitor's first "Check now" shows an alert firing.
-      {
-        userId: user.id,
-        type: "PRICE_ABOVE",
-        ...watch("LINK"),
-        threshold: String(roundish(priceOf("LINK") * 0.93)),
-      },
-      {
-        userId: user.id,
-        type: "PRICE_BELOW",
-        ...watch("ETH"),
-        threshold: String(roundish(priceOf("ETH") * 0.88)),
-      },
-      // Fires when coins arrive that the wallet didn't have before.
-      { userId: user.id, type: "NEW_ASSET" },
-      // And when some leave.
-      { userId: user.id, type: "COINS_LEFT" },
-    ],
-  });
+  const alerts: Prisma.AlertCreateManyInput[] = [
+    // Already true, so the visitor's first "Check now" shows an alert firing.
+    {
+      userId: user.id,
+      type: "PRICE_ABOVE",
+      ...watch("LINK"),
+      threshold: String(roundish(priceOf("LINK") * 0.93)),
+    },
+    {
+      userId: user.id,
+      type: "PRICE_BELOW",
+      ...watch("ETH"),
+      threshold: String(roundish(priceOf("ETH") * 0.88)),
+    },
+    // Fires when coins arrive that the wallet didn't have before.
+    { userId: user.id, type: "NEW_ASSET" },
+    // And when some leave.
+    { userId: user.id, type: "COINS_LEFT" },
+  ];
+  await prisma.alert.createMany({ data: alerts });
 
   const worth = (list: Array<{ valueUsd: number | null }>) =>
     list.reduce((sum, a) => sum + (a.valueUsd ?? 0), 0);
@@ -287,17 +295,25 @@ export async function createDemoUser(address: string): Promise<{ id: string }> {
   const longTerm = history(worth(typed.assets), 2);
   const wallets = sum(each.map((w) => w.points));
   // A third more than there is, by the end of next year.
+  const goal = goalColumns(
+    {
+      usd: roundish(
+        (worth(typed.assets) + each.reduce((s, w) => s + w.points.at(-1)!.value, 0)) * 1.33
+      ),
+      by: `${now.getUTCFullYear() + 1}-12-31`,
+    },
+    false
+  );
+  const started: Samples = {
+    portfolios: [synced.name, typed.name],
+    coins: DEMO_LONG_TERM.map((h) => [h.contract, toAmount(h.balance, h.decimals)]),
+    trades: purchases.map(tradeKey),
+    alerts: [fired, ...alerts].map(alertKey),
+    goal: goalKey(goal.goalUsd, goal.goalBy),
+  };
   await prisma.user.update({
     where: { id: user.id },
-    data: goalColumns(
-      {
-        usd: roundish(
-          (worth(typed.assets) + each.reduce((s, w) => s + w.points.at(-1)!.value, 0)) * 1.33
-        ),
-        by: `${now.getUTCFullYear() + 1}-12-31`,
-      },
-      false
-    ),
+    data: { ...goal, samples: { ...started } },
   });
   const snapshots = [
     { portfolioId: null, points: sum([wallets, longTerm]) },

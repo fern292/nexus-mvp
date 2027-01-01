@@ -74,5 +74,6 @@ test("alerts can come to this device", async ({ page, context, baseURL }, { proj
 
   // Whoever signs in here next doesn't get them.
   await page.getByRole("button", { name: "Leave demo" }).click();
+  await page.getByRole("button", { name: "Leave anyway" }).click();
   await expect.poll(() => devices).toEqual([]);
 });

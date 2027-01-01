@@ -2,6 +2,7 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import { demoEnabled, FIRST_PORTFOLIO } from "@/lib/config";
 import { createDemoUser } from "@/lib/demo-user";
+import { DEMO_MS } from "@/lib/demo-week";
 import { checkCode, readEmail } from "@/lib/email-code";
 import { wantNews } from "@/lib/newsletter";
 import { prisma } from "@/lib/prisma";
@@ -105,7 +106,7 @@ export const authOptions: NextAuthOptions = {
         );
         if (!address) return null;
         const { id } = await createDemoUser(address);
-        return { id, address, email: null, isDemo: true };
+        return { id, address, email: null, isDemo: true, demoEnds: Date.now() + DEMO_MS };
       },
     }),
   ],
@@ -117,14 +118,19 @@ export const authOptions: NextAuthOptions = {
         token.address = user.address;
         token.email = user.email;
         token.isDemo = user.isDemo;
+        token.demoEnds = user.demoEnds ?? null;
       }
       // Asked for after someone added or removed a way in. Only the database says what is true.
       if (trigger === "update") {
         const known = await prisma.user.findUnique({
           where: { id: token.id },
-          select: { signInAddress: true, email: true },
+          select: { signInAddress: true, email: true, isDemo: true },
         });
-        if (known) Object.assign(token, { address: known.signInAddress, email: known.email });
+        // The wallet of a demo is only in its session.
+        if (known && !known.isDemo) {
+          const { signInAddress: address, email } = known;
+          Object.assign(token, { address, email, isDemo: false, demoEnds: null });
+        }
       }
       return token;
     },
@@ -135,6 +141,7 @@ export const authOptions: NextAuthOptions = {
         // Someone who signed in before there were any has none in their session.
         email: token.email ?? null,
         isDemo: token.isDemo,
+        demoEnds: token.demoEnds ?? null,
       };
       return session;
     },

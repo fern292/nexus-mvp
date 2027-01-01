@@ -18,7 +18,7 @@ import { linkClass, primaryButton, secondaryButton } from "@/components/ui";
 import { TOOLS } from "@/lib/tools";
 
 // Offered once on each device: once in the demo, and once to someone with a wallet of their own.
-const key = (isDemo: boolean) => `nexus:tour:${isDemo ? "demo" : "account"}`;
+export const tourKey = (isDemo: boolean) => `nexus:tour:${isDemo ? "demo" : "account"}`;
 const listeners = new Set<() => void>();
 const seenHere = new Set<string>();
 
@@ -108,7 +108,7 @@ export function Tour({ children }: { children: React.ReactNode }) {
   const heading = useRef<HTMLHeadingElement>(null);
   const titleId = useId();
   const isDemo = session?.user.isDemo ?? false;
-  const name = key(isDemo);
+  const name = tourKey(isDemo);
   const offered = useSyncExternalStore(
     subscribe,
     () => wasOffered(name),

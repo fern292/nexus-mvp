@@ -163,6 +163,7 @@ it("needs an address of their own, and ends when that is taken away", async () =
   await notify({ userId, ...ARRIVED });
   expect(emails()).toHaveLength(0);
   await answer(put(true), 400);
+  await prisma.user.update({ where: { id: userId }, data: { isDemo: true } });
   session.user = { id: userId, address: WALLET, email: null, isDemo: true };
   await answer(put(true), 403);
 });

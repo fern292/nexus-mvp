@@ -25,12 +25,17 @@ import { api, errorMessage } from "@/lib/client-api";
 import type { CoinSize } from "@/lib/coin-size";
 import { doEarlyTap } from "@/lib/early-taps";
 import { prepareForOffline } from "@/lib/install";
-import { AuthProvider } from "@/lib/wallet";
+import { AuthProvider, useAuth } from "@/lib/wallet";
+import { primaryButton } from "@/components/ui";
+import { DemoDialogs } from "@/components/DemoDialogs";
+import { demoDaysLeft } from "@/lib/demo-week";
 import { TOOLS } from "@/lib/tools";
 
 function DemoBanner() {
   const tr = useTr();
   const { data: session } = useSession();
+  const { hasEmail, openDemoDialog } = useAuth();
+  const [now] = useState(() => Date.now());
   const queryClient = useQueryClient();
   const receive = useMutation({
     mutationFn: (size: CoinSize) => api("/api/demo/receive", "POST", { size }),
@@ -49,6 +54,8 @@ function DemoBanner() {
   const isBusy = receive.isPending || send.isPending;
   const error = receive.error ?? send.error;
   if (!session?.user.isDemo) return null;
+  const ends = hasEmail && session.user.demoEnds;
+  const days = ends ? demoDaysLeft(ends, now) : 0;
   const link =
     "rounded font-medium text-ink underline underline-offset-4 hover:text-warn disabled:opacity-60";
   return (
@@ -56,6 +63,23 @@ function DemoBanner() {
       aria-label={tr("About this demo")}
       className="flex flex-wrap items-center justify-center gap-x-5 gap-y-2 bg-rail px-4 py-2 text-center text-sm text-warn lg:bg-transparent lg:pb-0 lg:pt-4"
     >
+      {ends && (
+        <div className="flex w-full flex-wrap items-center justify-center gap-x-4 gap-y-2">
+          <p className="font-medium text-ink">
+            {days > 1
+              ? tr(
+                  "This demo is yours for {0} more days. Add your email address to keep what you made.",
+                  days
+                )
+              : tr(
+                  "This demo ends within a day. Add your email address now to keep what you made."
+                )}
+          </p>
+          <button onClick={() => openDemoDialog("keep")} className={primaryButton}>
+            {tr("Keep my portfolio")}
+          </button>
+        </div>
+      )}
       <p>
         {tr.rich(
           "You're using a demo wallet: the coins are pretend, the prices are real. See what happens when you receive <0>a few coins</0> or <1>a lot</1>, or when <2>some leave</2>.",
@@ -136,6 +160,7 @@ function Frame({ children }: { children: React.ReactNode }) {
           </div>
         </header>
         <DemoBanner />
+        <DemoDialogs />
         <main
           id="content"
           tabIndex={-1}

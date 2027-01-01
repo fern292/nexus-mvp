@@ -17,8 +17,10 @@ model User {
   newsSince         DateTime?
   // The language they get their alerts by email in. Empty is off.
   alertEmails       String?
-  // Throwaway account made by demo mode, deleted after a day.
+  // Made by demo mode, and deleted after a week unless its visitor signs up. See lib/keep-demo.ts.
   isDemo            Boolean   @default(false)
+  // What a demo started with, to take out again when it becomes an account of its own.
+  samples           Json?
   // Claimed when an open page looks for coins that arrived, so several tabs ask Ethereum once.
   arrivalsCheckedAt DateTime?
   // The time zone someone wants a summary of their week in, on Mondays. Empty is off.

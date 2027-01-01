@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { ApiError } from "@/lib/api-error";
 import { formatAmount, formatUsd } from "@/lib/format";
 import { readHeldCoins } from "@/lib/held-coins";
@@ -64,7 +65,7 @@ export async function addSellStep(
 /** Tell people whose price was reached, once for each step. Returns how many were told. */
 export async function tellSellSteps(): Promise<number> {
   const waiting = await prisma.sellStep.findMany({
-    where: { toldAt: null, user: { isDemo: false } },
+    where: { toldAt: null, user: WATCHED_USER },
     orderBy: { price: "asc" },
   });
   if (waiting.length === 0) return 0;

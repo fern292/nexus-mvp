@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { formatUsd } from "@/lib/format";
 import { notify } from "@/lib/notify";
 import { prisma } from "@/lib/prisma";
@@ -71,7 +72,7 @@ export async function noteDrift(userId: string, { coins, totalUsd }: Mix): Promi
 export async function sendDriftAlerts(): Promise<number> {
   const started = Date.now();
   const users = await prisma.user.findMany({
-    where: { isDemo: false, driftCheckedAt: { not: null }, targets: { some: {} } },
+    where: { ...WATCHED_USER, driftCheckedAt: { not: null }, targets: { some: {} } },
     // Whoever doesn't fit in one run goes first in the next.
     orderBy: { driftCheckedAt: "asc" },
     take: MAX_PER_RUN,

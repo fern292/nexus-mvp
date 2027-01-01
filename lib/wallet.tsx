@@ -50,6 +50,9 @@ interface AuthContextValue {
   /** Do that. Throws when it can't be done. */
   joinAccounts: (offer: JoinOffer) => Promise<void>;
   signOut: () => Promise<void>;
+  /** The question that is open about the demo. See components/DemoDialogs.tsx. */
+  demoDialog: "keep" | "leave" | null;
+  openDemoDialog: (which: "keep" | "leave" | null) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | null>(null);
@@ -147,6 +150,7 @@ export function AuthProvider({
   const [busy, setBusy] = useState<AuthContextValue["busy"]>(null);
   const [error, setError] = useState<AuthContextValue["error"]>(null);
 
+  const [demoDialog, openDemoDialog] = useState<AuthContextValue["demoDialog"]>(null);
   const [pairingUri, setPairingUri] = useState<string | null>(null);
   const pairing = useRef<AbortController | null>(null);
   const { update } = useSession();
@@ -265,6 +269,8 @@ export function AuthProvider({
       signInWithCode,
       offer,
       joinAccounts,
+      demoDialog,
+      openDemoDialog,
       signOut: async () => {
         await forgetThisDevice();
         await signOut({ redirect: false });
@@ -282,6 +288,7 @@ export function AuthProvider({
       signInWithCode,
       offer,
       joinAccounts,
+      demoDialog,
     ]
   );
 

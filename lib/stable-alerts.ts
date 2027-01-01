@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import type { CheckResult } from "@/lib/alert-checker";
 import { toAmount, formatUsd } from "@/lib/format";
 import { logError } from "@/lib/log";
@@ -66,7 +67,7 @@ export async function checkStable(userId?: string): Promise<CheckResult> {
     where: {
       type: "STABLE_SLIP",
       isActive: true,
-      ...(userId ? { userId } : { user: { isDemo: false } }),
+      ...(userId ? { userId } : { user: WATCHED_USER }),
     },
   });
   if (alerts.length === 0) return result;

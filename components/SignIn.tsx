@@ -147,7 +147,10 @@ function GetWallet({ message }: { message: string }) {
 const DEMO_FACTS: Array<{ icon: IconName; text: string }> = [
   { icon: "stack", text: "The coins are pretend, so you can't lose or spend any money." },
   { icon: "lock", text: "Nothing to install. No name, email or password needed." },
-  { icon: "eye", text: "Press anything you like. The demo is deleted after a day." },
+  {
+    icon: "eye",
+    text: "Everything is open for a week. To keep what you made, add your email address before then.",
+  },
 ];
 
 /** What the demo is, for someone who may never have heard of a wallet. */
@@ -231,7 +234,16 @@ function DemoWallet({ onClose }: { onClose: () => void }) {
 }
 
 /** Sign in with a code from an email: first the address, then the code. */
-function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
+export function EmailSignIn({
+  adds,
+  hint,
+  onDone,
+}: {
+  adds: boolean;
+  /** What follows from it, in place of the usual sentence. */
+  hint?: string;
+  onDone: () => void;
+}) {
   const tr = useTr();
   const { busy, error, clearError, askForCode, signInWithCode } = useAuth();
   const [email, setEmail] = useState("");
@@ -280,11 +292,12 @@ function EmailSignIn({ adds, onDone }: { adds: boolean; onDone: () => void }) {
         </button>
         {problem}
         <p className="text-[0.9375rem] text-mute">
-          {adds
-            ? tr("After this, you can sign in with your email address too.")
-            : tr(
-                "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings."
-              )}
+          {hint ??
+            (adds
+              ? tr("After this, you can sign in with your email address too.")
+              : tr(
+                  "No password to remember. If you have an account with a wallet, sign in with that first, then add your email address in Settings."
+                ))}
         </p>
       </form>
     );
@@ -537,14 +550,16 @@ export function OpenToAll({
 export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
   const tr = useTr();
   const { data: session, status } = useSession();
-  const { signOut } = useAuth();
+  const { signOut, openDemoDialog } = useAuth();
   const ensName = useEnsName();
 
   if (status === "loading") return <Spinner />;
   if (!session) return <SignInButton />;
-  const { isDemo, address, email } = session.user;
+  const { isDemo, demoEnds, address, email } = session.user;
   const name = ensName ?? (address ? formatAddress(address) : email);
   const label = isDemo ? tr("Leave demo") : tr("Sign out");
+  // A demo from before it could be kept has nothing to ask about.
+  const leave = isDemo && demoEnds ? () => openDemoDialog("leave") : signOut;
 
   if (stacked) {
     return (
@@ -556,7 +571,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
               (address ? `${address.slice(0, 4)}...${address.slice(-4)}` : email?.split("@")[0]))}
         </span>
         <button
-          onClick={signOut}
+          onClick={leave}
           className="flex w-[4.75rem] flex-col items-center gap-1 rounded-xl py-2 font-medium text-mute hover:bg-raised hover:text-ink"
         >
           <Icon name="exit" className="h-[1.375rem] w-[1.375rem]" />
@@ -570,7 +585,7 @@ export function AccountMenu({ stacked = false }: { stacked?: boolean }) {
       <span className="hidden truncate text-[0.9375rem] text-soft sm:inline">
         {isDemo ? tr("Demo wallet") : name}
       </span>
-      <button onClick={signOut} className={quietButton}>
+      <button onClick={leave} className={quietButton}>
         <Icon name="exit" />
         {label}
       </button>

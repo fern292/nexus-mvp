@@ -96,9 +96,13 @@ describe("ways to sign in", () => {
     expect(await known()).toEqual({ signInAddress: WALLET, email: null });
   });
 
-  it("isn't for the demo", async () => {
+  it("takes no wallet in a demo, and no email address in one that can't be kept", async () => {
+    await prisma.user.update({ where: { id }, data: { isDemo: true } });
     session.user = { ...session.user, isDemo: true };
-    expect(await put({ email: EMAIL, code: await codeFor(EMAIL) })).toBe(403);
+    const { message, signature } = await signed();
+    expect(await put({ message, signature })).toBe(403);
+    expect(await put({ email: EMAIL, code: await codeFor(EMAIL) })).toBe(409);
+    expect(await known()).toEqual({ signInAddress: WALLET, email: null });
     expect(await remove("wallet")).toBe(403);
   });
 
@@ -110,6 +114,7 @@ describe("ways to sign in", () => {
     expect(await jwt({ token, trigger: "update", session: sent })).toEqual({
       ...token,
       email: EMAIL,
+      demoEnds: null,
     });
   });
 });

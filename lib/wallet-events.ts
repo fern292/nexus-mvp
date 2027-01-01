@@ -1,3 +1,4 @@
+import { WATCHED_USER } from "@/lib/demo-week";
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { appUrl, oldUrl } from "@/lib/config";
 import { ETHEREUM, isEthereumAddress, NETWORKS, type Network } from "@/lib/networks";
@@ -99,7 +100,9 @@ export async function syncMoved(addresses: string[], secondLookMs = SECOND_LOOK_
     where: {
       address: { in: addresses },
       lastSyncedAt: { not: null },
-      user: { isDemo: false },
+      user: WATCHED_USER,
+      // The pretend wallet of a demo isn't on any network.
+      sample: null,
       portfolios: { some: { isSynced: true } },
     },
     take: MAX_WALLETS,
@@ -223,9 +226,10 @@ export async function watchWallets(): Promise<void> {
   await prisma.quietAddress.deleteMany({ where: { until: { lt: new Date() } } });
   const quiet = new Set((await prisma.quietAddress.findMany()).map((q) => q.address));
   const wallets = await prisma.wallet.findMany({
-    // Demo visitors can follow any wallet, and are gone within a day.
     where: {
-      user: { isDemo: false },
+      user: WATCHED_USER,
+      // The pretend wallet of a demo isn't on any network.
+      sample: null,
       portfolios: { some: { isSynced: true } },
     },
     distinct: ["address"],

@@ -272,7 +272,9 @@ The screenshots show the demo, with made-up coins and test prices. The fonts are
 - **No wallet yet:** connecting without one shows where to get MetaMask. On a phone it also offers
   to open Folioheron inside the MetaMask app.
 - **Demo mode:** visitors sign in with a demo wallet, made up in their browser, and get a private
-  account that is deleted after a day. Its coins are made up. Everything else is what a real
+  account with everything switched on for a week. Every page says how long is left. Whoever adds an
+  email address before then keeps what they made as an account of their own, without the sample coins
+  (`lib/keep-demo.ts`). Otherwise it is deleted. Its coins are made up. Everything else is what a real
   account gets: today's prices, every token, following real wallets, and coins that arrive
   or leave.
 - **Signing in:** with a wallet, or with a code sent to an email address once `RESEND_API_KEY` and
