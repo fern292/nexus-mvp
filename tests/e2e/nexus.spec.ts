@@ -111,6 +111,8 @@ async function choosePortfolio(page: Page, name: string) {
 }
 
 test("a visitor can look around the demo", async ({ page }, { project }) => {
+  // The longest walk of all, which takes GitHub's computers twice as long as others.
+  test.setTimeout(90_000);
   const problems: string[] = [];
   page.on("pageerror", (err) => problems.push(err.message));
   page.on("console", (line) => {
