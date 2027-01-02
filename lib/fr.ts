@@ -820,7 +820,7 @@ export const fr: Words = {
   "When you bought {0}": "Quand vous avez acheté {0}",
   "When you sold {0}": "Quand vous avez vendu {0}",
   "Change this {0}": "Modifier : {0}",
-  "When did you {0} it?{1}": "Quand l'avez-vous {0} ?{1}",
+  "When did you {0} it?": "Quand l'avez-vous {0} ?",
   "What was it worth that day, in dollars?": "Combien cela valait-il ce jour-là, en dollars ?",
   "What did you {0} in total, in dollars?": "Combien avez-vous {0} au total, en dollars ?",
   "get for it": "reçu",

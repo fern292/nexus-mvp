@@ -809,7 +809,7 @@ export const es: Words = {
   "When you bought {0}": "Cuándo compraste {0}",
   "When you sold {0}": "Cuándo vendiste {0}",
   "Change this {0}": "Cambiar esta {0}",
-  "When did you {0} it?{1}": "¿Cuándo {0}?{1}",
+  "When did you {0} it?": "¿Cuándo {0}?",
   "What was it worth that day, in dollars?": "¿Cuánto valía ese día, en dólares?",
   "What did you {0} in total, in dollars?": "¿Cuánto {0} en total, en dólares?",
   "get for it": "recibiste",

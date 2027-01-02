@@ -28,6 +28,7 @@ export async function shot(page: Page, name: string, project: string) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(250);
   await expect(page.locator(".animate-pulse")).toHaveCount(0);
+  await expect(page.getByText("[object Object]")).toHaveCount(0);
   const window = page.viewportSize()!;
   // A phone picture shows the whole page. Making the window that tall keeps the bar at the bottom.
   if (project === "phone") {

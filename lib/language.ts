@@ -40,8 +40,11 @@ export function readLanguage(chosen: string | undefined, accepted?: string | nul
 /** English texts with what they are in another language. {0} stands for what is filled in. */
 export type Words = Record<string, string>;
 
+/** What can stand in a sentence. Anything else, such as part of a page, would show as "[object Object]". */
+export type Filling = string | number | false | null | undefined;
+
 /** Like React, this shows nothing for what isn't there: `isNew && "..."` can be false. */
-const fill = (text: string, args: unknown[]) =>
+const fill = (text: string, args: Filling[]) =>
   text.replace(/\{(\d)\}/g, (_, index) => {
     const arg = args[Number(index)];
     return arg === null || arg === undefined || arg === false ? "" : String(arg);
@@ -114,7 +117,7 @@ export function translateSentence(words: Words | null, text: string, depth = 0):
 
 /** Turns English into the language of whoever is reading. */
 export interface Tr {
-  (text: string, ...args: unknown[]): string;
+  (text: string, ...args: Filling[]): string;
   language: Language;
   locale: string;
   words: Words | null;
@@ -157,7 +160,7 @@ export function makeTr(
   isHidden = false
 ): Tr {
   const locale = LOCALES[language];
-  const tr = (text: string, ...args: unknown[]) => {
+  const tr = (text: string, ...args: Filling[]) => {
     const found = lookUp(words, text);
     return fill(found ?? text, args);
   };

@@ -94,7 +94,8 @@ export function PurchaseFields({
     <>
       <div>
         <label htmlFor={`${id}-day`} className={label}>
-          {tr("When did you {0} it?{1}", tr(tradeVerb({ isSale, isReward, spentAs })), note)}
+          {tr("When did you {0} it?", tr(tradeVerb({ isSale, isReward, spentAs })))}
+          {note}
         </label>
         <input
           id={`${id}-day`}
